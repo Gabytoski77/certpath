@@ -2637,7 +2637,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.102</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.103</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -6363,6 +6363,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.103",d:"2026-11-28",t:"New SAL2 and SEC1 practice exams: 20 questions plus 5 scenarios each (pass at 750 of 1000). Both are shorter than, and different from, the real exams."},
   {v:"2.102",d:"2026-11-28",t:"New PT1 practice exam: 20 questions plus 5 hands-on Pentest Lab engagements, scored like the real exam (pass at 750 of 1000). It is different from the real PT1, which is a 48-hour practical."},
   {v:"2.101",d:"2026-11-28",t:"Groundwork for a Pentest Lab practice question: a simulated hacking lab with a terminal, web view and findings report. Legal-lab practice only. No lab exam yet."},
   {v:"2.100",d:"2026-11-28",t:"New SAL1 practice exam: 20 questions plus 5 timed SOC Simulator scenarios, scored like the real exam (pass at 750 of 1000). It is shorter than the real one."},
@@ -6370,7 +6371,6 @@ var WHATS_NEW=[
   {v:"2.98",d:"2026-11-28",t:"Two full practice exams in a row at 85% or better now unlock \u201cReady to book\u201d: CG COOL funding, then booking your exam. The new logo draws itself as the app opens."},
   {v:"2.97",d:"2026-11-27",t:"The home card now shows your last practice exam score and the next objective to study, and Continue takes you right there. A banner warns you 90 days before an exam you may need retires."},
   {v:"2.96",d:"2026-11-27",t:"Easier navigation on phones and laptops: a home button in guides, a Jump to button that gets out of your way, clearer practice exam names in search, and hints for the bottom bar and vendor row."},
-  {v:"2.95",d:"2026-11-27",t:"Full practice exams for LPIC-1 (101-500 and 102-500) and LPIC-2 (201-450 and 202-450)."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -13920,9 +13920,11 @@ GUIDES["SEC1 · Cyber Security 101"]={
   id:"sec1",
   title:"SEC1",
   lead:"TryHackMe's hands-on beginner cert. There's no multiple choice: you work real tasks on a lab machine across red team, blue team and purple team scenarios. It proves you can use the basic tools of both sides (the command line, Wireshark, logs, password crackers, Burp) before you pick a lane like SAL1 or PT1.",
-  checked:"2026-11-14",
+  checked:"2026-11-28",
   planHours:50,
   laneOnly:["Cyber"],
+  mock:{cur:"qbank/sec1.json"},
+  mockText:"25 items in 1 hour 30 minutes: 20 multiple-choice questions (200 points) and 5 short guided scenarios (800 points): 2 or 3 SOC Simulator cases and Pentest Lab tasks, scored out of 1,000 with a pass mark of 750. It is different from the real exam: real SEC1 has no multiple choice and gives you structured hands-on tasks on an analyst VM over 24 hours. Every attempt draws different questions and scenarios, so retakes differ.",
   objSub:"Six skill areas from TryHackMe's SEC1 training content. Tick objectives as you study them; progress saves on this device.",
   planSub:"Set how many hours a week you can give it. The plan splits about 50 hours across the six areas (the Cyber Security 101 path is the main prep), then saves the last stretch for timed practice in the labs.",
   pbqSub:"Hands-on practice in the style of the exam: read what the tools show you and answer from the evidence.",
@@ -14107,9 +14109,11 @@ GUIDES["SAL2 · Security Analyst L2"]={
   id:"sal2",
   title:"SAL2",
   lead:"TryHackMe's advanced SOC cert, built with NCC Group. Over 72 hours you work 12 multi-stage incidents across three simulated SOC shifts, then make the calls and write the reports a Tier 2 analyst would. It proves you can run an investigation end to end, not just triage alerts.",
-  checked:"2026-11-14",
+  checked:"2026-11-28",
   planHours:120,
   laneOnly:["Cyber"],
+  mock:{cur:"qbank/sal2.json"},
+  mockText:"25 items in 2 hours 30 minutes: 20 multiple-choice questions (200 points) and 5 timed Tier 2 SOC Simulator scenarios (800 points), scored out of 1,000 with a pass mark of 750. It is much shorter than the real exam: real SAL2 is 12 multi-stage SOC scenarios over a 72-hour window, with no multiple choice. Every attempt draws different questions and scenarios, so retakes differ.",
   objSub:"Seven areas from TryHackMe's SAL2 exam overview. Tick objectives as you study them; progress saves on this device.",
   planSub:"Set how many hours a week you can give it. The plan splits about 120 hours across the seven areas, then saves the last stretch for full scenario practice with written reports.",
   pbqSub:"Practice in the style of the exam: half technical investigation, half decisions and reporting.",
