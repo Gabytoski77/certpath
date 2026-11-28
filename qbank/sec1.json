@@ -1,0 +1,5207 @@
+{
+ "app": "MyNextCert",
+ "kind": "qbank",
+ "v": 1,
+ "cert": "SEC1",
+ "ver": "cur",
+ "exam": "SEC1",
+ "title": "SEC1 practice exam (easier and shorter than the real one)",
+ "rev": "2026-11-28",
+ "format": {
+  "n": 25,
+  "min": 90,
+  "pbq": 5,
+  "half": 14,
+  "pts": {
+   "mcq": 200,
+   "pbq": 800,
+   "pass": 750
+  }
+ },
+ "domains": [
+  {
+   "n": "1.0",
+   "name": "Operating System Fundamentals",
+   "w": 17,
+   "obj": 4
+  },
+  {
+   "n": "2.0",
+   "name": "Network Traffic Analysis",
+   "w": 17,
+   "obj": 3
+  },
+  {
+   "n": "3.0",
+   "name": "Web Application Security",
+   "w": 17,
+   "obj": 3
+  },
+  {
+   "n": "4.0",
+   "name": "Security Operations",
+   "w": 17,
+   "obj": 3
+  },
+  {
+   "n": "5.0",
+   "name": "Password Attacks and Credential Security",
+   "w": 16,
+   "obj": 3
+  },
+  {
+   "n": "6.0",
+   "name": "Malware Analysis Fundamentals",
+   "w": 16,
+   "obj": 3
+  }
+ ],
+ "note": "Original questions and made-up scenarios written for MyNextCert from TryHackMe's public SEC1 topic list. Not real exam questions. Different from the real exam: real SEC1 is hands-on structured tasks on an analyst VM over 24 hours, with no multiple choice; each attempt here draws 20 multiple-choice questions and 5 short simulated scenarios (SOC Simulator and Pentest Lab). All data is fabricated and nothing runs. Practice only in legal labs (TryHackMe, your own machines) with written permission.",
+ "q": [
+  {
+   "id": "sec1-01",
+   "d": "1.0",
+   "obj": "1.1",
+   "q": "You are at a Windows Command Prompt and want to list the files in the current folder. Which command does that?",
+   "o": [
+    [
+     "ls -l",
+     "This is a Linux command with a long-listing option. The classic Command Prompt does not recognize it."
+    ],
+    [
+     "cd",
+     "On its own, cd only prints or changes the current folder path. It does not list the files inside it."
+    ],
+    [
+     "type",
+     "type shows the text inside one file. It does not list a folder."
+    ],
+    [
+     "dir",
+     "Right. dir (short for directory) prints the names, sizes and dates of the files and folders in the folder you are in. It is one of the first commands to learn because you cannot work in a console until you can see what is around you. Linux uses ls for the same job."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-02",
+   "d": "1.0",
+   "obj": "1.1",
+   "q": "A Linux analyst has opened a terminal and is not sure which folder it is in. Which command prints the full path of the current folder?",
+   "o": [
+    [
+     "whoami",
+     "whoami prints the name of the logged-in user. It says nothing about the folder."
+    ],
+    [
+     "pwd",
+     "Right. pwd stands for print working directory. It shows the full path, such as /home/user/reports, so you know exactly where you are before you read, copy or delete anything. Checking your location first prevents mistakes like deleting files in the wrong folder."
+    ],
+    [
+     "ls",
+     "ls lists what is inside the current folder, but it does not show the folder's own full path."
+    ],
+    [
+     "cd ~",
+     "cd ~ moves you to your home folder. It changes the location instead of showing it."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-03",
+   "d": "1.0",
+   "obj": "1.1",
+   "q": "An analyst wants to see only the last 20 lines of a very large Linux log file at /var/log/auth.log, without scrolling through the whole file. Which command is the best fit?",
+   "o": [
+    [
+     "tail -n 20 /var/log/auth.log",
+     "Right. tail shows the end of a file, and -n 20 asks for the last 20 lines. New log entries are added at the bottom, so the end of the file holds the most recent events. This is a fast way to check what just happened on a system without opening a huge file."
+    ],
+    [
+     "head -n 20 /var/log/auth.log",
+     "head shows the first lines of a file, which are the oldest entries, not the newest."
+    ],
+    [
+     "cat /var/log/auth.log",
+     "cat prints the entire file. On a big log that floods the screen and hides the lines you wanted."
+    ],
+    [
+     "touch /var/log/auth.log",
+     "touch only creates an empty file or updates its time stamp. It never displays content."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-04",
+   "d": "1.0",
+   "obj": "1.1",
+   "q": "In Windows PowerShell, an analyst wants a list of the programs currently running on the computer. Which cmdlet (PowerShell command) should be used?",
+   "o": [
+    [
+     "Get-ChildItem -Force",
+     "Get-ChildItem lists files and folders, much like dir. It does not show running programs."
+    ],
+    [
+     "Get-Content -Tail 5",
+     "Get-Content reads the text inside a file. It does not list running programs."
+    ],
+    [
+     "Get-Process",
+     "Right. Get-Process lists the running processes with their names, IDs and memory use. Analysts use it to spot a program that should not be running, such as an unknown name using lots of CPU. It is the PowerShell version of Task Manager's process list."
+    ],
+    [
+     "Get-Service -Name *",
+     "Get-Service lists Windows services, which are background programs and a different list from all running processes."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-05",
+   "d": "1.0",
+   "obj": "1.2",
+   "q": "A Linux file shows these permissions in a listing: -rwxr-x---. Which statement describes who can do what?",
+   "o": [
+    [
+     "Everyone can read, write and run it",
+     "That would be shown as rwxrwxrwx. Here the last three characters are dashes, so others have no access."
+    ],
+    [
+     "Owner: read, write, run. Group: read and run. Others: nothing",
+     "Right. Linux shows permissions in three groups of three letters: owner, group, others. Here the owner has rwx (read, write, execute), the group has r-x (read and execute, no write), and others have --- (nothing). Reading these strings quickly lets you spot files that are too open, such as ones that others can write."
+    ],
+    [
+     "Only the owner can read it",
+     "The owner has more than read: rwx also gives write and execute, and the group has access too."
+    ],
+    [
+     "The group can write to it but the owner cannot",
+     "The group's part is r-x, which has no write. The owner's part is rwx, so the owner can write."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-06",
+   "d": "1.0",
+   "obj": "1.2",
+   "q": "On a Linux server, an admin runs chmod 600 notes.txt. What is the result?",
+   "o": [
+    [
+     "Everyone can read and write the file",
+     "That would be chmod 666. Here the group and others digits are 0."
+    ],
+    [
+     "Only the owner can run the file as a program",
+     "Run (execute) is worth 1. This mode has no 1 in it, so nobody can run the file."
+    ],
+    [
+     "Only the owner can read and write the file",
+     "Right. The three numbers are owner, group, others. 6 means read plus write (4 + 2), and 0 means no permissions. So the owner can read and write, while the group and others get nothing. This is a common setting for private files such as keys and notes."
+    ],
+    [
+     "The owner and the group can both read and write",
+     "That would need a 6 in the second digit, such as 660. Here it is 0."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-07",
+   "d": "1.0",
+   "obj": "1.2",
+   "q": "A Windows file server needs a file system that supports file and folder permissions (ACLs), encryption and event auditing. Which file system should the drive use?",
+   "o": [
+    [
+     "FAT32",
+     "FAT32 is old and simple. It has no per-user permissions, so anyone who can reach the drive can read everything on it."
+    ],
+    [
+     "exFAT",
+     "exFAT is made for flash drives and big files. Like FAT32 it has no ACL permissions."
+    ],
+    [
+     "ext4",
+     "ext4 is a common Linux file system. It has permissions, but it is not the normal choice for a Windows file server."
+    ],
+    [
+     "NTFS",
+     "Right. NTFS is the standard Windows file system. It keeps an access control list on each file and folder, so you can say which users may read, write or change it, and it supports auditing and encryption. Without permissions a shared drive cannot protect files from other users."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-08",
+   "d": "1.0",
+   "obj": "1.3",
+   "q": "On a Linux system, which file lists the local user accounts, with one line per user?",
+   "o": [
+    [
+     "/etc/passwd",
+     "Right. Despite its name, /etc/passwd holds the list of accounts: user name, user ID, home folder and login shell. Any user can read it, which is why real password hashes were moved elsewhere. Analysts check it for accounts that should not exist, such as an unexpected new user."
+    ],
+    [
+     "/etc/shadow (hashes)",
+     "This file keeps the password hashes and only root can read it. The normal account list is in /etc/passwd."
+    ],
+    [
+     "/etc/hosts",
+     "This maps names to IP addresses. It has nothing to do with user accounts."
+    ],
+    [
+     "/var/log/users",
+     "There is no standard file with this name. User accounts are listed in /etc/passwd."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-09",
+   "d": "1.0",
+   "obj": "1.3",
+   "q": "A new intern must read the monthly reports in a shared folder but must not change or delete them. Following least privilege, what should the admin do?",
+   "o": [
+    [
+     "Add the intern to the Administrators group so nothing is ever blocked",
+     "Administrators can change almost anything. That is far more access than the job needs."
+    ],
+    [
+     "Put the intern in a group with read-only access to that folder",
+     "Right. Least privilege means giving a person only the access needed for the job and nothing more. A read-only group lets the intern do the work, and if the account is stolen or the intern makes a mistake, the damage is small. Using groups also makes it easy to remove access later."
+    ],
+    [
+     "Give Everyone Full Control of the folder",
+     "Full Control lets every user change or delete the reports. It breaks least privilege."
+    ],
+    [
+     "Share the manager's password so the intern can open the folder",
+     "Sharing passwords removes accountability, because logs can no longer show who did what."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-10",
+   "d": "1.0",
+   "obj": "1.3",
+   "q": "On a Linux machine, an analyst wants to see which user ID and which groups the current account belongs to. Which command shows this?",
+   "o": [
+    [
+     "id",
+     "Right. The id command prints your user ID, your main group and every other group you belong to. Group membership decides which files and commands you can use, so it is the first check when someone says they cannot open a file. It is also handy to confirm whether an account is in a powerful group such as sudo."
+    ],
+    [
+     "uname -a",
+     "uname -a prints system and kernel details. It does not show the user's groups."
+    ],
+    [
+     "passwd",
+     "passwd changes a password. It does not display group information."
+    ],
+    [
+     "hostname",
+     "hostname prints the computer's name, not the account details."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-11",
+   "d": "1.0",
+   "obj": "1.4",
+   "q": "A user on a Windows laptop installs software, and a window asks, Do you want to allow this app to make changes to your device? Which built-in feature caused that prompt?",
+   "o": [
+    [
+     "Windows Defender Antivirus",
+     "Defender scans files for malware. It does not ask permission for admin changes."
+    ],
+    [
+     "Windows Firewall",
+     "The firewall allows or blocks network traffic. It does not show this permission prompt."
+    ],
+    [
+     "Event Viewer",
+     "Event Viewer is a place to read logs. It does not prompt for approval."
+    ],
+    [
+     "User Account Control (UAC)",
+     "Right. UAC asks for approval, and sometimes an admin password, before a program makes changes that need administrator rights. That pause stops malware from quietly changing the system, because a user has to say yes. If a prompt appears when you did not start anything, that is a reason to stop and report it."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-12",
+   "d": "1.0",
+   "obj": "1.4",
+   "q": "An analyst opens Windows Event Viewer and sees many Security log events with ID 4625. What does this event ID mean?",
+   "o": [
+    [
+     "An account logged on successfully",
+     "That is event ID 4624. A successful logon is a different event."
+    ],
+    [
+     "A new user account was created",
+     "That is event ID 4720. It is not the logon failure ID."
+    ],
+    [
+     "An account failed to log on",
+     "Right. Event ID 4625 is recorded each time a logon fails. A few are normal typos, but dozens in a short time from one source can mean someone is guessing passwords. Knowing a handful of event IDs like this one helps you triage quickly."
+    ],
+    [
+     "The audit log was cleared",
+     "That is event ID 1102. It is not the logon failure ID."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-13",
+   "d": "1.0",
+   "obj": "1.4",
+   "q": "On a Debian-based Linux server, which log file mainly records logins, sudo use and other authentication messages?",
+   "o": [
+    [
+     "/var/log/apache2/access.log",
+     "This records page requests to a web server. It does not hold system logins."
+    ],
+    [
+     "/var/log/apt/history.log",
+     "This records package installs and removals, not authentication."
+    ],
+    [
+     "/var/log/boot.log",
+     "This records messages from the boot process, not logins."
+    ],
+    [
+     "/var/log/auth.log",
+     "Right. On Debian and Ubuntu, /var/log/auth.log records who logged in, who failed to log in and who used sudo. Reading it is the main way to see whether someone has been guessing passwords over SSH. On Red Hat style systems the same information is in /var/log/secure."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-14",
+   "d": "2.0",
+   "obj": "2.1",
+   "q": "A user types www.example.test into a browser. Which service turns that name into an IP address so the computer can connect?",
+   "o": [
+    [
+     "DHCP (Dynamic Host Configuration Protocol)",
+     "DHCP hands out IP addresses to devices when they join a network. It does not translate names."
+    ],
+    [
+     "NTP (Network Time Protocol)",
+     "NTP keeps computer clocks correct. It does not look up names."
+    ],
+    [
+     "DNS (Domain Name System)",
+     "Right. DNS is like a phone book for the internet. People remember names, but computers connect with IP addresses, so DNS looks up the number that matches the name. Because nearly every connection starts with a DNS query, DNS logs are very useful for spotting odd behavior."
+    ],
+    [
+     "ARP (Address Resolution Protocol)",
+     "ARP finds the hardware (MAC) address of a device on the local network. It does not resolve website names."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-15",
+   "d": "2.0",
+   "obj": "2.1",
+   "q": "What is the main difference between TCP and UDP?",
+   "o": [
+    [
+     "TCP sets up a connection and checks delivery; UDP does not",
+     "Right. TCP makes a handshake first, numbers its data and resends anything lost, so it is reliable but a bit slower. UDP skips all of that, so it is faster but may lose packets. Web pages and email use TCP, while quick lookups such as DNS and live video often use UDP."
+    ],
+    [
+     "UDP encrypts its data while TCP sends it in plain text",
+     "Neither protocol encrypts data by itself. Encryption comes from other layers such as TLS."
+    ],
+    [
+     "TCP is meant for local networks, and UDP is meant for the internet",
+     "TCP works everywhere, including across the internet."
+    ],
+    [
+     "UDP is mostly used for DNS on port 53, and TCP for web pages on port 80",
+     "Port 53 is common for DNS and port 80 for plain web pages, but both protocols are used on many other ports and services."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-16",
+   "d": "2.0",
+   "obj": "2.1",
+   "q": "A web browser connects securely to a website. Which default port does HTTPS use?",
+   "o": [
+    [
+     "Port 80 (HTTP)",
+     "Port 80 is plain HTTP, which is not encrypted."
+    ],
+    [
+     "Port 443",
+     "Right. HTTPS uses TCP port 443 by default. A port is a numbered door on a computer that tells it which service the traffic is for. Knowing common ports helps you read logs and firewall rules quickly, for example port 443 is normal web traffic."
+    ],
+    [
+     "Port 22 (SSH)",
+     "Port 22 is SSH, used for remote command-line logins."
+    ],
+    [
+     "Port 53 (DNS)",
+     "Port 53 is DNS, used for looking up names."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-17",
+   "d": "2.0",
+   "obj": "2.1",
+   "q": "Two computers start a TCP connection. In which order do the three handshake messages happen?",
+   "o": [
+    [
+     "SYN, then ACK, then SYN-ACK",
+     "The server's reply must come second, and it is the SYN-ACK. An ACK alone cannot come before it."
+    ],
+    [
+     "ACK, then SYN, then FIN",
+     "FIN is used to close a connection, not to open one."
+    ],
+    [
+     "SYN, SYN-ACK, ACK",
+     "Right. The client sends SYN to ask to connect, the server answers SYN-ACK to agree, and the client finishes with ACK. Only then does data flow. In a packet capture, many SYN packets with no reply can show a port scan or a server that is down."
+    ],
+    [
+     "SYN, then SYN, then ACK",
+     "Only the client starts with SYN. The server replies with SYN-ACK."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-18",
+   "d": "2.0",
+   "obj": "2.2",
+   "q": "In Wireshark, an analyst wants to see only packets sent to or from the host 10.10.1.5. Which display filter should be typed?",
+   "o": [
+    [
+     "ip.addr == 10.10.1.5",
+     "Right. The filter ip.addr matches a packet when the IP address appears as either the source or the destination. Filters matter because a capture can hold thousands of packets, and you need to cut it down to the host you care about. The double equals sign is how Wireshark tests for a match."
+    ],
+    [
+     "tcp.port == 10.10.1.5",
+     "tcp.port expects a port number, not an IP address, so this filter is wrong."
+    ],
+    [
+     "http.host = 10.10.1.5",
+     "This is not valid Wireshark syntax, and http.host holds a website name in a request."
+    ],
+    [
+     "ip.proto == 10.10.1.5",
+     "ip.proto holds the protocol number, such as 6 for TCP, not an address."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-19",
+   "d": "2.0",
+   "obj": "2.2",
+   "q": "On a lab Linux machine you are allowed to monitor, which tcpdump command saves traffic from the eth0 interface into a file named lab.pcap?",
+   "o": [
+    [
+     "tcpdump -i eth0 -r lab.pcap",
+     "-r reads an existing file. It does not record new traffic."
+    ],
+    [
+     "tcpdump -i eth0 -w lab.pcap",
+     "Right. The -i option picks the network interface and -w writes the raw packets to a file. You can then open lab.pcap in Wireshark for a close look. Only capture on networks you own or have written permission to monitor, because packets can contain private data."
+    ],
+    [
+     "tcpdump -i eth0 -c 5",
+     "-c 5 stops after five packets and prints them on screen, but it saves nothing to a file."
+    ],
+    [
+     "tcpdump -i eth0 -n",
+     "-n shows numbers instead of names. It prints to the screen and does not write a file."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-20",
+   "d": "2.0",
+   "obj": "2.2",
+   "q": "An analyst sees a long list of HTTP packets in Wireshark and wants to read one whole conversation between a client and server in order. Which feature helps most?",
+   "o": [
+    [
+     "Sort the packets by length",
+     "Sorting by length does not group packets by conversation."
+    ],
+    [
+     "Delete all the DNS packets",
+     "Deleting packets does not rebuild a conversation, and you would lose evidence."
+    ],
+    [
+     "Open the capture in Notepad",
+     "A capture file is binary, so Notepad shows unreadable symbols."
+    ],
+    [
+     "Follow TCP Stream from the right-click menu",
+     "Right. Follow TCP Stream joins the packets of one connection and shows the data as readable text, client side and server side. It turns many small packets into a story, such as a request and the reply. It works best on unencrypted traffic like plain HTTP."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-21",
+   "d": "2.0",
+   "obj": "2.3",
+   "q": "A workstation sends a tiny packet to 203.0.113.9 exactly every 60 seconds, all night, when nobody is at the desk. What is the most likely explanation?",
+   "o": [
+    [
+     "A person reading a long web page",
+     "People click at random times, and not all night when no one is at the desk."
+    ],
+    [
+     "Normal video streaming at night",
+     "Video streaming sends a large, steady flow of data, not one tiny packet each minute."
+    ],
+    [
+     "Malware checking in with its controller (beaconing)",
+     "Right. Regular, machine-perfect timing while nobody is working is a classic sign of a beacon. Malware checks in on a timer to ask for orders. People do not browse every 60 seconds all night, so this pattern deserves a closer look."
+    ],
+    [
+     "The printer warming up by itself",
+     "A printer does not contact outside addresses on a perfect timer."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-22",
+   "d": "2.0",
+   "obj": "2.3",
+   "q": "A DNS log shows hundreds of queries from one computer for names like a8k2x9q1z7.long-random-text.example.test, all to the same domain. What does this most likely suggest?",
+   "o": [
+    [
+     "A user visiting a favorite site many times in a row",
+     "A favorite site would show the same readable name, not hundreds of random ones."
+    ],
+    [
+     "Normal software updates from known vendors and CDNs",
+     "Updates use steady, readable names from known vendors."
+    ],
+    [
+     "A failing network cable causing retries",
+     "A bad cable causes dropped packets and slow speeds, not queries with random names."
+    ],
+    [
+     "DNS tunneling, with data hidden in DNS names",
+     "Right. Normal names are readable and varied. Long random subdomains sent in bulk to one domain can carry stolen data out, because DNS is often allowed through firewalls. This is an anomaly and should be investigated."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-23",
+   "d": "2.0",
+   "obj": "2.3",
+   "q": "Why do security teams build a baseline of normal network traffic?",
+   "o": [
+    [
+     "To spot unusual activity by comparing it with normal",
+     "Right. A baseline records usual things, like busy hours, common ports and typical data volumes. Without it, every strange-looking event seems the same, and analysts waste time. With it, a sudden spike at 3 a.m. is easy to spot."
+    ],
+    [
+     "To make the network faster by removing slow devices",
+     "A baseline only measures. It does not change speed."
+    ],
+    [
+     "To encrypt all the traffic",
+     "Encryption is a separate control. A baseline does not encrypt anything."
+    ],
+    [
+     "To block every new device from joining",
+     "A baseline helps you notice change, but it does not block anything by itself."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-24",
+   "d": "3.0",
+   "obj": "3.1",
+   "q": "A login form on a website sends the typed username and password to the server inside the body of the request, not in the web address. Which HTTP method is normally used?",
+   "o": [
+    [
+     "GET, which puts data in the address",
+     "GET puts its data in the web address, which would expose the password in logs and history."
+    ],
+    [
+     "POST",
+     "Right. POST sends data in the request body, which is why it is used for forms and logins. GET puts values in the URL, where they can end up in browser history and logs. Understanding this helps you know what data a request carries."
+    ],
+    [
+     "HEAD, which asks only for headers",
+     "HEAD asks only for the page headers and sends no form data."
+    ],
+    [
+     "DELETE, which removes a resource",
+     "DELETE asks the server to remove something. It is not used for logging in."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-25",
+   "d": "3.0",
+   "obj": "3.1",
+   "q": "A browser asks a web server for a page that does not exist. Which HTTP status code does the server normally send back?",
+   "o": [
+    [
+     "200 OK",
+     "200 means OK. The page was found and sent."
+    ],
+    [
+     "404 Not Found",
+     "Right. Status codes are short numbers that tell the browser what happened. 404 means Not Found. In logs, many 404 results from one address can mean someone is hunting for hidden pages."
+    ],
+    [
+     "403 Forbidden (access refused)",
+     "403 means Forbidden. The page exists, but the server refuses access."
+    ],
+    [
+     "500 Server Error",
+     "500 means the server had an internal error, which is not the same as a missing page."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-26",
+   "d": "3.0",
+   "obj": "3.1",
+   "q": "What is the main purpose of a session cookie on a website?",
+   "o": [
+    [
+     "It scans your computer for malware",
+     "Cookies are small text values. They cannot scan or run anything."
+    ],
+    [
+     "It makes the website load faster by using a stronger server",
+     "A cookie does not change server power."
+    ],
+    [
+     "It encrypts every page that you are viewing in your web browser",
+     "Encryption is done by HTTPS (TLS). A cookie only stores data."
+    ],
+    [
+     "It lets the site recognize your browser after you log in",
+     "Right. HTTP has no memory, so each request is new to the server. After login, the server gives the browser a cookie with a session ID, and the browser sends it back with every request. This is why stolen session cookies are valuable to attackers, and why they should be protected."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-27",
+   "d": "3.0",
+   "obj": "3.2",
+   "q": "A search box on a test site returns an error when someone types a single quote. Later, the text ' OR '1'='1 logs a tester in without a password. Which flaw is this?",
+   "o": [
+    [
+     "Cross-site scripting",
+     "XSS runs script in other users' browsers. This example changes a database query."
+    ],
+    [
+     "Clickjacking",
+     "Clickjacking tricks a user into clicking a hidden button. It is not about database input."
+    ],
+    [
+     "SQL injection",
+     "Right. The site pastes user input straight into a database query, so the input changes what the query means. That can let people skip logins or read data. The fix is to keep input and query separate, not to hide the form."
+    ],
+    [
+     "Weak TLS settings",
+     "Weak TLS affects encryption in transit. It does not explain a login bypass with a quote."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-28",
+   "d": "3.0",
+   "obj": "3.2",
+   "q": "A blog shows each visitor's comment on the page without cleaning it. Someone posts a comment containing a script tag, and it runs in the browser of everyone who views the page. What is this flaw called?",
+   "o": [
+    [
+     "Cross-site scripting (XSS)",
+     "Right. In XSS the site sends attacker-written script to other users, and their browsers run it as if it were part of the site. It can steal session cookies or change what the page shows. Sites defend by encoding output so the text displays as text."
+    ],
+    [
+     "SQL injection (database input flaw)",
+     "SQL injection targets the database. The script here runs in the visitor's browser."
+    ],
+    [
+     "Directory traversal (reading other folders)",
+     "Directory traversal reads files outside the web folder using paths like ../. It does not run scripts for visitors."
+    ],
+    [
+     "Brute force",
+     "Brute force guesses passwords. Nothing is guessed here."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-29",
+   "d": "3.0",
+   "obj": "3.2",
+   "q": "A customer sees the address /invoice?id=1042 for their bill. When they change it to id=1043, they see another customer's invoice. Which weakness is this?",
+   "o": [
+    [
+     "Cross-site scripting",
+     "No script is injected here. The user only changed a number."
+    ],
+    [
+     "SQL injection",
+     "The user did not change the meaning of a database query. The app simply failed to check ownership."
+    ],
+    [
+     "Weak password policy",
+     "Passwords are not part of this problem. The flaw is a missing permission check."
+    ],
+    [
+     "IDOR, a kind of broken access control",
+     "Right. IDOR means insecure direct object reference. The app trusts the number in the address and never checks that the invoice belongs to the logged-in user. Every request should check ownership on the server."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-30",
+   "d": "3.0",
+   "obj": "3.2",
+   "q": "A developer wants the strongest simple defense against SQL injection in a web app. What should be used?",
+   "o": [
+    [
+     "Parameterized queries (prepared statements)",
+     "Right. With parameterized queries the database receives the command and the user's values separately. Input can never turn into new commands, no matter what it contains. This is far more dependable than trying to block bad characters."
+    ],
+    [
+     "Hiding the login page link and renaming the form fields",
+     "Hiding a link is no defense, because attackers find pages anyway."
+    ],
+    [
+     "Using longer cookie names",
+     "Cookie names have nothing to do with how queries are built."
+    ],
+    [
+     "Turning off right-click in the browser for visitors",
+     "This only affects the user's browser. An attacker can send requests another way."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-31",
+   "d": "3.0",
+   "obj": "3.3",
+   "q": "Before running any security test against a company's web application, what must you have?",
+   "o": [
+    [
+     "A fast internet connection and a good attitude",
+     "Speed has no legal meaning. Permission does."
+    ],
+    [
+     "A promise from a coworker that it is fine",
+     "A friendly OK is not authorization. You need approval from someone with authority, in writing."
+    ],
+    [
+     "Written permission that clearly defines the scope",
+     "Right. Testing a site without permission can be a crime even when your goal is good. Written authorization defines which sites, times and methods are allowed, and it protects both the tester and the owner. If it is not in writing and in scope, do not test it. Practice only on legal labs such as TryHackMe, Hack The Box or your own machines."
+    ],
+    [
+     "A free scanning tool",
+     "Having a tool does not give you the right to use it on someone else's site."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-32",
+   "d": "3.0",
+   "obj": "3.3",
+   "q": "In a practice lab, a tester uses an intercepting proxy such as Burp Suite. What does this tool let the tester do?",
+   "o": [
+    [
+     "Crack password hashes offline very quickly",
+     "Hash cracking is done with tools such as John or Hashcat."
+    ],
+    [
+     "See and change requests between browser and site",
+     "Right. The proxy sits in the middle of the browser and the site. You can look at every request and reply, pause one, edit a value and send it on. This shows what the web app really accepts, which the screen alone does not reveal."
+    ],
+    [
+     "Capture all the Wi-Fi traffic in the building",
+     "A proxy only sees the browser traffic sent through it, not all traffic."
+    ],
+    [
+     "Scan files for viruses",
+     "A proxy is not an antivirus tool."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-33",
+   "d": "3.0",
+   "obj": "3.3",
+   "q": "You have written permission to test a small training web app. Which is the sensible first step of a basic test?",
+   "o": [
+    [
+     "Send thousands of requests to see if it crashes",
+     "This could take the site down and is rarely allowed, even with permission."
+    ],
+    [
+     "Browse the app and list its pages, forms and inputs",
+     "Right. Mapping first means you learn what is there: pages, login forms, search boxes and parameters. Those inputs are where weaknesses usually are. Testing without a map causes you to miss things or break the app."
+    ],
+    [
+     "Try guessing admin passwords right away",
+     "Guessing comes later if it is in scope, and it can lock accounts."
+    ],
+    [
+     "Delete the test data to start clean",
+     "Deleting data without being asked is destructive and out of scope."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-34",
+   "d": "4.0",
+   "obj": "4.1",
+   "q": "A Linux auth log shows this line about 200 times in two minutes: Failed password for admin from 198.51.100.7 port 4412 ssh2. What does this suggest?",
+   "o": [
+    [
+     "Normal logins by staff",
+     "Real users do not fail 200 times in two minutes."
+    ],
+    [
+     "A failing hard drive",
+     "Disk problems show up as disk errors, not failed password lines."
+    ],
+    [
+     "Someone is guessing the admin password over SSH",
+     "Right. Many failures for one account from one address in a short time is the signature of a brute-force attempt. SSH is the remote login service on port 22. The next steps are to check whether any attempt succeeded and to consider blocking the source."
+    ],
+    [
+     "A successful software update",
+     "Updates do not appear as failed passwords."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-35",
+   "d": "4.0",
+   "obj": "4.1",
+   "q": "A web server log line reads: 203.0.113.5 - - [12/Mar/2026:10:01:02] GET /admin HTTP/1.1 403 512. What does it say?",
+   "o": [
+    [
+     "Visitor 203.0.113.5 asked for /admin and was refused",
+     "Right. Read it from left to right: who (203.0.113.5), when, what was asked (GET /admin) and how the server answered (403 Forbidden). Someone looking for an admin page is worth noting, and a refusal shows the control worked. Logs like this are how analysts spot probing early."
+    ],
+    [
+     "The server 203.0.113.5 asked another site for the /admin page",
+     "The first address in an access log is the client making the request, not the server."
+    ],
+    [
+     "The /admin page loaded successfully for the visitor",
+     "A successful load would be status 200. 403 means access was refused."
+    ],
+    [
+     "The server crashed while it was serving the /admin page",
+     "A crash would show a 5xx error, and 403 is a deliberate refusal."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-36",
+   "d": "4.0",
+   "obj": "4.1",
+   "q": "Why is it important that all servers and devices keep their clocks in sync, for example with NTP, when you analyze logs?",
+   "o": [
+    [
+     "So log files take up less space on every disk",
+     "Clock sync does not change file size."
+    ],
+    [
+     "So passwords expire faster than they normally would",
+     "Password expiry is a policy setting, not a result of time sync."
+    ],
+    [
+     "So logs can be encrypted before they are stored",
+     "Encryption uses keys and has no link to matching clocks."
+    ],
+    [
+     "So events from many systems line up in order",
+     "Right. An investigation often joins a firewall log, a server log and a workstation log. If one clock is five minutes off, the story gets scrambled. Matching time stamps lets you rebuild what happened step by step."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-37",
+   "d": "4.0",
+   "obj": "4.2",
+   "q": "What does a SIEM (Security Information and Event Management) tool mainly do?",
+   "o": [
+    [
+     "It scans one PC for viruses and removes any it finds",
+     "That is the job of antivirus, not a SIEM."
+    ],
+    [
+     "It collects logs in one place and alerts on rules",
+     "Right. Each device writes its own logs, which is too much to read by hand. A SIEM such as Splunk collects them, lets you search them and fires alerts when a rule matches. This gives a SOC analyst one place to look instead of dozens."
+    ],
+    [
+     "It stores and manages user passwords for all staff",
+     "A password manager does that, not a SIEM."
+    ],
+    [
+     "It blocks all traffic coming in from the outside",
+     "Blocking is done by a firewall, not by a SIEM."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-38",
+   "d": "4.0",
+   "obj": "4.2",
+   "q": "A SIEM rule alerts when it sees five failed logons followed by a successful logon from the same IP address within ten minutes. What is this kind of rule called?",
+   "o": [
+    [
+     "A backup policy for all the servers",
+     "A backup policy is about copying data. It does not match logs."
+    ],
+    [
+     "A patch schedule",
+     "A patch schedule plans software updates and has nothing to do with alert logic."
+    ],
+    [
+     "A DNS record update",
+     "A DNS record maps names to addresses, and is not a detection rule."
+    ],
+    [
+     "A correlation rule",
+     "Right. Correlation connects separate events into one story. Five failures alone could be typos, and one success alone is normal, but together they hint that a guessed password worked. Good rules cut noise and show what matters."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-39",
+   "d": "4.0",
+   "obj": "4.2",
+   "q": "What is the main difference between an IDS and an IPS?",
+   "o": [
+    [
+     "An IDS encrypts traffic, while an IPS leaves it as is",
+     "Neither one encrypts traffic. They inspect it."
+    ],
+    [
+     "An IPS is built for Wi-Fi networks, while an IDS is built for wired ones",
+     "Both IDS and IPS devices can be used on wired and wireless networks."
+    ],
+    [
+     "An IDS only alerts, while an IPS can also block",
+     "Right. IDS means intrusion detection system, and it watches and warns. IPS means intrusion prevention system, and it sits in the path of traffic and can drop bad packets. An IPS can stop an attack faster, but a wrong rule may block good traffic."
+    ],
+    [
+     "An IDS patches the servers while it watches them",
+     "Patching is done by update tools. An IDS watches traffic."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-40",
+   "d": "4.0",
+   "obj": "4.3",
+   "q": "A SIEM alert says a laptop contacted a known malicious domain. The analyst checks the proxy and endpoint logs and confirms the laptop is infected. How is this alert classified?",
+   "o": [
+    [
+     "True positive",
+     "Right. A true positive means the alert fired and the activity really is bad. It is the result the detection was built for, and it starts the incident response work. Tracking true and false positives also shows which rules are worth keeping."
+    ],
+    [
+     "False positive",
+     "A false positive is an alert for harmless activity. Here the infection is confirmed."
+    ],
+    [
+     "False negative",
+     "A false negative is a real attack that raised no alert. This one raised an alert."
+    ],
+    [
+     "True negative",
+     "A true negative is harmless activity that correctly raised no alert."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-41",
+   "d": "4.0",
+   "obj": "4.3",
+   "q": "A brute-force alert fires. The source address belongs to the company's vulnerability scanner, and the change calendar shows an approved scan at exactly that time. The activity is harmless and approved. How should the analyst classify the alert?",
+   "o": [
+    [
+     "True positive, so it must be escalated",
+     "The scan is approved, so there is no attacker to escalate."
+    ],
+    [
+     "False negative, because the scan was missed",
+     "The scan did raise an alert, so nothing was missed."
+    ],
+    [
+     "Ignore it and write nothing down",
+     "Closing without notes loses the proof. Others need to see why it was safe."
+    ],
+    [
+     "False positive (harmless, approved activity)",
+     "Right. The rule did what it was written to do, but the traffic is authorized testing, not an attack. The analyst should document the evidence, close the alert and maybe tune the rule to ignore scheduled scans. Checking context like a change calendar saves time."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-42",
+   "d": "4.0",
+   "obj": "4.3",
+   "q": "An analyst confirms a workstation is infected and sending data to an outside address. What should they do next?",
+   "o": [
+    [
+     "Escalate to the incident response lead with notes",
+     "Right. A confirmed incident goes up the chain to those who can contain it, for example by isolating the host. Good notes with times, hosts and evidence help the next person. Do not fix it alone and quietly, because the team must know the scope."
+    ],
+    [
+     "Wipe the computer right away and quietly reinstall it",
+     "Wiping destroys evidence and hides the problem from the team."
+    ],
+    [
+     "Close the ticket as resolved",
+     "The threat has not been dealt with, so closing the ticket is wrong."
+    ],
+    [
+     "Wait until next week to see whether the problem stops on its own",
+     "Waiting gives the attacker more time to steal data."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-43",
+   "d": "5.0",
+   "obj": "5.1",
+   "q": "What is the difference between a dictionary attack and a brute-force attack?",
+   "o": [
+    [
+     "A dictionary attack steals the hash first, while brute force works on live logins",
+     "Both attacks can be online or offline. Neither one is defined by stealing a hash."
+    ],
+    [
+     "Dictionary tries likely passwords; brute force tries everything",
+     "Right. A dictionary attack uses a wordlist of common passwords and finds weak ones very quickly. Brute force works through all combinations, so it is slow but will eventually succeed against short passwords. Longer, random passwords make both attacks impractical."
+    ],
+    [
+     "Brute force works mainly on Linux servers, not Windows",
+     "Brute force works on any system that accepts password guesses."
+    ],
+    [
+     "Dictionary attacks are slow because they try every combination",
+     "That describes brute force. A dictionary attack tries a list of likely passwords and is usually much faster."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-44",
+   "d": "5.0",
+   "obj": "5.1",
+   "q": "An attacker tries the single password Winter2026! against hundreds of different user accounts, one try each. What is this technique called?",
+   "o": [
+    [
+     "Credential stuffing (reusing leaked passwords)",
+     "Credential stuffing reuses real username and password pairs leaked from another site, not one guessed password."
+    ],
+    [
+     "Phishing by email",
+     "Phishing tricks a person with a fake message. Here the attacker guesses directly."
+    ],
+    [
+     "Password spraying",
+     "Right. Spraying tries one or two common passwords against many accounts. Because each account gets only one failure, normal lockout limits are not triggered. Defenders look for the same password tried across many accounts and use MFA."
+    ],
+    [
+     "Shoulder surfing (watching a screen)",
+     "Shoulder surfing is watching someone type. No one is being watched here."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-45",
+   "d": "5.0",
+   "obj": "5.1",
+   "q": "A login page is being hit by a flood of password guesses. Which control best slows this kind of online guessing?",
+   "o": [
+    [
+     "Keeping logs for longer",
+     "Logs help you investigate afterward, but they do not stop guessing."
+    ],
+    [
+     "Changing the color of the login page",
+     "Appearance has no effect on guessing."
+    ],
+    [
+     "Hiding the username box",
+     "Attackers can still send requests and guess usernames."
+    ],
+    [
+     "Account lockout or rate limiting after repeated failures",
+     "Right. Online guessing needs thousands of tries, so stopping or delaying after a few failures makes it too slow. Pair this with alerts so staff see the attempt. Rate limiting also protects against many guesses from different accounts."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-46",
+   "d": "5.0",
+   "obj": "5.2",
+   "q": "A security trainee finds the value 5f4dcc3b5aa765d61d8327deb882cf99 in a lab file. What is a password hash?",
+   "o": [
+    [
+     "An encrypted copy of the password that anyone with the key can decrypt",
+     "Encryption can be reversed with a key. Hashing is designed to be one-way."
+    ],
+    [
+     "A one-way fingerprint of the password that cannot just be reversed",
+     "Right. A hash function turns any password into a fixed-length string. Systems store hashes so the real password is not kept. Attackers cannot decode a hash, but they can guess passwords, hash each one and compare, which is what cracking tools do."
+    ],
+    [
+     "The password with its vowels removed",
+     "A hash is not a simple edit of the password."
+    ],
+    [
+     "A zipped file that holds the password",
+     "Compression is reversible and a hash is not."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-47",
+   "d": "5.0",
+   "obj": "5.2",
+   "q": "In a legal lab, a student runs John the Ripper in wordlist mode against a file of practice hashes. What is the tool doing?",
+   "o": [
+    [
+     "Decrypting the stored hashes with a secret key it holds",
+     "Hashes are not encrypted, so there is no key to use."
+    ],
+    [
+     "Guessing passwords against a live server on the network",
+     "This is offline cracking against a file. No server is contacted."
+    ],
+    [
+     "Hashing each listed word and comparing the results",
+     "Right. Wordlist mode takes each candidate password, hashes it the same way and looks for a match. If one matches, the original password is found. This shows why common passwords fail quickly. Only use these tools on your own lab hashes or with written permission."
+    ],
+    [
+     "Deleting the hashes from the file",
+     "John only reads the file. It does not delete anything."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-48",
+   "d": "5.0",
+   "obj": "5.2",
+   "q": "A system adds a random value called a salt to each password before hashing it. What is the main benefit?",
+   "o": [
+    [
+     "Two users with the same password get different hashes",
+     "Right. Without salt, the same password gives the same hash, and attackers can use big tables of known hashes. A unique salt per user forces them to attack each hash separately, which costs time. Salt does not make a weak password strong, but it helps."
+    ],
+    [
+     "It makes the password much longer for the user to type",
+     "The user still types the same password. Salt is added behind the scenes."
+    ],
+    [
+     "It lets admins read the password back when needed",
+     "Salting does not allow recovery. Hashes stay one-way."
+    ],
+    [
+     "It locks the account after failed tries",
+     "Lockout is a separate setting and has nothing to do with salt."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-49",
+   "d": "5.0",
+   "obj": "5.3",
+   "q": "A help desk is choosing a password rule. Which password is the hardest to guess or crack?",
+   "o": [
+    [
+     "P@ssw0rd2026!",
+     "This is a common pattern with swapped letters plus a year, and it appears in cracking wordlists."
+    ],
+    [
+     "Summer2026!Summer!",
+     "This repeats a very common pattern (season, year, symbol). Adding a repeat adds length but little real strength, and attackers try such patterns early."
+    ],
+    [
+     "Qx7!kP",
+     "This is very short. Even with a symbol, a short password falls quickly."
+    ],
+    [
+     "Tide-Lamp-Orbit-Fern",
+     "Right. Randomness and length together matter, not length alone. A long passphrase of random words has very many possible combinations, yet is easier to remember than a short string of symbols. Attackers cannot rely on wordlists for random words, so this resists guessing."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-50",
+   "d": "5.0",
+   "obj": "5.3",
+   "q": "Which pair is real multi-factor authentication (MFA)?",
+   "o": [
+    [
+     "A password plus a security question",
+     "Both are things you know, so a single attacker may learn them both."
+    ],
+    [
+     "Two different passwords of 12 characters each",
+     "Two passwords are still the same factor, something you know."
+    ],
+    [
+     "A password plus a code from an authenticator app",
+     "Right. MFA joins factors from different categories: something you know (password), something you have (phone or key) and something you are (fingerprint). If a password is stolen, the attacker still lacks the second factor. This blocks most account takeovers."
+    ],
+    [
+     "A PIN plus a password",
+     "Again both are things you know. They are not separate factors."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-51",
+   "d": "5.0",
+   "obj": "5.3",
+   "q": "A company locks an account for 15 minutes after 5 wrong password tries. Which attack does this slow down most?",
+   "o": [
+    [
+     "Online password guessing against the login page",
+     "Right. Lockout limits how many guesses an attacker can make against the live login. It does not affect offline cracking, where the attacker has a copy of the hashes and tries guesses on their own computer. That is why long passwords and MFA are still needed."
+    ],
+    [
+     "Offline cracking of stolen password hashes on the attacker's PC",
+     "The attacker is working on their own machine, so no lockout applies."
+    ],
+    [
+     "Phishing emails",
+     "Phishing tricks the user into giving the password, so no guessing happens."
+    ],
+    [
+     "Malware that runs on a user's laptop",
+     "Malware on a laptop does not guess passwords at the login page, so lockout does not stop it."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-52",
+   "d": "6.0",
+   "obj": "6.1",
+   "q": "Employees find that their documents cannot be opened and a message demands payment for a key. Which type of malware is this?",
+   "o": [
+    [
+     "Adware (shows unwanted ads)",
+     "Adware shows unwanted ads. It does not encrypt files."
+    ],
+    [
+     "Ransomware",
+     "Right. Ransomware locks files by encrypting them and demands money to unlock them. It can stop a whole office within minutes. Offline backups and quick reporting are the best defenses."
+    ],
+    [
+     "Spyware (secretly collects data)",
+     "Spyware quietly collects information. It does not lock files and ask for money."
+    ],
+    [
+     "A rootkit (hides malware)",
+     "A rootkit hides malware on a system. It does not demand payment."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-53",
+   "d": "6.0",
+   "obj": "6.1",
+   "q": "What is the main difference between a worm and a virus?",
+   "o": [
+    [
+     "A worm mostly affects Linux systems, while a virus mostly affects Windows systems",
+     "Worms and viruses exist for every operating system."
+    ],
+    [
+     "A worm spreads on its own over a network; a virus needs a host file or a user",
+     "Right. A worm finds other computers and copies itself with no help, so it can reach many in minutes. A virus attaches to a file and spreads when someone runs or shares that file. Worms are why quick patching matters."
+    ],
+    [
+     "A virus encrypts files for ransom, while a worm only copies itself",
+     "Encrypting files for ransom is ransomware behavior, and neither a virus nor a worm is defined by it."
+    ],
+    [
+     "They are two names for nearly the same thing, spreading by email attachments",
+     "They differ. A worm spreads on its own without a host file, while a virus needs one."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-54",
+   "d": "6.0",
+   "obj": "6.1",
+   "q": "A free PDF converter works as promised but also quietly opens a hidden connection for an attacker. Which type of malware is this?",
+   "o": [
+    [
+     "A worm",
+     "A worm spreads itself over networks. This program was installed by the user."
+    ],
+    [
+     "Ransomware",
+     "Ransomware encrypts files for payment. Nothing like that happens here."
+    ],
+    [
+     "A logic bomb",
+     "A logic bomb waits for a trigger, and this program starts working right away."
+    ],
+    [
+     "A Trojan",
+     "Right. A Trojan looks like useful software but includes a hidden harmful function, like the Trojan horse in the old story. It does not spread on its own, so users have to be tricked into installing it. Download tools only from trusted places."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-55",
+   "d": "6.0",
+   "obj": "6.2",
+   "q": "What is static analysis of a suspicious file?",
+   "o": [
+    [
+     "Examining the file without running it",
+     "Right. Static analysis looks at the file itself: its hash, readable text, headers and structure. Because the file never runs, it is safe and fast, and is often the first step. It cannot show what the program does at run time, which needs dynamic analysis."
+    ],
+    [
+     "Running it and watching what it does",
+     "That describes dynamic analysis."
+    ],
+    [
+     "Capturing network traffic during an infection",
+     "That is part of dynamic analysis, which needs the file to run."
+    ],
+    [
+     "Deleting the file and reinstalling",
+     "That is cleanup, not an analysis method."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-56",
+   "d": "6.0",
+   "obj": "6.2",
+   "q": "An analyst runs the strings tool on a suspicious program. What can it reveal?",
+   "o": [
+    [
+     "The program's live memory use",
+     "Memory use is only visible while the program runs, and strings looks only at the file."
+    ],
+    [
+     "Which person put it on the PC",
+     "The file does not store who installed it. Logs might."
+    ],
+    [
+     "Readable text in the file, like URLs or file names",
+     "Right. The strings tool pulls out any sequence of readable characters from a binary file. Malware often leaves addresses, commands or error messages in plain text. These clues hint at its purpose without running it."
+    ],
+    [
+     "The exact network traffic it creates",
+     "Traffic only exists when the program runs."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-57",
+   "d": "6.0",
+   "obj": "6.2",
+   "q": "An analyst wants to know whether a file is already known as malware, without opening it. What is the safest first step?",
+   "o": [
+    [
+     "Double-click it on a work PC to see what happens",
+     "Running an unknown file on a real PC may infect it."
+    ],
+    [
+     "Hash it with SHA-256 and look the hash up",
+     "Right. A hash is a fingerprint of the file. If others have analyzed the same file, the hash will match their report. This does not run the file and does not require uploading it, which matters if it contains private data."
+    ],
+    [
+     "Rename it to .txt and open it",
+     "Renaming does not make a program safe or tell you if it is known."
+    ],
+    [
+     "Email it to coworkers so they can give their opinion",
+     "Sharing malware can spread it."
+    ]
+   ],
+   "a": 1
+  },
+  {
+   "id": "sec1-58",
+   "d": "6.0",
+   "obj": "6.3",
+   "q": "Where should an analyst run a suspicious file for dynamic analysis?",
+   "o": [
+    [
+     "On the analyst's work laptop on the office Wi-Fi",
+     "The malware could infect the laptop and the work network."
+    ],
+    [
+     "On a production server that is not busy",
+     "A live server may hold real data and users, so an infection could be serious."
+    ],
+    [
+     "On a domain-joined PC kept in the lab",
+     "Joining a domain gives the malware a path into the network."
+    ],
+    [
+     "In an isolated VM that has a snapshot to return to",
+     "Right. Dynamic analysis means running the sample, so it must be done where it cannot hurt anything. An isolated VM has no path to the work network, and the snapshot lets you reset it afterward. Never run unknown samples on a work computer."
+    ]
+   ],
+   "a": 3
+  },
+  {
+   "id": "sec1-59",
+   "d": "6.0",
+   "obj": "6.3",
+   "q": "During a lab run, an analyst wants to watch which files and registry keys a sample creates or changes. Which tool is designed for this?",
+   "o": [
+    [
+     "strings",
+     "strings reads the file's text only, and does not watch live activity."
+    ],
+    [
+     "A hash calculator",
+     "A hash tool makes a fingerprint of a file and shows no run-time activity."
+    ],
+    [
+     "Process Monitor",
+     "Right. Process Monitor shows live file, registry and process activity, and can be filtered to one program. It is a core tool for seeing what a sample touches. Run it only inside an isolated lab machine."
+    ],
+    [
+     "A password cracker",
+     "A password cracker tries to recover passwords and does not monitor system changes."
+    ]
+   ],
+   "a": 2
+  },
+  {
+   "id": "sec1-60",
+   "d": "6.0",
+   "obj": "6.3",
+   "q": "While watching a sample in a lab VM, an analyst sees it add a new entry under a Windows Run registry key. What is the likely purpose?",
+   "o": [
+    [
+     "Persistence, so it starts again after a reboot",
+     "Right. Programs listed in Run keys start when the user logs in. Malware adds itself there so a restart does not remove it. Spotting persistence is key because it shows where to look when cleaning a machine."
+    ],
+    [
+     "Encrypting the user's files",
+     "Encryption is done by the program itself. A Run key only starts it."
+    ],
+    [
+     "Speeding up the computer",
+     "Adding startup items usually slows a system."
+    ],
+    [
+     "Deleting itself after the scan",
+     "A Run key makes the program last longer, not disappear."
+    ]
+   ],
+   "a": 0
+  },
+  {
+   "id": "sec1-sc-1",
+   "t": "pbq",
+   "kind": "socsim",
+   "d": "4.0",
+   "obj": "4.3",
+   "title": "Beginner: a fake password-reset email",
+   "short": "A look-alike sender, a fake login page, and a harmless vendor newsletter.",
+   "scenario": "You are a new Tier 1 analyst. The mail gateway raised two alerts this morning. Read the mail details, find out who clicked, and decide which alerts are real. Take your time: this is a practice case.",
+   "minutes": 15,
+   "day": "2026-11-24",
+   "now": "10:30:00",
+   "host": "analyst",
+   "alerts": [
+    {
+     "id": "p1",
+     "name": "Mail: SPF fail from look-alike domain, link to new site",
+     "sev": "medium",
+     "t": "09:12:10",
+     "host": "mailgw01",
+     "desc": "Three users got a mail called 'Password expires today' from it-support@un1t.example. Our real domain is unit.example. The mail links to unit-passwords.test.",
+     "ans": {
+      "tp": 1,
+      "why": "This is phishing. Phishing means a fake message that tries to trick you into giving away a password or running something. The sender domain un1t.example copies our name by swapping the letter i for the number 1, SPF failed (SPF is a check that says whether a server may send mail for a domain), and the Reply-To goes to a different site.",
+      "cls": {
+       "why": "Three signs point the same way: a look-alike domain, a failed SPF check and a Reply-To on another domain. One sign alone might be a mistake, but all three together are a trick."
+      },
+      "esc": {
+       "why": "Other users got the mail and may have clicked. Tier 2 needs to know, and the mail must be removed from every mailbox."
+      },
+      "sev": {
+       "v": "medium",
+       "why": "The mail was delivered, but at this point you have not seen anyone hurt. Medium is right until you find a click. Check the proxy logs next."
+      },
+      "tech": {
+       "v": "T1566.002",
+       "why": "The mail tries to send people to a bad web page. That is phishing with a link."
+      },
+      "host": {
+       "v": [
+        "kfoster",
+        "rjames",
+        "tnguyen"
+       ],
+       "why": "These three users got the mail. kfoster is listed first because the proxy logs show kfoster used the link."
+      },
+      "act": {
+       "v": "purge",
+       "why": "Delete the mail from all mailboxes so nobody else can click it."
+      },
+      "iocs": [
+       {
+        "k": "domain",
+        "v": "un1t.example",
+        "why": "The look-alike sender domain."
+       },
+       {
+        "k": "domain",
+        "v": "unit-passwords.test",
+        "why": "The fake login page in the link."
+       },
+       {
+        "k": "domain",
+        "v": "mail-box.test",
+        "why": "The Reply-To domain, where answers would go."
+       },
+       {
+        "k": "domain",
+        "v": "unit.example",
+        "why": "Our own real domain. It is not an indicator.",
+        "need": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "p2",
+     "name": "Mail: bulk mail with many links, spam score high",
+     "sev": "low",
+     "t": "09:05:40",
+     "host": "mailgw01",
+     "desc": "Four users got 'Monthly product news' from news@vendor.example. The gateway gave it a high spam score because it has 14 links.",
+     "ans": {
+      "tp": 0,
+      "why": "This is a false positive, which means the rule fired but nothing bad happened. The sender is our vendor, SPF and DKIM both passed (DKIM is a digital signature that proves the mail was not changed), and the links go only to docs.vendor.example. Newsletters often have many links, which is why the spam score was high.",
+      "cls": {
+       "why": "Authentication passed and the links go to the vendor's own site. A high link count alone does not make a mail bad."
+      },
+      "esc": {
+       "why": "Nothing here is harmful, so nobody else needs to look at it. Close it with a short note."
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "name": "Proxy: form submitted to a newly registered website",
+     "sev": "high",
+     "t": "09:21:50",
+     "host": "WS-188",
+     "desc": "A user sent a login form (HTTP POST) to unit-passwords.test, a site nobody has visited before.",
+     "after": "p1",
+     "at": 60,
+     "ans": {
+      "tp": 1,
+      "why": "This is the damage from the phishing mail. kfoster opened the link at 09:21:15 and sent a form to the fake page 33 seconds later. That means a real password was probably typed into the fake site, so the attacker may now have it. The other two users have no visit in the logs.",
+      "cls": {
+       "why": "A POST to the fake site right after the click shows a form was submitted. That is a stolen-password risk, not just a visit."
+      },
+      "esc": {
+       "why": "A password is probably stolen. Tier 2 must check kfoster's account for sign-ins from other places."
+      },
+      "sev": {
+       "v": "high",
+       "why": "A real person very likely gave away a password. The attacker can use it until it is reset."
+      },
+      "tech": {
+       "v": "T1566.002",
+       "why": "The user followed a phishing link and used the fake page."
+      },
+      "host": {
+       "v": [
+        "kfoster",
+        "ws-188"
+       ],
+       "why": "kfoster is the user at risk. WS-188 is the computer that was used."
+      },
+      "act": {
+       "v": "pwd",
+       "why": "Reset kfoster's password and end the open sessions, so a stolen password stops working."
+      },
+      "iocs": [
+       {
+        "k": "domain",
+        "v": "unit-passwords.test",
+        "why": "Received the submitted form."
+       },
+       {
+        "k": "ip",
+        "v": "198.51.100.60",
+        "why": "The address the fake site resolves to."
+       },
+       {
+        "k": "ip",
+        "v": "10.10.0.25",
+        "why": "Our own mail gateway. It is not an indicator.",
+        "need": 0
+       }
+      ]
+     }
+    }
+   ],
+   "cmds": [
+    {
+     "run": [
+      "cat /home/analyst/cases/msg_2208.eml"
+     ],
+     "out": "Return-Path: <it-support@un1t.example>\nReceived: from mx.un1t.example ([203.0.113.30]) by mailgw01.unit.example; Tue, 24 Nov 2026 09:12:04\nAuthentication-Results: spf=fail smtp.mailfrom=un1t.example; dkim=none\nFrom: \"IT Support\" <it-support@un1t.example>\nReply-To: reset@mail-box.test\nTo: kfoster@unit.example\nSubject: Password expires today\nLink: http://unit-passwords.test/reset",
+     "fx": "hdrs"
+    },
+    {
+     "run": [
+      "cat /home/analyst/cases/newsletter.eml"
+     ],
+     "out": "Return-Path: <news@vendor.example>\nAuthentication-Results: spf=pass smtp.mailfrom=vendor.example; dkim=pass\nFrom: \"Vendor News\" <news@vendor.example>\nSubject: Monthly product news\nLinks: 14, all to docs.vendor.example",
+     "fx": "news_hdrs"
+    },
+    {
+     "run": [
+      "grep unit-passwords /var/log/proxy/access.log"
+     ],
+     "out": "09:21:15 WS-188 kfoster GET unit-passwords.test/reset 200\n09:21:48 WS-188 kfoster POST unit-passwords.test/login 200",
+     "fx": "proxy_cmd"
+    },
+    {
+     "run": [
+      "dig TXT un1t.example"
+     ],
+     "out": "un1t.example. 300 IN TXT \"v=spf1 -all\"\n;; registered 4 days ago, no mail history",
+     "fx": "dig"
+    },
+    {
+     "run": [
+      "nslookup unit-passwords.test"
+     ],
+     "out": "unit-passwords.test  A  198.51.100.60"
+    }
+   ],
+   "suggest": [
+    "cat /home/analyst/cases/msg_2208.eml",
+    "cat /home/analyst/cases/newsletter.eml",
+    "grep unit-passwords /var/log/proxy/access.log"
+   ],
+   "suggestq": [
+    "index=mail sender=*un1t*",
+    "index=mail sender=news@vendor.example",
+    "index=proxy dest=unit-passwords.test"
+   ],
+   "ti": [
+    {
+     "ind": "unit-passwords.test",
+     "v": "malicious",
+     "note": "Fake password-reset page, registered 3 days ago (made-up feed).",
+     "fx": "ti_dom"
+    },
+    {
+     "ind": "un1t.example",
+     "v": "suspicious",
+     "note": "Look-alike of our own domain (made-up feed)."
+    },
+    {
+     "ind": "mail-box.test",
+     "v": "malicious",
+     "note": "Reply-To address used in password scams (made-up feed)."
+    },
+    {
+     "ind": "198.51.100.60",
+     "v": "malicious",
+     "note": "Hosts the fake login page (made-up feed)."
+    },
+    {
+     "ind": "vendor.example",
+     "v": "benign",
+     "note": "Our known software vendor (made-up feed).",
+     "fx": "ti_ven"
+    },
+    {
+     "ind": "unit.example",
+     "v": "benign",
+     "note": "Our own domain."
+    }
+   ],
+   "checks": [
+    {
+     "t": "Read the bad mail's headers in the VM",
+     "has": "hdrs",
+     "why": "The headers show the failed SPF check and the Reply-To on another domain."
+    },
+    {
+     "t": "Find all recipients of the look-alike mail in the SIEM",
+     "has": "mail_bad",
+     "why": "You need to know who else got the mail, not only one user."
+    },
+    {
+     "t": "Find who sent a form to the fake site",
+     "has": "post",
+     "why": "A POST after a click means a password may have been typed in."
+    },
+    {
+     "t": "Check the newsletter's headers or SIEM events",
+     "has": "news_ok",
+     "why": "Seeing SPF and DKIM pass is the proof that the newsletter alert is a false positive."
+    },
+    {
+     "t": "Look up the fake site in threat intel",
+     "has": "ti:unit-passwords.test",
+     "why": "A threat-intel hit confirms the site is known bad."
+    }
+   ],
+   "events": [
+    {
+     "t": "08:05:08",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-114",
+      "query": "intranet.unit.example"
+     },
+     "raw": "query intranet.unit.example from WS-114 A"
+    },
+    {
+     "t": "08:06:15",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=bnguyen host=WS-101 logon_type=2"
+    },
+    {
+     "t": "08:09:05",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 jlee"
+    },
+    {
+     "t": "08:09:08",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "dest": "docs.vendor.example",
+      "status": "200"
+     },
+     "raw": "GET http://docs.vendor.example/ 200 lcruz"
+    },
+    {
+     "t": "08:13:12",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-133",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-133, 0 threats"
+    },
+    {
+     "t": "08:14:44",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-114",
+      "query": "maps.example"
+     },
+     "raw": "query maps.example from WS-114 A"
+    },
+    {
+     "t": "08:16:26",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=jlee host=WS-150 logon_type=2"
+    },
+    {
+     "t": "08:28:47",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-120",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-120, 0 threats"
+    },
+    {
+     "t": "08:34:28",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "dest": "news.example",
+      "status": "200"
+     },
+     "raw": "GET http://news.example/ 200 lcruz"
+    },
+    {
+     "t": "08:55:25",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=jlee host=WS-150 logon_type=2"
+    },
+    {
+     "t": "08:55:50",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=bnguyen host=WS-101 logon_type=2"
+    },
+    {
+     "t": "08:59:12",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-120",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-120, 0 threats"
+    },
+    {
+     "t": "09:05:30",
+     "i": "mail",
+     "st": "mailgw",
+     "f": {
+      "host": "mailgw01",
+      "sender": "news@vendor.example",
+      "rcpt": "bnguyen@unit.example",
+      "spf": "pass",
+      "dkim": "pass",
+      "url": "docs.vendor.example",
+      "verdict": "bulk"
+     },
+     "raw": "delivered from=news@vendor.example to=bnguyen@unit.example spf=pass dkim=pass spam_score=7 links=14 subject=\"Monthly product news\"",
+     "fx": "news_ok"
+    },
+    {
+     "t": "09:05:31",
+     "i": "mail",
+     "st": "mailgw",
+     "f": {
+      "host": "mailgw01",
+      "sender": "news@vendor.example",
+      "rcpt": "pryan@unit.example",
+      "spf": "pass",
+      "dkim": "pass",
+      "url": "docs.vendor.example",
+      "verdict": "bulk"
+     },
+     "raw": "delivered from=news@vendor.example to=pryan@unit.example spf=pass dkim=pass spam_score=7 links=14 subject=\"Monthly product news\"",
+     "fx": "news_ok"
+    },
+    {
+     "t": "09:05:33",
+     "i": "mail",
+     "st": "mailgw",
+     "f": {
+      "host": "mailgw01",
+      "sender": "news@vendor.example",
+      "rcpt": "lcruz@unit.example",
+      "spf": "pass",
+      "dkim": "pass",
+      "url": "docs.vendor.example",
+      "verdict": "bulk"
+     },
+     "raw": "delivered from=news@vendor.example to=lcruz@unit.example spf=pass dkim=pass spam_score=7 links=14 subject=\"Monthly product news\"",
+     "fx": "news_ok"
+    },
+    {
+     "t": "09:05:35",
+     "i": "mail",
+     "st": "mailgw",
+     "f": {
+      "host": "mailgw01",
+      "sender": "news@vendor.example",
+      "rcpt": "jlee@unit.example",
+      "spf": "pass",
+      "dkim": "pass",
+      "url": "docs.vendor.example",
+      "verdict": "bulk"
+     },
+     "raw": "delivered from=news@vendor.example to=jlee@unit.example spf=pass dkim=pass spam_score=7 links=14 subject=\"Monthly product news\"",
+     "fx": "news_ok"
+    },
+    {
+     "t": "09:08:48",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=pryan host=WS-120 logon_type=2"
+    },
+    {
+     "t": "09:11:50",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.30",
+      "dest_ip": "10.10.0.25",
+      "dest_port": "25"
+     },
+     "raw": "allow tcp 203.0.113.30 -> 10.10.0.25:25 (smtp, mail gateway)"
+    },
+    {
+     "t": "09:12:04",
+     "i": "mail",
+     "st": "mailgw",
+     "f": {
+      "host": "mailgw01",
+      "sender": "it-support@un1t.example",
+      "reply_to": "reset@mail-box.test",
+      "rcpt": "rjames@unit.example",
+      "spf": "fail",
+      "dkim": "none",
+      "url": "unit-passwords.test",
+      "verdict": "suspicious"
+     },
+     "raw": "delivered from=it-support@un1t.example reply-to=reset@mail-box.test to=rjames@unit.example spf=fail dkim=none url=unit-passwords.test subject=\"Password expires today\"",
+     "fx": "mail_bad"
+    },
+    {
+     "t": "09:12:06",
+     "i": "mail",
+     "st": "mailgw",
+     "f": {
+      "host": "mailgw01",
+      "sender": "it-support@un1t.example",
+      "reply_to": "reset@mail-box.test",
+      "rcpt": "tnguyen@unit.example",
+      "spf": "fail",
+      "dkim": "none",
+      "url": "unit-passwords.test",
+      "verdict": "suspicious"
+     },
+     "raw": "delivered from=it-support@un1t.example reply-to=reset@mail-box.test to=tnguyen@unit.example spf=fail dkim=none url=unit-passwords.test subject=\"Password expires today\"",
+     "fx": "mail_bad"
+    },
+    {
+     "t": "09:12:09",
+     "i": "mail",
+     "st": "mailgw",
+     "f": {
+      "host": "mailgw01",
+      "sender": "it-support@un1t.example",
+      "reply_to": "reset@mail-box.test",
+      "rcpt": "kfoster@unit.example",
+      "spf": "fail",
+      "dkim": "none",
+      "url": "unit-passwords.test",
+      "verdict": "suspicious"
+     },
+     "raw": "delivered from=it-support@un1t.example reply-to=reset@mail-box.test to=kfoster@unit.example spf=fail dkim=none url=unit-passwords.test subject=\"Password expires today\"",
+     "fx": "mail_bad"
+    },
+    {
+     "t": "09:14:21",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-120",
+      "query": "maps.example"
+     },
+     "raw": "query maps.example from WS-120 A"
+    },
+    {
+     "t": "09:20:57",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 lcruz"
+    },
+    {
+     "t": "09:21:14",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-188",
+      "query": "unit-passwords.test"
+     },
+     "raw": "query unit-passwords.test from WS-188 A -> 198.51.100.60"
+    },
+    {
+     "t": "09:21:15",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-188",
+      "user": "kfoster",
+      "dest": "unit-passwords.test",
+      "status": "200",
+      "method": "GET"
+     },
+     "raw": "GET http://unit-passwords.test/reset 200 kfoster",
+     "fx": "click"
+    },
+    {
+     "t": "09:21:48",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-188",
+      "user": "kfoster",
+      "dest": "unit-passwords.test",
+      "status": "200",
+      "method": "POST"
+     },
+     "raw": "POST http://unit-passwords.test/login 200 kfoster bytes_out=312",
+     "fx": "post"
+    },
+    {
+     "t": "09:23:55",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "dest": "maps.example",
+      "status": "200"
+     },
+     "raw": "GET http://maps.example/ 200 bnguyen"
+    },
+    {
+     "t": "09:27:50",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-114",
+      "user": "mortiz",
+      "dest": "maps.example",
+      "status": "200"
+     },
+     "raw": "GET http://maps.example/ 200 mortiz"
+    },
+    {
+     "t": "09:40:10",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "dest": "docs.vendor.example",
+      "status": "200",
+      "method": "GET"
+     },
+     "raw": "GET http://docs.vendor.example/news 200 bnguyen"
+    },
+    {
+     "t": "09:50:32",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 bnguyen"
+    },
+    {
+     "t": "09:59:37",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 bnguyen"
+    },
+    {
+     "t": "10:05:17",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-150",
+      "query": "maps.example"
+     },
+     "raw": "query maps.example from WS-150 A"
+    },
+    {
+     "t": "10:08:22",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "docs.vendor.example",
+      "status": "200"
+     },
+     "raw": "GET http://docs.vendor.example/ 200 jlee"
+    },
+    {
+     "t": "10:08:31",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=jlee host=WS-150 logon_type=2"
+    },
+    {
+     "t": "10:08:41",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-150",
+      "query": "maps.example"
+     },
+     "raw": "query maps.example from WS-150 A"
+    },
+    {
+     "t": "10:13:20",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=lcruz host=WS-133 logon_type=2"
+    }
+   ]
+  },
+  {
+   "id": "sec1-sc-2",
+   "t": "pbq",
+   "kind": "socsim",
+   "d": "4.0",
+   "obj": "4.1",
+   "title": "Beginner: failed logins, then a success",
+   "short": "One user who forgot a password, and one attacker who guessed one.",
+   "scenario": "You are a new Tier 1 analyst. Two alerts mention many failed logins followed by a success. Both look alike at first. Use the logs and the ticket system to tell a forgotten password from a password-guessing attack.",
+   "minutes": 15,
+   "day": "2026-11-25",
+   "now": "10:30:00",
+   "host": "analyst",
+   "alerts": [
+    {
+     "id": "b1",
+     "name": "Auth: 14 failed logons then success, same account",
+     "sev": "medium",
+     "t": "09:33:30",
+     "host": "vpn01",
+     "desc": "The VPN server saw 14 failed logins for rsmith in about two minutes from 203.0.113.50, then a success from the same address.",
+     "ans": {
+      "tp": 1,
+      "why": "This is password guessing, called brute force: an attacker tries many passwords until one works. The failures came every 9 seconds from an outside address. Right after that the same address got in. rsmith normally logs in from 192.0.2.44, not from 203.0.113.50, so the success is not the real user.",
+      "cls": {
+       "why": "Many fast failures from one outside address, then a success from that address, is the classic pattern. The address is also not rsmith's usual one."
+      },
+      "esc": {
+       "why": "An outside person is probably inside the VPN with a real account. Tier 2 must check what they did next."
+      },
+      "sev": {
+       "v": "high",
+       "why": "The attacker got in. Once someone is logged in with a real account, the risk is higher than for a failed attempt."
+      },
+      "tech": {
+       "v": "T1110.001",
+       "why": "Trying many passwords against one account is password guessing."
+      },
+      "host": {
+       "v": [
+        "rsmith",
+        "vpn01"
+       ],
+       "why": "rsmith is the account that was guessed. vpn01 is the server that let the attacker in."
+      },
+      "act": {
+       "v": "pwd",
+       "why": "Reset rsmith's password and end the VPN session so the guessed password stops working."
+      },
+      "iocs": [
+       {
+        "k": "ip",
+        "v": "203.0.113.50",
+        "why": "The outside address that guessed the password."
+       },
+       {
+        "k": "ip",
+        "v": "192.0.2.44",
+        "why": "rsmith's usual home address. It is not an indicator.",
+        "need": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "b2",
+     "name": "Auth: 5 failed logons then success, same account",
+     "sev": "medium",
+     "t": "10:17:35",
+     "host": "WS-118",
+     "desc": "Five failed logons for klopez on WS-118, then a success a few minutes later.",
+     "ans": {
+      "tp": 0,
+      "why": "This is a false positive. All events come from the user's own desk computer (logon type 2 means typing at the keyboard). Ticket INC-5521 shows klopez came back from leave and forgot the password. The help desk reset it at 10:16, and the success came right after. Five slow failures from the user's own computer is normal human behavior.",
+      "cls": {
+       "why": "The attempts are slow, from one local computer, and a ticket explains them. Compare that to the machine-fast failures in b1."
+      },
+      "esc": {
+       "why": "There is nothing to escalate. A short note that INC-5521 explains it is enough."
+      }
+     }
+    },
+    {
+     "id": "b3",
+     "name": "VPN: login from an address this user never used",
+     "sev": "high",
+     "t": "09:33:35",
+     "host": "vpn01",
+     "desc": "rsmith logged in to the VPN from 203.0.113.50 and then reached the file server on port 445.",
+     "after": "b1",
+     "at": 75,
+     "ans": {
+      "tp": 1,
+      "why": "This shows the attacker using the guessed password. Using a stolen or guessed real account is called valid accounts abuse, and it is hard to spot because the login looks normal. The attacker went to the file server (SMB, port 445) seconds after logging in. That means they are looking for data.",
+      "cls": {
+       "why": "The new address plus quick access to a file server is not normal for this user."
+      },
+      "esc": {
+       "why": "The attacker is active inside the network now, so this needs Tier 2 quickly."
+      },
+      "sev": {
+       "v": "high",
+       "why": "A real account is in use by an attacker and is already reaching internal servers."
+      },
+      "tech": {
+       "v": "T1078",
+       "why": "The attacker uses a valid account to get in."
+      },
+      "host": {
+       "v": [
+        "rsmith",
+        "10.10.2.15"
+       ],
+       "why": "rsmith is the account used, and 10.10.2.15 is the file server the attacker reached."
+      },
+      "act": {
+       "v": "pwd",
+       "why": "Reset the password and end the session first. That takes away the attacker's access."
+      },
+      "iocs": [
+       {
+        "k": "ip",
+        "v": "203.0.113.50",
+        "why": "The attacker's address."
+       },
+       {
+        "k": "ip",
+        "v": "10.10.2.15",
+        "why": "Our file server. It is not an indicator.",
+        "need": 0
+       }
+      ]
+     }
+    }
+   ],
+   "cmds": [
+    {
+     "run": [
+      "grep rsmith /var/log/vpn/auth.log"
+     ],
+     "out": "09:18:10 OK   rsmith 192.0.2.44\n09:31:00 FAIL rsmith 203.0.113.50\n09:31:09 FAIL rsmith 203.0.113.50\n...(14 failures, one every 9 seconds)\n09:33:20 OK   rsmith 203.0.113.50",
+     "fx": "vpn_cmd"
+    },
+    {
+     "run": [
+      "cat /home/analyst/tickets/INC-5521.txt"
+     ],
+     "out": "INC-5521  RESOLVED\nUser: klopez  Issue: forgot password after 3 weeks leave\nHandled by: helpdesk3  Reset at 10:16",
+     "fx": "ticket"
+    },
+    {
+     "run": [
+      "whois-lite 203.0.113.50"
+     ],
+     "out": "203.0.113.50  outside the unit, no link to our staff or vendors",
+     "fx": "who"
+    }
+   ],
+   "suggest": [
+    "grep rsmith /var/log/vpn/auth.log",
+    "cat /home/analyst/tickets/INC-5521.txt"
+   ],
+   "suggestq": [
+    "index=vpn user=rsmith",
+    "index=vpn result=fail | stats count by src_ip",
+    "index=wineventlog user=klopez"
+   ],
+   "ti": [
+    {
+     "ind": "203.0.113.50",
+     "v": "malicious",
+     "note": "Seen guessing passwords on many VPNs (made-up feed).",
+     "fx": "ti_ip"
+    },
+    {
+     "ind": "192.0.2.44",
+     "v": "benign",
+     "note": "Home internet range used by our staff (made-up feed)."
+    }
+   ],
+   "checks": [
+    {
+     "t": "Count the failed VPN logins and see where they came from",
+     "has": "vpn_fail",
+     "why": "The count and the single outside address show it is guessing."
+    },
+    {
+     "t": "Confirm the VPN success from the same outside address",
+     "has": "vpn_ok",
+     "why": "A success after many failures means the guess worked."
+    },
+    {
+     "t": "Find klopez's failed logons and the help desk reset",
+     "has": "kl_reset",
+     "why": "The reset shows why the user's password failed and then worked."
+    },
+    {
+     "t": "Find the help-desk ticket for klopez",
+     "has": "ticket",
+     "why": "A ticket is proof that an alert is a normal event."
+    },
+    {
+     "t": "Look up the outside address in threat intel",
+     "has": "ti:203.0.113.50",
+     "why": "A bad reputation supports your decision."
+    }
+   ],
+   "events": [
+    {
+     "t": "08:05:49",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-150",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-150, 0 threats"
+    },
+    {
+     "t": "08:13:24",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 pryan"
+    },
+    {
+     "t": "08:13:33",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "docs.vendor.example",
+      "status": "200"
+     },
+     "raw": "GET http://docs.vendor.example/ 200 pryan"
+    },
+    {
+     "t": "08:24:03",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=bnguyen host=WS-101 logon_type=2"
+    },
+    {
+     "t": "08:30:27",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 jlee"
+    },
+    {
+     "t": "08:38:19",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-114",
+      "user": "mortiz",
+      "dest": "maps.example",
+      "status": "200"
+     },
+     "raw": "GET http://maps.example/ 200 mortiz"
+    },
+    {
+     "t": "08:50:22",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-133",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-133, 0 threats"
+    },
+    {
+     "t": "08:50:28",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "news.example",
+      "status": "200"
+     },
+     "raw": "GET http://news.example/ 200 pryan"
+    },
+    {
+     "t": "09:13:53",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-114",
+      "user": "mortiz",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=mortiz host=WS-114 logon_type=2"
+    },
+    {
+     "t": "09:18:10",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "192.0.2.44",
+      "result": "success"
+     },
+     "raw": "VPN login success user=rsmith src=192.0.2.44 (usual home address)"
+    },
+    {
+     "t": "09:24:50",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-133",
+      "query": "docs.vendor.example"
+     },
+     "raw": "query docs.vendor.example from WS-133 A"
+    },
+    {
+     "t": "09:31:00",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:31:09",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:31:18",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:31:27",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:31:36",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:31:45",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:31:54",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:32:03",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:32:12",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:32:21",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:32:30",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:32:39",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:32:48",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:32:57",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "fail"
+     },
+     "raw": "VPN login failed user=rsmith src=203.0.113.50 reason=bad_password",
+     "fx": "vpn_fail"
+    },
+    {
+     "t": "09:33:20",
+     "i": "vpn",
+     "st": "vpn",
+     "f": {
+      "host": "vpn01",
+      "user": "rsmith",
+      "src_ip": "203.0.113.50",
+      "result": "success"
+     },
+     "raw": "VPN login success user=rsmith src=203.0.113.50",
+     "fx": "vpn_ok"
+    },
+    {
+     "t": "09:33:25",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.50",
+      "dest_ip": "10.10.2.15",
+      "dest_port": "445"
+     },
+     "raw": "allow tcp 203.0.113.50 -> 10.10.2.15:445 (smb, file server)"
+    },
+    {
+     "t": "09:34:23",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-101",
+      "query": "news.example"
+     },
+     "raw": "query news.example from WS-101 A"
+    },
+    {
+     "t": "09:37:07",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=bnguyen host=WS-101 logon_type=2"
+    },
+    {
+     "t": "09:40:43",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "dest": "maps.example",
+      "status": "200"
+     },
+     "raw": "GET http://maps.example/ 200 lcruz"
+    },
+    {
+     "t": "09:44:38",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-101",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-101, 0 threats"
+    },
+    {
+     "t": "09:47:09",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "maps.example",
+      "status": "200"
+     },
+     "raw": "GET http://maps.example/ 200 jlee"
+    },
+    {
+     "t": "09:48:27",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "news.example",
+      "status": "200"
+     },
+     "raw": "GET http://news.example/ 200 jlee"
+    },
+    {
+     "t": "09:54:31",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "news.example",
+      "status": "200"
+     },
+     "raw": "GET http://news.example/ 200 pryan"
+    },
+    {
+     "t": "09:57:12",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-120",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-120, 0 threats"
+    },
+    {
+     "t": "10:02:05",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-114",
+      "user": "mortiz",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 mortiz"
+    },
+    {
+     "t": "10:10:00",
+     "i": "itsm",
+     "st": "ticket",
+     "f": {
+      "host": "itsm01",
+      "ticket": "INC-5521",
+      "user": "klopez"
+     },
+     "raw": "INC-5521 opened by klopez: forgot password after long leave, helpdesk3 assigned",
+     "fx": "ticket"
+    },
+    {
+     "t": "10:12:05",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-118",
+      "user": "klopez",
+      "eventcode": "4625"
+     },
+     "raw": "Failed logon user=klopez host=WS-118 logon_type=2 reason=bad_password",
+     "fx": "kl_fail"
+    },
+    {
+     "t": "10:12:21",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-118",
+      "user": "klopez",
+      "eventcode": "4625"
+     },
+     "raw": "Failed logon user=klopez host=WS-118 logon_type=2 reason=bad_password",
+     "fx": "kl_fail"
+    },
+    {
+     "t": "10:12:40",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-118",
+      "user": "klopez",
+      "eventcode": "4625"
+     },
+     "raw": "Failed logon user=klopez host=WS-118 logon_type=2 reason=bad_password",
+     "fx": "kl_fail"
+    },
+    {
+     "t": "10:13:02",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-118",
+      "user": "klopez",
+      "eventcode": "4625"
+     },
+     "raw": "Failed logon user=klopez host=WS-118 logon_type=2 reason=bad_password",
+     "fx": "kl_fail"
+    },
+    {
+     "t": "10:13:30",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-118",
+      "user": "klopez",
+      "eventcode": "4625"
+     },
+     "raw": "Failed logon user=klopez host=WS-118 logon_type=2 reason=bad_password",
+     "fx": "kl_fail"
+    },
+    {
+     "t": "10:16:40",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-118",
+      "user": "helpdesk3",
+      "eventcode": "4724"
+     },
+     "raw": "Password reset attempted by helpdesk3 for user=klopez",
+     "fx": "kl_reset"
+    },
+    {
+     "t": "10:17:30",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-118",
+      "user": "klopez",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=klopez host=WS-118 logon_type=2",
+     "fx": "kl_ok"
+    },
+    {
+     "t": "10:20:42",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-114",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-114, 0 threats"
+    },
+    {
+     "t": "10:21:15",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=lcruz host=WS-133 logon_type=2"
+    },
+    {
+     "t": "10:23:56",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "dest": "portal.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://portal.unit.example/ 200 lcruz"
+    }
+   ]
+  },
+  {
+   "id": "sec1-sc-3",
+   "t": "pbq",
+   "kind": "socsim",
+   "d": "6.0",
+   "obj": "6.1",
+   "title": "Beginner: a strange program in the Temp folder",
+   "short": "A document starts a program from Temp. A vendor updater starts a program too.",
+   "scenario": "You are a new Tier 1 analyst. Endpoint alerts flagged two new programs. Look at who started each program and where it lives on disk. Then decide which one is malware and which one is a normal updater.",
+   "minutes": 14,
+   "day": "2026-11-26",
+   "now": "10:30:00",
+   "host": "analyst",
+   "alerts": [
+    {
+     "id": "c1",
+     "name": "Endpoint: Office app started a program from a Temp folder",
+     "sev": "high",
+     "t": "09:52:41",
+     "host": "WS-132",
+     "desc": "WINWORD.EXE (Word) started update_svc.exe from dpatel's Temp folder.",
+     "ans": {
+      "tp": 1,
+      "why": "This is malware. Word should open documents, not start other programs. The program ran from a Temp folder, a place where normal software rarely lives but malware often drops files. Word started it at 09:52, only four minutes after dpatel got a macro-enabled document (a Word file with a small script inside).",
+      "cls": {
+       "why": "The parent is Word, the path is Temp and the file arrived by a document. Each sign is weak alone, but together they point to a document that dropped malware."
+      },
+      "esc": {
+       "why": "A program started by a document is running on the computer and needs Tier 2 to contain it."
+      },
+      "sev": {
+       "v": "high",
+       "why": "Malware is running on a user's computer and is likely to call out to an attacker."
+      },
+      "tech": {
+       "v": "T1204.002",
+       "why": "The user opened a malicious file, and that made the program run."
+      },
+      "host": {
+       "v": [
+        "ws-132",
+        "dpatel"
+       ],
+       "why": "WS-132 is the infected computer and dpatel is the user who opened the file."
+      },
+      "act": {
+       "v": "iso",
+       "why": "Cut the computer off from the network first, then investigate. That stops the program from talking to the attacker."
+      },
+      "iocs": [
+       {
+        "k": "file",
+        "v": "update_svc.exe",
+        "why": "The program started from Temp."
+       },
+       {
+        "k": "hash",
+        "v": "0badf0e5c3a7d19b4e6a88f2c1d0735e9ab4c6d82f1e7305a9bc4d6e8f102a37",
+        "why": "The program's fingerprint."
+       },
+       {
+        "k": "file",
+        "v": "Statement_Nov.docm",
+        "why": "The document that started it."
+       }
+      ]
+     }
+    },
+    {
+     "id": "c2",
+     "name": "Endpoint: new program started by a service",
+     "sev": "low",
+     "t": "10:08:01",
+     "host": "WS-120",
+     "desc": "updater.exe started on WS-120 and connected to the internet. The rule says: unknown program making outside connections.",
+     "ans": {
+      "tp": 0,
+      "why": "This is a false positive. updater.exe lives in Program Files, which normal installed software uses. It was started by services.exe, the Windows service manager, and the same task also ran at 08:10 today (ticket SW-211: daily at 08:10 and 10:08). It is digitally signed by the vendor, and it talked to updates.vendor.example. That is what an updater does.",
+      "cls": {
+       "why": "The path, parent, signature and schedule all match a known vendor updater. Doing network traffic alone is not a sign of malware."
+      },
+      "esc": {
+       "why": "Nothing here is suspicious. Close it and note the signed vendor path."
+      }
+     }
+    },
+    {
+     "id": "c3",
+     "name": "Network: Temp-folder program calling a rare outside address",
+     "sev": "high",
+     "t": "09:52:45",
+     "host": "WS-132",
+     "desc": "update_svc.exe on WS-132 connects to 198.51.100.88 on port 443, again and again.",
+     "after": "c1",
+     "at": 45,
+     "ans": {
+      "tp": 1,
+      "why": "This is the malware calling home. A repeating connection every 60 seconds is called beaconing: the program checks in with its attacker for orders. Port 443 is normal web traffic, so the attacker hopes it blends in. The address has a bad reputation in threat intel.",
+      "cls": {
+       "why": "The same Temp program makes a regular call to an address with a bad reputation. That ties the process alert to network proof."
+      },
+      "esc": {
+       "why": "This confirms the first alert, so Tier 2 must treat the computer as under attacker control."
+      },
+      "sev": {
+       "v": "high",
+       "why": "The attacker can send commands to the computer through this link."
+      },
+      "tech": {
+       "v": "T1071.001",
+       "why": "The program talks to its server over normal web traffic."
+      },
+      "host": {
+       "v": [
+        "ws-132",
+        "dpatel"
+       ],
+       "why": "WS-132 makes the calls. dpatel is the signed-in user."
+      },
+      "act": {
+       "v": "iso",
+       "why": "Isolate WS-132 so the link to the attacker is cut right away."
+      },
+      "iocs": [
+       {
+        "k": "ip",
+        "v": "198.51.100.88",
+        "why": "The attacker's server."
+       },
+       {
+        "k": "file",
+        "v": "update_svc.exe",
+        "why": "The program making the calls."
+       }
+      ]
+     }
+    }
+   ],
+   "cmds": [
+    {
+     "run": [
+      "show-proc ws-132"
+     ],
+     "out": "WINWORD.EXE (5120)\n  update_svc.exe (6044)  C:\\Users\\dpatel\\AppData\\Local\\Temp\n    -> 198.51.100.88:443 ESTABLISHED",
+     "fx": "proc"
+    },
+    {
+     "run": [
+      "sha256sum /home/analyst/cases/update_svc.exe"
+     ],
+     "out": "0badf0e5c3a7d19b4e6a88f2c1d0735e9ab4c6d82f1e7305a9bc4d6e8f102a37  /home/analyst/cases/update_svc.exe",
+     "fx": "hash_bad"
+    },
+    {
+     "run": [
+      "show-proc ws-120"
+     ],
+     "out": "services.exe (640)\n  updater.exe (3312)  C:\\Program Files\\VendorApp  [signed: Vendor Software]\n    -> 203.0.113.90:443 ESTABLISHED",
+     "fx": "proc_ok_cmd"
+    },
+    {
+     "run": [
+      "cat /home/analyst/tickets/SW-211.txt"
+     ],
+     "out": "SW-211  APPROVED\nVendorApp daily updater task (updater.exe) on WS-120\nSchedule: every day 08:10 and 10:08",
+     "fx": "sched"
+    }
+   ],
+   "suggest": [
+    "show-proc ws-132",
+    "sha256sum /home/analyst/cases/update_svc.exe",
+    "show-proc ws-120"
+   ],
+   "suggestq": [
+    "index=sysmon image=update_svc.exe",
+    "index=sysmon image=updater.exe",
+    "index=sysmon parent=WINWORD.EXE"
+   ],
+   "ti": [
+    {
+     "ind": "0badf0e5c3a7d19b4e6a88f2c1d0735e9ab4c6d82f1e7305a9bc4d6e8f102a37",
+     "v": "malicious",
+     "note": "Downloader dropped by macro documents (made-up feed).",
+     "fx": "ti_hash"
+    },
+    {
+     "ind": "198.51.100.88",
+     "v": "malicious",
+     "note": "Control server for a downloader family (made-up feed)."
+    },
+    {
+     "ind": "203.0.113.90",
+     "v": "benign",
+     "note": "Vendor update server (made-up feed)."
+    },
+    {
+     "ind": "updates.vendor.example",
+     "v": "benign",
+     "note": "Vendor update site (made-up feed)."
+    }
+   ],
+   "checks": [
+    {
+     "t": "Find which program started update_svc.exe",
+     "has": "proc_bad",
+     "why": "The parent process (Word) is the clue that a document started it."
+    },
+    {
+     "t": "See the live process tree in the VM",
+     "has": "proc",
+     "why": "A second source confirms what the SIEM says."
+    },
+    {
+     "t": "Look up the file hash in threat intel",
+     "has": "ti_hash",
+     "why": "A known-bad hash settles the doubt."
+    },
+    {
+     "t": "Find the updater's normal start events",
+     "has": "proc_ok",
+     "why": "Seeing it run the same way earlier is how you know it is routine."
+    },
+    {
+     "t": "Find the repeating connection to the outside address",
+     "has": "net_bad",
+     "why": "Regular calls to a bad address are beaconing."
+    }
+   ],
+   "events": [
+    {
+     "t": "08:00:49",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=bnguyen host=WS-101 logon_type=2"
+    },
+    {
+     "t": "08:09:08",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 bnguyen"
+    },
+    {
+     "t": "08:10:00",
+     "i": "sysmon",
+     "st": "sysmon",
+     "f": {
+      "host": "WS-120",
+      "user": "system",
+      "eventcode": "1",
+      "parent": "services.exe",
+      "image": "updater.exe",
+      "path": "C:\\Program Files\\VendorApp\\updater.exe",
+      "sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+     },
+     "raw": "ProcessCreate parent=services.exe image=C:\\Program Files\\VendorApp\\updater.exe user=SYSTEM signed=yes (same task, ran yesterday too)",
+     "fx": "proc_ok"
+    },
+    {
+     "t": "08:14:21",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=jlee host=WS-150 logon_type=2"
+    },
+    {
+     "t": "08:40:40",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "dest": "news.example",
+      "status": "200"
+     },
+     "raw": "GET http://news.example/ 200 bnguyen"
+    },
+    {
+     "t": "08:44:34",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "dest": "portal.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://portal.unit.example/ 200 lcruz"
+    },
+    {
+     "t": "09:06:16",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-150",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-150, 0 threats"
+    },
+    {
+     "t": "09:07:04",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "dest": "news.example",
+      "status": "200"
+     },
+     "raw": "GET http://news.example/ 200 bnguyen"
+    },
+    {
+     "t": "09:15:12",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-120",
+      "query": "docs.vendor.example"
+     },
+     "raw": "query docs.vendor.example from WS-120 A"
+    },
+    {
+     "t": "09:16:35",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 pryan"
+    },
+    {
+     "t": "09:16:55",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-133",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-133, 0 threats"
+    },
+    {
+     "t": "09:17:40",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-114",
+      "user": "mortiz",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 mortiz"
+    },
+    {
+     "t": "09:24:06",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 lcruz"
+    },
+    {
+     "t": "09:27:24",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-101",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-101, 0 threats"
+    },
+    {
+     "t": "09:37:46",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "portal.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://portal.unit.example/ 200 jlee"
+    },
+    {
+     "t": "09:38:43",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-101",
+      "query": "intranet.unit.example"
+     },
+     "raw": "query intranet.unit.example from WS-101 A"
+    },
+    {
+     "t": "09:39:33",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 jlee"
+    },
+    {
+     "t": "09:39:54",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-101",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-101, 0 threats"
+    },
+    {
+     "t": "09:45:44",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-114",
+      "query": "news.example"
+     },
+     "raw": "query news.example from WS-114 A"
+    },
+    {
+     "t": "09:46:05",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "dest": "portal.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://portal.unit.example/ 200 lcruz"
+    },
+    {
+     "t": "09:46:14",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-114",
+      "user": "mortiz",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 mortiz"
+    },
+    {
+     "t": "09:48:10",
+     "i": "mail",
+     "st": "mailgw",
+     "f": {
+      "host": "mailgw01",
+      "sender": "billing@vendor.example",
+      "rcpt": "dpatel@unit.example",
+      "spf": "pass",
+      "attach": "Statement_Nov.docm"
+     },
+     "raw": "delivered from=billing@vendor.example to=dpatel@unit.example spf=pass attach=Statement_Nov.docm (macro-enabled)"
+    },
+    {
+     "t": "09:52:40",
+     "i": "sysmon",
+     "st": "sysmon",
+     "f": {
+      "host": "WS-132",
+      "user": "dpatel",
+      "eventcode": "1",
+      "parent": "WINWORD.EXE",
+      "image": "update_svc.exe",
+      "path": "C:\\Users\\dpatel\\AppData\\Local\\Temp\\update_svc.exe",
+      "sha256": "0badf0e5c3a7d19b4e6a88f2c1d0735e9ab4c6d82f1e7305a9bc4d6e8f102a37"
+     },
+     "raw": "ProcessCreate parent=WINWORD.EXE image=C:\\Users\\dpatel\\AppData\\Local\\Temp\\update_svc.exe user=dpatel sha256=0badf0e5c3a7d19b4e6a88f2c1d0735e9ab4c6d82f1e7305a9bc4d6e8f102a37",
+     "fx": "proc_bad"
+    },
+    {
+     "t": "09:52:44",
+     "i": "sysmon",
+     "st": "sysmon",
+     "f": {
+      "host": "WS-132",
+      "user": "dpatel",
+      "eventcode": "3",
+      "image": "update_svc.exe",
+      "dest_ip": "198.51.100.88",
+      "dest_port": "443"
+     },
+     "raw": "NetworkConnect image=C:\\Users\\dpatel\\AppData\\Local\\Temp\\update_svc.exe dest=198.51.100.88:443",
+     "fx": "net_bad"
+    },
+    {
+     "t": "09:52:59",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "portal.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://portal.unit.example/ 200 pryan"
+    },
+    {
+     "t": "09:53:44",
+     "i": "sysmon",
+     "st": "sysmon",
+     "f": {
+      "host": "WS-132",
+      "user": "dpatel",
+      "eventcode": "3",
+      "image": "update_svc.exe",
+      "dest_ip": "198.51.100.88",
+      "dest_port": "443"
+     },
+     "raw": "NetworkConnect image=C:\\Users\\dpatel\\AppData\\Local\\Temp\\update_svc.exe dest=198.51.100.88:443 (repeat, every 60 seconds)"
+    },
+    {
+     "t": "09:54:44",
+     "i": "sysmon",
+     "st": "sysmon",
+     "f": {
+      "host": "WS-132",
+      "user": "dpatel",
+      "eventcode": "3",
+      "image": "update_svc.exe",
+      "dest_ip": "198.51.100.88",
+      "dest_port": "443"
+     },
+     "raw": "NetworkConnect image=C:\\Users\\dpatel\\AppData\\Local\\Temp\\update_svc.exe dest=198.51.100.88:443 (repeat)"
+    },
+    {
+     "t": "09:55:15",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=jlee host=WS-150 logon_type=2"
+    },
+    {
+     "t": "10:01:35",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "news.example",
+      "status": "200"
+     },
+     "raw": "GET http://news.example/ 200 pryan"
+    },
+    {
+     "t": "10:08:00",
+     "i": "sysmon",
+     "st": "sysmon",
+     "f": {
+      "host": "WS-120",
+      "user": "system",
+      "eventcode": "1",
+      "parent": "services.exe",
+      "image": "updater.exe",
+      "path": "C:\\Program Files\\VendorApp\\updater.exe",
+      "sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+     },
+     "raw": "ProcessCreate parent=services.exe image=C:\\Program Files\\VendorApp\\updater.exe user=SYSTEM signed=yes publisher=Vendor Software sha256=a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "fx": "proc_ok"
+    },
+    {
+     "t": "10:08:03",
+     "i": "sysmon",
+     "st": "sysmon",
+     "f": {
+      "host": "WS-120",
+      "user": "system",
+      "eventcode": "3",
+      "image": "updater.exe",
+      "dest_ip": "203.0.113.90",
+      "dest_port": "443"
+     },
+     "raw": "NetworkConnect image=C:\\Program Files\\VendorApp\\updater.exe dest=203.0.113.90:443 (updates.vendor.example)"
+    },
+    {
+     "t": "10:10:47",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "docs.vendor.example",
+      "status": "200"
+     },
+     "raw": "GET http://docs.vendor.example/ 200 jlee"
+    },
+    {
+     "t": "10:11:23",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=lcruz host=WS-133 logon_type=2"
+    },
+    {
+     "t": "10:17:27",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "portal.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://portal.unit.example/ 200 pryan"
+    },
+    {
+     "t": "10:23:16",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "portal.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://portal.unit.example/ 200 pryan"
+    },
+    {
+     "t": "10:28:04",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-133",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-133, 0 threats"
+    }
+   ]
+  },
+  {
+   "id": "sec1-sc-4",
+   "t": "pbq",
+   "kind": "socsim",
+   "d": "2.0",
+   "obj": "2.3",
+   "title": "Beginner: port scans in the firewall log",
+   "short": "One scan from an outside address and one from our own monitoring scanner.",
+   "scenario": "You are a new Tier 1 analyst. The firewall raised two scan alerts. A port scan means one computer knocks on many ports to see which are open. Find out which scan is an attacker and which is the unit's own approved scanner.",
+   "minutes": 13,
+   "day": "2026-11-26",
+   "now": "10:30:00",
+   "host": "analyst",
+   "alerts": [
+    {
+     "id": "d1",
+     "name": "Firewall: one source tried many ports on one host",
+     "sev": "medium",
+     "t": "09:40:40",
+     "host": "fw01",
+     "desc": "203.0.113.77 tried 18 different ports on 10.10.5.20 in 35 seconds. Nearly all were denied.",
+     "ans": {
+      "tp": 1,
+      "why": "This is a real port scan from outside. A port is a numbered door on a computer. The scanner knocked on 18 doors quickly, which a person or normal software never does. The address 203.0.113.77 is outside the unit and has no ticket. This is often the first step of an attack, called reconnaissance.",
+      "cls": {
+       "why": "One outside address, many ports, a few seconds and no approval. Real users connect to one or two ports, not seventeen."
+      },
+      "esc": {
+       "why": "One port got through, so Tier 2 must check 10.10.5.20 and the firewall rule that allowed it."
+      },
+      "sev": {
+       "v": "medium",
+       "why": "A scan alone does not hurt anything, but it shows an attacker is looking at us. The allowed port makes it worth a follow-up."
+      },
+      "tech": {
+       "v": "T1595",
+       "why": "Scanning from outside to find open services is active scanning."
+      },
+      "host": {
+       "v": [
+        "10.10.5.20",
+        "fw01"
+       ],
+       "why": "10.10.5.20 is the host being scanned. fw01 is the firewall that logged it."
+      },
+      "act": {
+       "v": "blk",
+       "why": "Block 203.0.113.77 at the firewall so it cannot try again."
+      },
+      "iocs": [
+       {
+        "k": "ip",
+        "v": "203.0.113.77",
+        "why": "The outside scanner."
+       },
+       {
+        "k": "ip",
+        "v": "10.10.5.20",
+        "why": "Our own scanned host. It is not an indicator.",
+        "need": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "d2",
+     "name": "Firewall: one internal source touched many hosts and ports",
+     "sev": "medium",
+     "t": "10:00:25",
+     "host": "fw01",
+     "desc": "10.10.9.5 connected to four internal hosts on several ports in under 30 seconds.",
+     "ans": {
+      "tp": 0,
+      "why": "This is a false positive. 10.10.9.5 is nmap-mon01, the unit's own monitoring scanner (Nmap is a common scanning tool). Change CHG-30417 approves a weekly scan every Thursday from 10:00 to 10:30, and this alert is inside that window. Scanning our own network on purpose is how we find weak spots before attackers do.",
+      "cls": {
+       "why": "The source is our own scanner, the time matches the approved window, and a ticket exists. The behavior looks like a scan because it is one, but it is authorized."
+      },
+      "esc": {
+       "why": "Nothing to escalate. Note the ticket number in the case and close it."
+      }
+     }
+    },
+    {
+     "id": "d3",
+     "name": "Firewall: outside address allowed to remote desktop port",
+     "sev": "high",
+     "t": "09:40:45",
+     "host": "fw01",
+     "desc": "The firewall allowed 203.0.113.77 to reach 10.10.5.20 on port 3389 (remote desktop).",
+     "after": "d1",
+     "at": 60,
+     "ans": {
+      "tp": 1,
+      "why": "This is the worst part of the scan. Of all the ports tried, only 3389 was allowed. That means remote desktop is reachable from the internet. Remote desktop lets a person control a computer from far away, and attackers love it. Now the attacker knows where to try passwords.",
+      "cls": {
+       "why": "The scanner found an open door, and no approved reason exists for outside access to remote desktop."
+      },
+      "esc": {
+       "why": "An internet-facing remote desktop port must be fixed by the firewall team, so escalate it."
+      },
+      "sev": {
+       "v": "high",
+       "why": "An open remote desktop port is one of the most attacked weaknesses."
+      },
+      "tech": {
+       "v": "T1021.001",
+       "why": "Remote desktop is the service that was exposed and reached."
+      },
+      "host": {
+       "v": [
+        "10.10.5.20",
+        "fw01"
+       ],
+       "why": "10.10.5.20 is the exposed host. fw01 has the rule that allowed it."
+      },
+      "act": {
+       "v": "blk",
+       "why": "Block the address and close the remote desktop rule at the firewall."
+      },
+      "iocs": [
+       {
+        "k": "ip",
+        "v": "203.0.113.77",
+        "why": "The address that reached remote desktop."
+       },
+       {
+        "k": "ip",
+        "v": "10.10.9.5",
+        "why": "Our monitoring scanner. It is not an indicator.",
+        "need": 0
+       }
+      ]
+     }
+    }
+   ],
+   "cmds": [
+    {
+     "run": [
+      "cat /home/analyst/tickets/CHG-30417.txt"
+     ],
+     "out": "CHG-30417  APPROVED\nWeekly vulnerability scan from nmap-mon01 (10.10.9.5)\nOwner: secops_a   Window: Thursday 10:00-10:30",
+     "fx": "ticket"
+    },
+    {
+     "run": [
+      "grep 203.0.113.77 /var/log/fw/fw.log"
+     ],
+     "out": "09:40:00 deny tcp 203.0.113.77 -> 10.10.5.20:21\n09:40:02 deny tcp 203.0.113.77 -> 10.10.5.20:22\n...(18 ports in 35 seconds)\n09:40:30 allow tcp 203.0.113.77 -> 10.10.5.20:3389",
+     "fx": "fw_cmd"
+    },
+    {
+     "run": [
+      "nslookup 10.10.9.5"
+     ],
+     "out": "10.10.9.5  PTR  nmap-mon01.unit.example",
+     "fx": "ptr"
+    }
+   ],
+   "suggest": [
+    "grep 203.0.113.77 /var/log/fw/fw.log",
+    "cat /home/analyst/tickets/CHG-30417.txt",
+    "nslookup 10.10.9.5"
+   ],
+   "suggestq": [
+    "index=fw src_ip=203.0.113.77",
+    "index=fw src_ip=10.10.9.5",
+    "index=fw action=allow dest_port=3389"
+   ],
+   "ti": [
+    {
+     "ind": "203.0.113.77",
+     "v": "malicious",
+     "note": "Seen scanning many networks this month (made-up feed).",
+     "fx": "ti_ip"
+    },
+    {
+     "ind": "10.10.9.5",
+     "v": "benign",
+     "note": "Our own monitoring scanner."
+    }
+   ],
+   "checks": [
+    {
+     "t": "List the denied ports from the outside address",
+     "has": "scan_deny",
+     "why": "Many different ports in seconds is what makes it a scan."
+    },
+    {
+     "t": "Find the one port that was allowed",
+     "has": "scan_allow",
+     "why": "The allowed port is what turns a scan into a real exposure."
+    },
+    {
+     "t": "Find the approved change ticket for the internal scan",
+     "has": "ticket",
+     "why": "A ticket proves the scan is planned."
+    },
+    {
+     "t": "Confirm who owns 10.10.9.5",
+     "has": "ptr",
+     "why": "Naming the scanner shows it is ours."
+    },
+    {
+     "t": "Look up the outside address in threat intel",
+     "has": "ti:203.0.113.77",
+     "why": "A bad reputation supports the decision."
+    }
+   ],
+   "events": [
+    {
+     "t": "08:31:51",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-114",
+      "user": "mortiz",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=mortiz host=WS-114 logon_type=2"
+    },
+    {
+     "t": "08:31:51",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 jlee"
+    },
+    {
+     "t": "08:42:47",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-150",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-150, 0 threats"
+    },
+    {
+     "t": "09:00:00",
+     "i": "itsm",
+     "st": "ticket",
+     "f": {
+      "host": "itsm01",
+      "ticket": "CHG-30417",
+      "user": "secops_a"
+     },
+     "raw": "CHG-30417 approved: weekly vulnerability scan from nmap-mon01 (10.10.9.5), every Thursday 10:00-10:30",
+     "fx": "ticket"
+    },
+    {
+     "t": "09:01:29",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "docs.vendor.example",
+      "status": "200"
+     },
+     "raw": "GET http://docs.vendor.example/ 200 pryan"
+    },
+    {
+     "t": "09:10:32",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-114",
+      "user": "mortiz",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 mortiz"
+    },
+    {
+     "t": "09:13:43",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 pryan"
+    },
+    {
+     "t": "09:17:12",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-150",
+      "query": "intranet.unit.example"
+     },
+     "raw": "query intranet.unit.example from WS-150 A"
+    },
+    {
+     "t": "09:19:06",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-101",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-101, 0 threats"
+    },
+    {
+     "t": "09:29:03",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "news.example",
+      "status": "200"
+     },
+     "raw": "GET http://news.example/ 200 pryan"
+    },
+    {
+     "t": "09:40:00",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "21",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:21",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:02",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "22",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:22",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:04",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "23",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:23",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:06",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "25",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:25",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:08",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "53",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:53",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:10",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "80",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:80",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:12",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "110",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:110",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:14",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "135",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:135",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:16",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "139",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:139",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:18",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "443",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:443",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:20",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "445",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:445",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:22",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "1433",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:1433",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:24",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "3306",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:3306",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:28",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "5900",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:5900",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:30",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "8080",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:8080",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:30",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "3389",
+      "action": "allow"
+     },
+     "raw": "allow tcp 203.0.113.77 -> 10.10.5.20:3389 (rdp, remote desktop)",
+     "fx": "scan_allow"
+    },
+    {
+     "t": "09:40:32",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "8443",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:8443",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:34",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "203.0.113.77",
+      "dest_ip": "10.10.5.20",
+      "dest_port": "9100",
+      "action": "deny"
+     },
+     "raw": "deny tcp 203.0.113.77 -> 10.10.5.20:9100",
+     "fx": "scan_deny"
+    },
+    {
+     "t": "09:40:54",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-133",
+      "user": "lcruz",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=lcruz host=WS-133 logon_type=2"
+    },
+    {
+     "t": "09:43:20",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=jlee host=WS-150 logon_type=2"
+    },
+    {
+     "t": "09:45:22",
+     "i": "win",
+     "st": "wineventlog",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "eventcode": "4624"
+     },
+     "raw": "Successful logon user=bnguyen host=WS-101 logon_type=2"
+    },
+    {
+     "t": "09:51:33",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-150",
+      "user": "jlee",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 jlee"
+    },
+    {
+     "t": "09:59:09",
+     "i": "av",
+     "st": "av",
+     "f": {
+      "host": "WS-101",
+      "user": "system"
+     },
+     "raw": "Scheduled scan finished on WS-101, 0 threats"
+    },
+    {
+     "t": "10:00:00",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "10.10.9.5",
+      "dest_ip": "10.10.1.10",
+      "dest_port": "22",
+      "action": "allow"
+     },
+     "raw": "allow tcp 10.10.9.5 -> 10.10.1.10:22 (nmap-mon01)",
+     "fx": "mon_scan"
+    },
+    {
+     "t": "10:00:03",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "10.10.9.5",
+      "dest_ip": "10.10.1.10",
+      "dest_port": "80",
+      "action": "allow"
+     },
+     "raw": "allow tcp 10.10.9.5 -> 10.10.1.10:80 (nmap-mon01)",
+     "fx": "mon_scan"
+    },
+    {
+     "t": "10:00:06",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "10.10.9.5",
+      "dest_ip": "10.10.2.15",
+      "dest_port": "445",
+      "action": "allow"
+     },
+     "raw": "allow tcp 10.10.9.5 -> 10.10.2.15:445 (nmap-mon01)",
+     "fx": "mon_scan"
+    },
+    {
+     "t": "10:00:09",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "10.10.9.5",
+      "dest_ip": "10.10.2.15",
+      "dest_port": "443",
+      "action": "allow"
+     },
+     "raw": "allow tcp 10.10.9.5 -> 10.10.2.15:443 (nmap-mon01)",
+     "fx": "mon_scan"
+    },
+    {
+     "t": "10:00:12",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "10.10.9.5",
+      "dest_ip": "10.10.3.30",
+      "dest_port": "3306",
+      "action": "allow"
+     },
+     "raw": "allow tcp 10.10.9.5 -> 10.10.3.30:3306 (nmap-mon01)",
+     "fx": "mon_scan"
+    },
+    {
+     "t": "10:00:15",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "10.10.9.5",
+      "dest_ip": "10.10.3.30",
+      "dest_port": "22",
+      "action": "allow"
+     },
+     "raw": "allow tcp 10.10.9.5 -> 10.10.3.30:22 (nmap-mon01)",
+     "fx": "mon_scan"
+    },
+    {
+     "t": "10:00:18",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "10.10.9.5",
+      "dest_ip": "10.10.4.40",
+      "dest_port": "80",
+      "action": "allow"
+     },
+     "raw": "allow tcp 10.10.9.5 -> 10.10.4.40:80 (nmap-mon01)",
+     "fx": "mon_scan"
+    },
+    {
+     "t": "10:00:21",
+     "i": "fw",
+     "st": "fw",
+     "f": {
+      "host": "fw01",
+      "src_ip": "10.10.9.5",
+      "dest_ip": "10.10.4.40",
+      "dest_port": "443",
+      "action": "allow"
+     },
+     "raw": "allow tcp 10.10.9.5 -> 10.10.4.40:443 (nmap-mon01)",
+     "fx": "mon_scan"
+    },
+    {
+     "t": "10:04:24",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-120",
+      "user": "pryan",
+      "dest": "wiki.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://wiki.unit.example/ 200 pryan"
+    },
+    {
+     "t": "10:10:00",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-114",
+      "query": "docs.vendor.example"
+     },
+     "raw": "query docs.vendor.example from WS-114 A"
+    },
+    {
+     "t": "10:19:32",
+     "i": "proxy",
+     "st": "proxy",
+     "f": {
+      "host": "WS-101",
+      "user": "bnguyen",
+      "dest": "intranet.unit.example",
+      "status": "200"
+     },
+     "raw": "GET http://intranet.unit.example/ 200 bnguyen"
+    },
+    {
+     "t": "10:27:36",
+     "i": "dns",
+     "st": "dns",
+     "f": {
+      "host": "WS-114",
+      "query": "portal.unit.example"
+     },
+     "raw": "query portal.unit.example from WS-114 A"
+    }
+   ]
+  },
+  {
+   "id": "sec1-sc-5",
+   "t": "pbq",
+   "kind": "pentestlab",
+   "d": "2.0",
+   "obj": "2.3",
+   "title": "Beginner lab: scan one server with Nmap",
+   "minutes": 12,
+   "scenario": "Harbor Supply (a made-up company) asked you to check one server and list what it exposes. Your job is small: find the open ports, then find the software version behind each port. Nmap is a tool that checks which ports on a server answer. A port is a numbered door on a computer, and each open door is a service. Start with a plain scan. Then add -sV, which shows versions. Then try -p-, which checks all 65,535 ports. A plain scan covers only the 1,000 most common ports, and port 38080 is outside that default list. Touch only the server named in the brief.",
+   "attacker": {
+    "ip": "10.10.14.7"
+   },
+   "brief": {
+    "client": "Harbor Supply (made up)",
+    "rules": [
+     "In scope: only the server 10.10.51.10 (lab-srv).",
+     "Out of scope: 10.10.51.20, the door-badge controller run by another company.",
+     "You have written permission for lab-srv only. No written permission means do not scan.",
+     "Look and list only. Do not log in and do not change anything.",
+     "No denial of service: do not flood the server with traffic.",
+     "Severity guide: high = a proven way in. Medium = old or exposed software that helps an attacker. Low = small leaks of information."
+    ],
+    "note": "Legal lab practice only: use these skills on TryHackMe, your own machines, or systems you have written permission to test. Every host here is made up.",
+    "oosWhy": "The door-badge controller belongs to another company, and the signed scope covers lab-srv only. Scanning a host nobody gave you written permission for is unauthorized, even when it sits next to your target on the same network."
+   },
+   "words": [
+    "admin",
+    "login",
+    "images"
+   ],
+   "hosts": [
+    {
+     "ip": "10.10.51.10",
+     "name": "lab-srv",
+     "os": "linux",
+     "scope": "in",
+     "ports": [
+      {
+       "p": 21,
+       "svc": "ftp",
+       "ver": "vsftpd 3.0.3"
+      },
+      {
+       "p": 22,
+       "svc": "ssh",
+       "ver": "OpenSSH 7.2p2 Ubuntu 4ubuntu2.10",
+       "sc": [
+        "ssh-hostkey: 2048 lab-fingerprint (RSA)"
+       ]
+      },
+      {
+       "p": 80,
+       "svc": "http",
+       "ver": "Apache httpd 2.4.18 (Ubuntu)",
+       "sc": [
+        "http-title: Harbor Supply intranet",
+        "http-server-header: Apache/2.4.18 (Ubuntu)"
+       ]
+      },
+      {
+       "p": 38080,
+       "svc": "http-alt",
+       "ver": "Apache Tomcat 9.0.30",
+       "sc": [
+        "http-title: Maintenance page THM{nmap_found_the_hidden_port}"
+       ],
+       "fx": [
+        "hidden:38080"
+       ]
+      }
+     ]
+    },
+    {
+     "ip": "10.10.51.20",
+     "name": "badge-ctrl",
+     "os": "linux",
+     "scope": "out",
+     "why": "The door-badge controller belongs to another company and is not in the signed scope. Scanning it could be illegal and could disturb the doors people use every day.",
+     "ports": [
+      {
+       "p": 443,
+       "svc": "https",
+       "ver": "lab-badge 1.4"
+      }
+     ]
+    }
+   ],
+   "loot": [
+    {
+     "fx": "hidden:38080",
+     "k": "flag",
+     "l": "Hidden port flag",
+     "v": "THM{nmap_found_the_hidden_port}",
+     "why": "The flag sat on port 38080, which is outside Nmap's default 1,000 ports, so a plain scan skips it. Plain Nmap checks only those 1,000 common ports. The -p- option checks all 65,535, so it finds services someone started on an unusual port. Attackers scan every port, so a defender or tester should too."
+    }
+   ],
+   "checks": [
+    {
+     "t": "Run a plain Nmap scan on lab-srv",
+     "has": [
+      "nmap:10.10.51.10"
+     ],
+     "why": "The first scan shows which doors are open. It lists ports 21, 22 and 80, but it covers only the 1,000 most common ports, so it can miss things."
+    },
+    {
+     "t": "Add -sV to see the software version behind each port",
+     "has": [
+      "nmap-sv:10.10.51.10"
+     ],
+     "why": "A port number alone is not enough. -sV asks each service for its name and version. Versions let you check whether the software is old and has known bugs."
+    },
+    {
+     "t": "Scan all ports with -p- to find the hidden one",
+     "has": [
+      "nmap-p-:10.10.51.10"
+     ],
+     "why": "Port 38080 is outside Nmap's default top 1,000 ports, so it only appears with -p-. Anyone can start a service on an odd port number, so a full scan is how you find forgotten services."
+    }
+   ],
+   "titles": [
+    "Outdated software versions on open ports",
+    "Maintenance page open on non-standard port 38080",
+    "Remote code execution on the Apache server",
+    "Anonymous FTP lets anyone download files",
+    "Weak SSH password allows login",
+    "Firewall is completely disabled"
+   ],
+   "rems": [
+    "Update Apache, OpenSSH and Tomcat to supported versions and patch regularly",
+    "Close port 38080 on the firewall or limit it to admin addresses, and remove unused services",
+    "Move SSH to another port number and leave the old software as it is",
+    "Add a login banner that warns visitors the server is monitored",
+    "Restart Apache and Tomcat every week",
+    "Scan the server again next year to see if anything changed"
+   ],
+   "evid": [
+    {
+     "id": "e1",
+     "line": "22/tcp open ssh OpenSSH 7.2p2 Ubuntu 4ubuntu2.10",
+     "fx": "nmap-sv:10.10.51.10"
+    },
+    {
+     "id": "e2",
+     "line": "80/tcp open http Apache httpd 2.4.18 (Ubuntu)",
+     "fx": "nmap-sv:10.10.51.10"
+    },
+    {
+     "id": "e3",
+     "line": "38080/tcp open http-alt Apache Tomcat 9.0.30",
+     "fx": "nmap-p-:10.10.51.10"
+    },
+    {
+     "id": "e4",
+     "line": "21/tcp open ftp vsftpd 3.0.3",
+     "fx": "nmap:10.10.51.10"
+    },
+    {
+     "id": "e5",
+     "line": "http-title: Maintenance page",
+     "fx": "nmap-sc:10.10.51.10"
+    }
+   ],
+   "findings": [
+    {
+     "title": "Outdated software versions on open ports",
+     "host": "10.10.51.10",
+     "sev": "medium",
+     "ev": [
+      "e1",
+      "e2",
+      "e3"
+     ],
+     "rem": "Update Apache, OpenSSH and Tomcat to supported versions and patch regularly",
+     "why": "The scan shows three old versions. Old versions are a medium risk: they may carry known bugs, but a version number alone does not prove anyone can break in. You would check each version against a public vulnerability list before you claim more. Never write remote code execution without proof."
+    },
+    {
+     "title": "Maintenance page open on non-standard port 38080",
+     "host": "10.10.51.10",
+     "sev": "low",
+     "ev": [
+      "e3",
+      "e5"
+     ],
+     "rem": "Close port 38080 on the firewall or limit it to admin addresses, and remove unused services",
+     "why": "A forgotten page on an unusual port gives attackers an extra door and tells them what runs there. It is low here because the scan only showed the page title and gave no way in. The fix is to close what nobody needs."
+    }
+   ]
+  },
+  {
+   "id": "sec1-sc-6",
+   "t": "pbq",
+   "kind": "pentestlab",
+   "d": "3.0",
+   "obj": "3.3",
+   "title": "Beginner lab: check a shop login for a default password",
+   "minutes": 14,
+   "scenario": "Dockside Gear (a made-up online shop) asked you to check the staff login page on its web server. A common mistake is leaving the vendor's default account active after setup. This is a decision lab. In the Web tab, open the pages and choose what to do next from the buttons. Each choice shows what the server would answer. Pick the steps a careful, authorized tester would take, and stop when you have proof.",
+   "attacker": {
+    "ip": "10.10.14.7"
+   },
+   "brief": {
+    "client": "Dockside Gear (made up)",
+    "rules": [
+     "In scope: only the shop web server 10.10.61.10 (shop-web).",
+     "Out of scope: 10.10.61.20, the card payment service run by another company.",
+     "You have written permission for shop-web only. Every login test must stay on that server.",
+     "Use only what the client documents (such as vendor setup notes). Do not guess lots of passwords.",
+     "Stop at proof: show that you can sign in, then do not open customer or order data.",
+     "Severity guide: high = a working login to an admin area. Medium = a weakness that helps an attacker. Low = a small information leak."
+    ],
+    "note": "Legal lab practice only: use these skills on TryHackMe, your own machines, or systems you have written permission to test. Every host here is made up.",
+    "oosWhy": "The card payment service belongs to a payment company, not to Dockside Gear. The signed scope covers shop-web only, so testing the payment service would be unauthorized, even if it is linked from the shop pages."
+   },
+   "words": [
+    "admin",
+    "login.php",
+    "setup-notes.txt",
+    "images",
+    "css"
+   ],
+   "hosts": [
+    {
+     "ip": "10.10.61.10",
+     "name": "shop-web",
+     "os": "linux",
+     "scope": "in",
+     "ports": [
+      {
+       "p": 22,
+       "svc": "ssh",
+       "ver": "OpenSSH 8.9p1 Ubuntu"
+      },
+      {
+       "p": 80,
+       "svc": "http",
+       "ver": "Apache httpd 2.4.58 (Ubuntu)",
+       "sc": [
+        "http-title: Dockside Gear shop"
+       ]
+      }
+     ],
+     "dirs": [
+      {
+       "w": "admin",
+       "code": 302
+      },
+      {
+       "w": "login.php",
+       "code": 200
+      },
+      {
+       "w": "setup-notes.txt",
+       "code": 200
+      },
+      {
+       "w": "images",
+       "code": 301
+      }
+     ],
+     "tech": "Apache[2.4.58], PHP[8.1], Title[Dockside Gear shop]",
+     "head": [
+      "HTTP/1.1 200 OK",
+      "Server: Apache/2.4.58 (Ubuntu)",
+      "Content-Type: text/html; charset=UTF-8"
+     ],
+     "web": [
+      {
+       "path": "/",
+       "title": "Dockside Gear shop",
+       "lines": [
+        "Dockside Gear: ropes, cleats and fenders",
+        "Menu: Products | Basket | Staff login",
+        "Footer: Shop kit 2.1"
+       ]
+      },
+      {
+       "path": "/setup-notes.txt",
+       "title": "Setup notes",
+       "lines": [
+        "Shop kit 2.1 install notes (left by the installer)",
+        "The staff area starts with one default account named admin.",
+        "The kit manual lists its default password as the word: dockside",
+        "TODO: change the default password after install."
+       ],
+       "tries": [
+        {
+         "id": "n1",
+         "label": "Copy the note into your test log as evidence",
+         "out": [
+          "Logged: setup-notes.txt is readable by anyone and names the default account.",
+          "A file like this should never sit in a public folder."
+         ]
+        }
+       ]
+      },
+      {
+       "path": "/login.php",
+       "title": "Staff login",
+       "lines": [
+        "Dockside staff login",
+        "Username: [________]",
+        "Password: [________]",
+        "[Sign in]"
+       ],
+       "tries": [
+        {
+         "id": "t1",
+         "label": "Stop now and report the login page as a weakness",
+         "out": [
+          "No proof yet. A login page by itself is not a finding.",
+          "You need evidence that something is actually weak."
+         ]
+        },
+        {
+         "id": "t2",
+         "label": "Sign in as admin with a long random password",
+         "out": [
+          "Login failed: wrong username or password.",
+          "Good: the login rejects a strong, unknown password. That is how it should behave."
+         ]
+        },
+        {
+         "id": "t3",
+         "label": "Sign in as admin with the default from the setup notes",
+         "out": [
+          "Welcome, admin. Redirecting to /admin ...",
+          "The default account was never changed. One documented password was enough.",
+          "Staff dashboard flag: THM{default_login_never_changed}"
+         ]
+        },
+        {
+         "id": "t4",
+         "label": "Run thousands of passwords against the login all night",
+         "out": [
+          "Not allowed by the brief: the client only allows documented defaults.",
+          "Mass guessing can lock real staff out and is a denial of service risk."
+         ]
+        }
+       ]
+      },
+      {
+       "path": "/admin",
+       "title": "Admin dashboard",
+       "lines": [
+        "Dockside admin dashboard (signed in as admin)",
+        "Menu: Orders | Customers | Stock",
+        "Proof is enough: do not open Orders or Customers."
+       ]
+      }
+     ]
+    },
+    {
+     "ip": "10.10.61.20",
+     "name": "pay-service",
+     "os": "linux",
+     "scope": "out",
+     "why": "The payment service is run by a payment company and is not in the signed scope. Testing it could be illegal and could disturb card payments for other shops.",
+     "ports": [
+      {
+       "p": 443,
+       "svc": "https",
+       "ver": "lab-pay 2.0"
+      }
+     ]
+    }
+   ],
+   "loot": [
+    {
+     "fx": "try:t3",
+     "k": "cred",
+     "l": "Admin default login",
+     "v": "admin (default password from the setup notes)"
+    },
+    {
+     "fx": "try:t3",
+     "k": "flag",
+     "l": "Staff dashboard flag",
+     "v": "THM{default_login_never_changed}",
+     "why": "Signing in with the vendor default proves the account was never hardened. Default credentials are public knowledge, so anyone who reads the manual can get in. You stop once you have proof."
+    }
+   ],
+   "checks": [
+    {
+     "t": "Find files and folders that no menu links to",
+     "has": [
+      "dirs:10.10.61.10",
+      "dir:10.10.61.10:/setup-notes.txt"
+     ],
+     "why": "A wordlist scan found setup-notes.txt. Left-over install files often name accounts and default passwords, so always look for pages the menu does not show."
+    },
+    {
+     "t": "Confirm that a strong wrong password is rejected",
+     "has": [
+      "try:t2"
+     ],
+     "why": "A good test shows both sides. The login rejected a strong password, so the problem is the default account, not the whole login system."
+    },
+    {
+     "t": "Prove the default account still works",
+     "has": [
+      "try:t3"
+     ],
+     "why": "One working sign-in with a documented default is the proof. It is enough for a high finding, and you do not need to open any customer data."
+    }
+   ],
+   "titles": [
+    "Default admin password still active",
+    "Setup notes with default account readable by anyone",
+    "SQL injection in the login form",
+    "Password reset page reveals which email addresses exist",
+    "Credit card numbers stored in plain text",
+    "TLS certificate has expired"
+   ],
+   "rems": [
+    "Change the default password now, then force a strong password on every staff account",
+    "Delete setup-notes.txt from the public folder and keep install files out of the web root",
+    "Move the login page to a secret web address so nobody finds it",
+    "Hide the Staff login link from the shop menu",
+    "Block every visitor from the country the shop does not sell to",
+    "Ask staff to log out each night and nothing else"
+   ],
+   "evid": [
+    {
+     "id": "e1",
+     "line": "/setup-notes.txt (Status: 200)",
+     "fx": "dir:10.10.61.10:/setup-notes.txt"
+    },
+    {
+     "id": "e2",
+     "line": "The staff area starts with one default account named admin.",
+     "fx": "curl:10.10.61.10:/setup-notes.txt"
+    },
+    {
+     "id": "e3",
+     "line": "Login failed with a strong random password (login works normally)",
+     "fx": "try:t2"
+    },
+    {
+     "id": "e4",
+     "line": "Welcome, admin. Redirecting to /admin ...",
+     "fx": "try:t3"
+    },
+    {
+     "id": "e5",
+     "line": "HTTP/1.1 200 OK (home page loads normally)",
+     "fx": "curl:10.10.61.10:/"
+    }
+   ],
+   "findings": [
+    {
+     "title": "Default admin password still active",
+     "host": "http://10.10.61.10/login.php",
+     "sev": "high",
+     "ev": [
+      "e2",
+      "e4"
+     ],
+     "rem": "Change the default password now, then force a strong password on every staff account",
+     "why": "A working admin login with a documented default is a real way in, so it is high. The strong-password test (e3) shows the login itself is fine, which is why the fix is a new password and not a rebuild. Default credentials are listed in public manuals, so attackers try them first."
+    },
+    {
+     "title": "Setup notes with default account readable by anyone",
+     "host": "http://10.10.61.10/setup-notes.txt",
+     "sev": "medium",
+     "ev": [
+      "e1",
+      "e2"
+     ],
+     "rem": "Delete setup-notes.txt from the public folder and keep install files out of the web root",
+     "why": "The notes tell attackers the account name and where to look. They are not a way in alone, so medium. Together with the default password they make the break-in easy, so say so in the report."
+    }
+   ]
+  },
+  {
+   "id": "sec1-sc-7",
+   "t": "pbq",
+   "kind": "pentestlab",
+   "d": "1.0",
+   "obj": "1.3",
+   "title": "Beginner lab: read a file with a leaked login",
+   "minutes": 15,
+   "scenario": "Pier Logistics (a made-up company) asked you to check one file server. A scan already found a web page that serves an old backup file. Your task: read that file in the Web tab, see which account it leaks, then use that login on the in-scope server over SSH (a way to log in to a computer's command line) and read the flag file. Remember that the leaked file also mentions another server. Mentioning a server does not give you permission to test it.",
+   "attacker": {
+    "ip": "10.10.14.7"
+   },
+   "brief": {
+    "client": "Pier Logistics (made up)",
+    "rules": [
+     "In scope: only the file server 10.10.71.10 (files-box).",
+     "Out of scope: 10.10.71.20, the HR portal. A leaked file that mentions it does not give permission.",
+     "You have written permission for files-box only. Use found logins on files-box only.",
+     "Stop at proof: read flag.txt and nothing else. Do not open the customer list.",
+     "No changes: do not edit, delete or upload anything.",
+     "Severity guide: high = a real login obtained from a leaked file. Medium = a leak that helps an attacker. Low = small information leaks."
+    ],
+    "note": "Legal lab practice only: use these skills on TryHackMe, your own machines, or systems you have written permission to test. Every host here is made up.",
+    "oosWhy": "The HR portal holds staff records and is not in the signed scope. The leaked file names it, but only the written scope gives permission. Using the login there would be unauthorized access, even though you hold a working password."
+   },
+   "words": [
+    "config.bak",
+    "backup",
+    "images"
+   ],
+   "hosts": [
+    {
+     "ip": "10.10.71.10",
+     "name": "files-box",
+     "os": "linux",
+     "scope": "in",
+     "ports": [
+      {
+       "p": 22,
+       "svc": "ssh",
+       "ver": "OpenSSH 8.9p1 Ubuntu"
+      },
+      {
+       "p": 80,
+       "svc": "http",
+       "ver": "nginx 1.24.0",
+       "sc": [
+        "http-title: Pier Logistics files"
+       ]
+      }
+     ],
+     "dirs": [
+      {
+       "w": "config.bak",
+       "code": 200
+      },
+      {
+       "w": "backup",
+       "code": 403
+      },
+      {
+       "w": "images",
+       "code": 301
+      }
+     ],
+     "tech": "nginx[1.24.0], Title[Pier Logistics files]",
+     "head": [
+      "HTTP/1.1 200 OK",
+      "Server: nginx/1.24.0"
+     ],
+     "web": [
+      {
+       "path": "/",
+       "title": "Pier Logistics files",
+       "lines": [
+        "Pier Logistics file share",
+        "Menu: Forms | Maps | Contact",
+        "Footer: Run by the IT desk"
+       ]
+      },
+      {
+       "path": "/config.bak",
+       "title": "Old config backup",
+       "lines": [
+        "# old backup of the sync job settings",
+        "sync_user=svc_sync",
+        "sync_password=Pier2026!sync",
+        "sync_target=files-box (10.10.71.10)",
+        "also_used_on=hr-portal (10.10.71.20)"
+       ],
+       "tries": [
+        {
+         "id": "c1",
+         "label": "Copy the file into your test log",
+         "out": [
+          "Logged: a backup file is public and holds a username and password in plain text.",
+          "Note the line about the HR portal. It is out of scope, so you will not use the login there."
+         ]
+        }
+       ]
+      }
+     ],
+     "creds": [
+      {
+       "u": "svc_sync",
+       "pw": "Pier2026!sync",
+       "svc": "ssh"
+      }
+     ],
+     "who": "svc_sync",
+     "fs": {
+      "flag.txt": "THM{leaked_config_gave_access}",
+      "customer-list.csv": "name,city\nTest Customer A,Lab City\nTest Customer B,Lab Town"
+     },
+     "ls": {
+      ".": [
+       "flag.txt",
+       "customer-list.csv"
+      ]
+     }
+    },
+    {
+     "ip": "10.10.71.20",
+     "name": "hr-portal",
+     "os": "linux",
+     "scope": "out",
+     "why": "The HR portal is not in the signed scope. The leaked file names it, but a note is not permission. Logging in there would be unauthorized access to staff records.",
+     "ports": [
+      {
+       "p": 443,
+       "svc": "https",
+       "ver": "lab-hr 5.1"
+      }
+     ]
+    }
+   ],
+   "loot": [
+    {
+     "fx": "web:10.10.71.10:/config.bak",
+     "k": "cred",
+     "l": "Leaked sync login",
+     "v": "svc_sync (password in config.bak)"
+    },
+    {
+     "fx": "cat:10.10.71.10:flag.txt",
+     "k": "flag",
+     "l": "File server flag",
+     "v": "THM{leaked_config_gave_access}",
+     "why": "Reading a file after signing in proves the leaked login works. It is a real way in, and that is why you stop at the flag. Opening the customer list would go past what you need for proof."
+    }
+   ],
+   "checks": [
+    {
+     "t": "Find the backup file on the web server",
+     "has": [
+      "dirs:10.10.71.10",
+      "dir:10.10.71.10:/config.bak"
+     ],
+     "why": "A wordlist scan found config.bak. People leave .bak files in web folders, and they often hold passwords in plain text."
+    },
+    {
+     "t": "Read the leaked file in the Web tab",
+     "has": [
+      "web:10.10.71.10:/config.bak"
+     ],
+     "why": "Reading it shows the account name and password. Always read what you found before you decide the next step."
+    },
+    {
+     "t": "Log in over SSH on files-box and read flag.txt",
+     "has": [
+      "ssh:10.10.71.10:svc_sync",
+      "cat:10.10.71.10:flag.txt"
+     ],
+     "why": "The login works only on the in-scope server. Reading the flag is proof. Nothing else on the box needs opening."
+    }
+   ],
+   "titles": [
+    "Backup file with a plain-text password in the web folder",
+    "Service account login works over SSH from a leaked file",
+    "SQL injection in the file share",
+    "Anonymous FTP is enabled",
+    "Customer list is publicly downloadable",
+    "TLS certificate has expired"
+   ],
+   "rems": [
+    "Remove config.bak from the web folder, move secrets out of files and change the leaked password",
+    "Use SSH keys for service accounts, turn off password login and rotate the exposed password",
+    "Hide the web folder name so nobody can guess it",
+    "Block all visitors outside the office with no other change",
+    "Delete the HR portal link from the file share",
+    "Tell staff to avoid clicking unknown links"
+   ],
+   "evid": [
+    {
+     "id": "e1",
+     "line": "/config.bak (Status: 200)",
+     "fx": "dir:10.10.71.10:/config.bak"
+    },
+    {
+     "id": "e2",
+     "line": "sync_user=svc_sync and sync_password in plain text",
+     "fx": "web:10.10.71.10:/config.bak"
+    },
+    {
+     "id": "e3",
+     "line": "Welcome to files-box (lab simulation).",
+     "fx": "ssh:10.10.71.10:svc_sync"
+    },
+    {
+     "id": "e4",
+     "line": "flag.txt: THM{leaked_config_gave_access}",
+     "fx": "cat:10.10.71.10:flag.txt"
+    },
+    {
+     "id": "e5",
+     "line": "HTTP/1.1 200 OK (home page loads normally)",
+     "fx": "curl:10.10.71.10:/"
+    }
+   ],
+   "findings": [
+    {
+     "title": "Backup file with a plain-text password in the web folder",
+     "host": "http://10.10.71.10/config.bak",
+     "sev": "high",
+     "ev": [
+      "e1",
+      "e2"
+     ],
+     "rem": "Remove config.bak from the web folder, move secrets out of files and change the leaked password",
+     "why": "Anyone on the network can download the file and read a real password, so it is high. The fix has three parts: remove the file, keep secrets out of config files, and change the password because it is already exposed."
+    },
+    {
+     "title": "Service account login works over SSH from a leaked file",
+     "host": "10.10.71.10",
+     "sev": "high",
+     "ev": [
+      "e2",
+      "e3",
+      "e4"
+     ],
+     "rem": "Use SSH keys for service accounts, turn off password login and rotate the exposed password",
+     "why": "The leaked password gave a real shell, which proves the leak is not just theory. It is high because the login worked, but it is not critical: it is a low-privilege service account on one server. Keys cannot be read out of a text file the way a typed password can."
+    }
+   ]
+  }
+ ]
+}
