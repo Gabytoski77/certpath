@@ -7,6 +7,7 @@ import json, pathlib, time
 import pytest
 from conftest import open_guide
 from test_practice import _submit
+from test_socsim_tools import ask_answers, tool_acts
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BANK = json.loads((ROOT / "qbank" / "sal1.json").read_text(encoding="utf8"))
@@ -37,7 +38,11 @@ def perfect_pick(q):
     act += [{"k": "c", "s": c["run"][0]} for c in q.get("cmds", [])]
     act += [{"k": "t", "s": t["ind"]} for t in q.get("ti", [])]
     act += [{"k": "d", "s": "b64:AAAA"}, {"k": "d", "s": "url:AAAA"}]
-    return {"el": 60, "tab": "al", "sel": "", "own": own, "sub": sub, "act": act[:60], "r": r, "up": 0, "lq": "", "lr": "all"}
+    pick = {"el": 60, "tab": "al", "sel": "", "own": own, "sub": sub, "act": act[:60], "r": r, "up": 0, "lq": "", "lr": "all"}
+    if q.get("tools"):   # v2.104 tool screens: use each tool and answer its graded questions too
+        pick["act"] += tool_acts(q)
+        pick["px"] = ask_answers(q)
+    return pick
 
 
 def mcq_item(q, right=True):
