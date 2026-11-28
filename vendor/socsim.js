@@ -40,6 +40,25 @@
   var RANGES = { all: ["All time", 0], "15m": ["Last 15 minutes", 900], "1h": ["Last hour", 3600], "4h": ["Last 4 hours", 14400], "24h": ["Last 24 hours", 86400] };
   var IOCK = [["ip", "IP address"], ["domain", "Domain"], ["hash", "File hash"], ["file", "File name"]];
   var TABS = [["al", "Alerts"], ["si", "SIEM"], ["vm", "Analyst VM"], ["rp", "Case report"]];
+  /* v2.104: a scenario may pick its own panes (q.panes, q.lead), open with its own briefing card (q.start) and use extra tool panes
+     registered by vendor/socsim-tools.js through SOCSIM.addPane. Scenarios without these keys behave exactly as before. */
+  var CORE = { al: "al", siem: "si", term: "vm", rep: "rp" }, PUB = { al: "al", si: "siem", vm: "term", rp: "rep" }, PANES = {}, MAX_PANES = 6, MAX_X = 120, START = ["alert", "user", "intel", "page"];
+  function iid(x) { return has(CORE, x) ? CORE[x] : x; }   /* public pane id -> the engine's own id */
+  function tabsOf(q) {
+    if (!q.panes) return TABS;
+    return q.panes.map(function (x) { var t = pair(TABS, iid(x)); return t || [x, PANES[x].tab]; });
+  }
+  function startOk(s) { return s && typeof s === "object" && START.indexOf(s.kind) >= 0 && str(s.from, 120) && str(s.body, 900); }
+  function panesOk(q, ds) {
+    var seenp = {};
+    if (q.panes === undefined) return q.lead === undefined && q.tools === undefined;
+    if (!Array.isArray(q.panes) || q.panes.length < 2 || q.panes.length > MAX_PANES) return false;
+    if (!q.panes.every(function (x) { var good = typeof x === "string" && !has(seenp, x) && (has(CORE, x) || has(PANES, x)); seenp[x] = 1; return good; })) return false;
+    if (!seenp.al || !seenp.rep || (q.lead !== undefined && !seenp[q.lead])) return false;
+    var tl2 = q.tools === undefined ? {} : q.tools;
+    if (!tl2 || typeof tl2 !== "object" || Array.isArray(tl2) || !Object.keys(tl2).every(function (k) { return seenp[k] && !has(CORE, k); })) return false;
+    return q.panes.every(function (x) { return has(CORE, x) || PANES[x].valid(q, tl2[x], ds); });
+  }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function str(x, max) { return typeof x === "string" && x.trim().length > 0 && x.length <= max; }
@@ -126,7 +145,8 @@
           return facts1(c.has !== undefined ? c.has : c.lacks);
         })) return false;
       }
-      return true;
+      if (q.start !== undefined && !startOk(q.start)) return false;
+      return panesOk(q, ds);
     } catch (e) { return false; }
   }
   function ansOk(q, an, ds) {
@@ -147,7 +167,7 @@
   }
 
   /* ---------- the item a run stores ---------- */
-  function newItem(q) { return { ro: [], pick: { el: 0, tab: "al", sel: "", own: {}, sub: {}, act: [], r: {}, up: 0, lq: "", lr: "all" } }; }
+  function newItem(q) { return { ro: [], pick: { el: 0, tab: q.lead ? iid(q.lead) : "al", px: {}, sel: "", own: {}, sub: {}, act: [], r: {}, up: 0, lq: "", lr: "all" } }; }
   function alertIds(q) { return q.alerts.map(function (a) { return a.id; }); }
   function rOk(r, techs) {
     return r && typeof r === "object" && ["", "tp", "fp"].indexOf(r.c) >= 0 && ["", "low", "medium", "high", "critical"].indexOf(r.s) >= 0 && ["", "y", "n"].indexOf(r.e) >= 0 &&
@@ -157,25 +177,27 @@
   }
   function ok(q, it) {   /* is a saved item well-formed for this question? (resume checks this; bad data is dropped) */
     try {
-      var p = it.pick, ai = alertIds(q), cnt = { c: 0, q: 0, t: 0, d: 0 };
+      var p = it.pick, ai = alertIds(q), cnt = { c: 0, q: 0, t: 0, d: 0, x: 0 };
       if (!p || typeof p !== "object" || !Array.isArray(it.ro) || it.ro.length) return false;
-      if (!int(p.el, 0, q.minutes * 60) || ["al", "si", "vm", "rp"].indexOf(p.tab) < 0 || (p.sel !== "" && ai.indexOf(p.sel) < 0) || (p.up !== 0 && p.up !== 1)) return false;
+      if (!int(p.el, 0, q.minutes * 60) || tabsOf(q).map(function (t) { return t[0]; }).indexOf(p.tab) < 0 || (p.sel !== "" && ai.indexOf(p.sel) < 0) || (p.up !== 0 && p.up !== 1)) return false;
       if (typeof p.lq !== "string" || p.lq.length > MAX_Q || !has(RANGES, p.lr)) return false;
       if (!p.own || !p.sub || !p.r || typeof p.own !== "object" || typeof p.sub !== "object" || typeof p.r !== "object") return false;
       if (!Object.keys(p.own).every(function (k) { return ai.indexOf(k) >= 0 && p.own[k] === 1; })) return false;
       if (!Object.keys(p.sub).every(function (k) { return ai.indexOf(k) >= 0 && int(p.sub[k], 0, q.minutes * 60); })) return false;
       if (!Object.keys(p.r).every(function (k) { return ai.indexOf(k) >= 0 && rOk(p.r[k], ids(TECH)); })) return false;
-      if (!Array.isArray(p.act) || p.act.length > MAX_CMDS + MAX_QRY + MAX_TI + MAX_DEC) return false;
+      if (p.px !== undefined && !(p.px && typeof p.px === "object" && Object.keys(p.px).every(function (k) { var o = p.px[k]; return has(PANES, k) && o && typeof o === "object" && Object.keys(o).length <= 12 && Object.keys(o).every(function (j) { return j.length <= 24 && typeof o[j] === "string" && o[j].length <= 120; }); }))) return false;
+      if (!Array.isArray(p.act) || p.act.length > MAX_CMDS + MAX_QRY + MAX_TI + MAX_DEC + MAX_X) return false;
       return p.act.every(function (a) {
-        if (!a || ["c", "q", "t", "d"].indexOf(a.k) < 0 || typeof a.s !== "string" || a.s.length > (a.k === "c" ? MAX_CMD_LEN : a.k === "d" ? 520 : MAX_Q + 8)) return false;
-        return ++cnt[a.k] <= { c: MAX_CMDS, q: MAX_QRY, t: MAX_TI, d: MAX_DEC }[a.k];
+        if (!a || ["c", "q", "t", "d", "x"].indexOf(a.k) < 0 || typeof a.s !== "string" || a.s.length > (a.k === "c" ? MAX_CMD_LEN : a.k === "d" ? 520 : a.k === "x" ? 160 : MAX_Q + 8)) return false;
+        if (a.k === "x" && !(has(PANES, a.s.split("|")[0]) && q.panes && q.panes.indexOf(a.s.split("|")[0]) >= 0)) return false;
+        return ++cnt[a.k] <= { c: MAX_CMDS, q: MAX_QRY, t: MAX_TI, d: MAX_DEC, x: MAX_X }[a.k];
       });
     } catch (e) { return false; }
   }
   function answered(q, it) {   /* 0 nothing yet, 1 started, 2 has an answer */
     var p = it.pick;
     if (Object.keys(p.sub).length) return 2;
-    return Object.keys(p.own).length || p.act.length ? 1 : 0;
+    return Object.keys(p.own).length || p.act.length || Object.keys(p.px || {}).length ? 1 : 0;
   }
   function seen(a, p) {   /* has this alert reached the queue yet? (the scenario clock p.el, and who it waits for) */
     if (a.after) return p.sub[a.after] !== undefined && p.el >= p.sub[a.after] + (a.at || 0);
@@ -228,6 +250,7 @@
       if (a.k === "c") runCmd(q, a.s).fx.forEach(function (x) { f.push(x); });
       else if (a.k === "t") { var m = tiFind(q, a.s); if (m.rec) { f.push("ti:" + m.key); fxList(m.rec).forEach(function (x) { f.push(x); }); } }
       else if (a.k === "d") f.push("dec:" + a.s.split(":")[0]);
+      else if (a.k === "x") { var xi = a.s.split("|")[0], xd = PANES[xi]; if (xd && q.tools) xd.facts(q, q.tools[xi], a.s.slice(xi.length + 1)).forEach(function (x) { f.push(x); }); }
       else if (a.k === "q") { var r = parseQuery(a.s.split("\u0001")[0]); if (!r.err) evFacts(q, r, a.s.split("\u0001")[1] || "all").forEach(function (x) { f.push(x); }); }
     });
     return f;
@@ -420,6 +443,7 @@
     });
     var fs = facts(q, p.act), nact = p.act.length;
     (q.checks || []).forEach(function (c) { var good = checkOne(c, fs, nact); add(c, { ok: good, t: c.t, ans: "done", you: good ? "done" : nact ? "not done" : "nothing run" }); });
+    (q.panes || []).forEach(function (x) { if (PANES[x]) PANES[x].parts(q, q.tools[x], it).forEach(function (o) { add(o, o); }); });
     return out;
   }
   function score(q, it) { var ps = parts(q, it), n = 0; ps.forEach(function (x) { if (x.ok) n++; }); return ps.length ? n / ps.length : 0; }
@@ -468,6 +492,9 @@
     ".ss-tool{display:grid;gap:8px;margin-top:12px}.ss-tool form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.ss-tool form.dec{grid-template-columns:auto minmax(0,1fr) auto}" +
     ".ss :focus-visible{outline:2px solid var(--v-accent);outline-offset:2px}.ss [disabled]{cursor:default}" +
     "@media (min-width:960px){.ss-tabs{display:none}.ss-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}.ss-pane,.ss-pane.on{display:block}.ss-grid>[data-p=al]{grid-column:1;grid-row:1}.ss-grid>[data-p=rp]{grid-column:1;grid-row:2}.ss-grid>[data-p=si]{grid-column:2;grid-row:1}.ss-grid>[data-p=vm]{grid-column:2;grid-row:2}}" +
+    ".ss-pane[hidden]{display:none!important}.ss-cx>.ss-pane{grid-row:auto}.ss-s{border:1px solid var(--v-line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font:400 13px/1.55 var(--f-ui)}.ss-s p{margin:0}.ss-s .lab{font:600 11px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--v-muted)}.ss-s-m span{font:600 11px var(--f-ui);color:var(--v-muted);margin-right:6px}" +
+    ".ss-s-user{border-left:4px solid #e6b422}.ss-s-intel{border-left:4px solid #5fb3ff;font-family:var(--f-mono)}.ss-s-page{border-style:dashed}.ss-s-who{font:600 12px var(--f-ui)!important}.ss-s-bub{background:color-mix(in srgb,var(--v-accent) 12%,transparent);border-radius:4px 14px 14px 14px;padding:8px 12px}" +
+    "@media (min-width:960px){.ss-cx>[data-p=al],.ss-cx>[data-p=rp]{grid-column:1;grid-row:auto}.ss-cx>.ss-pane:not([data-p=al]):not([data-p=rp]){grid-column:2;grid-row:auto}}" +
     "@media (max-width:420px){.ss-g2{grid-template-columns:1fr}.ss-tool form.dec{grid-template-columns:1fr}}" +
     "@media (pointer:coarse),(max-width:640px){.ss-f select,.ss-f input,.ss-f textarea,.ss-q input,.ss-q select,.ss-tool input,.ss-tool select,.ss-term input{font-size:16px}}" +
     /* motion: transform and opacity only, and only when the page is not in Lite mode and the person has not asked for less motion (the engine adds .ss-m) */
@@ -480,6 +507,18 @@
   }
   function el(tag, cls, text) { var d = document.createElement(tag); if (cls) d.className = cls; if (text !== undefined) d.textContent = text; return d; }
   function opts(list2, cur, blank) { return (blank ? "<option value=\"\">" + esc(blank) + "</option>" : "") + list2.map(function (o) { return "<option value=\"" + esc(o[0]) + "\"" + (o[0] === cur ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); }
+  var TITLES = { al: "Alert queue", si: "SIEM search", vm: "Analyst VM", rp: "Case report" };
+  function allPanes(q) {   /* every pane that is built; core panes the scenario leaves out stay in the page, hidden, so their code keeps working */
+    var out = (q.panes || []).filter(function (x) { return !has(CORE, x); }).map(function (x) { return [x]; });
+    return TABS.map(function (t) { return [t[0]]; }).concat(out);
+  }
+  function startCard(s) {
+    var f = esc(s.from), b = esc(s.body), k = s.kind;
+    if (k === "user") return "<div class=\"ss-s ss-s-user\"><p class=\"lab\">Forwarded to the SOC mailbox</p><p class=\"ss-s-m\"><span>From</span> " + f + "</p><p>" + b + "</p></div>";
+    if (k === "intel") return "<div class=\"ss-s ss-s-intel\"><p class=\"lab\">Threat-intel feed item</p><p class=\"ss-s-m\"><span>Source</span> " + f + "</p><p>" + b + "</p></div>";
+    if (k === "page") return "<div class=\"ss-s ss-s-page\"><p class=\"lab\">Chat from your L2 analyst</p><p class=\"ss-s-who\">" + f + "</p><p class=\"ss-s-bub\">" + b + "</p></div>";
+    return "<div class=\"px-ticket ss-s-alert\"><p class=\"lab\">Alert from " + f + "</p><p>" + b + "</p></div>";
+  }
   function kb(t) { return "<kbd>" + t + "</kbd>"; }
 
   var cur = { timer: 0, vis: null };
@@ -490,18 +529,20 @@
     var p = it.pick, lim = q.minutes * 60, lite = document.documentElement.classList.contains("lite"), reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     var motion = !lite && !reduced, user = q.host || "analyst", known = {}, unseen = 0, nsave = 0;
     host.className = "px ss" + (motion ? " ss-m" : "");
+    var T = tabsOf(q), inT = {}; T.forEach(function (t) { inT[t[0]] = 1; });
+    p.px = p.px || {};
     function say(t) { var l = host.querySelector("#ss-live"); if (l) l.textContent = t; }
     function A(id) { return q.alerts.filter(function (a) { return a.id === id; })[0]; }
     function clockText() { return "SOC clock " + q.day + " " + hms(secs(q.now) + p.el) + " UTC"; }
     function left() { var s = Math.max(0, lim - p.el); return p2(Math.floor(s / 60)) + ":" + p2(s % 60); }
 
-    host.innerHTML = (q.ticket ? "<div class=\"px-ticket\"><p class=\"lab\">Ticket</p><p>" + esc(q.ticket) + "</p></div>" : "") +
-      "<p class=\"px-hint\">You are the Tier 1 analyst. Take an alert, look into it with the SIEM and the analyst VM, then fill in and submit its case report. Some alerts show up later. The scenario clock only runs while this question is open.</p>" +
+    host.innerHTML = (q.start ? startCard(q.start) : "") + (q.ticket ? "<div class=\"px-ticket\"><p class=\"lab\">Ticket</p><p>" + esc(q.ticket) + "</p></div>" : "") +
+      "<p class=\"px-hint\">You are the Tier 1 analyst. Take an alert, look into it with " + (q.panes ? "the tools in the tabs" : "the SIEM and the analyst VM") + ", then fill in and submit its case report. Some alerts show up later. The scenario clock only runs while this question is open.</p>" +
       "<div class=\"ss-bar\"><span id=\"ss-clock\">" + esc(clockText()) + "</span><span id=\"ss-cd\" class=\"ss-cd\" role=\"timer\">Scenario time left " + left() + "</span></div>" +
-      "<div class=\"ss-tabs\" role=\"tablist\" aria-label=\"SOC panes\">" + TABS.map(function (t) { return "<button type=\"button\" role=\"tab\" class=\"ss-tab\" id=\"ss-t-" + t[0] + "\" data-p=\"" + t[0] + "\" aria-controls=\"ss-p-" + t[0] + "\" aria-selected=\"false\" tabindex=\"-1\">" + t[1] + (t[0] === "al" ? "<span class=\"ss-badge\" id=\"ss-badge\"></span>" : "") + "</button>"; }).join("") + "</div>" +
-      "<div class=\"ss-grid\">" + TABS.map(function (t) { return "<section class=\"ss-pane\" id=\"ss-p-" + t[0] + "\" data-p=\"" + t[0] + "\" role=\"tabpanel\" aria-labelledby=\"ss-t-" + t[0] + "\"><h3 class=\"ss-h\">" + ({ al: "Alert queue", si: "SIEM search", vm: "Analyst VM", rp: "Case report" })[t[0]] + "</h3><div class=\"ss-body\"></div></section>"; }).join("") + "</div>" +
+      "<div class=\"ss-tabs\" role=\"tablist\" aria-label=\"SOC panes\">" + T.map(function (t) { return "<button type=\"button\" role=\"tab\" class=\"ss-tab\" id=\"ss-t-" + t[0] + "\" data-p=\"" + t[0] + "\" aria-controls=\"ss-p-" + t[0] + "\" aria-selected=\"false\" tabindex=\"-1\">" + t[1] + (t[0] === "al" ? "<span class=\"ss-badge\" id=\"ss-badge\"></span>" : "") + "</button>"; }).join("") + "</div>" +
+      "<div class=\"ss-grid" + (q.panes ? " ss-cx" : "") + "\">" + allPanes(q).map(function (t, n) { var on = !!inT[t[0]]; return "<section class=\"ss-pane\" id=\"ss-p-" + t[0] + "\" data-p=\"" + t[0] + "\"" + (on ? " role=\"tabpanel\" aria-labelledby=\"ss-t-" + t[0] + "\"" + (q.panes ? " style=\"order:" + (iid(q.lead || "al") === t[0] ? -1 : n) + "\"" : "") : " hidden") + "><h3 class=\"ss-h\">" + esc(TITLES[t[0]] || PANES[t[0]].title) + "</h3><div class=\"ss-body\"></div></section>"; }).join("") + "</div>" +
       "<div class=\"ss-sr\" id=\"ss-live\" role=\"status\" aria-live=\"polite\"></div>";
-    var body = {}; TABS.forEach(function (t) { body[t[0]] = host.querySelector("#ss-p-" + t[0] + " .ss-body"); });
+    var body = {}; allPanes(q).forEach(function (t) { body[t[0]] = host.querySelector("#ss-p-" + t[0] + " .ss-body"); });
 
     if (motion) {   /* a scrolling ticker of the scenario's events (decoration only, hidden from screen readers) */
       var tk = el("div", "ss-tick"), tin = el("div", "ss-tick-in"), txt = q.events.slice(0, 14).map(function (e) { return e.t + " " + short(e.raw, 90); });
@@ -513,18 +554,19 @@
     /* ---- tabs ---- */
     function tab(id, focus) {
       p.tab = id;
-      TABS.forEach(function (t) {
+      T.forEach(function (t) {
         var b = host.querySelector("#ss-t-" + t[0]), on = t[0] === id;
         b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
         host.querySelector("#ss-p-" + t[0]).classList.toggle("on", on);
       });
       if (id === "al") { unseen = 0; badge(); }
       if (focus) host.querySelector("#ss-t-" + id).focus();
+      else if (q.panes) host.querySelector("#ss-t-" + id).scrollIntoView({ block: "nearest", inline: "nearest" });
     }
     function badge() { var b = host.querySelector("#ss-badge"); b.textContent = unseen ? String(unseen) : ""; b.classList.toggle("on", unseen > 0); b.setAttribute("aria-label", unseen ? unseen + " new" : ""); }
     host.querySelector(".ss-tabs").addEventListener("click", function (e) { var b = e.target.closest(".ss-tab"); if (b) { tab(b.dataset.p); env.save(); } });
     host.querySelector(".ss-tabs").addEventListener("keydown", function (e) {
-      var ids2 = ids(TABS), at = ids2.indexOf(p.tab), n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "Home" ? -at : e.key === "End" ? ids2.length - 1 - at : 0;
+      var ids2 = ids(T), at = ids2.indexOf(p.tab), n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "Home" ? -at : e.key === "End" ? ids2.length - 1 - at : 0;
       if (n) { e.preventDefault(); tab(ids2[(at + n + ids2.length) % ids2.length], true); env.save(); }
     });
 
@@ -667,10 +709,19 @@
       p.act.push({ k: "d", s: kd + ":" + s }); line(kd + "> " + short(s, 80), "t"); line(decode(kd, s)); f.value = ""; env.save();
     });
 
+    /* ---- extra tool panes (vendor/socsim-tools.js) ---- */
+    var ctx = {
+      q: q, p: p, lite: lite, motion: motion, esc: esc, el: el, nrm: nrm, defang: defang, refang: refang, say: say, save: env.save, up: function () { return !!p.up; },
+      st: function (id) { return p.px[id] || (p.px[id] = {}); },
+      act: function (id, s) { var k = id + "|" + s; if (p.up || cnt("x") >= MAX_X || p.act.some(function (a) { return a.k === "x" && a.s === k; })) return; p.act.push({ k: "x", s: k }); env.save(); },
+      lookup: function (s) { if (!p.up && cnt("t") < MAX_TI) { p.act.push({ k: "t", s: s }); line("ti> " + s, "t"); line(tiText(q, s)); env.save(); } return tiText(q, s); }
+    };
+    (q.panes || []).forEach(function (x) { if (PANES[x]) PANES[x].render(ctx, q.tools[x], body[x], x); });
+
     /* ---- time: scenario clock, countdown, alerts arriving ---- */
     function lock() {
       p.up = 1; host.querySelector("#ss-cd").textContent = "Scenario time is up"; say("Time is up for this scenario. Your answers so far are saved.");
-      host.querySelectorAll(".ss-pane input,.ss-pane select,.ss-pane textarea,.ss-pane button[type=submit],[data-take]").forEach(function (x) { x.disabled = true; });
+      host.querySelectorAll(".ss-pane input,.ss-pane select,.ss-pane textarea,.ss-pane button[type=submit],[data-take],[data-lk]").forEach(function (x) { x.disabled = true; });
       renderRep(); env.save();
     }
     function step() {
@@ -701,5 +752,7 @@
     }
   }
 
-  window.SOCSIM = { v: 1, kinds: ["socsim"], valid: valid, newItem: newItem, ok: ok, answered: answered, parts: parts, score: score, review: review, render: render, parseQuery: parseQuery, tech: TECH };
+  window.SOCSIM = { v: 1, kinds: ["socsim"], valid: valid, newItem: newItem, ok: ok, answered: answered, parts: parts, score: score, review: review, render: render, parseQuery: parseQuery, tech: TECH,
+    addPane: function (id, d) { if (/^[a-z]{2,8}$/.test(id) && !has(CORE, id) && !has(PANES, id) && d && ["valid", "render", "facts", "parts"].every(function (k) { return typeof d[k] === "function"; }) && str(d.title, 40) && str(d.tab, 20)) PANES[id] = d; },
+    util: { esc: esc, str: str, int: int, has: has, nrm: nrm, pw: pw, partOk: partOk, defang: defang, refang: refang, list: list } };
 })();

@@ -583,6 +583,88 @@ def check_socsim_data(q):
     return out
 
 
+SS_CORE_PANES = ("al", "siem", "term", "rep")
+SS_TOOL_PANES = ("mail", "pcap", "edr", "chef")
+
+
+def check_socsim_panes(q, why, facts):
+    """v2.104: optional q.panes / q.lead / q.start / q.tools (vendor/socsim-tools.js). Adds the facts the tool screens can log."""
+    out = []
+    if q.get("start") is not None:
+        s = q["start"]
+        if not isinstance(s, dict) or s.get("kind") not in ("alert", "user", "intel", "page") or not isinstance(s.get("from"), str) or not 0 < len(s["from"]) <= 120 or not isinstance(s.get("body"), str) or not 0 < len(s["body"]) <= 900:
+            out.append("socsim 'start' needs kind (alert/user/intel/page), from (up to 120 characters) and body (up to 900)")
+    panes = q.get("panes")
+    if panes is None:
+        if "lead" in q or "tools" in q:
+            out.append("socsim 'lead' and 'tools' need 'panes'")
+        return out
+    if not isinstance(panes, list) or not 2 <= len(panes) <= 6 or len(set(map(str, panes))) != len(panes) or any(p not in SS_CORE_PANES + SS_TOOL_PANES for p in panes):
+        return out + ["socsim 'panes' is 2-6 different ids from al, siem, term, rep, mail, pcap, edr, chef"]
+    if "al" not in panes or "rep" not in panes:
+        out.append("socsim 'panes' must include al (alerts) and rep (case report)")
+    if "lead" in q and q["lead"] not in panes:
+        out.append("socsim 'lead' must be one of the panes")
+    tools = q.get("tools") or {}
+    for k in tools:
+        if k not in panes or k in SS_CORE_PANES:
+            out.append(f"socsim tools.{k} is not a tool pane listed in 'panes'")
+    for p in panes:
+        if p in SS_TOOL_PANES and not isinstance(tools.get(p), dict):
+            out.append(f"socsim pane {p!r} needs data in tools.{p}")
+    ints = lambda x, lo, hi: isinstance(x, int) and not isinstance(x, bool) and lo <= x <= hi  # noqa: E731
+    for p in panes:
+        c = tools.get(p)
+        if not isinstance(c, dict):
+            continue
+        facts.add(p + ":use")
+        asks = c.get("asks") or []
+        if len(asks) > 2:
+            out.append(f"socsim tools.{p} has more than 2 asks")
+        for a in asks:
+            why(a, f"ask {a.get('id')!r} in tools.{p}")
+            if not re.fullmatch(r"[a-z0-9]{1,8}", str(a.get("id"))) or not isinstance(a.get("t"), str) or not a.get("ans"):
+                out.append(f"an ask in tools.{p} needs id, t and ans")
+            vs = [o[0] for o in a.get("opts") or []]
+            if a.get("opts") is not None and (not 2 <= len(vs) <= 8 or any(x not in vs for x in (a["ans"] if isinstance(a["ans"], list) else [a["ans"]]))):
+                out.append(f"ask {a.get('id')!r} in tools.{p}: opts need 2-8 choices and ans must be one of them")
+        if p == "mail":
+            if not 1 <= len(c.get("msgs") or []) <= 6:
+                out.append("tools.mail needs 1-6 msgs")
+            for m in c.get("msgs") or []:
+                facts.add("mail:open:" + str(m.get("id")))
+                if not 1 <= len(m.get("hdr") or []) <= 14 or not re.fullmatch(r"[0-9a-f]{64}", (m.get("att") or {"sha": "0" * 64})["sha"]):
+                    out.append(f"mail {m.get('id')!r} needs 1-14 hdr lines and a 64-character lowercase hex att.sha")
+                for hd in m.get("hdr") or []:
+                    facts.add("mail:hdr:" + re.sub(r"[^a-z0-9-]", "", str(hd.get("k", "")).lower()))
+                facts.update(["mail:link", "mail:hash"])
+                facts.update(f"mail:link:{i}" for i in range(3))
+        elif p == "pcap":
+            pk = c.get("pkts") or []
+            if not 3 <= len(pk) <= 120 or len({x.get("n") for x in pk}) != len(pk):
+                out.append("tools.pcap needs 3-120 packets with different n")
+            for x in pk:
+                if x.get("proto") not in ("TCP", "UDP", "DNS", "HTTP", "TLS", "ICMP") or not ints(x.get("len"), 20, 65535) or not isinstance(x.get("t"), (int, float)):
+                    out.append(f"pcap packet {x.get('n')!r} needs proto, len and t")
+                facts.add(f"pcap:pkt:{x.get('n')}")
+            for st in c.get("streams") or []:
+                facts.add(f"pcap:stream:{st.get('id')}")
+            facts.update(["pcap:filter", "pcap:conv"])
+        elif p == "edr":
+            pr = c.get("procs") or []
+            if not 2 <= len(pr) <= 40 or len({x.get("pid") for x in pr}) != len(pr):
+                out.append("tools.edr needs 2-40 procs with different pid")
+            for x in pr:
+                facts.add(f"edr:node:{x.get('pid')}")
+            facts.add("edr:isolate")
+        elif p == "chef":
+            if not 1 <= len(c.get("samples") or []) <= 4:
+                out.append("tools.chef needs 1-4 samples")
+            for g in c.get("goals") or []:
+                facts.add("chef:got:" + str(g.get("fx")))
+    return out
+
+
 def check_socsim(q, dset, why, text):
     out = []
     ints = lambda x, lo, hi: isinstance(x, int) and not isinstance(x, bool) and lo <= x <= hi  # noqa: E731
@@ -671,6 +753,7 @@ def check_socsim(q, dset, why, text):
     if len(q.get("ti") or []) > 30:
         out.append("more than 30 ti entries")
     facts.update(["dec:b64", "dec:url", "dec:defang", "dec:refang"])
+    out.extend(check_socsim_panes(q, why, facts))
     cmds = q.get("cmds") or []
     if len(cmds) > 30:
         out.append("more than 30 commands")
