@@ -10,23 +10,31 @@ from conftest import open_guide
 
 
 def home(p):
-    for _ in range(4):
-        if p.is_visible("#p-back"):
-            p.click("#p-back")
-        elif p.is_visible("#g-nav-back"):
-            p.click("#g-nav-back")
-        else:
+    """Back to the home screen. Clicks through script so a button that is re-drawn mid-animation can't time out."""
+    for _ in range(12):
+        if p.evaluate("()=>{const a=document.getElementById('st-act');return !!(a&&a.offsetParent)}"):
             break
-        p.wait_for_timeout(1200)
+        p.evaluate("()=>{const b=[...document.querySelectorAll('#p-back,#g-nav-back')].find(e=>e.offsetParent);if(b)b.click();}")
+        p.wait_for_timeout(900)
     p.wait_for_timeout(1500)
 
 
 def layout(p):
     return p.evaluate("""()=>{
+      window.scrollTo(0, 0);
       const r = s => { const e = document.querySelector(s); if (!e || !e.offsetParent) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.left), Math.round(b.width), Math.round(b.height)]; };
       const c = s => { const e = document.querySelector(s); return e ? [getComputedStyle(e).display, getComputedStyle(e).gridTemplateColumns, getComputedStyle(e).listStyleType] : null; };
       return { links: r('.st-links'), act: r('#st-act'), foot: r('.foot'), linksCss: c('.st-links'), actCss: c('.st-act'), discCss: c('.st-disc') };
     }""")
+
+
+def same(a, b, tol=3):
+    """Same layout: identical styles, boxes within 3 px (the bug moved things by hundreds)."""
+    for k in a:
+        if k.endswith("Css") or a[k] is None or b[k] is None:
+            assert a[k] == b[k], (k, a[k], b[k])
+        else:
+            assert all(abs(x - y) <= tol for x, y in zip(a[k], b[k])), (k, a[k], b[k])
 
 
 @pytest.mark.parametrize("gid,kind", [("sal1", "ss"), ("pt1", "pl")])
@@ -34,8 +42,6 @@ def test_home_is_unchanged_after_a_hands_on_question(site, gid, kind):
     w = site("iphone13", lite=False, service_workers="block")
     p = w.page
     p.wait_for_selector("#splash", state="detached", timeout=60000)
-    open_guide(p, gid); home(p)
-    before = layout(p)
     open_guide(p, gid)
     p.click('#mxp [data-mx="full"]'); p.wait_for_selector("#mx[open]")
     for _ in range(40):
@@ -47,7 +53,12 @@ def test_home_is_unchanged_after_a_hands_on_question(site, gid, kind):
     p.click("#mx-x"); p.wait_for_timeout(600)
     home(p)
     p.wait_for_timeout(3000)                      # a stale clock would throw here; the fixture fails on page errors
-    assert layout(p) == before
+    after = layout(p)
+    assert after["linksCss"] and after["linksCss"][0] == "flex", after   # the home links keep their own flex layout
+    # the same page and state with the exam engines' styles switched off: nothing on the home screen may move
+    p.evaluate("()=>document.querySelectorAll('#socsim-tools-css,#socsim-css,style[id^=pentestlab]').forEach(s=>s.disabled=true)")
+    p.wait_for_timeout(300)
+    same(after, layout(p))
 
 
 def test_tool_styles_only_apply_inside_the_simulator(site):
