@@ -174,7 +174,7 @@
         add(card, h("p", "", "From: " + m.from), h("p", "", "To: " + m.to), h("p", "", "Subject: " + m.subj), h("p", "st-sub", "Date: " + m.date));
         m.body.split("\n\n").forEach(function (para) { card.appendChild(h("p", "", para)); });
         if (m.links && m.links.length) {
-          var ul = h("ul", "st-links", undefined, { "aria-label": "Links in this email" });
+          var ul = h("ul", "st-lks", undefined, { "aria-label": "Links in this email" });
           m.links.forEach(function (l, n) {
             var li = h("li"), b = h("button", "st-btn", "Show real target", { type: "button", "aria-expanded": "false" }), t = h("code", "st-tgt", ctx.defang(l.url));
             t.hidden = true;
@@ -1082,7 +1082,7 @@
       var st = ctx.st(id), ev = ctx.q.events;
       var form = h("form", "st-filter", undefined, { autocomplete: "off" }), lab = h("label", "st-sub", "Search (KQL style)", { "for": "st-kq" }), inp = h("input", "", undefined, { id: "st-kq", type: "text", maxlength: "150", spellcheck: "false", autocapitalize: "off", placeholder: "index:fw and dport >= 1024" });
       var go = h("button", "st-btn", "Search", { type: "submit" }), no = h("button", "st-btn", "Clear", { type: "button" }), msg = h("p", "st-err", "", { role: "alert" }), cnt = h("p", "st-sub", "", { role: "status" });
-      var hist = h("div", "st-hist", undefined, { role: "img" }), wrap = h("div", "st-disc"), side = h("div", "st-side", undefined, { role: "region", "aria-label": "Fields" }), docs = h("div", "st-docs");
+      var hist = h("div", "st-hist", undefined, { role: "img" }), wrap = h("div", "st-dsc"), side = h("div", "st-side", undefined, { role: "region", "aria-label": "Fields" }), docs = h("div", "st-docs");
       add(form, lab, inp, go, no);
       add(host, h("p", "st-sub", "Search like: field:value, field:val*, \"a phrase\", status >= 500, and / or / not, ( ). Fields include index and sourcetype. Open a field on the left to see its top values."), form, msg, cnt, hist, add(wrap, side, docs));
       inp.value = st.k || "";
@@ -1313,7 +1313,7 @@
     render: function (ctx, c, host, id) {
       var st = ctx.st(id), ul = h("ul", "st-acts", undefined, { "aria-label": "Containment actions" });
       c.acts.forEach(function (x) {
-        var li = h("li", "st-act"), b = h("button", "st-btn", "Apply", { type: "button", "aria-label": "Apply: " + x.label, "data-lk": "" }), res = h("p", "st-mean", "", { role: "status" });
+        var li = h("li", "st-ai"), b = h("button", "st-btn", "Apply", { type: "button", "aria-label": "Apply: " + x.label, "data-lk": "" }), res = h("p", "st-mean", "", { role: "status" });
         function show() { var on = st["a" + x.id] === "1"; b.disabled = on || ctx.up(); b.textContent = on ? "Applied" : "Apply"; res.textContent = on ? x.res : ""; li.classList.toggle("on", on); }
         b.addEventListener("click", function () { if (st["a" + x.id] === "1") return; st["a" + x.id] = "1"; ctx.act(id, "do|" + x.id); ctx.save(); show(); ctx.say(x.res); });
         add(li, add(h("div", "st-actl"), h("span", "", x.label), b), res);
@@ -1492,7 +1492,7 @@
     facts: function () { return ["hunt:open"]; },
     parts: function (q, c, it) { return asksParts(c, it, "hunt"); },
     render: function (ctx, c, host, id) {
-      var ul = h("ul", "st-links", undefined, { "aria-label": "What the lead says to look for" });
+      var ul = h("ul", "st-lks", undefined, { "aria-label": "What the lead says to look for" });
       c.leads.forEach(function (x) { ul.appendChild(h("li", "st-sub", "• " + x)); });
       add(host, h("p", "st-sub", "No alert has fired. Test the hypothesis in the other screens, then record your findings below."), add(h("div", "st-box"), h("h4", "st-h4", "Hypothesis"), h("p", "st-mean", c.hyp), h("h4", "st-h4", "What to look for"), ul));
       asksUi(ctx, id, c, host);
@@ -1873,7 +1873,7 @@
       function draw() {
         var got = placed(st); clear(ul);
         c.cards.forEach(function (x) {
-          var li = h("li", "st-act" + (st.f === x.id ? " on" : "")), row = h("div", "st-actl");
+          var li = h("li", "st-ai" + (st.f === x.id ? " on" : "")), row = h("div", "st-actl");
           var sel = pickSel([["", "Not placed yet"]].concat(c.cols.map(function (k) { return [k.id, k.t]; })), got[x.id] || "", "Column for: " + x.t, "st-bd-" + x.id);
           if (ctx.up()) sel.disabled = true;
           sel.addEventListener("change", function () { var g = placed(st); if (sel.value) g[x.id] = sel.value; else delete g[x.id]; st.a = Object.keys(g).map(function (k) { return k + ":" + g[k]; }).join(","); ctx.act(id, "move|"); ctx.save(); draw(); var f = host.querySelector("#st-bd-" + x.id); if (f) f.focus(); });
@@ -1900,9 +1900,9 @@
     ".st-sub{margin:0;font:400 12px/1.5 var(--f-ui);color:var(--v-muted);overflow-wrap:anywhere}.st-mean{margin:6px 0 0;font:500 12.5px/1.5 var(--f-ui);min-height:1.2em}.st-err{margin:6px 0 0;font:600 12.5px var(--f-ui);color:#ff8a7a}" +
     ".st-btn{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;font:600 12.5px var(--f-ui);cursor:pointer}.st-btn[aria-pressed=true],.st-btn[aria-expanded=true]{border-color:var(--v-accent);background:color-mix(in srgb,var(--v-accent) 16%,transparent)}.st-btn:disabled{opacity:.45;cursor:default}" +
     ".st-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.st-bar select{flex:1 1 140px}.st-scroll{overflow:auto;max-height:280px;border:1px solid var(--v-line);border-radius:8px}" +
-    ".st-mail{display:grid;gap:10px;min-width:0}.st-list,.st-hdrs,.st-links{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-row,.st-hd{display:block;width:100%;min-height:44px;text-align:left;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;padding:6px 10px;font:400 12.5px/1.45 var(--f-ui);cursor:pointer;overflow-wrap:anywhere}" +
+    ".st-mail{display:grid;gap:10px;min-width:0}.st-list,.st-hdrs,.st-lks{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-row,.st-hd{display:block;width:100%;min-height:44px;text-align:left;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;padding:6px 10px;font:400 12.5px/1.45 var(--f-ui);cursor:pointer;overflow-wrap:anywhere}" +
     ".st-row[aria-pressed=true],.st-hd[aria-pressed=true]{border-color:var(--v-accent);background:color-mix(in srgb,var(--v-accent) 16%,transparent)}.st-row b{display:block}.st-hd{font:400 11.5px/1.5 var(--f-mono)}.st-mailcard{border:1px solid var(--v-line);border-radius:10px;padding:10px;display:grid;gap:6px;font:400 13px/1.55 var(--f-ui)}.st-mailcard p{margin:0;overflow-wrap:anywhere}" +
-    ".st-tgt{font:400 12px var(--f-mono);overflow-wrap:anywhere;display:block;margin-top:4px}.st-tgt[hidden]{display:none}.st-links li{display:grid;gap:4px}.st-att{display:grid;gap:6px;border-top:1px dashed var(--v-line);padding-top:8px}" +
+    ".st-tgt{font:400 12px var(--f-mono);overflow-wrap:anywhere;display:block;margin-top:4px}.st-tgt[hidden]{display:none}.st-lks li{display:grid;gap:4px}.st-att{display:grid;gap:6px;border-top:1px dashed var(--v-line);padding-top:8px}" +
     ".st-tab{border-collapse:collapse;width:100%;font:400 11.5px/1.5 var(--f-mono)}.st-tab caption{text-align:left;padding:6px 8px}.st-tab th,.st-tab td{padding:4px 8px;border-bottom:1px solid var(--v-line);text-align:left;vertical-align:top;overflow-wrap:anywhere}.st-tab th{position:sticky;top:0;background:var(--v-bg,#0f1318);font-weight:600}.st-no{padding:0 6px}" +
     ".st-r-tcp{background:color-mix(in srgb,#5fb3ff 12%,transparent)}.st-r-udp{background:color-mix(in srgb,#e6b422 12%,transparent)}.st-r-dns{background:color-mix(in srgb,#2dd4bf 12%,transparent)}.st-r-http{background:color-mix(in srgb,#7be0a2 14%,transparent)}.st-r-tls{background:color-mix(in srgb,#b794f6 14%,transparent)}.st-r-icmp{background:color-mix(in srgb,#ff8a7a 14%,transparent)}" +
     ".st-filter{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px;align-items:center}.st-filter label{grid-column:1/-1}.st-filter input,.st-ask input,.st-ask select,.st-bar select,.st-ta{min-height:44px;width:100%;box-sizing:border-box;border:1px solid var(--v-line);border-radius:8px;background:transparent;color:inherit;padding:0 10px;font:400 13px var(--f-mono)}.st-ta{padding:8px 10px;min-height:84px}" +
@@ -1913,19 +1913,21 @@
     ".st-evf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}.st-cheat{font-size:11.5px}.st-r-fail{background:color-mix(in srgb,#ff8a7a 12%,transparent)}" +
     ".st-raw{max-height:240px;padding:6px 8px;font:400 11.5px/1.55 var(--f-mono)}.st-ll{white-space:pre-wrap;overflow-wrap:anywhere}.st-w-bad{color:#ff8a7a;font-weight:600}.st-w-ok{color:#7be0a2;font-weight:600}.st-w-ip{color:#5fb3ff}.st-w-ts{color:var(--v-muted)}.st-sho{min-height:60px;max-height:300px}" +
     ".st-hist{display:flex;align-items:flex-end;gap:3px;height:56px;padding:4px;border:1px solid var(--v-line);border-radius:8px;margin:6px 0}.st-hb{flex:1 1 0;min-height:1px;background:color-mix(in srgb,var(--v-accent) 70%,transparent);border-radius:2px 2px 0 0}" +
-    ".st-disc{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:10px;min-width:0}.st-side{min-width:0;font:400 12px var(--f-ui)}.st-side ul{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:4px}.st-side li{display:flex;align-items:center;gap:4px;min-width:0}.st-fv{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-family:var(--f-mono);font-size:11.5px}.st-pm{padding:0;min-width:44px}.st-fd summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600;overflow-wrap:anywhere}" +
+    ".st-dsc{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:10px;min-width:0}.st-side{min-width:0;font:400 12px var(--f-ui)}.st-side ul{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:4px}.st-side li{display:flex;align-items:center;gap:4px;min-width:0}.st-fv{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-family:var(--f-mono);font-size:11.5px}.st-pm{padding:0;min-width:44px}.st-fd summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600;overflow-wrap:anywhere}" +
     ".st-docs{display:grid;gap:6px;min-width:0}.st-doc{border:1px solid var(--v-line);border-radius:8px;padding:4px 8px;min-width:0}.st-doc summary{cursor:pointer;min-height:32px;font:400 11.5px/1.5 var(--f-mono);overflow-wrap:anywhere}" +
     ".st-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.st-top .st-box{margin-top:0}.st-bars{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-barrow{display:grid;gap:4px}.st-barl{font:400 12px var(--f-mono);overflow-wrap:anywhere}.st-bart{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--v-line) 60%,transparent)}.st-barf{display:block;height:6px;border-radius:3px;background:var(--v-accent)}" +
     ".st-rules{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-rule{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:400 12.5px/1.5 var(--f-ui)}.st-rule span{flex:1 1 200px}" +
     ".st-toks{display:flex;flex-wrap:wrap;gap:4px;font:400 12px var(--f-mono)}.st-tok{min-height:44px;min-width:44px;padding:0 8px;border:1px solid var(--v-line);border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.st-tok[aria-pressed=true]{border-color:#e6b422;background:color-mix(in srgb,#e6b422 22%,transparent)}" +
     ".st-chat{list-style:none;margin:0;padding:0;display:grid;gap:8px;font:400 13px/1.55 var(--f-ui)}.st-chat li{padding:8px 10px;border-radius:10px;max-width:90%;overflow-wrap:anywhere}.st-msg-u{background:color-mix(in srgb,var(--v-line) 45%,transparent)}.st-msg-me{justify-self:end;background:color-mix(in srgb,var(--v-accent) 18%,transparent)}.st-qs{display:grid;gap:6px}" +
-    ".st-acts{list-style:none;margin:0;padding:0;display:grid;gap:8px}.st-act{border:1px solid var(--v-line);border-radius:10px;padding:8px 10px}.st-act.on{border-color:var(--v-accent)}.st-actl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font:500 13px/1.5 var(--f-ui)}.st-actl span{flex:1 1 200px}" +
+    ".st-acts{list-style:none;margin:0;padding:0;display:grid;gap:8px}.st-ai{border:1px solid var(--v-line);border-radius:10px;padding:8px 10px}.st-ai.on{border-color:var(--v-accent)}.st-actl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font:500 13px/1.5 var(--f-ui)}.st-actl span{flex:1 1 200px}" +
     ".st-att{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.st-attc{display:grid;gap:6px;align-content:start}.st-attc .st-h4{margin:0}.st-attt{display:grid;gap:2px;text-align:left;min-height:44px;padding:6px 8px;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;font:400 12px/1.4 var(--f-ui);cursor:pointer}.st-attt b{font:600 11.5px var(--f-mono)}.st-attt[aria-pressed=true]{border-color:#ff8a7a;background:color-mix(in srgb,#ff8a7a 22%,transparent)}" +
     ".st-tli.off{opacity:.6;border-style:dashed}.st-tlx{font-size:11.5px}.st-pick{margin-top:6px}" +
     ".st-tl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-tli{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--v-line);border-radius:8px;padding:4px 6px;font:400 13px/1.45 var(--f-ui)}.st-tln{font:600 12px var(--f-mono);min-width:20px;text-align:center}.st-tlt{overflow-wrap:anywhere}.st-tlb{display:flex;gap:4px}" +
     ".st-box[hidden]{display:none}.st-chk{display:flex;gap:8px;align-items:center;min-height:44px;font:600 12px var(--f-ui);cursor:pointer}.st-chk input{width:20px;height:20px;margin:0}" +
-    "@media (max-width:640px){.st-disc{grid-template-columns:1fr}}@media (max-width:420px){.st-filter{grid-template-columns:1fr}.st-dl{grid-template-columns:1fr}.st-sn{min-width:0;flex:1 0 100%}}@media (pointer:coarse),(max-width:640px){.st-filter input,.st-ask input,.st-ask select,.st-bar select,.st-ta{font-size:16px}}";
-  var sty = document.createElement("style"); sty.id = "socsim-tools-css"; sty.textContent = CSS; document.head.appendChild(sty);
+    "@media (max-width:640px){.st-dsc{grid-template-columns:1fr}}@media (max-width:420px){.st-filter{grid-template-columns:1fr}.st-dl{grid-template-columns:1fr}.st-sn{min-width:0;flex:1 0 100%}}@media (pointer:coarse),(max-width:640px){.st-filter input,.st-ask input,.st-ask select,.st-bar select,.st-ta{font-size:16px}}";
+  /* every rule only applies inside the simulator (.ss): the app has its own st-* classes, and these styles stay loaded after the exam closes */
+  function scope(css) { return css.replace(/(^|[{}])([^{}@]+)\{/g, function (m, pre, sel) { return pre + sel.split(",").map(function (x) { return ".ss " + x.trim(); }).join(",") + "{"; }); }
+  var sty = document.createElement("style"); sty.id = "socsim-tools-css"; sty.textContent = scope(CSS); document.head.appendChild(sty);
 
   S.addPane("mail", mail); S.addPane("pcap", pcap); S.addPane("edr", edr); S.addPane("chef", chef);
   S.addPane("evtx", evtx); S.addPane("authlog", authlog); S.addPane("weblog", weblog); S.addPane("kql", kql); S.addPane("fw", fw);

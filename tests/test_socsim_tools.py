@@ -158,7 +158,7 @@ def test_mail_headers_links_hash_and_asks(site):
     assert p.locator(base + " .st-hd[aria-pressed=true]").count() == 1
     tgt = p.locator(base + " .st-tgt").first
     assert not tgt.is_visible()
-    btn = p.locator(base + " .st-links button")
+    btn = p.locator(base + " .st-lks button")
     btn.click()
     assert btn.get_attribute("aria-expanded") == "true" and tgt.inner_text() == "hxxp://invoice-portal[.]test/view?id=7730"
     p.locator(base + " .st-att button").click()
@@ -527,7 +527,7 @@ def test_each_remade_scenario_can_be_finished_by_keyboard(site, q):
     lead = CORE_INT.get(q["lead"], q["lead"])
     if lead == "mail":
         p.focus("#ss-p-mail .st-hd >> nth=6"); p.keyboard.press("Enter")                       # Authentication-Results
-        p.focus("#ss-p-mail .st-links button"); p.keyboard.press("Enter")
+        p.focus("#ss-p-mail .st-lks button"); p.keyboard.press("Enter")
         kb_select(p, "#st-ask-mail-spf", "Authentication"); kb_select(p, "#st-ask-mail-reply", "hr-")
     elif lead == "edr":
         p.focus("#ss-p-edr [role=treeitem][data-pid='4120']")
@@ -568,7 +568,7 @@ def test_axe_on_every_tool_screen(site, q, device):
         if n == "pcap":
             p.click("#ss-p-pcap tr.st-r-http .st-no >> nth=0"); p.locator("#ss-p-pcap .st-follow button").click()
         if n == "mail":
-            p.locator("#ss-p-mail .st-hd >> nth=2").click(); p.locator("#ss-p-mail .st-links button").click()
+            p.locator("#ss-p-mail .st-hd >> nth=2").click(); p.locator("#ss-p-mail .st-lks button").click()
         if n == "chef":
             p.click("#ss-p-chef button:has-text('Load sample')"); p.click("#ss-p-chef button:has-text('Add step')")
         bad = [v for v in _axe(p) if not all(w.startswith("#mx-") for w in v["where"])]   # the exam dialog's own buttons are not the simulator
