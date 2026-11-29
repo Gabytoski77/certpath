@@ -133,7 +133,32 @@ def wait_until(page, js, timeout=30000, every=500, msg=None):
         page.wait_for_timeout(every)
 
 
+def shard_of(index, total):
+    """Which CI shard (1..total) runs the test at this position: round-robin, so slow parametrized
+    tests spread out evenly. Every test lands in exactly one shard (test_ci_config checks this)."""
+    return index % total + 1
+
+
+def _keep_this_shard(config, items):
+    # CI splits the suite across parallel jobs (TEST_SHARD="1/3", "2/3", "3/3" in ci.yml) because one job
+    # ran past its 40-minute limit on PR #90 (Nov 28 2026). Not set (local runs): run everything.
+    spec = os.environ.get("TEST_SHARD", "").strip()
+    if not spec:
+        return
+    m = re.fullmatch(r"(\d+)/(\d+)", spec)
+    if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+        raise pytest.UsageError(f'TEST_SHARD must look like "1/3", got {spec!r}')
+    me, total = int(m.group(1)), int(m.group(2))
+    ordered = sorted(items, key=lambda it: it.nodeid)    # same order on every runner and xdist worker
+    mine = {it.nodeid for i, it in enumerate(ordered) if shard_of(i, total) == me}
+    drop = [it for it in items if it.nodeid not in mine]
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+        items[:] = [it for it in items if it.nodeid in mine]
+
+
 def pytest_collection_modifyitems(config, items):
+    _keep_this_shard(config, items)
     # The Normal-mode tests (xdist_group "3d") draw the 3D globe with software WebGL on GitHub's 2-core runner,
     # which is slow and uneven: a different one timed out on each of 3 runs on Nov 24 2026. Give ONLY those one
     # automatic rerun (pytest-rerunfailures); a test that fails twice still fails. No reruns for anything else.
