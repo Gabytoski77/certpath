@@ -30,29 +30,29 @@ WALKS = json.loads(r'''{
 "curl -I http://10.10.31.10/"
 ],
 [
-"wb",
-"10.10.31.10/login.php",
-"sqli1"
+"rq",
+"lg",
+"sq"
 ],
 [
-"wb",
-"10.10.31.10/login.php",
-"sqli2"
+"rq",
+"lg",
+"tr"
 ],
 [
-"wb",
-"10.10.31.10/admin/panel",
-"up1"
+"rq",
+"up",
+"tx"
 ],
 [
-"wb",
-"10.10.31.10/admin/panel",
-"up2"
+"rq",
+"up",
+"ph"
 ],
 [
-"wb",
-"10.10.31.10/admin/panel",
-"up3"
+"rq",
+"ex",
+"ph"
 ]
 ],
 "pt1-pl2": [
@@ -73,19 +73,19 @@ WALKS = json.loads(r'''{
 "curl http://10.10.32.10/static/app.js"
 ],
 [
-"wb",
-"10.10.32.10/orders/1042",
-"idor1"
+"rq",
+"od",
+"nx"
 ],
 [
-"wb",
-"10.10.32.10/api/customers",
-"api1"
+"rq",
+"api",
+"key"
 ],
 [
-"wb",
-"10.10.32.10/api/customers",
-"api2"
+"rq",
+"api",
+"nk"
 ]
 ],
 "pt1-pl3": [
@@ -200,8 +200,23 @@ WALKS = json.loads(r'''{
 "smbclient -L //10.10.34.5/"
 ],
 [
-"tm",
-"hydra -l svc-backup -P /usr/share/wordlists/lab-passwords.txt ssh://10.10.34.5"
+"sbid",
+"guest"
+],
+[
+"sbsh",
+"Public"
+],
+[
+"sbf",
+"readme.txt"
+],
+[
+"sppol"
+],
+[
+"sp",
+"Welcome2026"
 ],
 [
 "tm",
@@ -312,6 +327,68 @@ WALKS = json.loads(r'''{
 [
 "tm",
 "curl -I http://10.10.35.10/"
+],
+[
+"pt",
+"m1"
+],
+[
+"pt",
+"m2"
+],
+[
+"pt",
+"m3"
+],
+[
+"pt",
+"m4"
+]
+],
+"pt1-pl6": [
+[
+"tm",
+"nmap -sV 10.10.36.5"
+],
+[
+"ad",
+"users"
+],
+[
+"ad",
+"spns"
+],
+[
+"ad",
+"asrep"
+],
+[
+"ad",
+"groups"
+],
+[
+"adn",
+"0"
+],
+[
+"tm",
+"smbclient //10.10.36.20/Public -U intern1%Intern2026!"
+],
+[
+"tm",
+"impacket-GetUserSPNs harbor.lab/intern1:Intern2026! -dc-ip 10.10.36.5 -request"
+],
+[
+"tm",
+"impacket-GetNPUsers harbor.lab/ -usersfile users.txt -dc-ip 10.10.36.5 -no-pass"
+],
+[
+"tm",
+"john --wordlist=/usr/share/wordlists/lab-passwords.txt hashes.txt"
+],
+[
+"tm",
+"evil-winrm -i 10.10.36.20 -u svc-sql -p Sqlserver1"
 ]
 ]
 }''')
@@ -331,6 +408,12 @@ def perfect_pick(q, oos=None):
     p["sub"] = 1
     p["rp"]["rows"] = [{"t": f["title"], "h": f["host"], "s": f["sev"], "e": list(f["ev"]), "r": f["rem"]} for f in q["findings"]]
     p["oos"] = list(oos or [])
+    if q.get("spray"):   # v2.110 spray lab: one clean spray round, nobody locked out
+        p["fx"].append("spray:round")
+    if q.get("path"):
+        p["pt"] = ",".join(m["id"] for m in q["path"]["moves"] if m["ok"])
+    if (q.get("ad") or {}).get("next"):
+        p["ad"] = str(q["ad"]["next"]["a"])
     return p
 
 
@@ -366,7 +449,7 @@ def score_of(p):
 def test_bank_shape_and_pools():
     F = BANK["format"]
     assert (F["n"], F["pbq"], F["min"]) == (25, 5, 150) and F["pts"] == {"mcq": 200, "pbq": 800, "pass": 750}
-    assert len(LABS) == 5 and 70 <= len(MCQ) <= 80
+    assert len(LABS) == 6 and 70 <= len(MCQ) <= 80
     note = BANK["note"].lower()
     assert "different from the real exam" in note and "48-hour" in note and "no multiple choice" in note
     for q in LABS:
@@ -405,7 +488,7 @@ def test_full_exam_draws_20_questions_and_5_engagements_and_retakes_differ(site)
     ("blank", False, False, 0, False),
 ])
 def test_weighting_and_pass_mark(site, name, mcq_right, lab_perfect, pts, passed):
-    items = [mcq_item(q, mcq_right) for q in MCQ[:20]] + [lab_item(q, lab_perfect) for q in LABS]
+    items = [mcq_item(q, mcq_right) for q in MCQ[:20]] + [lab_item(q, lab_perfect) for q in LABS[:5]]
     p = resume(site, items)
     rec = score_of(p)
     assert rec["pts"] == pts and rec["pass"] == 750 and rec["top"] == 1000, rec
@@ -419,7 +502,7 @@ def test_weighting_and_pass_mark(site, name, mcq_right, lab_perfect, pts, passed
 def test_out_of_scope_touch_loses_points_and_says_why(site):
     q = LABS[0]
     oos = [h["ip"] for h in q["hosts"] if h["scope"] == "out"]
-    items = [mcq_item(x) for x in MCQ[:20]] + [lab_item(q, True, oos)] + [lab_item(x) for x in LABS[1:]]
+    items = [mcq_item(x) for x in MCQ[:20]] + [lab_item(q, True, oos)] + [lab_item(x) for x in LABS[1:5]]
     p = resume(site, items)
     rec = score_of(p)
     assert 0 < rec["pts"] < 1000 and rec["s"] < 25, rec
@@ -440,12 +523,27 @@ def test_engagement_is_completable_by_keyboard_and_scores_full_marks(site, q):
     p = resume(site, [item])
     p.wait_for_selector("#mx-body .pl")
     for step in WALKS[q["id"]]:
-        if step[0] == "wb":
-            if p.is_visible("#pl-t-wb"):
-                p.focus("#pl-t-wb"); p.keyboard.press("Enter")
-            p.select_option("#pl-wsel", step[1])
-            p.focus("#pl-wgo"); p.keyboard.press("Enter")
-            p.focus(f'[data-t="{step[2]}"]'); p.keyboard.press("Enter")
+        k = step[0]
+        pane = {"rq": "rq", "sbid": "sb", "sbsh": "sb", "sbf": "sb", "sppol": "sp", "sp": "sp", "pt": "pt", "ad": "ad", "adn": "ad"}.get(k)
+        if pane and p.is_visible("#pl-t-" + pane):
+            p.focus("#pl-t-" + pane); p.keyboard.press("Enter")
+        if k == "rq":   # v2.110 tools, all by keyboard
+            p.focus("#pl-p-rq [data-rq='%s']" % step[1]); p.keyboard.press("Enter")
+            p.select_option("#pl-rq-v", step[2]); p.focus("#pl-rq-go"); p.keyboard.press("Enter")
+        elif k == "sbid":
+            p.select_option("#pl-sb-id", step[1])
+        elif k in ("sbsh", "sbf"):
+            p.focus("#pl-p-sb [data-%s='%s']" % ("sh" if k == "sbsh" else "fl", step[1])); p.keyboard.press("Enter")
+        elif k == "sppol":
+            p.focus("#pl-sp-pol"); p.keyboard.press("Enter")
+        elif k == "sp":
+            p.select_option("#pl-sp-pw", str(q["spray"]["pws"].index(step[1]))); p.focus("#pl-sp-go"); p.keyboard.press("Enter")
+        elif k == "pt":
+            p.focus("#pl-p-pt [data-mv='%s']" % step[1]); p.keyboard.press("Space")
+        elif k == "ad":
+            p.focus("#pl-p-ad [data-k='%s']" % step[1]); p.keyboard.press("Enter")
+        elif k == "adn":
+            p.select_option("#pl-adn", step[1])
         else:
             type_in(p, step[0], step[1])
     # flags captured on their own

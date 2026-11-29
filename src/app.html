@@ -2638,7 +2638,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.109</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.110</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -6364,6 +6364,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.110",d:"2026-11-29",t:"PT1 practice exam: a request editor, an SMB share browser, a password spray lab and an attack-path builder, plus a new Active Directory engagement. Fixed the home screen after hands-on questions."},
   {v:"2.109",d:"2026-11-29",t:"SAL2 and SEC1 practice exams: every scenario now uses its own tools, with a DLP chart, an audit log console and a case board. SEC1 adds guided steps for beginners."},
   {v:"2.108",d:"2026-11-29",t:"SAL2 practice exam: 4 scenarios now use Tier 2 tools: a fleet-wide EDR search, cloud sign-in and MFA logs, and per-host forensic artifacts. Every alert has a graded report and an SLA."},
   {v:"2.107",d:"2026-11-28",t:"SAL1 practice exam: graded case reports, a 12-alert queue with SLA timers, block lists, handover notes, a threat hunt, and new lab values on every attempt."},
@@ -6371,7 +6372,6 @@ var WHATS_NEW=[
   {v:"2.105",d:"2026-11-28",t:"SAL1 practice exam: Windows event logs, a Linux log shell, a web log and WAF console, a second SIEM style and a firewall dashboard. Plus a new password-spray scenario."},
   {v:"2.104",d:"2026-11-28",t:"SAL1 practice exam: new phishing inbox, packet viewer, process tree and decoder tools."},
   {v:"2.103",d:"2026-11-28",t:"New SAL2 and SEC1 practice exams: 20 questions plus 5 scenarios each (pass at 750 of 1000). Both are shorter than, and different from, the real exams."},
-  {v:"2.102",d:"2026-11-28",t:"New PT1 practice exam: 20 questions plus 5 hands-on Pentest Lab engagements, scored like the real exam (pass at 750 of 1000). It is different from the real PT1, which is a 48-hour practical."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -15613,7 +15613,7 @@ function mxShowQ(focus,dir){
         return '<button type="button" class="g-qo" role="'+(ms?'checkbox':'radio')+'" aria-checked="'+on+'" data-j="'+j+'"><span class="g-ql">'+"ABCDEF"[m]+'</span><span class="g-qt">'+gEsc(q.o[j][0])+'</span><span class="g-qm" aria-hidden="true"></span></button>';}).join("")+'</div>';
   }
   body.innerHTML=h+'</div>';
-  if(pbqxNew(q)) pbqxE(q).render(q,it,mxEl("mx-px"),{say:function(t){mxEl("mx-live").textContent=t;},save:function(){mxSave();mxProg();}});
+  if(pbqxNew(q)) pbqxE(q).render(q,it,mxEl("mx-px"),{say:function(t){mxEl("mx-live").textContent=t;},save:function(){if(!mxRun) return;mxSave();mxProg();}});
   body.scrollTop=0;
   if(dir!=null) mxIn(body.firstChild,dir*16,dir?0:8);
   mxEl("mx-prev").disabled=mxRun.i===0;
@@ -15781,7 +15781,7 @@ function mxClose(){
 }
 (function(){
   var d=mxEl("mx");if(!d) return;
-  d.addEventListener("close",function(){clearInterval(mxTick);if(mxRun&&!mxRun.done){mxSave();toast("Exam saved. The clock is paused.");}
+  d.addEventListener("close",function(){clearInterval(mxTick);["SOCSIM","PENTESTLAB"].forEach(function(k){var E=window[k];if(E&&E.stop) E.stop();});if(mxRun&&!mxRun.done){mxSave();toast("Exam saved. The clock is paused.");}
     /* once closed, the saved copy is the only one: a later discard or a new run can't be overwritten by a stale copy */
     mxRun=null;mxRes=null;var G=guideName&&GUIDES[guideName];if(G&&panel.querySelector("#mxp")) mxGuide(G);});
   mxEl("mx-x").addEventListener("click",mxClose);

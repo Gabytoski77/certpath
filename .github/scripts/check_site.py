@@ -1313,6 +1313,32 @@ def check_pentestlab(q, dset, why, text):
             why(ad["next"], "ad.next")
         if not re.search(r"\.(example|test|local|lab)$", str(ad.get("domain", ""))):
             out.append("ad.domain must end in .example, .test, .local or .lab")
+    inip = {h.get("ip") for h in hosts if h.get("scope") == "in"}
+    req = q.get("req")   # v2.110 lab tools
+    if req is not None:
+        rs = req.get("reqs") or []
+        if not 1 <= len(rs) <= 8 or len({r.get("id") for r in rs}) != len(rs) or any(r.get("host") not in inip or r.get("m") not in ("GET", "POST", "PUT", "DELETE") for r in rs):
+            out.append("req needs 1-8 requests (different ids) to in-scope hosts with GET/POST/PUT/DELETE")
+        for r in rs:
+            f = r.get("field") or {}
+            if f.get("where") not in ("path", "query", "body", "header", "cookie") or not 2 <= len(f.get("opts") or []) <= 6 or not all(isinstance(o.get("code"), int) and isinstance(o.get("len"), int) and o.get("lines") for o in f.get("opts") or []):
+                out.append(f"req {r.get('id')!r} needs a field with where and 2-6 options (code, len, lines)")
+    sx = q.get("smbx")
+    if sx is not None:
+        ids2 = [x.get("id") for x in sx.get("ids") or []]
+        if sx.get("host") not in inip or not 1 <= len(ids2) <= 4 or not 1 <= len(sx.get("shares") or []) <= 8 or any(k not in ids2 or v not in ("r", "rw", "-") for s2 in sx.get("shares") or [] for k, v in (s2.get("acc") or {}).items()):
+            out.append("smbx needs an in-scope host, 1-4 identities and 1-8 shares whose access uses those identities (r/rw/-)")
+    sp = q.get("spray")
+    if sp is not None:
+        why(sp, "spray")
+        if sp.get("host") not in inip or not 2 <= int(sp.get("thr") or 0) <= 10 or not any(u.get("pw") in (sp.get("pws") or []) for u in sp.get("users") or []):
+            out.append("spray needs an in-scope host, thr 2-10 and at least one account whose password is in pws")
+    pth = q.get("path")
+    if pth is not None:
+        why(pth, "path")
+        mv = pth.get("moves") or []
+        if not 3 <= len(mv) <= 10 or not any(m.get("ok") == 1 for m in mv) or not any(m.get("ok") == 0 for m in mv):
+            out.append("path needs 3-10 moves, some right (ok 1) and some wrong (ok 0)")
     titles, rems = q.get("titles") or [], q.get("rems") or []
     eids = [e.get("id") for e in q.get("evid") or []]
     if not 2 <= len(titles) <= 16 or not 2 <= len(rems) <= 16 or not 2 <= len(eids) <= 40 or len(set(eids)) != len(eids):

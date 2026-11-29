@@ -778,6 +778,8 @@
       renderRep(); env.save();
     }
     function step() {
+      var dlg = host.closest("dialog");
+      if (!host.isConnected || (dlg && !dlg.open)) { stop(); return; }   /* the exam was closed: stop the clock (it used to keep ticking and throw every second) */
       if (!host.isConnected) { stop(); return; }
       if (document.hidden || p.up) return;
       p.el++;
@@ -806,7 +808,7 @@
     }
   }
 
-  window.SOCSIM = { v: 1, kinds: ["socsim"], valid: valid, newItem: newItem, ok: ok, answered: answered, parts: parts, score: score, review: review, render: render, parseQuery: parseQuery, tech: TECH,
+  window.SOCSIM = { v: 1, stop: stop, kinds: ["socsim"], valid: valid, newItem: newItem, ok: ok, answered: answered, parts: parts, score: score, review: review, render: render, parseQuery: parseQuery, tech: TECH,
     addPane: function (id, d) { if (/^[a-z]{2,8}$/.test(id) && !has(CORE, id) && !has(PANES, id) && d && ["valid", "render", "facts", "parts"].every(function (k) { return typeof d[k] === "function"; }) && str(d.title, 40) && str(d.tab, 20)) PANES[id] = d; },
     util: { esc: esc, str: str, int: int, has: has, nrm: nrm, pw: pw, partOk: partOk, defang: defang, refang: refang, list: list } };
 })();
