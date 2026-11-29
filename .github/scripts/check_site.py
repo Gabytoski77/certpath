@@ -584,7 +584,7 @@ def check_socsim_data(q):
 
 
 SS_CORE_PANES = ("al", "siem", "term", "rep")
-SS_TOOL_PANES = ("mail", "pcap", "edr", "chef")
+SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw")
 
 
 def check_socsim_panes(q, why, facts):
@@ -600,7 +600,7 @@ def check_socsim_panes(q, why, facts):
             out.append("socsim 'lead' and 'tools' need 'panes'")
         return out
     if not isinstance(panes, list) or not 2 <= len(panes) <= 6 or len(set(map(str, panes))) != len(panes) or any(p not in SS_CORE_PANES + SS_TOOL_PANES for p in panes):
-        return out + ["socsim 'panes' is 2-6 different ids from al, siem, term, rep, mail, pcap, edr, chef"]
+        return out + ["socsim 'panes' is 2-6 different ids from " + ", ".join(SS_CORE_PANES + SS_TOOL_PANES)]
     if "al" not in panes or "rep" not in panes:
         out.append("socsim 'panes' must include al (alerts) and rep (case report)")
     if "lead" in q and q["lead"] not in panes:
@@ -613,6 +613,7 @@ def check_socsim_panes(q, why, facts):
         if p in SS_TOOL_PANES and not isinstance(tools.get(p), dict):
             out.append(f"socsim pane {p!r} needs data in tools.{p}")
     ints = lambda x, lo, hi: isinstance(x, int) and not isinstance(x, bool) and lo <= x <= hi  # noqa: E731
+    text = lambda x, n: isinstance(x, str) and x.strip() != "" and len(x) <= n  # noqa: E731
     for p in panes:
         c = tools.get(p)
         if not isinstance(c, dict):
@@ -662,6 +663,60 @@ def check_socsim_panes(q, why, facts):
                 out.append("tools.chef needs 1-4 samples")
             for g in c.get("goals") or []:
                 facts.add("chef:got:" + str(g.get("fx")))
+        elif p == "evtx":   # v2.105
+            evs = c.get("evs") or []
+            if not 3 <= len(evs) <= 200 or len({x.get("n") for x in evs}) != len(evs):
+                out.append("tools.evtx needs 3-200 evs with different n")
+            for x in evs:
+                if not ints(x.get("id"), 1, 65535) or _ss_secs(x.get("t")) < 0 or x.get("src") not in ("Security", "System", "Sysmon") or x.get("lvl") not in ("Information", "Audit Success", "Audit Failure", "Warning", "Error") or not isinstance(x.get("f"), dict) or not 1 <= len(x["f"]) <= 10 or not text(x.get("msg"), 300) or not text(x.get("pc"), 60):
+                    out.append(f"evtx event {x.get('n')!r} needs id, t, src, lvl, pc, msg and 1-10 fields")
+                    continue
+                facts.update(["evtx:id:%d" % x["id"], "evtx:ev:%s" % x.get("n")] + ["evtx:field:" + k.lower() for k in x["f"]] + ["evtx:group:" + k.lower() for k in x["f"]])
+                fx = x.get("fx", [])
+                facts.update([fx] if isinstance(fx, str) else fx)
+            facts.update(["evtx:filter", "evtx:xml", "evtx:group:eventid", "evtx:group:computer"])
+        elif p == "authlog":
+            if not 3 <= len(c.get("lines") or []) <= 400 or not all(text(x, 240) for x in c.get("lines") or []):
+                out.append("tools.authlog needs 3-400 lines of up to 240 characters")
+            facts.update(["authlog:run", "authlog:uniq"] + ["authlog:" + k for k in ("last", "lastb") if c.get(k)])
+            for f in c.get("find") or []:
+                if not (isinstance(f, list) and len(f) == 2 and re.fullmatch(r"[a-z0-9_]{1,16}", str(f[0])) and text(f[1], 40)):
+                    out.append("tools.authlog find entries are [fact, text]")
+                    continue
+                if not any(f[1].lower() in x.lower() for x in c.get("lines") or []):
+                    out.append(f"tools.authlog find text {f[1]!r} is in no log line")
+                facts.add("authlog:" + f[0])
+        elif p == "weblog":
+            rq = c.get("reqs") or []
+            if not 3 <= len(rq) <= 200 or len({x.get("n") for x in rq}) != len(rq):
+                out.append("tools.weblog needs 3-200 reqs with different n")
+            for x in rq + (c.get("waf") or []):
+                fx = x.get("fx", [])
+                facts.update([fx] if isinstance(fx, str) else fx)
+            for x in rq:
+                if not ints(x.get("st"), 100, 599) or not ints(x.get("b"), 0, 99999999) or _ss_secs(x.get("t")) < 0:
+                    out.append(f"weblog request {x.get('n')!r} needs t, st (status) and b (bytes)")
+                facts.add(f"weblog:req:{x.get('n')}")
+            facts.update(["weblog:filter", "weblog:decode", "weblog:waf"])
+        elif p == "kql":
+            facts.add("kql:q")
+        elif p == "fw":
+            fl = c.get("flows") or []
+            if not 3 <= len(fl) <= 200 or len({x.get("n") for x in fl}) != len(fl):
+                out.append("tools.fw needs 3-200 flows with different n")
+            for x in fl:
+                if x.get("proto") not in ("TCP", "UDP") or x.get("act") not in ("allow", "deny") or not ints(x.get("b"), 0, 999999999) or not ints(x.get("dp"), 0, 65535):
+                    out.append(f"fw flow {x.get('n')!r} needs proto TCP/UDP, act allow/deny, dp and b")
+                for k in ("src", "dst", "dp", "act"):
+                    facts.add(f"fw:chip:{k}:{x.get(k)}")
+                fx = x.get("fx", [])
+                facts.update([fx] if isinstance(fx, str) else fx)
+            if c.get("rule") is not None:
+                why(c["rule"], "tools.fw rule")
+                w = c["rule"].get("want") or {}
+                if w.get("dir") not in ("in", "out") or not w.get("dst") or not any(x.get("dst") == w.get("dst") for x in fl):
+                    out.append("tools.fw rule.want needs dir (in/out) and a dst that appears in the flows")
+            facts.update(["fw:rule", "fw:chip", "fw:top"])
     return out
 
 

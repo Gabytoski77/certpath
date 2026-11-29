@@ -1,10 +1,16 @@
 /* MyNextCert SOC Simulator tool screens v1 (our own code, not a third-party library).
    Loaded by the practice-exam code only when a "socsim" scenario lists a pane that vendor/socsim.js does not have built in
-   (q.panes). It adds four screens through SOCSIM.addPane(id, {title, tab, valid, render, facts, parts}):
+   (q.panes). It adds nine screens through SOCSIM.addPane(id, {title, tab, valid, render, facts, parts}):
      mail  "Phishing inbox"   inbox, a rendered email, its raw headers (click one for a one-line meaning), defanged links, an attachment hash
      pcap  "Packet viewer"    packet list, detail tree, hex bytes, follow-stream text, a display-filter subset and a Conversations view
      edr   "Process tree"     a keyboard-friendly tree of processes with their network and file events, and an "Isolate host" button
      chef  "Decoder recipe"   chain decoders (Base64, hex, UTF-16LE, URL, ROT13, gunzip, defang, refang) and read the output
+   v2.105 adds:
+     evtx    "Event log viewer"     Windows Security / Sysmon events: filter by ID, field and time, group by a field, friendly + XML view
+     authlog "Linux log shell"      auth.log with a read-only cat | grep | awk | cut | sort | uniq | head | tail | wc pipeline, plus last / lastb
+     weblog  "Web log + WAF console" access log filters, URL decoding, response-size comparison and the WAF's block / log events
+     kql     "Discover-style SIEM"  a second SIEM look over q.events with a KQL-like search, top values per field and a histogram
+     fw      "Firewall dashboard"   top talkers, connection table with filter chips, and a block-rule editor that can be graded
    All data is made up and lives in the question (q.tools.<pane>). Nothing from the data or the learner is ever run: the packet
    filter is parsed by hand (no eval, no RegExp built from input), every learner-facing string goes through textContent or esc(),
    and no screen here animates anything. Each screen can log "facts" (what the learner looked at) and grade up to 2 "asks". */
@@ -581,6 +587,628 @@
     }
   };
 
+  /* ======== v2.105: five more screens ======== */
+  /* shared: a scrolling table; cols = header names, rows = [{cells:[...], btn: label or "", on: fn, cls}] */
+  function grid(label, cols, rows) {
+    var w = h("div", "st-scroll", undefined, { role: "region", "aria-label": label, tabindex: "0" }), tb = h("table", "st-tab"), th = h("thead"), tr = h("tr"), bd = h("tbody");
+    cols.forEach(function (x) { tr.appendChild(h("th", "", x, { scope: "col" })); });
+    rows.forEach(function (r) {
+      var row = h("tr", r.cls || "");
+      r.cells.forEach(function (x, i) {
+        var td = h("td");
+        if (i === 0 && r.on) { var b = h("button", "st-btn st-no", String(x), { type: "button", "aria-pressed": String(!!r.sel), "aria-label": r.btn || String(x) }); b.addEventListener("click", r.on); td.appendChild(b); } else td.textContent = String(x);
+        row.appendChild(td);
+      });
+      bd.appendChild(row);
+    });
+    return add(w, add(tb, add(th, tr), bd));
+  }
+  function low(s) { return String(s).toLowerCase(); }
+  function has1(hay, needle) { return low(hay).indexOf(low(needle)) >= 0; }
+  function wild(pat, s) {   /* case-insensitive * wildcard, by hand (no RegExp from input) */
+    var p = low(pat).split("*"), t = low(s), i = 0, k;
+    if (p.length === 1) return t === p[0];
+    if (t.slice(0, p[0].length) !== p[0]) return false;
+    i = p[0].length;
+    for (k = 1; k < p.length - 1; k++) { var at = t.indexOf(p[k], i); if (at < 0) return false; i = at + p[k].length; }
+    var last = p[p.length - 1];
+    return t.length - i >= last.length && t.slice(t.length - last.length) === last;
+  }
+  function fxOf(x) { return x && x.fx !== undefined ? list(x.fx) : []; }
+  function fxOk(x) { return x.fx === undefined || (Array.isArray(x.fx) ? x.fx.length <= 4 && x.fx.every(function (f) { return /^[a-z0-9_:.]{1,40}$/.test(f); }) : /^[a-z0-9_:.]{1,40}$/.test(x.fx)); }
+  function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s.length % 2 ? s[(s.length - 1) / 2] : Math.round((s[s.length / 2 - 1] + s[s.length / 2]) / 2); }
+  function pickSel(opts, cur, label, idv) {
+    var s = h("select", "", undefined, { "aria-label": label, id: idv });
+    opts.forEach(function (o) { var op = h("option", "", o[1], { value: o[0] }); if (o[0] === cur) op.selected = true; s.appendChild(op); });
+    return s;
+  }
+  function txt(idv, val, ph, max) { var i = h("input", "", undefined, { id: idv, type: "text", maxlength: String(max || 60), spellcheck: "false", autocapitalize: "off", placeholder: ph || "" }); i.value = val || ""; return i; }
+
+  /* ---------- evtx: Event log viewer (Windows Security + Sysmon) ---------- */
+  var EVL = ["Information", "Audit Success", "Audit Failure", "Warning", "Error"], EVSRC = ["Security", "System", "Sysmon"];
+  var EVCHEAT = "Common IDs: 4624 logon worked · 4625 logon failed · 4648 logon with typed credentials · 4672 admin rights given · 4688 new process · 4720 account created · 4732 added to a group · 4740 account locked out · 7045 new service · 1102 log cleared · Sysmon 1 process, 3 network, 11 file created, 13 registry value.";
+  function evIds(s) {   /* "4625, 4624" -> [4625, 4624], or { err } */
+    var out = [], bad2 = "";
+    String(s).split(/[\s,]+/).filter(Boolean).forEach(function (x) { if (/^\d{1,5}$/.test(x) && out.length < 8) { if (out.indexOf(+x) < 0) out.push(+x); } else bad2 = x; });
+    return bad2 ? { err: "\"" + bad2.slice(0, 20) + "\" is not an event ID. Use numbers like 4625, 4624." } : { ids: out };
+  }
+  function evKeys(c) { var k = []; c.evs.forEach(function (e) { Object.keys(e.f).forEach(function (x) { if (k.indexOf(x) < 0) k.push(x); }); }); return k; }
+  function evVal(e, k) { return k === "EventID" ? String(e.id) : k === "Computer" ? e.pc : e.f[k] === undefined ? "" : e.f[k]; }
+  function evFilter(c, st) {
+    var r = evIds(st.ids || ""), ids = r.ids || [], fk = st.fk || "", fv = (st.fv || "").trim(), a = st.a || "", b = st.b || "";
+    return c.evs.filter(function (e) {
+      if (ids.length && ids.indexOf(e.id) < 0) return false;
+      if (fk && fv && !has1(evVal(e, fk), fv)) return false;
+      var m = e.t.slice(0, 5);
+      return (!a || m >= a) && (!b || m <= b);
+    }).sort(function (x, y) { return x.t < y.t ? -1 : x.t > y.t ? 1 : x.n - y.n; });
+  }
+  var evtx = {
+    title: "Event log viewer", tab: "Event logs",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.evs) || c.evs.length < 3 || c.evs.length > 200) return false;
+      var seen = {};
+      return c.evs.every(function (e) {
+        if (!e || !int(e.n, 1, 99999) || seen[e.n] || !hms(e.t) || !int(e.id, 1, 65535) || EVL.indexOf(e.lvl) < 0 || EVSRC.indexOf(e.src) < 0 || !str(e.pc, 60) || !str(e.msg, 300) || !e.f || typeof e.f !== "object" || Array.isArray(e.f) || !fxOk(e)) return false;
+        seen[e.n] = 1;
+        var ks = Object.keys(e.f);
+        return ks.length >= 1 && ks.length <= 10 && ks.every(function (k) { return /^[A-Za-z]{2,24}$/.test(k) && str(e.f[k], 160); });
+      }) && asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) {
+      var a = s.split("|"), out = [];
+      if (a[0] === "filter") { var r = evIds(a[1] || ""); if (r.err) return []; out.push("evtx:filter"); (r.ids || []).forEach(function (x) { out.push("evtx:id:" + x); }); if (a[2] && a[3]) out.push("evtx:field:" + low(a[2])); }
+      else if (a[0] === "group") out.push("evtx:group:" + low(a[1] || ""));
+      else if (a[0] === "ev") { out.push("evtx:ev:" + a[1]); var e = c.evs.filter(function (x) { return String(x.n) === a[1]; })[0]; if (e) out = out.concat(fxOf(e)); }
+      else if (a[0] === "xml") out.push("evtx:xml");
+      return out;
+    },
+    parts: function (q, c, it) { return asksParts(c, it, "evtx"); },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), keys = evKeys(c), main = h("div"), det = h("div", "st-det", undefined, { "aria-live": "polite" });
+      var form = h("form", "st-evf", undefined, { autocomplete: "off", "aria-label": "Filter events" });
+      var iIds = txt("st-ev-ids", st.ids, "4625, 4624", 40), sK = pickSel([["", "Any field"]].concat(keys.map(function (k) { return [k, k]; })), st.fk || "", "Field", "st-ev-fk"), iV = txt("st-ev-fv", st.fv, "contains...", 60);
+      var iA = txt("st-ev-a", st.a, "HH:MM", 5), iB = txt("st-ev-b", st.b, "HH:MM", 5), go = h("button", "st-btn", "Apply", { type: "submit" }), no = h("button", "st-btn", "Clear", { type: "button" });
+      var msg = h("p", "st-err", "", { role: "alert" }), cnt = h("p", "st-sub", "", { role: "status" });
+      function lab(t, el2) { var l = h("label", "st-ask"); add(l, h("span", "", t)); l.appendChild(el2); return l; }
+      add(form, lab("Event IDs", iIds), lab("Field", sK), lab("Value", iV), lab("From (UTC)", iA), lab("To (UTC)", iB), add(h("div", "st-bar"), go, no));
+      var gSel = pickSel([["", "Choose a field..."], ["EventID", "EventID"], ["Computer", "Computer"]].concat(keys.map(function (k) { return [k, k]; })), st.g || "", "Group by field", "st-ev-g"), gBox = h("div");
+      gSel.addEventListener("change", function () { st.g = gSel.value; if (st.g) ctx.act(id, "group|" + st.g); ctx.save(); drawGroup(); });
+      add(host, h("p", "st-sub", "Windows event logs from " + c.evs[0].pc + " and other computers. Filter by event ID, a field or a time window, then open an event. All times are UTC."), h("p", "st-sub st-cheat", EVCHEAT), form, msg, cnt, main,
+        add(h("div", "st-box"), h("h4", "st-h4", "Group by field (counts the filtered events)"), lab("Field to count", gSel), gBox), det);
+      function shown() { return evFilter(c, st); }
+      function drawGroup() {
+        clear(gBox); if (!st.g) return;
+        var m = {}, ord = [];
+        shown().forEach(function (e) { var v = evVal(e, st.g) || "(empty)"; if (!has(m, v)) { m[v] = 0; ord.push(v); } m[v]++; });
+        ord.sort(function (x, y) { return m[y] - m[x] || (x < y ? -1 : 1); });
+        gBox.appendChild(ord.length ? grid("Counts by " + st.g, [st.g, "Events"], ord.slice(0, 40).map(function (v) { return { cells: [v, m[v]] }; })) : h("p", "st-sub", "No events match the filter."));
+      }
+      function open(e) {
+        st.s = String(e.n); ctx.act(id, "ev|" + e.n); ctx.save(); draw();
+        clear(det);
+        add(det, h("h4", "st-h4", "Event " + e.id + " · " + e.lvl + " · record " + e.n), h("p", "st-mean", e.msg));
+        var dl = h("dl", "st-dl");
+        [["Time", ctx.q.day + " " + e.t + " UTC"], ["Log", e.src], ["Computer", e.pc]].concat(Object.keys(e.f).map(function (k) { return [k, e.f[k]]; })).forEach(function (r) { add(dl, h("dt", "", r[0]), h("dd", "", r[1])); });
+        var xb = h("button", "st-btn", "Show XML view", { type: "button", "aria-expanded": "false" }), xp = h("pre", "st-hex", "", { role: "region", tabindex: "0", "aria-label": "Event XML" });
+        xp.hidden = true;
+        xb.addEventListener("click", function () {
+          var o = xp.hidden; xp.hidden = !o; xb.setAttribute("aria-expanded", String(o)); xb.textContent = o ? "Hide XML view" : "Show XML view";
+          if (o) { ctx.act(id, "xml|"); xp.textContent = "<Event>\n  <System>\n    <EventID>" + e.id + "</EventID>\n    <TimeCreated SystemTime=\"" + ctx.q.day + "T" + e.t + "Z\"/>\n    <EventRecordID>" + e.n + "</EventRecordID>\n    <Channel>" + (e.src === "Sysmon" ? "Microsoft-Windows-Sysmon/Operational" : e.src) + "</Channel>\n    <Computer>" + e.pc + "</Computer>\n  </System>\n  <EventData>\n" + Object.keys(e.f).map(function (k) { return "    <Data Name=\"" + k + "\">" + e.f[k] + "</Data>"; }).join("\n") + "\n  </EventData>\n</Event>"; }
+        });
+        add(det, dl, xb, xp);
+      }
+      function draw() {
+        var list2 = shown();
+        clear(main);
+        main.appendChild(grid("Events", ["Record", "Time", "Event ID", "Level", "Log", "Computer", "Summary"], list2.slice(0, 200).map(function (e) {
+          return { cells: [e.n, e.t, e.id, e.lvl, e.src, e.pc, e.msg.length > 90 ? e.msg.slice(0, 88) + "…" : e.msg], btn: "Open event record " + e.n, sel: st.s === String(e.n), on: function () { open(e); }, cls: e.lvl === "Audit Failure" ? "st-r-fail" : "" };
+        })));
+        cnt.textContent = "Showing " + list2.length + " of " + c.evs.length + " events.";
+        drawGroup();
+      }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); msg.textContent = "";
+        var r = evIds(iIds.value), a = iA.value.trim(), b = iB.value.trim();
+        if (r.err) { msg.textContent = r.err; return; }
+        if ((a && !/^([01]\d|2[0-3]):[0-5]\d$/.test(a)) || (b && !/^([01]\d|2[0-3]):[0-5]\d$/.test(b))) { msg.textContent = "Times look like 14:05 (24-hour, UTC)."; return; }
+        st.ids = (r.ids || []).join(","); st.fk = sK.value; st.fv = iV.value.slice(0, 60); st.a = a; st.b = b;
+        ctx.act(id, "filter|" + st.ids + "|" + st.fk + "|" + st.fv.trim().slice(0, 60)); ctx.save(); draw();
+      });
+      no.addEventListener("click", function () { st.ids = st.fk = st.fv = st.a = st.b = ""; iIds.value = iV.value = iA.value = iB.value = ""; sK.value = ""; msg.textContent = ""; ctx.save(); draw(); iIds.focus(); });
+      draw();
+      var se = st.s && c.evs.filter(function (x) { return String(x.n) === st.s; })[0]; if (se) open(se);
+      asksUi(ctx, id, c, host);
+    }
+  };
+
+  /* ---------- authlog: Linux log shell (a small grep/awk/sort/uniq pipeline over auth.log) ---------- */
+  function shTok(s) {   /* words, '...' and "..." strings, and | ; by hand */
+    var out = [], i = 0, cur = "", inw = false, ch, qch;
+    while (i < s.length) {
+      ch = s.charAt(i);
+      if (ch === "'" || ch === "\"") { qch = ch; var j = s.indexOf(qch, i + 1); if (j < 0) return { err: "A quote is not closed." }; cur += s.slice(i + 1, j); inw = true; i = j + 1; continue; }
+      if (ch === "|") { if (inw) { out.push(cur); cur = ""; inw = false; } out.push({ pipe: 1 }); i++; continue; }
+      if (ch === " " || ch === "\t") { if (inw) { out.push(cur); cur = ""; inw = false; } i++; continue; }
+      if (";&><`".indexOf(ch) >= 0) return { err: "Only pipes (|) are supported here, not " + ch + "." };
+      cur += ch; inw = true; i++;
+    }
+    if (inw) out.push(cur);
+    var st = [[]];
+    out.forEach(function (t) { if (t && t.pipe) st.push([]); else st[st.length - 1].push(t); });
+    if (st.some(function (x) { return !x.length; })) return { err: "Something is missing next to a pipe (|)." };
+    return { stages: st };
+  }
+  function fields(line, sep) {
+    if (sep) return line.split(sep);
+    return line.split(" ").filter(function (x) { return x !== ""; });
+  }
+  function awkProg(prog) {   /* only {print ...}: $N, $NF, $(NF-k), $0, separated by commas */
+    var m = /^\{\s*print\s+(.+?)\s*\}$/.exec(prog.trim());
+    if (!m) return { err: "awk here only knows '{print $N}' (with $NF, $(NF-1) and commas)." };
+    var items = m[1].split(","), out = [];
+    for (var i = 0; i < items.length; i++) {
+      var parts = items[i].trim().split(/\s+/), grp = [];
+      for (var j = 0; j < parts.length; j++) {
+        var x = parts[j], k;
+        if ((k = /^\$(\d{1,2})$/.exec(x))) grp.push({ n: +k[1] });
+        else if (x === "$NF") grp.push({ nf: 0 });
+        else if ((k = /^\$\(NF-(\d{1,2})\)$/.exec(x))) grp.push({ nf: +k[1] });
+        else return { err: "awk can't print " + x.slice(0, 20) + " here. Use $1, $NF or $(NF-2)." };
+      }
+      out.push(grp);
+    }
+    return { items: out };
+  }
+  function shRun(c, cmd) {
+    var t = shTok(cmd);
+    if (t.err) return { err: t.err };
+    var lines = null, facts = ["authlog:run"], file = c.file || "/var/log/auth.log", base = file.split("/").pop();
+    function isFile(a) { return a === file || a === base; }
+    for (var si = 0; si < t.stages.length; si++) {
+      var a = t.stages[si], name = a[0], args = a.slice(1), fileArg = args.length && isFile(args[args.length - 1]);
+      if (fileArg) args = args.slice(0, -1);
+      if (args.some(function (x) { return x.charAt(0) === "/" || x.indexOf("/var/") === 0; })) return { err: "Only " + file + " is in this view." };
+      if (["cat", "grep", "awk", "cut", "sort", "uniq", "head", "tail", "wc", "last", "lastb"].indexOf(name) < 0) return { err: "\"" + name.slice(0, 20) + "\" isn't in this log shell. Use grep, awk, cut, sort, uniq, head, tail or wc (and cat, last or lastb first)." };
+      if (si === 0) {
+        if (name === "last" || name === "lastb") {
+          if (!c[name]) return { err: name + " has no data in this scenario." };
+          lines = c[name].split("\n"); facts.push("authlog:" + name);
+          continue;
+        }
+        if (name !== "cat" && !fileArg) return { err: "Start with cat " + file + ", or give the file name at the end (for example grep Failed " + file + ")." };
+        lines = c.lines.slice();
+        if (name === "cat") { if (args.length) return { err: "cat here only takes the file name." }; continue; }
+      } else if (fileArg) return { err: "Only the first command reads the file; later ones read the pipe." };
+      if (name === "grep") {
+        var fl = { i: 0, v: 0, c: 0 }, pat = null;
+        for (var gi = 0; gi < args.length; gi++) {
+          var g = args[gi];
+          if (g.charAt(0) === "-" && g.length > 1 && pat === null) { for (var gj = 1; gj < g.length; gj++) { var o = g.charAt(gj); if (o === "F") continue; if (!has(fl, o)) return { err: "grep here knows -i, -v and -c (fixed text only, no patterns)." }; fl[o] = 1; } }
+          else if (pat === null) pat = g; else return { err: "grep takes one search text. Put spaces inside quotes." };
+        }
+        if (pat === null || pat === "") return { err: "grep needs something to search for." };
+        lines = lines.filter(function (l) { var hit = fl.i ? has1(l, pat) : l.indexOf(pat) >= 0; return fl.v ? !hit : hit; });
+        if (!fl.v) (c.find || []).forEach(function (f) { if (has1(pat, f[1])) facts.push("authlog:" + f[0]); });
+        if (fl.c) lines = [String(lines.length)];
+      } else if (name === "awk") {
+        var sep = null, prog = null;
+        for (var ai = 0; ai < args.length; ai++) {
+          var x = args[ai];
+          if (x === "-F") { sep = args[++ai]; if (!sep) return { err: "-F needs a separator, like -F:" }; }
+          else if (x.slice(0, 2) === "-F") sep = x.slice(2);
+          else if (prog === null) prog = x; else return { err: "awk takes one program in quotes, like '{print $11}'." };
+        }
+        var pr = awkProg(prog || "");
+        if (pr.err) return { err: pr.err };
+        lines = lines.map(function (l) {
+          var fs = fields(l, sep);
+          return pr.items.map(function (grp) { return grp.map(function (it) { if (it.n === 0) return l; var ix = it.n !== undefined ? it.n - 1 : fs.length - 1 - it.nf; return ix >= 0 && ix < fs.length ? fs[ix] : ""; }).join(""); }).join(" ");
+        });
+      } else if (name === "cut") {
+        var d = "\t", fsp = null;
+        for (var ci = 0; ci < args.length; ci++) {
+          var y = args[ci];
+          if (y === "-d") d = args[++ci]; else if (y.slice(0, 2) === "-d") d = y.slice(2);
+          else if (y === "-f") fsp = args[++ci]; else if (y.slice(0, 2) === "-f") fsp = y.slice(2);
+          else return { err: "cut here knows -d (one character) and -f (like 2, 1,3 or 2-4)." };
+        }
+        if (!d || d.length !== 1 || !fsp || !/^\d{1,2}(-\d{1,2})?(,\d{1,2}(-\d{1,2})?)*$/.test(fsp)) return { err: "cut needs -d with one character and -f like 2, 1,3 or 2-4." };
+        var want = [];
+        fsp.split(",").forEach(function (r) { var b = r.split("-"), lo = +b[0], hi = b.length > 1 ? +b[1] : lo; for (var n = lo; n <= hi && n <= 40; n++) if (n > 0 && want.indexOf(n) < 0) want.push(n); });
+        want.sort(function (p, q2) { return p - q2; });
+        lines = lines.map(function (l) { var fs = l.split(d); return want.filter(function (n) { return n <= fs.length; }).map(function (n) { return fs[n - 1]; }).join(d); });
+      } else if (name === "sort") {
+        var so = { n: 0, r: 0, u: 0 };
+        for (var oi = 0; oi < args.length; oi++) { var z = args[oi]; if (z.charAt(0) !== "-" || z.length < 2) return { err: "sort here knows -n, -r and -u." }; for (var zj = 1; zj < z.length; zj++) { if (!has(so, z.charAt(zj))) return { err: "sort here knows -n, -r and -u." }; so[z.charAt(zj)] = 1; } }
+        var num = function (l) { var m2 = /^\s*(-?\d+)/.exec(l); return m2 ? +m2[1] : 0; };
+        lines = lines.slice().sort(function (p, q2) { var v = so.n ? num(p) - num(q2) : 0; if (!v) v = p < q2 ? -1 : p > q2 ? 1 : 0; return so.r ? -v : v; });
+        if (so.u) lines = lines.filter(function (l, n) { return n === 0 || l !== lines[n - 1]; });
+      } else if (name === "uniq") {
+        if (args.length > 1 || (args.length && args[0] !== "-c")) return { err: "uniq here knows -c (count)." };
+        var outU = [], prev = null, k2 = 0;
+        lines.forEach(function (l) { if (l === prev) k2++; else { if (prev !== null) outU.push([k2, prev]); prev = l; k2 = 1; } });
+        if (prev !== null) outU.push([k2, prev]);
+        lines = outU.map(function (r) { return args.length ? ("      " + r[0]).slice(-7) + " " + r[1] : r[1]; });
+        if (args.length) facts.push("authlog:uniq");
+      } else if (name === "head" || name === "tail") {
+        var n2 = 10;
+        if (args.length === 2 && args[0] === "-n" && /^\d{1,3}$/.test(args[1])) n2 = +args[1];
+        else if (args.length === 1 && /^-\d{1,3}$/.test(args[0])) n2 = +args[0].slice(1);
+        else if (args.length === 1 && /^-n\d{1,3}$/.test(args[0])) n2 = +args[0].slice(2);
+        else if (args.length) return { err: name + " here knows -n 5 (or -5)." };
+        lines = name === "head" ? lines.slice(0, n2) : lines.slice(Math.max(0, lines.length - n2));
+      } else if (name === "wc") {
+        if (args.length !== 1 || args[0] !== "-l") return { err: "wc here knows -l (count lines)." };
+        lines = [String(lines.length)];
+      } else return { err: "\"" + name.slice(0, 20) + "\" isn't in this log shell. Use grep, awk, cut, sort, uniq, head, tail or wc (and cat, last or lastb first)." };
+    }
+    return { out: lines, facts: facts };
+  }
+  function hiLine(l) {   /* a log line with the useful words marked */
+    var p = h("div", "st-ll");
+    l.split(" ").forEach(function (w, i) {
+      if (i) p.appendChild(document.createTextNode(" "));
+      var cls = w === "Failed" || w === "invalid" || w === "Invalid" ? "st-w-bad" : w === "Accepted" ? "st-w-ok" : ipOk(w) ? "st-w-ip" : i < 3 ? "st-w-ts" : "";
+      p.appendChild(cls ? h("span", cls, w) : document.createTextNode(w));
+    });
+    return p;
+  }
+  var authlog = {
+    title: "Linux log shell", tab: "auth.log",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.lines) || c.lines.length < 3 || c.lines.length > 400 || !c.lines.every(function (l) { return str(l, 240); })) return false;
+      if (c.file !== undefined && !(str(c.file, 60) && c.file.charAt(0) === "/")) return false;
+      if ((c.last !== undefined && !str(c.last, 2000)) || (c.lastb !== undefined && !str(c.lastb, 4000))) return false;
+      if (c.find !== undefined && !(Array.isArray(c.find) && c.find.length <= 8 && c.find.every(function (f) { return Array.isArray(f) && f.length === 2 && /^[a-z0-9_]{1,16}$/.test(f[0]) && str(f[1], 40); }))) return false;
+      return asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) { if (s.slice(0, 4) !== "run|") return []; var r = shRun(c, s.slice(4)); return r.err ? [] : r.facts; },
+    parts: function (q, c, it) { return asksParts(c, it, "authlog"); },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), file = c.file || "/var/log/auth.log";
+      var form = h("form", "st-filter", undefined, { autocomplete: "off" }), lab = h("label", "st-sub", "analyst@soc:~$ (a log shell: cat, grep, awk, cut, sort, uniq, head, tail, wc, last, lastb, and pipes)", { "for": "st-sh" });
+      var inp = h("input", "", undefined, { id: "st-sh", type: "text", maxlength: "120", spellcheck: "false", autocapitalize: "off", autocomplete: "off", placeholder: "grep Failed " + file + " | wc -l" });
+      var go = h("button", "st-btn", "Run", { type: "submit" }), msg = h("p", "st-err", "", { role: "alert" }), out = h("pre", "st-hex st-sho", "", { role: "region", tabindex: "0", "aria-label": "Shell output", "aria-live": "polite" });
+      var rawB = h("button", "st-btn", "Show the raw log (" + c.lines.length + " lines)", { type: "button", "aria-expanded": "false" }), raw = h("div", "st-scroll st-raw", undefined, { role: "region", "aria-label": "Raw " + file, tabindex: "0" });
+      raw.hidden = true;
+      rawB.addEventListener("click", function () { var o = raw.hidden; raw.hidden = !o; rawB.setAttribute("aria-expanded", String(o)); if (o && !raw.firstChild) c.lines.forEach(function (l) { raw.appendChild(hiLine(l)); }); });
+      add(form, lab, inp, go);
+      add(host, h("p", "st-sub", "This shell only reads " + file + " (and last / lastb). Nothing here can change the server."), form, msg, out, add(h("div", "st-box"), rawB, raw));
+      function show(cmd) {
+        var r = shRun(c, cmd);
+        msg.textContent = r.err ? r.err : "";
+        if (r.err) { out.textContent = "$ " + cmd; return; }
+        var o = r.out, more = o.length > 300 ? "\n... " + (o.length - 300) + " more lines (add | head or | wc -l)" : "";
+        out.textContent = "$ " + cmd + "\n" + (o.length ? o.slice(0, 300).join("\n") : "(no output)") + more;
+      }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); var cmd = inp.value.trim().slice(0, 120); if (!cmd) { msg.textContent = "Type a command first."; return; }
+        st.c = cmd; ctx.act(id, "run|" + cmd); ctx.save(); show(cmd);
+      });
+      if (st.c) { inp.value = st.c; show(st.c); }
+      asksUi(ctx, id, c, host);
+    }
+  };
+
+  /* ---------- weblog: Web log + WAF console ---------- */
+  function udec(s) { try { return decodeURIComponent(String(s).replace(/\+/g, " ")); } catch (e) { return s; } }
+  function pbase(p) { var i = p.indexOf("?"); return i < 0 ? p : p.slice(0, i); }
+  var STM = { "200": "OK: the server sent the page", "206": "partial content", "301": "moved permanently", "302": "redirect", "304": "not modified", "400": "bad request", "401": "login needed", "403": "forbidden: the server refused", "404": "not found", "500": "server error", "503": "server busy" };
+  var weblog = {
+    title: "Web log + WAF console", tab: "Web / WAF",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.reqs) || c.reqs.length < 3 || c.reqs.length > 200) return false;
+      var seen = {};
+      if (!c.reqs.every(function (r) { var g = r && int(r.n, 1, 99999) && !seen[r.n] && hms(r.t) && ipOk(r.ip) && str(r.m, 8) && str(r.path, 300) && int(r.st, 100, 599) && int(r.b, 0, 99999999) && str(r.ua, 160) && fxOk(r); if (g) seen[r.n] = 1; return g; })) return false;
+      if (c.waf !== undefined && !(Array.isArray(c.waf) && c.waf.length <= 40 && c.waf.every(function (w) { return w && hms(w.t) && str(w.rule, 12) && (w.act === "block" || w.act === "log") && ipOk(w.ip) && str(w.msg, 80) && str(w.data, 300) && fxOk(w); }))) return false;
+      return asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) {
+      var a = s.split("|");
+      if (a[0] === "req") { var r = c.reqs.filter(function (x) { return String(x.n) === a[1]; })[0]; return r ? ["weblog:req:" + r.n].concat(fxOf(r)) : []; }
+      if (a[0] === "waf") return ["weblog:waf"].concat([].concat.apply([], (c.waf || []).map(fxOf)));
+      return ["weblog:" + a[0]];
+    },
+    parts: function (q, c, it) { return asksParts(c, it, "weblog"); },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), bar = h("div", "st-bar", undefined, { role: "group", "aria-label": "Web log views" }), vA = h("button", "st-btn", "Access log", { type: "button" }), vW = h("button", "st-btn", "WAF events (" + (c.waf || []).length + ")", { type: "button" }), main = h("div");
+      add(bar, vA, vW); add(host, bar, main);
+      function setV(v) { st.v = v; vA.setAttribute("aria-pressed", String(v !== "w")); vW.setAttribute("aria-pressed", String(v === "w")); (v === "w" ? drawW : drawA)(); }
+      vA.addEventListener("click", function () { setV("a"); ctx.save(); });
+      vW.addEventListener("click", function () { ctx.act(id, "waf|"); setV("w"); ctx.save(); });
+      function drawW() {
+        clear(main);
+        main.appendChild(h("p", "st-sub", "The web application firewall (WAF) checks each request against attack rules. block = it stopped the request; log = it only wrote it down."));
+        main.appendChild((c.waf || []).length ? grid("WAF events", ["Time", "Rule", "Action", "Client IP", "What it matched", "Request"], c.waf.map(function (w) { return { cells: [w.t, w.rule, w.act, w.ip, w.msg, w.data], cls: w.act === "block" ? "st-r-fail" : "" }; })) : h("p", "st-sub", "No WAF events."));
+        asksUi(ctx, id, c, main);
+      }
+      function drawA() {
+        clear(main);
+        var form = h("form", "st-evf", undefined, { autocomplete: "off", "aria-label": "Filter the access log" });
+        var sS = pickSel([["", "Any status"], ["2", "2xx (worked)"], ["3", "3xx (redirect)"], ["4", "4xx (refused / not found)"], ["5", "5xx (server error)"]], st.s2 || "", "Status", "st-wl-s"), iI = txt("st-wl-ip", st.ip, "client IP", 40), iP = txt("st-wl-p", st.p, "path contains...", 60);
+        var dec = h("button", "st-btn", "Decode URLs", { type: "button", "aria-pressed": String(st.d === "1") }), go = h("button", "st-btn", "Apply", { type: "submit" });
+        var cnt = h("p", "st-sub", "", { role: "status" }), list2 = h("div"), det = h("div", "st-det", undefined, { "aria-live": "polite" });
+        function lab(t, el2) { var l = h("label", "st-ask"); add(l, h("span", "", t)); l.appendChild(el2); return l; }
+        add(form, lab("Status", sS), lab("Client IP", iI), lab("Path", iP), add(h("div", "st-bar"), go, dec));
+        add(main, h("p", "st-sub", "Access log of " + (c.host || "the web server") + ". The status code says what the server answered; the bytes say how much it sent back."), form, cnt, list2, det);
+        function rows() {
+          return c.reqs.filter(function (r) {
+            if (st.s2 && String(r.st).charAt(0) !== st.s2) return false;
+            if (st.ip && r.ip.indexOf(st.ip.trim()) !== 0) return false;
+            return !st.p || has1(r.path, st.p) || has1(udec(r.path), st.p);
+          });
+        }
+        function open(r) {
+          st.r = String(r.n); ctx.act(id, "req|" + r.n); ctx.save(); draw();
+          clear(det);
+          var same = c.reqs.filter(function (x) { return x !== r && pbase(x.path) === pbase(r.path) && x.st === 200; }), med = median(same.map(function (x) { return x.b; }));
+          add(det, h("h4", "st-h4", "Request " + r.n));
+          var dl = h("dl", "st-dl");
+          [["Time", r.t + " UTC"], ["Client", r.ip], ["Request", r.m + " " + r.path], ["Decoded", udec(r.path)], ["Status", r.st + (STM[r.st] ? " (" + STM[r.st] + ")" : "")], ["Bytes sent back", String(r.b)], ["User agent", r.ua]].forEach(function (x) { add(dl, h("dt", "", x[0]), h("dd", "", x[1])); });
+          add(det, dl, h("p", "st-mean", same.length ? "Other 200 answers for " + pbase(r.path) + ": " + same.length + " requests, typical size " + med + " bytes. This one: " + r.b + " bytes" + (med && r.b > med * 4 ? ", far bigger than normal." : r.b < med / 4 ? ", far smaller than normal." : ".") : "No other successful requests for " + pbase(r.path) + " to compare with."));
+        }
+        function draw() {
+          var rs = rows();
+          clear(list2);
+          list2.appendChild(grid("Access log", ["No.", "Time", "Client IP", "Method", "Path", "Status", "Bytes"], rs.slice(0, 200).map(function (r) {
+            return { cells: [r.n, r.t, r.ip, r.m, st.d === "1" ? udec(r.path) : r.path, r.st, r.b], btn: "Open request " + r.n, sel: st.r === String(r.n), on: function () { open(r); }, cls: r.st >= 400 ? "st-r-fail" : "" };
+          })));
+          cnt.textContent = "Showing " + rs.length + " of " + c.reqs.length + " requests" + (st.d === "1" ? " (URLs decoded)." : ".");
+        }
+        form.addEventListener("submit", function (e) { e.preventDefault(); st.s2 = sS.value; st.ip = iI.value.trim().slice(0, 40); st.p = iP.value.slice(0, 60); ctx.act(id, "filter|"); ctx.save(); draw(); });
+        dec.addEventListener("click", function () { st.d = st.d === "1" ? "" : "1"; dec.setAttribute("aria-pressed", String(st.d === "1")); if (st.d) ctx.act(id, "decode|"); ctx.save(); draw(); });
+        draw();
+        var sr = st.r && c.reqs.filter(function (x) { return String(x.n) === st.r; })[0]; if (sr) open(sr);
+        asksUi(ctx, id, c, main);
+      }
+      setV(st.v === "w" ? "w" : "a");
+    }
+  };
+
+  /* ---------- kql: Discover-style SIEM (a second SIEM look over the same events, with a KQL-like search) ---------- */
+  function kTok(s) {
+    var out = [], i = 0, ch;
+    while (i < s.length) {
+      ch = s.charAt(i);
+      if (ch === " " || ch === "\t") { i++; continue; }
+      if (ch === "(" || ch === ")" || ch === ":") { out.push({ t: ch }); i++; continue; }
+      if (ch === ">" || ch === "<") { if (s.charAt(i + 1) === "=") { out.push({ t: ch + "=" }); i += 2; } else { out.push({ t: ch }); i++; } continue; }
+      if (ch === "\"") { var j = s.indexOf("\"", i + 1); if (j < 0) return { err: "A quote is not closed." }; out.push({ t: "s", v: s.slice(i + 1, j) }); i = j + 1; continue; }
+      var w = "";
+      while (i < s.length && " \t():<>\"".indexOf(s.charAt(i)) < 0) { w += s.charAt(i); i++; }
+      out.push({ t: "w", v: w });
+    }
+    return out.length > 60 ? { err: "That search is too long." } : { toks: out };
+  }
+  function kParse(s) {   /* tokens -> tree, or { err }; never throws */
+    var r = kTok(s);
+    if (r.err) return r;
+    var tk = r.toks, pos = 0, err = "";
+    function kw(x) { var t = tk[pos]; return t && t.t === "w" && low(t.v) === x; }
+    function fail(m) { if (!err) err = m; return null; }
+    function atom(d) {
+      if (d > 8) return fail("Too many brackets.");
+      var t = tk[pos];
+      if (!t) return fail("The search ends too early.");
+      if (t.t === "(") { pos++; var e = or(d + 1); if (!tk[pos] || tk[pos].t !== ")") return fail("A bracket is not closed."); pos++; return e; }
+      if (t.t !== "w" && t.t !== "s") return fail("Unexpected \"" + t.t + "\".");
+      if (t.t === "w" && (low(t.v) === "and" || low(t.v) === "or")) return fail("\"" + t.v + "\" needs a search term on both sides.");
+      pos++;
+      var nx = tk[pos];
+      if (t.t === "w" && nx && nx.t === ":") {
+        pos++; var v = tk[pos];
+        if (!v || (v.t !== "w" && v.t !== "s")) return fail("Put a value after " + t.v + ":");
+        pos++; return { f: low(t.v), v: v.v, q: v.t === "s" };
+      }
+      if (t.t === "w" && nx && (nx.t === ">" || nx.t === "<" || nx.t === ">=" || nx.t === "<=")) {
+        pos++; var n = tk[pos];
+        if (!n || n.t !== "w" || !/^-?\d+(\.\d+)?$/.test(n.v)) return fail("Compare " + t.v + " with a number, like " + t.v + " >= 500.");
+        pos++; return { f: low(t.v), op: nx.t, n: +n.v };
+      }
+      return { free: t.v, q: t.t === "s" };
+    }
+    function not(d) { if (kw("not")) { pos++; var x = not(d); return x && { not: x }; } return atom(d); }
+    function and(d) {
+      var l = not(d);
+      while (l && tk[pos] && tk[pos].t !== ")" && !kw("or")) { if (kw("and")) pos++; var r2 = not(d); if (!r2) return null; l = { and: [l, r2] }; }
+      return l;
+    }
+    function or(d) { var l = and(d); while (l && kw("or")) { pos++; var r2 = and(d); if (!r2) return null; l = { or: [l, r2] }; } return l; }
+    if (!tk.length) return { tree: null };
+    var tree = or(0);
+    if (!err && pos < tk.length) err = "Didn't understand \"" + (tk[pos].v || tk[pos].t) + "\".";
+    return err ? { err: err } : { tree: tree };
+  }
+  function kFields(e) { var o = { index: e.i, sourcetype: e.st }; Object.keys(e.f).forEach(function (k) { o[k] = e.f[k]; }); return o; }
+  function kMatch(n, e) {
+    if (!n) return true;
+    if (n.and) return kMatch(n.and[0], e) && kMatch(n.and[1], e);
+    if (n.or) return kMatch(n.or[0], e) || kMatch(n.or[1], e);
+    if (n.not) return !kMatch(n.not, e);
+    var fs = kFields(e);
+    if (n.free !== undefined) return n.free.indexOf("*") >= 0 && !n.q ? wild("*" + n.free + "*", e.raw) : has1(e.raw, n.free);
+    if (!has(fs, n.f)) return false;
+    if (n.op) { var x = parseFloat(fs[n.f]); if (isNaN(x)) return false; return n.op === ">" ? x > n.n : n.op === "<" ? x < n.n : n.op === ">=" ? x >= n.n : x <= n.n; }
+    return n.q || n.v.indexOf("*") < 0 ? low(fs[n.f]) === low(n.v) : wild(n.v, fs[n.f]);
+  }
+  function kSecs(t) { var a = t.split(":"); return +a[0] * 3600 + +a[1] * 60 + +a[2]; }
+  var kql = {
+    title: "Discover-style SIEM", tab: "Discover",
+    valid: function (q, c, ds) { return !!c && typeof c === "object" && asksOk(q, c, ds); },
+    facts: function (q, c, s) {
+      if (s.slice(0, 2) !== "q|") return [];
+      var r = kParse(s.slice(2)); if (r.err) return [];
+      var out = ["kql:q"];
+      q.events.forEach(function (e) { if (kMatch(r.tree, e)) fxOf(e).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); });
+      return out;
+    },
+    parts: function (q, c, it) { return asksParts(c, it, "kql"); },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), ev = ctx.q.events;
+      var form = h("form", "st-filter", undefined, { autocomplete: "off" }), lab = h("label", "st-sub", "Search (KQL style)", { "for": "st-kq" }), inp = h("input", "", undefined, { id: "st-kq", type: "text", maxlength: "150", spellcheck: "false", autocapitalize: "off", placeholder: "index:fw and dport >= 1024" });
+      var go = h("button", "st-btn", "Search", { type: "submit" }), no = h("button", "st-btn", "Clear", { type: "button" }), msg = h("p", "st-err", "", { role: "alert" }), cnt = h("p", "st-sub", "", { role: "status" });
+      var hist = h("div", "st-hist", undefined, { role: "img" }), wrap = h("div", "st-disc"), side = h("div", "st-side", undefined, { role: "region", "aria-label": "Fields" }), docs = h("div", "st-docs");
+      add(form, lab, inp, go, no);
+      add(host, h("p", "st-sub", "Search like: field:value, field:val*, \"a phrase\", status >= 500, and / or / not, ( ). Fields include index and sourcetype. Open a field on the left to see its top values."), form, msg, cnt, hist, add(wrap, side, docs));
+      inp.value = st.k || "";
+      function run(qs, record) {
+        var r = kParse(qs);
+        msg.textContent = r.err ? "Search problem: " + r.err + " Showing every event." : "";
+        var hit = ev.filter(function (e) { return r.err || kMatch(r.tree, e); }).sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
+        if (record && !r.err) ctx.act(id, "q|" + qs);
+        cnt.textContent = hit.length + " of " + ev.length + " events" + (qs && !r.err ? " match." : ".");
+        /* histogram: 12 buckets across the scenario's time span */
+        clear(hist);
+        var all = ev.map(function (e) { return kSecs(e.t); }), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), span = Math.max(1, hi - lo), bk = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        hit.forEach(function (e) { bk[Math.min(11, Math.floor((kSecs(e.t) - lo) / span * 12))]++; });
+        var mx = Math.max.apply(null, bk) || 1;
+        hist.setAttribute("aria-label", "Matches over time, in 12 slices from " + ev.map(function (e) { return e.t; }).sort()[0] + " to " + ev.map(function (e) { return e.t; }).sort().pop() + ": " + bk.join(", "));
+        bk.forEach(function (n) { var b = h("span", "st-hb"); b.style.height = Math.round(n / mx * 100) + "%"; hist.appendChild(b); });
+        /* field sidebar */
+        clear(side); side.appendChild(h("h4", "st-h4", "Fields"));
+        var keys = [];
+        hit.forEach(function (e) { Object.keys(kFields(e)).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); }); });
+        keys.sort().forEach(function (k) {
+          var d = h("details", "st-fd"), m = {}, ord = [];
+          hit.forEach(function (e) { var v = kFields(e)[k]; if (v === undefined) return; if (!has(m, v)) { m[v] = 0; ord.push(v); } m[v]++; });
+          ord.sort(function (x, y) { return m[y] - m[x] || (x < y ? -1 : 1); });
+          add(d, h("summary", "", k + " (" + ord.length + ")"));
+          var u = h("ul");
+          ord.slice(0, 5).forEach(function (v) {
+            var li = h("li"), p2 = h("button", "st-btn st-pm", "+", { type: "button", "aria-label": "Filter for " + k + " " + v }), m2 = h("button", "st-btn st-pm", "−", { type: "button", "aria-label": "Filter out " + k + " " + v });
+            function addQ(neg) { var cl = k + ":\"" + v.replace(/"/g, "") + "\"", cur = inp.value.trim(); inp.value = (cur ? "(" + cur + ") and " : "") + (neg ? "not " : "") + cl; inp.value = inp.value.slice(0, 150); st.k = inp.value; ctx.save(); run(inp.value, true); }
+            p2.addEventListener("click", function () { addQ(false); }); m2.addEventListener("click", function () { addQ(true); });
+            add(li, h("span", "st-fv", v + " · " + m[v]), p2, m2); u.appendChild(li);
+          });
+          side.appendChild(add(d, u));
+        });
+        /* documents */
+        clear(docs);
+        hit.slice(0, 60).forEach(function (e) {
+          var d = h("details", "st-doc");
+          add(d, h("summary", "", e.t + " · " + e.i + " · " + (e.raw.length > 110 ? e.raw.slice(0, 108) + "…" : e.raw)));
+          var o = { "@timestamp": ctx.q.day + "T" + e.t + "Z" }, fs = kFields(e); Object.keys(fs).forEach(function (k) { o[k] = fs[k]; }); o.message = e.raw;
+          d.appendChild(h("pre", "st-hex", JSON.stringify(o, null, 2)));
+          docs.appendChild(d);
+        });
+        if (hit.length > 60) docs.appendChild(h("p", "st-sub", "Showing the newest 60. Narrow the search to see the rest."));
+      }
+      form.addEventListener("submit", function (e) { e.preventDefault(); st.k = inp.value.trim().slice(0, 150); ctx.save(); run(st.k, true); });
+      no.addEventListener("click", function () { inp.value = ""; st.k = ""; ctx.save(); run("", false); inp.focus(); });
+      run(st.k || "", false);
+      asksUi(ctx, id, c, host);
+    }
+  };
+
+  /* ---------- fw: Firewall / NetFlow dashboard with a block-rule editor ---------- */
+  function ipNum(s) { var a = s.split("."); return ((+a[0] << 24) >>> 0) + (+a[1] << 16) + (+a[2] << 8) + +a[3]; }
+  function cidrOk(s) { if (s === "any") return true; var a = s.split("/"); return ipOk(a[0]) && (a.length === 1 || (a.length === 2 && /^\d{1,2}$/.test(a[1]) && +a[1] >= 8 && +a[1] <= 32)); }
+  function inCidr(ip, c2) {
+    if (c2 === "any") return true;
+    var a = c2.split("/"), bits = a.length > 1 ? +a[1] : 32, mask = bits === 32 ? 0xffffffff : (0xffffffff << (32 - bits)) >>> 0;
+    return ((ipNum(ip) & mask) >>> 0) === ((ipNum(a[0]) & mask) >>> 0);
+  }
+  function priv(ip) { return inCidr(ip, "10.0.0.0/8") || inCidr(ip, "172.16.0.0/12") || inCidr(ip, "192.168.0.0/16"); }
+  function ruleOf(s) { var a = String(s).split("|"); return a.length === 5 ? { dir: a[0], src: a[1], dst: a[2], port: a[3], proto: a[4] } : null; }
+  function ruleHits(r, f) { return (r.dir === "out" ? priv(f.src) && !priv(f.dst) : !priv(f.src) && priv(f.dst)) && inCidr(f.src, r.src) && inCidr(f.dst, r.dst) && (r.port === "any" || +r.port === f.dp) && (r.proto === "any" || r.proto === f.proto); }
+  function rules(st) { var o = []; for (var i = 0; i < 5; i++) { var r = st["r" + i] && ruleOf(st["r" + i]); if (r) o.push(r); } return o; }
+  function fmtB(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : b >= 1024 ? (b / 1024).toFixed(1) + " KB" : b + " B"; }
+  var fw = {
+    title: "Firewall dashboard", tab: "Firewall",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.flows) || c.flows.length < 3 || c.flows.length > 200) return false;
+      var seen = {};
+      if (!c.flows.every(function (f) { var g = f && int(f.n, 1, 99999) && !seen[f.n] && hms(f.t) && ipOk(f.src) && ipOk(f.dst) && int(f.dp, 0, 65535) && (f.proto === "TCP" || f.proto === "UDP") && int(f.b, 0, 999999999) && (f.act === "allow" || f.act === "deny") && fxOk(f); if (g) seen[f.n] = 1; return g; })) return false;
+      if (c.rule !== undefined) {
+        var w = c.rule && c.rule.want;
+        if (!w || (w.dir !== "out" && w.dir !== "in") || !ipOk(w.dst) || (w.src !== undefined && !ipOk(w.src)) || (w.port !== undefined && !int(w.port, 1, 65535)) || !str(c.rule.t, 200) || !U.pw(q, c.rule, ds)) return false;
+      }
+      return asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) {
+      var a = s.split("|");
+      if (a[0] === "rule") return ["fw:rule"];
+      if (a[0] !== "chip") return ["fw:" + a[0]];
+      var out = ["fw:chip", "fw:chip:" + (a[1] || "") + ":" + (a[2] || "")];
+      c.flows.forEach(function (f) { if (has(f, a[1]) && String(f[a[1]]) === a[2]) fxOf(f).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); });
+      return out;
+    },
+    parts: function (q, c, it) {
+      var out = asksParts(c, it, "fw");
+      if (c.rule) {
+        var st = (it.pick.px || {}).fw || {}, rs = rules(st), w = c.rule.want;
+        var good = rs.some(function (r) { return r.dir === w.dir && r.dst === w.dst && (r.src === "any" || r.src === w.src) && (r.port === "any" || (w.port !== undefined && +r.port === w.port)); });
+        var tooWide = rs.some(function (r) { return r.dst === "any" || (r.dst.indexOf("/") > 0 && +r.dst.split("/")[1] < 32); });
+        out.push({ ok: good && !tooWide, t: c.rule.t, ans: "Block " + (w.dir === "out" ? "outbound" : "inbound") + " to " + w.dst + (w.port ? " port " + w.port : ""), you: rs.length ? rs.map(function (r) { return r.dir + " " + r.src + " → " + r.dst + (r.port !== "any" ? ":" + r.port : ""); }).join("; ") : "no rule added", why: c.rule.why, d: c.rule.d, obj: c.rule.obj });
+      }
+      return out;
+    },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), top = h("div", "st-top"), chips = h("div", "st-bar", undefined, { role: "group", "aria-label": "Active filters" }), tbl = h("div"), cnt = h("p", "st-sub", "", { role: "status" });
+      var CH = [["src", "Source"], ["dst", "Destination"], ["dp", "Port"], ["act", "Action"]];
+      function chipOn(k, v) { st["c" + k] = String(v); ctx.act(id, "chip|" + k + "|" + v); ctx.save(); draw(); }
+      function flows() { return c.flows.filter(function (f) { return CH.every(function (x) { var v = st["c" + x[0]]; return !v || String(f[x[0]]) === v; }); }); }
+      function topList(title, key, fsel) {
+        var m = {}, ord = [];
+        c.flows.forEach(function (f) { var k = fsel(f); if (!has(m, k)) { m[k] = 0; ord.push(k); } m[k] += f.b; });
+        ord.sort(function (a, b) { return m[b] - m[a]; });
+        var box = add(h("div", "st-box"), h("h4", "st-h4", title)), u = h("ul", "st-bars"), mx = m[ord[0]] || 1;
+        ord.slice(0, 5).forEach(function (k) {
+          var li = h("li"), b = h("button", "st-row st-barrow", undefined, { type: "button", "aria-label": "Filter " + title + ": " + k + ", " + fmtB(m[k]) }), bar = h("span", "st-barf");
+          bar.style.width = Math.max(3, Math.round(m[k] / mx * 100)) + "%";
+          add(b, add(h("span", "st-barl"), document.createTextNode(k + " · " + fmtB(m[k]))), add(h("span", "st-bart"), bar));
+          b.addEventListener("click", function () { chipOn(key, k); });
+          u.appendChild(add(li, b));
+        });
+        return add(box, u);
+      }
+      add(top, topList("Top sources (bytes)", "src", function (f) { return f.src; }), topList("Top destinations (bytes)", "dst", function (f) { return f.dst; }), topList("Top destination ports (bytes)", "dp", function (f) { return String(f.dp); }));
+      /* rule editor */
+      var rf = h("form", "st-evf", undefined, { autocomplete: "off", "aria-label": "Add a block rule" }), sD = pickSel([["out", "Outbound (inside → internet)"], ["in", "Inbound (internet → inside)"]], "out", "Direction", "st-fw-d");
+      var iS = txt("st-fw-s", "any", "any or 10.30.2.22", 18), iD = txt("st-fw-t", "", "203.0.113.9 or 203.0.113.0/24", 18), iP = txt("st-fw-p", "any", "any or 443", 5), sP = pickSel([["any", "Any"], ["TCP", "TCP"], ["UDP", "UDP"]], "any", "Protocol", "st-fw-pr");
+      var addB = h("button", "st-btn", "Add block rule", { type: "submit" }), rmsg = h("p", "st-err", "", { role: "alert" }), rl = h("ul", "st-rules", undefined, { "aria-label": "Your block rules" });
+      function lab(t, el2) { var l = h("label", "st-ask"); add(l, h("span", "", t)); l.appendChild(el2); return l; }
+      add(rf, lab("Direction", sD), lab("Source", iS), lab("Destination", iD), lab("Port", iP), lab("Protocol", sP), add(h("div", "st-bar"), addB));
+      [addB, sD, iS, iD, iP, sP].forEach(function (x) { x.setAttribute("data-lk", ""); if (ctx.up()) x.disabled = true; });
+      function drawRules() {
+        clear(rl);
+        rules(st).forEach(function (r, i) {
+          var n = c.flows.filter(function (f) { return ruleHits(r, f); }).length, li = h("li", "st-rule"), x = h("button", "st-btn", "Remove", { type: "button", "aria-label": "Remove rule " + (i + 1) });
+          x.setAttribute("data-lk", ""); if (ctx.up()) x.disabled = true;
+          x.addEventListener("click", function () { var rs = rules(st); rs.splice(i, 1); for (var k = 0; k < 5; k++) st["r" + k] = rs[k] ? [rs[k].dir, rs[k].src, rs[k].dst, rs[k].port, rs[k].proto].join("|") : ""; ctx.save(); drawRules(); });
+          add(li, h("span", "", "Block " + (r.dir === "out" ? "outbound" : "inbound") + " " + r.src + " → " + r.dst + (r.port !== "any" ? " port " + r.port : "") + (r.proto !== "any" ? " " + r.proto : "") + ". It would have matched " + n + " of the " + c.flows.length + " connections here."), x);
+          rl.appendChild(li);
+        });
+        if (!rl.firstChild) rl.appendChild(h("li", "st-sub", "No rules yet. A good block rule is as narrow as it can be and still stops the threat."));
+      }
+      rf.addEventListener("submit", function (e) {
+        e.preventDefault(); rmsg.textContent = "";
+        var s = iS.value.trim() || "any", d = iD.value.trim(), p = iP.value.trim() || "any";
+        if (!cidrOk(s) || !d || !cidrOk(d)) { rmsg.textContent = "Source and destination must be an IP (like 203.0.113.9), a range (like 203.0.113.0/24) or any."; return; }
+        if (p !== "any" && !(/^\d{1,5}$/.test(p) && +p >= 1 && +p <= 65535)) { rmsg.textContent = "Port is a number from 1 to 65535, or any."; return; }
+        var rs = rules(st); if (rs.length >= 5) { rmsg.textContent = "You can add up to 5 rules. Remove one first."; return; }
+        st["r" + rs.length] = [sD.value, s, d, p, sP.value].join("|"); ctx.act(id, "rule|" + rs.length); ctx.save(); drawRules(); ctx.say("Rule added.");
+      });
+      function draw() {
+        clear(chips);
+        CH.forEach(function (x) {
+          var v = st["c" + x[0]]; if (!v) return;
+          var b = h("button", "st-btn", x[1] + ": " + v + " ×", { type: "button", "aria-label": "Remove filter " + x[1] + " " + v });
+          b.addEventListener("click", function () { st["c" + x[0]] = ""; ctx.save(); draw(); });
+          chips.appendChild(b);
+        });
+        var fl = flows();
+        clear(tbl);
+        tbl.appendChild(grid("Connections", ["Time", "Source", "Destination", "Port", "Proto", "Bytes", "Action"], fl.slice().sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : a.n - b.n; }).map(function (f) { return { cells: [f.t, f.src, f.dst, f.dp, f.proto, f.b, f.act], cls: f.act === "deny" ? "st-r-fail" : "" }; })));
+        cnt.textContent = "Showing " + fl.length + " of " + c.flows.length + " connections. Click a top-talker bar to filter.";
+      }
+      add(host, h("p", "st-sub", "Firewall and flow records. Each row is one connection the firewall saw. Bars show who moved the most data."), top, chips, cnt, tbl, add(h("div", "st-box"), h("h4", "st-h4", "Block rule editor (simulated: nothing is really blocked)"), rf, rmsg, rl));
+      draw(); drawRules();
+      asksUi(ctx, id, c, host);
+    }
+  };
+
   /* ---------- styles: no animation or transition anywhere ---------- */
   var CSS = ".st-box{border:1px solid var(--v-line);border-radius:10px;padding:10px;margin-top:10px;display:grid;gap:8px;min-width:0}.st-h4{margin:10px 0 6px;font:600 11px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--v-muted)}.st-box>.st-h4{margin-top:0}.st-h5{margin:6px 0 2px;font:600 12px var(--f-ui)}" +
     ".st-sub{margin:0;font:400 12px/1.5 var(--f-ui);color:var(--v-muted);overflow-wrap:anywhere}.st-mean{margin:6px 0 0;font:500 12.5px/1.5 var(--f-ui);min-height:1.2em}.st-err{margin:6px 0 0;font:600 12.5px var(--f-ui);color:#ff8a7a}" +
@@ -596,9 +1224,17 @@
     ".st-tree,.st-tree ul{list-style:none;margin:0;padding:0}.st-tree ul{padding-left:18px}.st-ti{outline-offset:-2px}.st-tl{display:flex;align-items:center;min-height:44px;padding:0 8px;font:500 12.5px/1.5 var(--f-mono);overflow-wrap:anywhere;cursor:pointer}.st-ti[aria-selected=true]>.st-tl{background:color-mix(in srgb,var(--v-accent) 16%,transparent);border-radius:6px}" +
     ".st-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:0;font:400 12.5px/1.5 var(--f-ui)}.st-dl dt{font-weight:600}.st-dl dd{margin:0;overflow-wrap:anywhere;font-family:var(--f-mono)}.st-det ul{margin:0;padding-left:18px;font:400 12px/1.5 var(--f-mono);overflow-wrap:anywhere}" +
     ".st-rec{margin:0;padding-left:22px;display:grid;gap:6px}.st-step{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.st-sn{font:600 12.5px var(--f-ui);min-width:120px}.st-asks{display:grid;gap:10px}.st-ask{display:grid;gap:4px;font:600 12px var(--f-ui)}" +
-    "@media (max-width:420px){.st-filter{grid-template-columns:1fr}.st-dl{grid-template-columns:1fr}.st-sn{min-width:0;flex:1 0 100%}}@media (pointer:coarse),(max-width:640px){.st-filter input,.st-ask input,.st-ask select,.st-bar select,.st-ta{font-size:16px}}";
+    ".st-evf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}.st-cheat{font-size:11.5px}.st-r-fail{background:color-mix(in srgb,#ff8a7a 12%,transparent)}" +
+    ".st-raw{max-height:240px;padding:6px 8px;font:400 11.5px/1.55 var(--f-mono)}.st-ll{white-space:pre-wrap;overflow-wrap:anywhere}.st-w-bad{color:#ff8a7a;font-weight:600}.st-w-ok{color:#7be0a2;font-weight:600}.st-w-ip{color:#5fb3ff}.st-w-ts{color:var(--v-muted)}.st-sho{min-height:60px;max-height:300px}" +
+    ".st-hist{display:flex;align-items:flex-end;gap:3px;height:56px;padding:4px;border:1px solid var(--v-line);border-radius:8px;margin:6px 0}.st-hb{flex:1 1 0;min-height:1px;background:color-mix(in srgb,var(--v-accent) 70%,transparent);border-radius:2px 2px 0 0}" +
+    ".st-disc{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:10px;min-width:0}.st-side{min-width:0;font:400 12px var(--f-ui)}.st-side ul{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:4px}.st-side li{display:flex;align-items:center;gap:4px;min-width:0}.st-fv{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-family:var(--f-mono);font-size:11.5px}.st-pm{padding:0;min-width:44px}.st-fd summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600;overflow-wrap:anywhere}" +
+    ".st-docs{display:grid;gap:6px;min-width:0}.st-doc{border:1px solid var(--v-line);border-radius:8px;padding:4px 8px;min-width:0}.st-doc summary{cursor:pointer;min-height:32px;font:400 11.5px/1.5 var(--f-mono);overflow-wrap:anywhere}" +
+    ".st-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.st-top .st-box{margin-top:0}.st-bars{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-barrow{display:grid;gap:4px}.st-barl{font:400 12px var(--f-mono);overflow-wrap:anywhere}.st-bart{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--v-line) 60%,transparent)}.st-barf{display:block;height:6px;border-radius:3px;background:var(--v-accent)}" +
+    ".st-rules{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-rule{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:400 12.5px/1.5 var(--f-ui)}.st-rule span{flex:1 1 200px}" +
+    "@media (max-width:640px){.st-disc{grid-template-columns:1fr}}@media (max-width:420px){.st-filter{grid-template-columns:1fr}.st-dl{grid-template-columns:1fr}.st-sn{min-width:0;flex:1 0 100%}}@media (pointer:coarse),(max-width:640px){.st-filter input,.st-ask input,.st-ask select,.st-bar select,.st-ta{font-size:16px}}";
   var sty = document.createElement("style"); sty.id = "socsim-tools-css"; sty.textContent = CSS; document.head.appendChild(sty);
 
   S.addPane("mail", mail); S.addPane("pcap", pcap); S.addPane("edr", edr); S.addPane("chef", chef);
-  S.tools = { parseFilter: fparse, matchFilter: fmatch, chain: chain };
+  S.addPane("evtx", evtx); S.addPane("authlog", authlog); S.addPane("weblog", weblog); S.addPane("kql", kql); S.addPane("fw", fw);
+  S.tools = { parseFilter: fparse, matchFilter: fmatch, chain: chain, shell: shRun, kqlParse: kParse, kqlMatch: kMatch, evFilter: evFilter, ruleHits: ruleHits };
 })();
