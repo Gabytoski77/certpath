@@ -14,6 +14,7 @@ BANK = json.loads((ROOT / "qbank" / "sal1.json").read_text(encoding="utf8"))
 SCEN = [q for q in BANK["q"] if q.get("t") == "pbq"]
 MCQ = [q for q in BANK["q"] if q.get("t") != "pbq"]
 KEY = "cgcp.mx.sal1"
+CORE = {"al": "al", "siem": "si", "term": "vm", "rep": "rp"}
 
 
 def perfect_pick(q):
@@ -38,9 +39,11 @@ def perfect_pick(q):
     act += [{"k": "c", "s": c["run"][0]} for c in q.get("cmds", [])]
     act += [{"k": "t", "s": t["ind"]} for t in q.get("ti", [])]
     act += [{"k": "d", "s": "b64:AAAA"}, {"k": "d", "s": "url:AAAA"}]
-    pick = {"el": 60, "tab": "al", "sel": "", "own": own, "sub": sub, "act": act[:60], "r": r, "up": 0, "lq": "", "lr": "all"}
-    if q.get("tools"):   # v2.104 tool screens: use each tool and answer its graded questions too
-        pick["act"] += tool_acts(q)
+    act = act[:60]
+    if q.get("tools"):   # v2.104+ tool screens: use each tool (right after the searches, before the VM work, so order checks still pass)
+        act[len(idx):len(idx)] = tool_acts(q)
+    pick = {"el": 60, "tab": CORE.get(q.get("lead", "al"), q.get("lead", "al")), "sel": "", "own": own, "sub": sub, "act": act, "r": r, "up": 0, "lq": "", "lr": "all"}
+    if q.get("tools"):
         pick["px"] = ask_answers(q)
     return pick
 
@@ -79,7 +82,7 @@ def score_of(p):
 def test_bank_shape_and_pools():
     F = BANK["format"]
     assert (F["n"], F["pbq"], F["min"]) == (25, 5, 120) and F["pts"] == {"mcq": 200, "pbq": 800, "pass": 750}
-    assert len(SCEN) == 7 and 55 <= len(MCQ) <= 70
+    assert len(SCEN) == 8 and 55 <= len(MCQ) <= 70
     assert "shorter than the real exam" in BANK["note"].lower()
     for q in SCEN:
         assert 3 <= len(q["alerts"]) <= 6 and 150 <= len(q["events"]) <= 400 and 18 <= q["minutes"] <= 25, q["id"]
@@ -129,8 +132,8 @@ def test_weighting_and_pass_mark(site, name, mcq_right, scen_perfect, pts, passe
 
 
 def test_every_scenario_scores_full_marks_from_its_answer_key(site):
-    """Two runs of five scenarios (1-5 and 3-7) cover all seven; with the questions blank a perfect scenario run is 800."""
-    for group in (SCEN[:5], SCEN[2:]):
+    """Two runs of five scenarios (1-5 and 4-8) cover all eight; with the questions blank a perfect scenario run is 800."""
+    for group in (SCEN[:5], SCEN[3:]):
         items = [mcq_item(q, False) for q in MCQ[:20]] + [scen_item(q) for q in group]
         p = resume(site, items)
         rec = score_of(p)

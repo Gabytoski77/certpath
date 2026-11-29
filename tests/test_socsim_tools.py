@@ -363,7 +363,26 @@ def tool_acts(q):
         out += ["edr|node|%d" % x["pid"] for x in t["edr"]["procs"]] + ["edr|isolate|"]
     if "chef" in t:
         out += ["chef|use|1"] + ["chef|run|%s|b64,u16" % t["chef"]["samples"][0]["id"]]
-    return [{"k": "x", "s": s} for s in out]
+    # v2.105 screens: use each one the way a careful analyst would, so every fact a check can ask for turns up
+    if "evtx" in t:
+        seen = set()
+        for e in t["evtx"]["evs"]:
+            for f in ([e["fx"]] if isinstance(e.get("fx"), str) else e.get("fx", [])):
+                if f not in seen:
+                    seen.add(f); out.append("evtx|ev|%d" % e["n"])
+        out += ["evtx|group|IpAddress", "evtx|group|TargetUserName", "evtx|filter|4625,4624||"]
+    if "authlog" in t:
+        c = t["authlog"]; fl = c.get("file", "/var/log/auth.log")
+        out += ["authlog|run|grep %s %s" % (f[1], fl) for f in c.get("find", [])] + ["authlog|run|cat %s | uniq -c" % fl]
+    if "weblog" in t:
+        out += ["weblog|decode|", "weblog|waf|"] + ["weblog|req|%d" % r["n"] for r in t["weblog"]["reqs"] if r.get("fx")]
+    if "kql" in t:
+        out.append("kql|q|index:*")
+    if "fw" in t:
+        for k in ("src", "dst", "dp"):
+            for v in sorted({str(f[k]) for f in t["fw"]["flows"] if f.get("fx")}):
+                out.append("fw|chip|%s|%s" % (k, v))
+    return [{"k": "x", "s": s} for s in out[:120]]
 
 
 def ask_answers(q):
@@ -371,6 +390,9 @@ def ask_answers(q):
     for pn, c in q.get("tools", {}).items():
         for a in c.get("asks", []):
             px.setdefault(pn, {})[a["id"]] = a["ans"][0] if isinstance(a["ans"], list) else a["ans"]
+        if pn == "fw" and c.get("rule"):
+            w = c["rule"]["want"]
+            px.setdefault(pn, {})["r0"] = "|".join([w["dir"], "any", w["dst"], "any", "any"])
     return px
 
 
@@ -429,7 +451,7 @@ def kb_alerts(p, q):
         spec = {"c": "T" if an["tp"] else "F", "e": "Y" if an["tp"] else "N"}
         if an["tp"]:
             h = an["host"]["v"]
-            spec.update(s={"low": "L", "medium": "M", "high": "H", "critical": "C"}[an["sev"]["v"]], a={"iso": "Isolate", "purge": "Delete", "blk": "Block"}[an["act"]["v"]], t=an["tech"]["v"], h=h[0] if isinstance(h, list) else h, i={})
+            spec.update(s={"low": "L", "medium": "M", "high": "H", "critical": "C"}[an["sev"]["v"]], a={"iso": "Isolate", "purge": "Delete", "blk": "Block", "pwd": "Reset"}[an["act"]["v"]], t=an["tech"]["v"], h=h[0] if isinstance(h, list) else h, i={})
             for c in an["iocs"]:
                 if c.get("need") != 0 and c["k"] not in spec["i"]:
                     spec["i"][c["k"]] = " ".join(x["v"] for x in an["iocs"] if x["k"] == c["k"] and x.get("need") != 0)
