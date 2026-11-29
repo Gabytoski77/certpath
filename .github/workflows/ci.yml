@@ -130,14 +130,20 @@ jobs:
           tar xzf al.tgz actionlint
           cd "$GITHUB_WORKSPACE" && "$RUNNER_TEMP/actionlint"
 
-  browser-tests:
-    name: Browser tests
+  browser-shards:
+    name: Browser tests (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
-    # Tests run 2 at a time (-n 2 --dist loadgroup, the runner has 2 cores). Only Security+ V7 and CISSP answer a whole exam; every
-    # other bank gets a quick smoke test.
-    # Runs vary 12-24 min on GitHub's 2-core runner (Light mode by default, 3D tests share one worker via
-    # --dist loadgroup). Lower this only after several steady runs.
-    timeout-minutes: 40
+    # The suite is split across 3 runners that work at the same time (TEST_SHARD, see tests/conftest.py). One runner
+    # took 24, then 30, then 35 min and hit its 40-min limit on PR #90 (Nov 28 2026). Each shard still runs 2 tests at a
+    # time (-n 2 --dist loadgroup, the runner has 2 cores). Only Security+ V7 and CISSP answer a whole exam; every
+    # other bank gets a quick smoke test. If a shard nears its limit, add a 4th shard (here AND in test_ci_config.py).
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      TEST_SHARD: ${{ matrix.shard }}/3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -155,6 +161,21 @@ jobs:
           cd tests && npm ci --no-audit --no-fund
       - name: Run the suite (desktop, iPhone, 320 px, 200% zoom, reduced motion, offline, CSP, practice exams, axe)
         run: python3 -m pytest tests -q -p no:cacheprovider -n 2 --dist loadgroup
+
+  browser-tests:
+    # Keeps the required check's name ("Browser tests" in the main-branch ruleset): passes only if all 3 shards passed.
+    name: Browser tests
+    needs: browser-shards
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All 3 shards passed
+        env:
+          RESULT: ${{ needs.browser-shards.result }}
+        run: |
+          echo "Shards: $RESULT"
+          test "$RESULT" = "success"
 
   lighthouse:
     name: Lighthouse
