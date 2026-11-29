@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-EnBNKNGXPOHYd7MDR+HyUttZwo3YUnoOlhKeTsjzmmQ=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-aNW6SCx04PjFPOlEnjy/MY9ePmMybxw/GQFrrx+Eeb4=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -2673,7 +2673,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.108</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.109</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -6399,6 +6399,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.109",d:"2026-11-29",t:"SAL2 and SEC1 practice exams: every scenario now uses its own tools, with a DLP chart, an audit log console and a case board. SEC1 adds guided steps for beginners."},
   {v:"2.108",d:"2026-11-29",t:"SAL2 practice exam: 4 scenarios now use Tier 2 tools: a fleet-wide EDR search, cloud sign-in and MFA logs, and per-host forensic artifacts. Every alert has a graded report and an SLA."},
   {v:"2.107",d:"2026-11-28",t:"SAL1 practice exam: graded case reports, a 12-alert queue with SLA timers, block lists, handover notes, a threat hunt, and new lab values on every attempt."},
   {v:"2.106",d:"2026-11-28",t:"SAL1 practice exam: chat with the user, contain an attack, map it to ATT&CK, build a timeline, and reopen cases when new evidence lands. Results now show a score for each tool."},
@@ -6406,7 +6407,6 @@ var WHATS_NEW=[
   {v:"2.104",d:"2026-11-28",t:"SAL1 practice exam: new phishing inbox, packet viewer, process tree and decoder tools."},
   {v:"2.103",d:"2026-11-28",t:"New SAL2 and SEC1 practice exams: 20 questions plus 5 scenarios each (pass at 750 of 1000). Both are shorter than, and different from, the real exams."},
   {v:"2.102",d:"2026-11-28",t:"New PT1 practice exam: 20 questions plus 5 hands-on Pentest Lab engagements, scored like the real exam (pass at 750 of 1000). It is different from the real PT1, which is a 48-hour practical."},
-  {v:"2.101",d:"2026-11-28",t:"Groundwork for a Pentest Lab practice question: a simulated hacking lab with a terminal, web view and findings report. Legal-lab practice only. No lab exam yet."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -7152,7 +7152,7 @@ function ptlLoad(){
 function pbqxReady(q){var e=pbqxE(q);return !!(e&&e.v===1);}
 var socTP=null;
 function socScript(src,okf,reset){return new Promise(function(res){var s=document.createElement("script");s.src=src;s.onload=function(){res(!!okf());};s.onerror=function(){reset();res(false);};document.head.appendChild(s);});}
-/* tools=true: a scenario uses an extra screen (mail, pcap, edr, chef, evtx, authlog, weblog, kql, fw, chat, cont, att, tl, out, hunt, fleet, signin, art), so vendor/socsim-tools.js loads too (only then) */
+/* tools=true: a scenario uses an extra screen (mail, pcap, edr, chef, evtx, authlog, weblog, kql, fw, chat, cont, att, tl, out, hunt, fleet, signin, art, dlp, audit, board), so vendor/socsim-tools.js loads too (only then) */
 function socLoad(tools){
   var core=(window.SOCSIM&&window.SOCSIM.v===1)?Promise.resolve(true):(socP||(socP=socScript("vendor/socsim.js",function(){return window.SOCSIM&&window.SOCSIM.v===1;},function(){socP=null;})));
   return core.then(function(ok){

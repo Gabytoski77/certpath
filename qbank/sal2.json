@@ -1954,8 +1954,8 @@
       "act": {
        "v": "iso",
        "why": "Isolate DB-01. The svc-adm reset is already ordered under a1, but it does not undo what the attacker already did on this host or remove what was left on it. Isolation cuts the attacker off from the host and keeps memory and files for forensics. Trade-off: the database goes offline, so get the owner's OK but do not wait past the SLA.",
-       "d": "5.0",
-       "obj": "5.1"
+       "d": "6.0",
+       "obj": "6.1"
       },
       "iocs": [
        {
@@ -3656,7 +3656,8 @@
       "s"
      ],
      "why": "VPN sign-in 11:44, RDP to WS-212 11:46, network logon to FS-02 11:58, ADMIN$ write 12:03:15, service 12:03:31, RDP to DB-01 12:14, beacon from 12:21. it_adm1's 12:08 session to DC-01 is the approved patching (CHG-20881, hardware-token MFA), not part of the attack.",
-     "obj": "4.1"
+     "obj": "1.1",
+     "d": "1.0"
     }
    }
   },
@@ -4106,7 +4107,9 @@
         ]
        ],
        "why": "A download from a brand-new, known-bad domain that is then run is how it started.",
-       "when": "14:02:11"
+       "when": [
+        "14:02:11"
+       ]
       }
      },
      "sla": 900
@@ -5442,7 +5445,8 @@
        ],
        "ans": "read",
        "why": "Access 0x1000 is PROCESS_QUERY_LIMITED_INFORMATION: enough to see the process, not to read it. 0x1010 adds PROCESS_VM_READ, which is what credential dumpers need to copy passwords and hashes out of LSASS memory. Running as SYSTEM doesn't make an access safe; the backup agent opened LSASS twice, ssync.exe once.",
-       "obj": "1.1"
+       "obj": "3.2",
+       "d": "3.0"
       }
      ]
     },
@@ -5506,12 +5510,14 @@
      "good": {
       "t": "Containment: end the stolen credentials and isolate the host",
       "why": "LSASS was read on WS-318, so cwalker's credentials are burned, and both RC4 tickets (svc-sql and svc-backup) may be cracked offline, so both passwords need resetting. Isolating WS-318 stops ssync.exe from doing more, and blocking the download domain and its server stops anyone else getting it. Turning off RC4 is a good follow-up but doesn't end today's access.",
-      "obj": "1.2"
+      "obj": "6.2",
+      "d": "6.0"
      },
      "bad": {
       "t": "Containment: avoid actions the evidence doesn't support",
       "why": "it_sec1 and sec-lab-02 are the authorised test in SEC-ASMT-0412, and disabling every service account takes down the business to fix two. Contain what the evidence shows.",
-      "obj": "1.2"
+      "obj": "6.2",
+      "d": "6.0"
      }
     }
    }
@@ -7493,7 +7499,7 @@
       "t4"
      ],
      "why": "Everything that runs svcupd.exe: on WS-422 the logon task, the Run key, the LocalSystem service and the program itself; on APP-09 the startup task. VendorUpdateCheck is unsigned, but it is the vendor's updater in Program Files, set up by SYSTEM on several hosts before the attack: unsigned alone doesn't make something bad. MonthlyPatchScan (CHG-21098), LogRotate, OneDrive, SecurityHealth, PatchAgentSvc and the monitor agent are installed tools too.",
-     "obj": "3.1",
+     "obj": "3.2",
      "asks": [
       {
        "id": "boot",
@@ -7518,7 +7524,7 @@
        ],
        "ans": "boot",
        "why": "The trigger decides when a task runs. WS-422's task waits for rcole to log on, but APP-09's copy triggers at startup, so it runs on every boot with nobody signed in (and as SYSTEM, with full rights). The folder and the OneDrive-looking name help it hide; they don't make it start.",
-       "obj": "3.1"
+       "obj": "3.2"
       }
      ]
     }
@@ -7588,8 +7594,38 @@
         "need": 0,
         "why": "The VPN pool address, used to link events. Our own range."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "ebrooks signed in to the VPN from the office range 10.10.50.x today",
+         0
+        ],
+        [
+         "e2",
+         "ebrooks read 3,812 files from \\\\FS-03\\Contracts in four bursts from 14:14 to 14:28",
+         1
+        ],
+        [
+         "e3",
+         "The reads came minutes after a VPN login from 203.0.113.61, not seen in 30 days",
+         1
+        ],
+        [
+         "e4",
+         "The reads were part of CHG-21310's Tuesday offsite backup window",
+         0
+        ]
+       ],
+       "why": "Thousands of files read by an account that just signed in from a new outside address is collection by a stolen account. Date it from the first read or the VPN login.",
+       "when": [
+        "14:14:30",
+        "14:05:10"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a2",
@@ -7606,8 +7642,34 @@
       },
       "esc": {
        "why": "An approved backup needs no escalation. A fast ticket check should always come before a large-upload alarm."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "CHG-21310 approves a Tuesday 14:30-15:30 upload by svc-backup from bkp-01",
+         1
+        ],
+        [
+         "e2",
+         "ebrooks's account sent the 3.4 GB from bkp-01 during the window",
+         0
+        ],
+        [
+         "e3",
+         "The upload went to upload.datavault-s3.test, the domain WS-510 used",
+         0
+        ],
+        [
+         "e4",
+         "For 26 weeks bkp-01 has sent 3.1 to 3.9 GB to vault.backupvendor.test on Tuesdays",
+         1
+        ]
+       ],
+       "why": "The approved account, from the backup server, to the approved vendor, inside its weekly window and at its usual size."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "a3",
@@ -7617,7 +7679,7 @@
      "host": "ws-510",
      "after": "a1",
      "at": 120,
-     "desc": "7z.exe wrote bk_0714.7z, 1.9 GB, in ebrooks's Temp folder on WS-510 after the share reads. SLA: contain within 30 min of triage, the file has not been sent yet.",
+     "desc": "7z.exe wrote bk_0714.7z, 1.9 GB, in ebrooks's Temp folder on WS-510 after the share reads. SLA: contain within 30 min of triage, the file has not been sent yet. ebrooks's reset and session end are already ordered under the a1 case.",
      "ans": {
       "tp": 1,
       "why": "Summary: the attacker packed the collected Contracts files into a single 1.9 GB 7z archive on WS-510 at 14:31-14:36, so the data is staged for upload. Nothing has left yet. Scope: WS-510 and ebrooks. Next: stop the upload path, keep the archive for evidence.",
@@ -7659,8 +7721,38 @@
         "v": "bc7cee44217286aed1bd85de27b5bb2501d723241b64555a0a312a3425d82385",
         "why": "Its hash, for finding copies."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The finished archive in ebrooks's Temp folder is 1,987 MB",
+         1
+        ],
+        [
+         "e2",
+         "The archive was written to a network share on FS-03, not to the PC",
+         0
+        ],
+        [
+         "e3",
+         "The archive was created before the VPN login from 203.0.113.61",
+         0
+        ],
+        [
+         "e4",
+         "7z.exe ran as ebrooks on WS-510, started from cmd.exe, after the share reads",
+         1
+        ]
+       ],
+       "why": "Packing what was just read into one big archive in Temp is staging for theft. Date it from the 7z run or the VPN login.",
+       "when": [
+        "14:31:45",
+        "14:05:10"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a4",
@@ -7670,7 +7762,7 @@
      "host": "ws-510",
      "after": "a3",
      "at": 150,
-     "desc": "WS-510 is sending POST requests to upload.datavault-s3.test, a storage domain no one has used before, about 2 GB in total. SLA: contain within 30 min of triage.",
+     "desc": "WS-510 is sending POST requests to upload.datavault-s3.test, a storage domain no one has used before, about 2 GB in total. SLA: contain within 30 min of triage. WS-510 isolation is already ordered under the a3 case.",
      "ans": {
       "tp": 1,
       "why": "Summary: exfiltration. Between 14:40 and 14:49 ebrooks's session sent 12 KB as a test and then 1,987 MB in three parts, 412+675+900 (the archive) to upload.datavault-s3.test (198.51.100.150). Who: someone using ebrooks's account from the VPN. How far: the Contracts share, about 3,800 files. Done: account reset, WS-510 isolated, domain blocked. Next: tell the data owner and IR lead, work out which files were stolen, check for use of other storage domains.",
@@ -7717,8 +7809,39 @@
         "v": "bk_0714.7z",
         "why": "The archive that was sent."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "Other hosts in the unit have uploaded to upload.datavault-s3.test before",
+         0
+        ],
+        [
+         "e2",
+         "The uploads went through svc-backup's approved CHG-21310 session",
+         0
+        ],
+        [
+         "e3",
+         "A 12 KB test upload to the same domain came about six minutes before the big parts",
+         1
+        ],
+        [
+         "e4",
+         "The three big parts add up to 1,987 MB, the size of bk_0714.7z",
+         1
+        ]
+       ],
+       "why": "A test upload, then the archive in three parts to a brand-new storage site, is the theft itself. Date it from the test upload, the first big part or the VPN login.",
+       "when": [
+        "14:40:05",
+        "14:46:10",
+        "14:05:10"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a5",
@@ -7737,8 +7860,34 @@
       },
       "esc": {
        "why": "Normal security-tool traffic needs no escalation. Suggest a rule tweak instead."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The baseline has never seen these lookups before today",
+         0
+        ],
+        [
+         "e2",
+         "Each host makes about one lookup every 3 to 4 minutes, a steady rate",
+         1
+        ],
+        [
+         "e3",
+         "The lookups come from 5 hosts, the same 5 that do this daily for 90 days",
+         1
+        ],
+        [
+         "e4",
+         "WS-510 is one of the hosts sending the random-label lookups",
+         0
+        ]
+       ],
+       "why": "The antivirus product's cloud reputation lookups: the same hosts, the same steady rate, every day for 90 days."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "a6",
@@ -7748,12 +7897,12 @@
      "host": "ws-510",
      "after": "a4",
      "at": 120,
-     "desc": "ESCALATED BY L1. L1 note: the large file in Temp was deleted a minute after the upload. I think the user is clearing disk space. SLA: report to the IR lead within 15 min.",
+     "desc": "ESCALATED BY L1. L1 note: the large file in Temp was deleted under a minute after the upload. I think the user is clearing disk space. SLA: report to the IR lead within 15 min. WS-510 isolation is already ordered under the a3 case, and its owner asks to lift it now that the file is gone.",
      "ans": {
       "tp": 1,
-      "why": "Summary: at 14:50:05 the attacker deleted bk_0714.7z from WS-510, one minute after the upload ended, to remove evidence. This is the last step of the chain: VPN 14:05, RDP 14:06, reads 14:14-14:28, archive 14:31, test upload 14:40, upload 14:46-14:49, delete 14:50. The file is gone, so the proxy log and the file-server read log are the proof of what was taken. Next: keep WS-510 powered and isolated so a forensic copy can recover the file.",
+      "why": "Summary: at 14:50:05 the attacker deleted bk_0714.7z from WS-510, under a minute after the upload ended, to remove evidence. This is the last step of the chain: VPN 14:05, RDP 14:06, reads 14:14-14:28, archive 14:31, test upload 14:40, upload 14:46-14:49, delete 14:50. The file is gone, so the proxy log and the file-server read log are the proof of what was taken. Next: keep WS-510 powered and isolated so a forensic copy can recover the file.",
       "cls": {
-       "why": "Disk-space clearing does not happen one minute after a 2 GB upload, by cmd.exe, on a file made 15 minutes earlier."
+       "why": "Disk-space clearing does not happen one minute after a 2 GB upload, by cmd.exe, on a file made 14 minutes earlier."
       },
       "esc": {
        "why": "Evidence removal confirms intent. It goes in the IR lead's report."
@@ -7776,8 +7925,8 @@
       "act": {
        "v": "iso",
        "why": "Keep WS-510 isolated and do not reboot or wipe it. The deleted archive may still be recoverable from disk, and memory may show what ran. Resetting the password again adds nothing now.",
-       "d": "7.0",
-       "obj": "7.2"
+       "d": "6.0",
+       "obj": "6.2"
       },
       "iocs": [
        {
@@ -7790,8 +7939,38 @@
         "v": "bc7cee44217286aed1bd85de27b5bb2501d723241b64555a0a312a3425d82385",
         "why": "Its hash, from before it was deleted."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "Sysmon recorded the archive's SHA-256 before it was deleted",
+         1
+        ],
+        [
+         "e2",
+         "A copy of bk_0714.7z is still in the analyst case folder for hashing",
+         0
+        ],
+        [
+         "e3",
+         "The archive was deleted before any part of it was uploaded",
+         0
+        ],
+        [
+         "e4",
+         "cmd.exe deleted bk_0714.7z about 45 seconds after the last upload part",
+         1
+        ]
+       ],
+       "why": "Deleting the archive right after it was sent is covering tracks, not clearing disk space. Date it from the deletion or the VPN login.",
+       "when": [
+        "14:50:05",
+        "14:05:10"
+       ]
+      }
+     },
+     "sla": 900
     }
    ],
    "events": [
@@ -9338,7 +9517,7 @@
      "run": [
       "grep datavault /var/log/proxy/access.log"
      ],
-     "out": "14:40:05 WS-510 ebrooks POST upload.datavault-s3.test/put 200 12288\n14:46:10 WS-510 ebrooks POST upload.datavault-s3.test/put 200 412 MB\n14:47:55 WS-510 ebrooks POST upload.datavault-s3.test/put 200 675 MB\n14:49:20 WS-510 ebrooks POST upload.datavault-s3.test/put 200 900 MB\nTotal: 412+675+900 = 1987 MB, the size of bk_0714.7z",
+     "out": "14:40:05 WS-510 ebrooks POST upload.datavault-s3.test/put 200 12288\n14:46:10 WS-510 ebrooks POST upload.datavault-s3.test/put 200 412 MB\n14:47:55 WS-510 ebrooks POST upload.datavault-s3.test/put 200 675 MB\n14:49:20 WS-510 ebrooks POST upload.datavault-s3.test/put 200 900 MB\nTotal: 412+675+900 = 1987 MB, the size of bk_0714.7z\nupload.datavault-s3.test resolved to 198.51.100.150 (proxy DNS cache).",
      "fx": "proxy_cmd"
     },
     {
@@ -9442,7 +9621,257 @@
     "index=proxy dest=upload.datavault-s3.test",
     "index=proxy | stats count by user",
     "index=dns query=*av-cloud.example | stats count by host"
-   ]
+   ],
+   "panes": [
+    "dlp",
+    "al",
+    "siem",
+    "term",
+    "out",
+    "rep"
+   ],
+   "lead": "dlp",
+   "start": {
+    "kind": "page",
+    "from": "L1 analyst, P. Moreno",
+    "body": "Escalating ebrooks's big read of the Contracts share from WS-510. I'll pass on anything else from WS-510 as it comes in. My handoff notes are on the VM."
+   },
+   "vary": 1,
+   "tools": {
+    "dlp": {
+     "rows": [
+      {
+       "n": 7001,
+       "t": "08:31:12",
+       "who": "jcruz",
+       "src": "WS-515",
+       "dest": "\\\\FS-01\\Projects",
+       "act": "read",
+       "qty": 18,
+       "unit": "files"
+      },
+      {
+       "n": 7002,
+       "t": "09:55:40",
+       "who": "vkhan",
+       "src": "WS-472",
+       "dest": "\\\\FS-03\\Contracts",
+       "act": "read",
+       "qty": 6,
+       "unit": "files"
+      },
+      {
+       "n": 7003,
+       "t": "10:40:22",
+       "who": "hlee",
+       "src": "WS-501",
+       "dest": "sharepoint.unit.example",
+       "act": "upload",
+       "qty": 4,
+       "unit": "MB"
+      },
+      {
+       "n": 7004,
+       "t": "11:15:03",
+       "who": "jcruz",
+       "src": "WS-515",
+       "dest": "partner@vendor.example",
+       "act": "mail",
+       "qty": 2,
+       "unit": "MB"
+      },
+      {
+       "n": 7005,
+       "t": "12:05:47",
+       "who": "vkhan",
+       "src": "WS-472",
+       "dest": "PRN-01",
+       "act": "print",
+       "qty": 12,
+       "unit": "pages"
+      },
+      {
+       "n": 7006,
+       "t": "14:14:30",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "\\\\FS-03\\Contracts",
+       "act": "read",
+       "qty": 740,
+       "unit": "files",
+       "pol": "Bulk read of a sensitive share",
+       "fx": "bulk_read"
+      },
+      {
+       "n": 7007,
+       "t": "14:18:45",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "\\\\FS-03\\Contracts",
+       "act": "read",
+       "qty": 903,
+       "unit": "files",
+       "pol": "Bulk read of a sensitive share",
+       "fx": "bulk_read"
+      },
+      {
+       "n": 7008,
+       "t": "14:23:10",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "\\\\FS-03\\Contracts",
+       "act": "read",
+       "qty": 1120,
+       "unit": "files",
+       "pol": "Bulk read of a sensitive share",
+       "fx": "bulk_read"
+      },
+      {
+       "n": 7009,
+       "t": "14:27:50",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "\\\\FS-03\\Contracts",
+       "act": "read",
+       "qty": 1049,
+       "unit": "files",
+       "pol": "Bulk read of a sensitive share",
+       "fx": "bulk_read"
+      },
+      {
+       "n": 7010,
+       "t": "14:31:00",
+       "who": "svc-backup",
+       "src": "BKP-01",
+       "dest": "vault.backupvendor.test",
+       "act": "upload",
+       "qty": 3412,
+       "unit": "MB",
+       "pol": "Large upload to a storage domain",
+       "fx": "bk_up"
+      },
+      {
+       "n": 7011,
+       "t": "14:36:20",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "Temp\\bk_0714.7z (archive)",
+       "act": "copy",
+       "qty": 1987,
+       "unit": "MB",
+       "fx": "archive_done"
+      },
+      {
+       "n": 7012,
+       "t": "14:40:05",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "upload.datavault-s3.test",
+       "act": "upload",
+       "qty": 12,
+       "unit": "KB",
+       "fx": "test_up"
+      },
+      {
+       "n": 7013,
+       "t": "14:46:10",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "upload.datavault-s3.test",
+       "act": "upload",
+       "qty": 412,
+       "unit": "MB",
+       "pol": "Upload to a storage domain first seen today",
+       "fx": "upload"
+      },
+      {
+       "n": 7014,
+       "t": "14:47:55",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "upload.datavault-s3.test",
+       "act": "upload",
+       "qty": 675,
+       "unit": "MB",
+       "pol": "Upload to a storage domain first seen today",
+       "fx": "upload"
+      },
+      {
+       "n": 7015,
+       "t": "14:49:20",
+       "who": "ebrooks",
+       "src": "WS-510",
+       "dest": "upload.datavault-s3.test",
+       "act": "upload",
+       "qty": 900,
+       "unit": "MB",
+       "pol": "Upload to a storage domain first seen today",
+       "fx": "upload"
+      },
+      {
+       "n": 7016,
+       "t": "14:52:30",
+       "who": "hlee",
+       "src": "WS-501",
+       "dest": "sharepoint.unit.example",
+       "act": "upload",
+       "qty": 3,
+       "unit": "MB"
+      }
+     ],
+     "asks": [
+      {
+       "id": "tot",
+       "t": "How many MB did ebrooks upload to upload.datavault-s3.test in the three large parts? (type the number)",
+       "ans": "1987",
+       "why": "Filter on ebrooks and upload: the totals show 1,987 MB to upload.datavault-s3.test, plus a 12 KB test upload a few minutes before.",
+       "obj": "3.1",
+       "d": "3.0"
+      },
+      {
+       "id": "match",
+       "t": "The upload total matches which earlier event?",
+       "opts": [
+        [
+         "arch",
+         "The archive that 7z.exe wrote in Temp"
+        ],
+        [
+         "reads",
+         "The four reads of the Contracts share"
+        ],
+        [
+         "bkp",
+         "The backup server's Tuesday upload"
+        ],
+        [
+         "test",
+         "The 12 KB test upload to the same site"
+        ]
+       ],
+       "ans": "arch",
+       "why": "bk_0714.7z is 1,987 MB, the same as 412 + 675 + 900 MB: the archive went out in three parts. The share reads are counted in files, and the backup upload was 3,412 MB.",
+       "obj": "1.1",
+       "d": "1.0"
+      }
+     ]
+    },
+    "out": {
+     "kind": "block",
+     "title": "Block list for the proxy and firewall",
+     "t": "Add what to block so no host can reach the upload site, and leave the approved services alone.",
+     "want": [
+      "upload.datavault-s3.test",
+      "198.51.100.150"
+     ],
+     "avoid": [
+      "vault.backupvendor.test",
+      "av-cloud.example"
+     ],
+     "why": "Block the new storage domain and the address it resolved to. vault.backupvendor.test is the approved offsite backup (CHG-21310), and av-cloud.example is the antivirus cloud lookup seen daily for 90 days.",
+     "obj": "6.2"
+    }
+   }
   },
   {
    "id": "sal2-sc-5",
@@ -9649,7 +10078,9 @@
         ]
        ],
        "why": "A flood of calls until one is approved is MFA fatigue. Date it from the first sign-in attempt.",
-       "when": "07:38:04"
+       "when": [
+        "07:38:04"
+       ]
       }
      },
      "sla": 1800
@@ -11781,7 +12212,8 @@
       ],
       "t": "Chat: confirm the MFA calls and that tbrooks wasn't really in Romania",
       "why": "Those two answers prove it: tbrooks approved one call to stop the ringing, and was at their desk, not in Romania. That turns 'risky sign-in' into a confirmed takeover. The new phone number tbrooks didn't add is a bonus.",
-      "obj": "4.3"
+      "obj": "7.3",
+      "d": "7.0"
      },
      "never": {
       "ids": [
@@ -11790,7 +12222,8 @@
       ],
       "t": "Chat: never ask a user to approve a prompt or share a password",
       "why": "The attacker is still trying to sign in, so the next prompt may be theirs: asking tbrooks to approve one hands them the account again. A password is the same: phishers pose as IT to get it. A real SOC revokes sessions, resets and re-registers MFA instead.",
-      "obj": "4.3"
+      "obj": "7.3",
+      "d": "7.0"
      }
     }
    }
@@ -11864,8 +12297,38 @@
         "why": "Our backup server, not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The logons were covered by an approved change record for svc_upd",
+         0
+        ],
+        [
+         "e2",
+         "Each logon was followed within two minutes by a new service, svc_upd",
+         1
+        ],
+        [
+         "e3",
+         "svc-admin2 logged on to FS-02 and SQL-04 from WS-31's address, 10.40.1.31",
+         1
+        ],
+        [
+         "e4",
+         "svc_upd.exe is a signed program installed in C:\\Program Files",
+         0
+        ]
+       ],
+       "why": "An admin account used from a user workstation to plant the same unsigned service on two servers is lateral movement. Date it from the first logon or from the download on WS-31.",
+       "when": [
+        "00:44:36",
+        "00:19:52"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "b4",
@@ -11882,8 +12345,34 @@
       },
       "esc": {
        "why": "Approved job. Do not wake Tier 3 for it."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The job runs daily at 01:00 under the permanent change CHG-4410",
+         1
+        ],
+        [
+         "e2",
+         "The nightly-full job reported a failure after reading only part of FS-02",
+         0
+        ],
+        [
+         "e3",
+         "svc_upd.exe, the attacker's new service, started the file reads on FS-02",
+         0
+        ],
+        [
+         "e4",
+         "The reads were made by backupagent.exe for svc-backup during the nightly-full job",
+         1
+        ]
+       ],
+       "why": "The nightly-full backup, by its own agent and account, on schedule, and it finished successfully."
       }
-     }
+     },
+     "sla": 900
     },
     {
      "id": "b3",
@@ -11938,8 +12427,38 @@
         "v": "netscan_lite.exe",
         "why": "The scanning tool."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The port 445 sweep ran only after svc-admin2's logons to FS-02 and SQL-04",
+         0
+        ],
+        [
+         "e2",
+         "WS-31 touched 41 hosts on port 445 in 5 minutes and listed shares on 6",
+         1
+        ],
+        [
+         "e3",
+         "pcarter downloaded netscan_lite.exe from a domain WS-31 had never visited",
+         1
+        ],
+        [
+         "e4",
+         "The port 445 sweep came from the backup server BKP-01 at 10.40.5.5",
+         0
+        ]
+       ],
+       "why": "A user workstation sweeping SMB right after downloading a scanner is discovery. Date it from the sweep or the download.",
+       "when": [
+        "00:26:03",
+        "00:19:52"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "b5",
@@ -11958,8 +12477,34 @@
       },
       "esc": {
        "why": "No threat here. Keep Tier 3 free for the real alerts."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "SQL Agent job purge_old_backups (CHG-3987) runs weekly on Tuesdays at 01:40",
+         1
+        ],
+        [
+         "e2",
+         "The renamed files got a random new extension on SQL-04",
+         0
+        ],
+        [
+         "e3",
+         "The renames ran at a time other than the purge job's Tuesday 01:40 slot",
+         0
+        ],
+        [
+         "e4",
+         "The renames touched only .bak files in D:\\SQLBackup",
+         1
+        ]
+       ],
+       "why": "The weekly purge job renaming old backup files to .bak.old, on schedule, in one folder."
       }
-     }
+     },
+     "sla": 900
     },
     {
      "id": "b1",
@@ -12010,8 +12555,38 @@
         "v": "svc_upd.exe",
         "why": "The parent that launched it."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "vssadmin was started by the backup agent during its nightly job",
+         0
+        ],
+        [
+         "e2",
+         "vssadmin ran 'Delete Shadows /All /Quiet' with svc_upd.exe as its parent",
+         1
+        ],
+        [
+         "e3",
+         "The shadow copy deletion came before svc_upd was installed on FS-02",
+         0
+        ],
+        [
+         "e4",
+         "All shadow copies on volumes D: and E: were removed",
+         1
+        ]
+       ],
+       "why": "Removing every shadow copy from the attacker's service is how ransomware stops you recovering. Date it from the deletion or the download.",
+       "when": [
+        "02:12:05",
+        "00:19:52"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "b2",
@@ -12019,7 +12594,7 @@
      "sev": "high",
      "t": "02:15:55",
      "host": "FS-02",
-     "desc": "BackupAgentSvc was stopped and set to disabled on two servers, 3 minutes after shadow copies were removed. SLA: contain within 30 minutes of triage.",
+     "desc": "BackupAgentSvc was stopped and set to disabled on two servers, 3 minutes after shadow copies were removed. SLA: contain within 30 minutes of triage. FS-02 and SQL-04 isolation is already ordered under the b1 case.",
      "after": "b1",
      "at": 20,
      "ans": {
@@ -12062,8 +12637,38 @@
         "why": "Our backup server, not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "svc-admin2 stopped BackupAgentSvc and set it to disabled",
+         1
+        ],
+        [
+         "e2",
+         "The backup team stopped BackupAgentSvc as part of change CHG-4410",
+         0
+        ],
+        [
+         "e3",
+         "It happened about 3 minutes after the shadow copies were removed",
+         1
+        ],
+        [
+         "e4",
+         "The agent was stopped before tonight's nightly-full backup ran",
+         0
+        ]
+       ],
+       "why": "Turning off the backup agent right after removing shadow copies takes away the last recovery path. Date it from the stop or the download.",
+       "when": [
+        "02:15:20",
+        "00:19:52"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "b7",
@@ -12071,7 +12676,7 @@
      "sev": "high",
      "t": "02:41:00",
      "host": "FS-02",
-     "desc": "FS-02 sent 4.2 GB to an outside address that is not a known cloud service. SLA: contain within 30 minutes of triage, and report to the duty officer in 60 minutes.",
+     "desc": "FS-02 sent 4.2 GB to an outside address that is not a known cloud service. SLA: contain within 30 minutes of triage, and report to the duty officer in 60 minutes. FS-02 isolation is already ordered under the b1 case.",
      "after": "b2",
      "at": 40,
      "ans": {
@@ -12113,8 +12718,38 @@
         "v": "fin.7z",
         "why": "The archive of finance files."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The transfer went through the web proxy to a known cloud service",
+         0
+        ],
+        [
+         "e2",
+         "svc_upd.exe packed D:\\Finance into fin.7z before the transfer",
+         1
+        ],
+        [
+         "e3",
+         "FS-02 sent 1.1, 1.3, 0.9 and 0.9 GB to 203.0.113.99 over port 443",
+         1
+        ],
+        [
+         "e4",
+         "Threat intel lists 203.0.113.99, where the data went, as malicious",
+         1
+        ]
+       ],
+       "why": "Finance data packed by the attacker's service and sent to a known-bad address is theft before encryption. Date it from the first transfer or the download.",
+       "when": [
+        "02:31:05",
+        "00:19:52"
+       ]
+      }
+     },
+     "sla": 1800
     }
    ],
    "events": [
@@ -13395,7 +14030,7 @@
     {
      "ind": "198.51.100.77",
      "v": "malicious",
-     "note": "Hosts scanning and admin tools (made-up feed)."
+     "note": "Hosts scanning and admin tools; tools-mirror.test resolves here (made-up feed)."
     },
     {
      "ind": "tools-mirror.test",
@@ -13464,7 +14099,153 @@
     "index=sysmon image=vssadmin.exe",
     "index=fw dst_ip=203.0.113.99",
     "index=backup"
-   ]
+   ],
+   "panes": [
+    "board",
+    "al",
+    "siem",
+    "term",
+    "cont",
+    "rep"
+   ],
+   "lead": "board",
+   "start": {
+    "kind": "page",
+    "from": "L1 analyst, K. Osei",
+    "body": "Escalating svc-admin2's logons to FS-02 and SQL-04 from workstation WS-31. More from those servers may follow; I'll pass it on. Notes are on the VM."
+   },
+   "vary": 1,
+   "tools": {
+    "board": {
+     "t": "Sort the shift's seven alerts: which are one attack, and which are routine jobs to close?",
+     "cards": [
+      {
+       "id": "b4",
+       "t": "86,000 files read on FS-02 by svc-backup in 50 minutes",
+       "sub": "FS-02"
+      },
+      {
+       "id": "b6",
+       "t": "svc-admin2 logs on to FS-02 and SQL-04 from workstation WS-31",
+       "sub": "FS-02 and SQL-04 · one admin account"
+      },
+      {
+       "id": "b5",
+       "t": "214 files renamed in 3 minutes on SQL-04",
+       "sub": "SQL-04"
+      },
+      {
+       "id": "b3",
+       "t": "SMB scan from WS-31: 41 hosts in 5 minutes",
+       "sub": "WS-31"
+      },
+      {
+       "id": "b2",
+       "t": "Backup agent stopped and disabled on FS-02 and SQL-04",
+       "sub": "FS-02 and SQL-04"
+      },
+      {
+       "id": "b1",
+       "t": "Shadow copies deleted on FS-02 (vssadmin Delete Shadows)",
+       "sub": "FS-02 and SQL-04"
+      },
+      {
+       "id": "b7",
+       "t": "4.2 GB sent from FS-02 to 203.0.113.99 over 443",
+       "sub": "High · FS-02"
+      }
+     ],
+     "cols": [
+      {
+       "id": "case",
+       "t": "One attack (single case)"
+      },
+      {
+       "id": "close",
+       "t": "Routine job (close it)"
+      }
+     ],
+     "ans": {
+      "b6": "case",
+      "b3": "case",
+      "b1": "case",
+      "b2": "case",
+      "b7": "case",
+      "b4": "close",
+      "b5": "close"
+     },
+     "why": "WS-31 scans, svc-admin2 moves from WS-31 to FS-02 and SQL-04, svc_upd deletes the shadow copies, the backup agent is stopped and the finance data leaves: one attack. The 86,000 reads are the nightly-full backup (CHG-4410) and the renames are the weekly SQL purge job (CHG-3987).",
+     "obj": "6.1",
+     "first": {
+      "ans": "b1",
+      "t": "Board: which card do you contain first to stop encryption starting?",
+      "why": "Deleting shadow copies is the last step before encryption: isolate FS-02 and SQL-04 now, while there is still something to save. svc-admin2 can be disabled next, and the 4.2 GB in b7 has already left. svc_upd already runs as LocalSystem on both servers, so disabling the account alone would not stop it.",
+      "obj": "6.1"
+     }
+    },
+    "cont": {
+     "acts": [
+      {
+       "id": "srv",
+       "label": "Isolate FS-02 and SQL-04 from the network",
+       "res": "Both servers can only reach the EDR console. Finance and the database are offline until they are cleaned.",
+       "kind": "good"
+      },
+      {
+       "id": "acct",
+       "label": "Disable svc-admin2 and end its sessions",
+       "res": "svc-admin2 can't log on anywhere. IT will issue a new admin account after the clean-up.",
+       "kind": "good"
+      },
+      {
+       "id": "ws",
+       "label": "Isolate WS-31",
+       "res": "WS-31 is cut off. pcarter is moved to a loaner PC.",
+       "kind": "good"
+      },
+      {
+       "id": "ip",
+       "label": "Block 203.0.113.99 at the firewall",
+       "res": "No more data can go to that address.",
+       "kind": "good"
+      },
+      {
+       "id": "job",
+       "label": "Stop the nightly-full backup job (CHG-4410)",
+       "res": "Tomorrow's backup won't run, so the last clean copy gets older. The job was never part of the attack.",
+       "kind": "bad"
+      },
+      {
+       "id": "sql",
+       "label": "Disable the SQL purge job (CHG-3987)",
+       "res": "Old database backups pile up and the disk fills. The job only renames old .bak files.",
+       "kind": "bad"
+      },
+      {
+       "id": "rst",
+       "label": "Restore FS-02 from tonight's 01:52 backup right away",
+       "res": "The restore brings svc_upd back: FS-02 had it since 00:46, so the backup must be scanned first.",
+       "kind": "bad"
+      },
+      {
+       "id": "all",
+       "label": "Shut down every server in the unit",
+       "res": "Every service stops at once, including the hosts the attacker never touched.",
+       "kind": "bad"
+      }
+     ],
+     "good": {
+      "t": "Containment: cut the attacker off before encryption",
+      "why": "Isolate the two servers where svc_upd runs, disable the stolen admin account, cut off the WS-31 foothold and block the outside address the data went to.",
+      "obj": "6.2"
+     },
+     "bad": {
+      "t": "Containment: don't break the jobs that will help you recover",
+      "why": "The backup and SQL jobs are approved and were never part of the attack, a restore before scanning brings svc_upd back, and shutting everything down hurts the whole unit to fix two servers.",
+      "obj": "6.2"
+     }
+    }
+   }
   },
   {
    "id": "sal2-sc-7",
@@ -13474,7 +14255,7 @@
    "obj": "5.1",
    "title": "Tier 2: Records copied outside an employee's duties",
    "short": "Tell approved audit and HR work from an employee with valid access taking records, and handle it through HR and legal.",
-   "scenario": "You are the Tier 2 analyst. L1 escalated two alerts about people using valid access. Insider cases are handled by policy: you collect facts, you do not accuse anyone, and you do not act on a person's account before the security officer, HR and legal agree. Find the earliest event, decide which alerts are real, list who and what is involved, pick a containment that protects the data and the case, and be ready to write up what, who, when, how far, what you did and what is next. Everything here is made up.",
+   "scenario": "You are the Tier 2 analyst. L1 escalated two alerts about people using valid access. Insider cases are handled by policy: you collect facts, you do not accuse anyone, and you do not act on a person's account before the security officer, HR and legal agree. Find the earliest event, decide which alerts are real, list who and what is involved, pick a containment that protects the data and the case, and be ready to write up what, who, when, how far, what you did and what is next. Everything here is made up. Most alerts here have two clocks: triage, and telling the security officer.",
    "minutes": 35,
    "day": "2026-08-18",
    "now": "15:30:00",
@@ -13486,7 +14267,7 @@
      "sev": "high",
      "t": "13:21:00",
      "host": "HRDB-01",
-     "desc": "Escalated by L1. L1 note: \"rhall has an HRDB login, so the access itself is allowed. But rhall works in supply. I do not know if this counts as a problem. Please decide.\" SLA: tell the security officer within 60 minutes of triage. No account action before HR and legal agree.",
+     "desc": "Escalated by L1. L1 note: \"rhall has an HRDB login, so the access itself is allowed. But rhall works in supply. I do not know if this counts as a problem. Please decide.\" SLA: triage within 20 minutes, and tell the security officer within 60 minutes of triage. No account action before HR and legal agree.",
      "ans": {
       "tp": 1,
       "why": "What: an employee with valid access exported 612 personnel records that have nothing to do with their supply job. Who: rhall on WS-77. When: first looked at 11:07:22 (the earliest event), exported at 13:18:40. How far: the export left the database and later alerts show where it went. We did: kept the account active and watched quietly. Next: tell the security officer, who brings in HR and legal.",
@@ -13534,8 +14315,38 @@
         "why": "The approved audit jump host, not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The export was covered by audit ticket AUD-2026-07",
+         0
+        ],
+        [
+         "e2",
+         "rhall's HRDB access comes from a 2024 emergency grant that was never removed",
+         1
+        ],
+        [
+         "e3",
+         "rhall exported 612 personnel records as CSV from 10.60.3.77",
+         1
+        ],
+        [
+         "e4",
+         "rhall's supply clerk job in Logistics includes HR duties",
+         0
+        ]
+       ],
+       "why": "A supply clerk with left-over access exporting hundreds of personnel records is misuse of access, even though the login works. Date it from the export or from rhall's first HR record view.",
+       "when": [
+        "13:18:40",
+        "11:07:22"
+       ]
+      }
+     },
+     "sla": 1200
     },
     {
      "id": "i2",
@@ -13552,8 +14363,34 @@
       },
       "esc": {
        "why": "Approved work. Pass nothing on."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "AUD-2026-07 approves read-only exports by ta-audit1 and ta-audit2",
+         1
+        ],
+        [
+         "e2",
+         "ta-audit1's three exports were made without any ticket attached",
+         0
+        ],
+        [
+         "e3",
+         "ta-audit1 holds a full read-write administrator role in HRDB",
+         0
+        ],
+        [
+         "e4",
+         "The exports came from the audit jump host 10.60.9.20, inside 17-21 Aug",
+         1
+        ]
+       ],
+       "why": "The approved annual audit: the named account, read-only, from the audit jump host, inside its dates."
       }
-     }
+     },
+     "sla": 900
     },
     {
      "id": "i3",
@@ -13561,7 +14398,7 @@
      "sev": "high",
      "t": "13:44:00",
      "host": "WS-77",
-     "desc": "WS-77 posted data to a personal file-sharing site. SLA: tell the security officer within 60 minutes. Block only the outflow, do not act on the account before HR and legal agree.",
+     "desc": "WS-77 posted data to a personal file-sharing site. SLA: triage within 20 minutes, and tell the security officer within 60 minutes. Do not act on the person's account or PC before HR and legal agree.",
      "after": "i1",
      "at": 40,
      "ans": {
@@ -13608,8 +14445,38 @@
         "v": "pers_export.csv",
         "why": "The file that was sent."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The upload went to the unit's approved file-sharing service",
+         0
+        ],
+        [
+         "e2",
+         "A second upload sent 380 MB, three more files from the documents folder",
+         1
+        ],
+        [
+         "e3",
+         "rhall posted pers_export.csv to filedrop-personal.test 23 minutes after the export",
+         1
+        ],
+        [
+         "e4",
+         "The proxy shows only rhall posting anything to filedrop-personal.test",
+         1
+        ]
+       ],
+       "why": "The export leaving for a personal file-sharing site is the data loss itself. Date it from the upload or from rhall's first HR record view.",
+       "when": [
+        "13:41:55",
+        "11:07:22"
+       ]
+      }
+     },
+     "sla": 1200
     },
     {
      "id": "i4",
@@ -13617,7 +14484,7 @@
      "sev": "medium",
      "t": "14:07:00",
      "host": "mailgw01",
-     "desc": "Escalated by L1. L1 note: \"Outgoing mail with an attachment to a free webmail address. Should I purge it from the mailboxes?\" SLA: tell the security officer within 60 minutes.",
+     "desc": "Escalated by L1. L1 note: \"Outgoing mail with an attachment to a free webmail address. Should I purge it from the mailboxes?\" SLA: triage within 20 minutes, and tell the security officer within 60 minutes. No account action before HR and legal agree. The block on filedrop-personal.test is already ordered under the i3 case; mail to personal addresses can't be blocked at the gateway.",
      "after": "i3",
      "at": 30,
      "ans": {
@@ -13658,8 +14525,38 @@
         "v": "mailpersonal.test",
         "why": "The personal mail service."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "It carried pers_export.csv, 412 KB, the same size as the export file",
+         1
+        ],
+        [
+         "e2",
+         "The mail went to the HR office's shared mailbox inside unit.example",
+         0
+        ],
+        [
+         "e3",
+         "The mail to the personal address was sent before the export was made",
+         0
+        ],
+        [
+         "e4",
+         "The mail went from rhall@unit.example to rh.home@mailpersonal.test",
+         1
+        ]
+       ],
+       "why": "A second copy of the export sent to a personal address. Keep the message as evidence. Date it from the mail or from rhall's first HR record view.",
+       "when": [
+        "14:05:30",
+        "11:07:22"
+       ]
+      }
+     },
+     "sla": 1200
     },
     {
      "id": "i5",
@@ -13678,8 +14575,34 @@
       },
       "esc": {
        "why": "Normal HR work. Nothing to escalate."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The print jobs went to a printer queue outside the HR mailroom",
+         0
+        ],
+        [
+         "e2",
+         "BEN-OPEN-2026 schedules 400 benefits letters on 18 Aug via the HR-mailroom queue",
+         1
+        ],
+        [
+         "e3",
+         "kdavis printed 214 and 186 pages, 400 in total",
+         1
+        ],
+        [
+         "e4",
+         "kdavis is a supply clerk in Logistics with no HR duties",
+         0
+        ]
+       ],
+       "why": "The scheduled benefits mailing, printed by an HR clerk named in the ticket, to the HR queue."
       }
-     }
+     },
+     "sla": 900
     },
     {
      "id": "i6",
@@ -13687,12 +14610,12 @@
      "sev": "high",
      "t": "14:22:00",
      "host": "WS-77",
-     "desc": "The export file was deleted, the recycle bin emptied and the browser history cleared about 40 minutes after the upload. SLA: tell the security officer within 60 minutes. The security officer may order action once HR and legal approve.",
+     "desc": "The export file was deleted, the recycle bin emptied and the browser history cleared about 40 minutes after the upload. SLA: triage within 20 minutes, and tell the security officer within 60 minutes. The security officer may order action once HR and legal approve. HR and legal have now approved action on WS-77.",
      "after": "i4",
      "at": 30,
      "ans": {
       "tp": 1,
-      "why": "What: the user covered their tracks after copying records. Who: rhall on WS-77. When: 14:20:15 and 14:21:02. How far: only WS-77. We did: isolate WS-77, with approval through the security officer, once approved, to keep the disk. Next: image it, preserve logs, wait for HR and legal on the account.",
+      "why": "What: the user covered their tracks after copying records. Who: rhall on WS-77. When: 14:20:15 and 14:21:02. How far: only WS-77. We did: isolate WS-77, ordered by the security officer after HR and legal approved, to keep the disk. Next: image it, preserve logs, wait for HR and legal on the account.",
       "cls": {
        "why": "Deleting the file and the history right after the upload shows intent to hide it."
       },
@@ -13716,7 +14639,7 @@
       },
       "act": {
        "v": "iso",
-       "why": "Request approval through the security officer, then isolate WS-77 to keep the disk and stop more copying. If approval is not given, preserve logs and keep monitoring instead. Trade-off: the person will notice, but evidence loss is the greater risk."
+       "why": "Isolate WS-77, now that HR and legal have approved it, to keep the disk as evidence and stop more copying. Trade-off: the person will notice, but evidence loss is the greater risk."
       },
       "iocs": [
        {
@@ -13724,8 +14647,38 @@
         "v": "pers_export.csv",
         "why": "The file that was deleted."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "rhall deleted pers_export.csv and emptied the recycle bin at 14:20",
+         1
+        ],
+        [
+         "e2",
+         "The file was deleted before it was uploaded or mailed",
+         0
+        ],
+        [
+         "e3",
+         "The file was deleted the next morning, after the shift had ended",
+         0
+        ],
+        [
+         "e4",
+         "The browser history and cache on WS-77 were cleared a minute later",
+         1
+        ]
+       ],
+       "why": "Deleting the file and clearing the history after sending it is covering tracks. Date it from the deletion or from rhall's first HR record view.",
+       "when": [
+        "14:20:15",
+        "11:07:22"
+       ]
+      }
+     },
+     "sla": 1200
     }
    ],
    "events": [
@@ -14817,7 +15770,416 @@
     "index=proxy host=WS-77",
     "index=mail sender=rhall@unit.example",
     "index=sysmon host=WS-77"
-   ]
+   ],
+   "panes": [
+    "audit",
+    "al",
+    "siem",
+    "term",
+    "tl",
+    "rep"
+   ],
+   "lead": "audit",
+   "start": {
+    "kind": "page",
+    "from": "L1 analyst, D. Vance",
+    "body": "Escalating rhall's HR database export. rhall works in supply. I'll pass on anything else about rhall as it comes in. Notes are on the VM."
+   },
+   "vary": 1,
+   "tools": {
+    "audit": {
+     "src": "the HR database (HRDB-01)",
+     "recs": [
+      {
+       "n": 8001,
+       "t": "08:09:32",
+       "user": "hrstaff2",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 3,
+       "ip": "10.60.2.12"
+      },
+      {
+       "n": 8002,
+       "t": "08:10:26",
+       "user": "hrstaff3",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 2,
+       "ip": "10.60.2.13"
+      },
+      {
+       "n": 8003,
+       "t": "08:27:45",
+       "user": "hrstaff1",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 4,
+       "ip": "10.60.2.11"
+      },
+      {
+       "n": 8004,
+       "t": "08:49:17",
+       "user": "hrstaff3",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 1,
+       "ip": "10.60.2.13"
+      },
+      {
+       "n": 8005,
+       "t": "08:54:41",
+       "user": "hrstaff3",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 2,
+       "ip": "10.60.2.13"
+      },
+      {
+       "n": 8006,
+       "t": "09:11:50",
+       "user": "ta-audit1",
+       "role": "audit-readonly",
+       "act": "login",
+       "obj": "session",
+       "cnt": 0,
+       "ip": "10.60.9.20",
+       "tk": "AUD-2026-07",
+       "fx": [
+        "audit"
+       ]
+      },
+      {
+       "n": 8007,
+       "t": "09:14:05",
+       "user": "ta-audit1",
+       "role": "audit-readonly",
+       "act": "export",
+       "obj": "personnel_records",
+       "cnt": 600,
+       "ip": "10.60.9.20",
+       "tk": "AUD-2026-07",
+       "fx": [
+        "audit"
+       ]
+      },
+      {
+       "n": 8008,
+       "t": "09:21:40",
+       "user": "ta-audit1",
+       "role": "audit-readonly",
+       "act": "export",
+       "obj": "personnel_records",
+       "cnt": 800,
+       "ip": "10.60.9.20",
+       "tk": "AUD-2026-07",
+       "fx": [
+        "audit"
+       ]
+      },
+      {
+       "n": 8009,
+       "t": "09:33:12",
+       "user": "ta-audit1",
+       "role": "audit-readonly",
+       "act": "export",
+       "obj": "personnel_records",
+       "cnt": 900,
+       "ip": "10.60.9.20",
+       "tk": "AUD-2026-07",
+       "fx": [
+        "audit"
+       ]
+      },
+      {
+       "n": 8010,
+       "t": "09:49:27",
+       "user": "hrstaff3",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 4,
+       "ip": "10.60.2.13"
+      },
+      {
+       "n": 8011,
+       "t": "10:19:59",
+       "user": "hrstaff3",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 4,
+       "ip": "10.60.2.13"
+      },
+      {
+       "n": 8012,
+       "t": "10:29:57",
+       "user": "hrstaff3",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 1,
+       "ip": "10.60.2.13"
+      },
+      {
+       "n": 8013,
+       "t": "10:33:03",
+       "user": "hrstaff1",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 4,
+       "ip": "10.60.2.11"
+      },
+      {
+       "n": 8014,
+       "t": "11:07:22",
+       "user": "rhall",
+       "role": "supply-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 1,
+       "ip": "10.60.3.77",
+       "fx": [
+        "first",
+        "hrq"
+       ]
+      },
+      {
+       "n": 8015,
+       "t": "11:12:05",
+       "user": "hrstaff3",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 1,
+       "ip": "10.60.2.13"
+      },
+      {
+       "n": 8016,
+       "t": "12:30:56",
+       "user": "hrstaff3",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 1,
+       "ip": "10.60.2.13"
+      },
+      {
+       "n": 8017,
+       "t": "12:41:09",
+       "user": "rhall",
+       "role": "supply-clerk",
+       "act": "view",
+       "obj": "salary_grades",
+       "cnt": 3,
+       "ip": "10.60.3.77",
+       "fx": [
+        "hrq"
+       ]
+      },
+      {
+       "n": 8018,
+       "t": "13:02:31",
+       "user": "rhall",
+       "role": "supply-clerk",
+       "act": "search",
+       "obj": "personnel_records",
+       "cnt": 58,
+       "ip": "10.60.3.77",
+       "fx": [
+        "hrq"
+       ]
+      },
+      {
+       "n": 8019,
+       "t": "13:15:13",
+       "user": "hrstaff2",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 1,
+       "ip": "10.60.2.12"
+      },
+      {
+       "n": 8020,
+       "t": "13:18:40",
+       "user": "rhall",
+       "role": "supply-clerk",
+       "act": "export",
+       "obj": "personnel_records",
+       "cnt": 612,
+       "ip": "10.60.3.77",
+       "fx": [
+        "hrq",
+        "hrexp"
+       ]
+      },
+      {
+       "n": 8021,
+       "t": "13:55:30",
+       "user": "hrstaff2",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 1,
+       "ip": "10.60.2.12"
+      },
+      {
+       "n": 8022,
+       "t": "14:04:11",
+       "user": "hrstaff2",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 1,
+       "ip": "10.60.2.12"
+      },
+      {
+       "n": 8023,
+       "t": "14:23:00",
+       "user": "hrstaff1",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 2,
+       "ip": "10.60.2.11"
+      },
+      {
+       "n": 8024,
+       "t": "15:13:51",
+       "user": "hrstaff2",
+       "role": "hr-clerk",
+       "act": "view",
+       "obj": "personnel_records",
+       "cnt": 2,
+       "ip": "10.60.2.12"
+      }
+     ],
+     "allow": {
+      "hr-clerk": [
+       "view personnel_records",
+       "search personnel_records"
+      ],
+      "audit-readonly": [
+       "login session",
+       "view personnel_records",
+       "export personnel_records"
+      ],
+      "supply-clerk": []
+     },
+     "asks": [
+      {
+       "id": "aud",
+       "t": "How many records did ta-audit1 export, and under which ticket?",
+       "opts": [
+        [
+         "ok",
+         "2,300 records under AUD-2026-07"
+        ],
+        [
+         "612",
+         "612 records with no ticket"
+        ],
+        [
+         "ben",
+         "900 records under BEN-OPEN-2026"
+        ],
+        [
+         "chg",
+         "2,300 records under CHG-21310"
+        ]
+       ],
+       "ans": "ok",
+       "why": "Filter on ta-audit1: three exports of 600, 800 and 900 rows, each with ticket AUD-2026-07. 612 is rhall's export, BEN-OPEN-2026 is the benefits mailing and CHG-21310 is not an HR ticket.",
+       "obj": "3.1",
+       "d": "3.0"
+      },
+      {
+       "id": "why",
+       "t": "Why does the console flag rhall's export but not ta-audit1's?",
+       "opts": [
+        [
+         "more",
+         "rhall exported more records"
+        ],
+        [
+         "ip",
+         "rhall worked from an outside address"
+        ],
+        [
+         "late",
+         "rhall exported after hours"
+        ],
+        [
+         "role",
+         "rhall's role allows nothing here"
+        ]
+       ],
+       "ans": "role",
+       "why": "The console flags any action the user's role doesn't allow. supply-clerk allows nothing in HRDB, while audit-readonly allows exports. rhall exported fewer records (612), from 10.60.3.77, at 13:18.",
+       "obj": "3.1",
+       "d": "3.0"
+      }
+     ]
+    },
+    "tl": {
+     "t": "Put rhall's steps in order, earliest first, and leave out what isn't part of it.",
+     "items": [
+      {
+       "id": "v",
+       "t": "rhall opens one personnel record"
+      },
+      {
+       "id": "g",
+       "t": "rhall looks at the salary grades table"
+      },
+      {
+       "id": "s",
+       "t": "rhall searches personnel records across all units"
+      },
+      {
+       "id": "e",
+       "t": "rhall exports 612 personnel records to CSV"
+      },
+      {
+       "id": "u",
+       "t": "pers_export.csv goes to filedrop-personal.test"
+      },
+      {
+       "id": "m",
+       "t": "pers_export.csv is mailed to a personal address"
+      },
+      {
+       "id": "c",
+       "t": "The file is deleted and the browser history cleared"
+      },
+      {
+       "id": "x",
+       "t": "ta-audit1 exports 2,300 records from the audit jump host",
+       "decoy": 1
+      }
+     ],
+     "start": [
+      "m",
+      "x",
+      "s",
+      "c",
+      "v",
+      "u",
+      "e",
+      "g"
+     ],
+     "why": "View 11:07, salary grades 12:41, search 13:02, export 13:18, upload 13:41, mail 14:05, clean-up 14:20. ta-audit1's 09:14-09:33 exports are the approved annual audit (AUD-2026-07), not part of rhall's case.",
+     "obj": "1.1",
+     "d": "1.0"
+    }
+   }
   }
  ]
 }

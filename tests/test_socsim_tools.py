@@ -406,6 +406,13 @@ def tool_acts(q):
         out += ["signin|row|%d" % r["n"] for r in t["signin"]["rows"] if r.get("fx")] + ["signin|mfa|"]
     if "art" in t:
         out += ["art|view|%s|%s" % (x["h"], k) for x in t["art"]["hosts"] for k in x["cats"]]
+    # v2.109 screens
+    if "dlp" in t:
+        out += ["dlp|row|%d" % r["n"] for r in t["dlp"]["rows"] if r.get("fx")]
+    if "audit" in t:
+        out += ["audit|roles|"] + ["audit|row|%d" % r["n"] for r in t["audit"]["recs"] if r.get("fx")]
+    if "board" in t:
+        out += ["board|move|", "board|first|"]
     return [{"k": "x", "s": s} for s in out[:120]]
 
 
@@ -439,6 +446,10 @@ def ask_answers(q):
                 px.setdefault(pn, {})["p"] = ",".join(o[0] for o in c["opts"] if o[2])
         if pn == "art" and c.get("ans"):
             px.setdefault(pn, {})["m"] = ",".join(c["ans"])
+        if pn == "board":
+            px.setdefault(pn, {})["a"] = ",".join("%s:%s" % (k, v) for k, v in c["ans"].items())
+            if c.get("first"):
+                px[pn]["f"] = c["first"]["ans"]
     return px
 
 

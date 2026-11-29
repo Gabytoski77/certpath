@@ -150,6 +150,7 @@
         })) return false;
       }
       if (q.start !== undefined && !startOk(q.start)) return false;
+      if (q.guided !== undefined && !(q.guided === 1 && (q.checks || []).filter(function (c) { return c.lacks === undefined; }).length >= 2)) return false;   /* v2.109 guided mode: the steps tick as you do them */
       return panesOk(q, ds);
     } catch (e) { return false; }
   }
@@ -515,6 +516,7 @@
     ".ss :focus-visible{outline:2px solid var(--v-accent);outline-offset:2px}.ss [disabled]{cursor:default}" +
     "@media (min-width:960px){.ss-tabs{display:none}.ss-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}.ss-pane,.ss-pane.on{display:block}.ss-grid>[data-p=al]{grid-column:1;grid-row:1}.ss-grid>[data-p=rp]{grid-column:1;grid-row:2}.ss-grid>[data-p=si]{grid-column:2;grid-row:1}.ss-grid>[data-p=vm]{grid-column:2;grid-row:2}}" +
     ".ss-pane[hidden]{display:none!important}.ss-cx>.ss-pane{grid-row:auto}.ss-s{border:1px solid var(--v-line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font:400 13px/1.55 var(--f-ui)}.ss-s p{margin:0}.ss-s .lab{font:600 11px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--v-muted)}.ss-s-m span{font:600 11px var(--f-ui);color:var(--v-muted);margin-right:6px}" +
+    ".ss-guide{border:1px solid var(--v-line);border-left:4px solid #7be0a2;border-radius:10px;padding:10px 12px;display:grid;gap:6px;font:400 13px/1.55 var(--f-ui)}.ss-guide p{margin:0}.ss-g-n{color:var(--v-muted);font-size:12px}.ss-g-l{margin:0;padding-left:20px;display:grid;gap:4px}.ss-g-l li.on{color:#7be0a2}" +
     ".ss-s-hunt{border-left:4px solid #7be0a2}.ss-sla{font-weight:600}.ss-sla.low{color:#e6b422}.ss-sla.out{color:#ff8a7a}.ss-ev{display:grid;gap:4px;margin:0;padding:0;border:0}.ss-ev legend{font:600 12px var(--f-ui);padding:0;margin-bottom:4px}.ss-ev label{display:flex!important;align-items:flex-start;gap:8px;font:400 13px/1.45 var(--f-ui)!important;min-height:44px}.ss-ev input{width:20px;height:20px;margin:2px 0 0;flex:none}" +
     ".ss-s-user{border-left:4px solid #e6b422}.ss-s-intel{border-left:4px solid #5fb3ff;font-family:var(--f-mono)}.ss-s-page{border-style:dashed}.ss-s-who{font:600 12px var(--f-ui)!important}.ss-s-bub{background:color-mix(in srgb,var(--v-accent) 12%,transparent);border-radius:4px 14px 14px 14px;padding:8px 12px}" +
     "@media (min-width:960px){.ss-cx>[data-p=al],.ss-cx>[data-p=rp]{grid-column:1;grid-row:auto}.ss-cx>.ss-pane:not([data-p=al]):not([data-p=rp]){grid-column:2;grid-row:auto}}" +
@@ -540,7 +542,7 @@
     if (k === "user") return "<div class=\"ss-s ss-s-user\"><p class=\"lab\">Forwarded to the SOC mailbox</p><p class=\"ss-s-m\"><span>From</span> " + f + "</p><p>" + b + "</p></div>";
     if (k === "intel") return "<div class=\"ss-s ss-s-intel\"><p class=\"lab\">Threat-intel feed item</p><p class=\"ss-s-m\"><span>Source</span> " + f + "</p><p>" + b + "</p></div>";
     if (k === "hunt") return "<div class=\"ss-s ss-s-hunt\"><p class=\"lab\">Threat hunt: no alert has fired</p><p class=\"ss-s-m\"><span>Lead</span> " + f + "</p><p>" + b + "</p></div>";
-    if (k === "page") return "<div class=\"ss-s ss-s-page\"><p class=\"lab\">Chat from your L2 analyst</p><p class=\"ss-s-who\">" + f + "</p><p class=\"ss-s-bub\">" + b + "</p></div>";
+    if (k === "page") return "<div class=\"ss-s ss-s-page\"><p class=\"lab\">Team chat</p><p class=\"ss-s-who\">" + f + "</p><p class=\"ss-s-bub\">" + b + "</p></div>";
     return "<div class=\"px-ticket ss-s-alert\"><p class=\"lab\">Alert from " + f + "</p><p>" + b + "</p></div>";
   }
   function kb(t) { return "<kbd>" + t + "</kbd>"; }
@@ -560,13 +562,20 @@
     function clockText() { return "SOC clock " + q.day + " " + hms(secs(q.now) + p.el) + " UTC"; }
     function left() { var s = Math.max(0, lim - p.el); return p2(Math.floor(s / 60)) + ":" + p2(s % 60); }
 
-    host.innerHTML = (q.start ? startCard(q.start) : "") + (q.ticket ? "<div class=\"px-ticket\"><p class=\"lab\">Ticket</p><p>" + esc(q.ticket) + "</p></div>" : "") +
+    if (q.guided === 1) { var env0 = env; env = Object.create(env0); env.save = function () { var r = env0.save.apply(env0, arguments); drawGuide(); return r; }; }
+    function drawGuide() {   /* guided mode: the scenario's own investigation steps as a checklist that ticks as you do them */
+      var g = host.querySelector("#ss-guide"); if (!g) return;
+      var fs = facts(q, p.act), steps = (q.checks || []).filter(function (c) { return c.lacks === undefined; }), done = steps.filter(function (c) { return checkOne(c, fs, p.act.length); }).length;
+      g.innerHTML = "<p class=\"lab\">Guided mode</p><p class=\"ss-g-n\">" + done + " of " + steps.length + " steps done. Each step ticks when you do it, in any tool.</p><ol class=\"ss-g-l\">" + steps.map(function (c) { var ok = checkOne(c, fs, p.act.length); return "<li class=\"" + (ok ? "on" : "") + "\"><span aria-hidden=\"true\">" + (ok ? "\u2713" : "\u25CB") + "</span> " + esc(c.t) + "<span class=\"ss-sr\">" + (ok ? " (done)" : " (not done yet)") + "</span></li>"; }).join("") + "</ol>";
+    }
+    host.innerHTML = (q.start ? startCard(q.start) : "") + (q.guided === 1 ? "<div class=\"ss-guide\" id=\"ss-guide\" role=\"region\" aria-label=\"Guided steps\"></div>" : "") + (q.ticket ? "<div class=\"px-ticket\"><p class=\"lab\">Ticket</p><p>" + esc(q.ticket) + "</p></div>" : "") +
       "<p class=\"px-hint\">You are the Tier 1 analyst. Take an alert, look into it with " + (q.panes ? "the tools in the tabs" : "the SIEM and the analyst VM") + ", then fill in and submit its case report. Some alerts show up later. The scenario clock only runs while this question is open.</p>" +
       "<div class=\"ss-bar\"><span id=\"ss-clock\">" + esc(clockText()) + "</span><span id=\"ss-cd\" class=\"ss-cd\" role=\"timer\">Scenario time left " + left() + "</span></div>" +
       "<div class=\"ss-tabs\" role=\"tablist\" aria-label=\"SOC panes\">" + T.map(function (t) { return "<button type=\"button\" role=\"tab\" class=\"ss-tab\" id=\"ss-t-" + t[0] + "\" data-p=\"" + t[0] + "\" aria-controls=\"ss-p-" + t[0] + "\" aria-selected=\"false\" tabindex=\"-1\">" + t[1] + (t[0] === "al" ? "<span class=\"ss-badge\" id=\"ss-badge\"></span>" : "") + "</button>"; }).join("") + "</div>" +
       "<div class=\"ss-grid" + (q.panes ? " ss-cx" : "") + "\">" + allPanes(q).map(function (t, n) { var on = !!inT[t[0]]; return "<section class=\"ss-pane\" id=\"ss-p-" + t[0] + "\" data-p=\"" + t[0] + "\"" + (on ? " role=\"tabpanel\" aria-labelledby=\"ss-t-" + t[0] + "\"" + (q.panes ? " style=\"order:" + (iid(q.lead || "al") === t[0] ? -1 : n) + "\"" : "") : " hidden") + "><h3 class=\"ss-h\">" + esc(TITLES[t[0]] || PANES[t[0]].title) + "</h3><div class=\"ss-body\"></div></section>"; }).join("") + "</div>" +
       "<div class=\"ss-sr\" id=\"ss-live\" role=\"status\" aria-live=\"polite\"></div>";
     var body = {}; allPanes(q).forEach(function (t) { body[t[0]] = host.querySelector("#ss-p-" + t[0] + " .ss-body"); });
+    drawGuide();
 
     if (motion) {   /* a scrolling ticker of the scenario's events (decoration only, hidden from screen readers) */
       var tk = el("div", "ss-tick"), tin = el("div", "ss-tick-in"), txt = q.events.slice(0, 14).map(function (e) { return e.t + " " + short(e.raw, 90); });
