@@ -1,6 +1,6 @@
 /* MyNextCert SOC Simulator tool screens v1 (our own code, not a third-party library).
    Loaded by the practice-exam code only when a "socsim" scenario lists a pane that vendor/socsim.js does not have built in
-   (q.panes). It adds nine screens through SOCSIM.addPane(id, {title, tab, valid, render, facts, parts}):
+   (q.panes). It adds thirteen screens through SOCSIM.addPane(id, {title, tab, valid, render, facts, parts}):
      mail  "Phishing inbox"   inbox, a rendered email, its raw headers (click one for a one-line meaning), defanged links, an attachment hash
      pcap  "Packet viewer"    packet list, detail tree, hex bytes, follow-stream text, a display-filter subset and a Conversations view
      edr   "Process tree"     a keyboard-friendly tree of processes with their network and file events, and an "Isolate host" button
@@ -11,6 +11,11 @@
      weblog  "Web log + WAF console" access log filters, URL decoding, response-size comparison and the WAF's block / log events
      kql     "Discover-style SIEM"  a second SIEM look over q.events with a KQL-like search, top values per field and a histogram
      fw      "Firewall dashboard"   top talkers, connection table with filter chips, and a block-rule editor that can be graded
+   v2.106 adds task screens, and "click the evidence" questions (an ask with a line: click the word that proves it):
+     chat    "Chat with the user"   pick questions to ask the person who reported it; some must be asked, some never
+     cont    "Containment console"  apply containment actions; each is final and shows its effect on the business
+     att     "ATT&CK map"           mark the techniques you found evidence for on a tactic grid
+     tl      "Timeline builder"     put the attack steps in the order they happened
    All data is made up and lives in the question (q.tools.<pane>). Nothing from the data or the learner is ever run: the packet
    filter is parsed by hand (no eval, no RegExp built from input), every learner-facing string goes through textContent or esc(),
    and no screen here animates anything. Each screen can log "facts" (what the learner looked at) and grade up to 2 "asks". */
@@ -41,13 +46,18 @@
   /* ---------- graded questions ("asks"), shared by every screen: a pick list or a short text answer ---------- */
   function asksOk(q, c, ds) {
     if (c.asks === undefined) return true;
-    if (!Array.isArray(c.asks) || c.asks.length > 2) return false;
+    if (!Array.isArray(c.asks) || c.asks.length > 3) return false;
     var seen = {};
     return c.asks.every(function (a) {
       if (!a || !/^[a-z0-9]{1,8}$/.test(a.id) || seen[a.id] || !str(a.t, 200) || !U.pw(q, a, ds)) return false;
       seen[a.id] = 1;
       var an = list(a.ans);
       if (!an.length || an.length > 4 || !an.every(function (x) { return str(x, 120); })) return false;
+      if (a.line !== undefined) {   /* v2.106 "click the evidence": the answer is the index of a word in the line */
+        if (!str(a.line, 300) || a.opts !== undefined) return false;
+        var tk = a.line.split(" ");
+        return tk.length <= 40 && an.every(function (x) { return /^\d{1,2}$/.test(x) && +x < tk.length && tk[+x] !== ""; });
+      }
       if (a.opts === undefined) return true;
       if (!Array.isArray(a.opts) || a.opts.length < 2 || a.opts.length > 8) return false;
       var vs = [];
@@ -61,6 +71,19 @@
     f.addEventListener("submit", function (e) { e.preventDefault(); });
     c.asks.forEach(function (a) {
       var lab = h("label", "st-ask"), inp, cur = st[a.id] || "";
+      if (a.line) {   /* the line as a row of words to click */
+        var box = h("div", "st-ask"), row = h("div", "st-toks", undefined, { role: "group", "aria-label": a.t, id: "st-ask-" + id + "-" + a.id });
+        add(box, h("span", "", a.t), row);
+        a.line.split(" ").forEach(function (w, n) {
+          if (w === "") return;
+          var b = h("button", "st-tok", w, { type: "button", "aria-pressed": String(cur === String(n)), "data-n": String(n), "data-lk": "" });
+          if (ctx.up()) b.disabled = true;
+          b.addEventListener("click", function () { st[a.id] = String(n); ctx.save(); row.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); }); });
+          row.appendChild(b);
+        });
+        f.appendChild(box);
+        return;
+      }
       add(lab, h("span", "", a.t));
       if (a.opts) {
         inp = h("select"); add(inp, h("option", "", "Choose...", { value: "" }));
@@ -76,7 +99,7 @@
     var st = (it.pick.px || {})[id] || {};
     return (c.asks || []).map(function (a) {
       var v = st[a.id] || "", good = list(a.ans).some(function (x) { return nrm(x) === nrm(v); });
-      function lab(x) { var o = a.opts && a.opts.filter(function (z) { return z[0] === x; })[0]; return o ? o[1] : x; }
+      function lab(x) { if (a.line) return "\u201c" + (a.line.split(" ")[+x] || x) + "\u201d"; var o = a.opts && a.opts.filter(function (z) { return z[0] === x; })[0]; return o ? o[1] : x; }
       return { ok: good, t: a.t, ans: lab(list(a.ans)[0]), you: v ? lab(v) : "not answered", why: a.why, d: a.d, obj: a.obj };
     });
   }
@@ -1209,6 +1232,166 @@
     }
   };
 
+  /* ======== v2.106: task screens (chat, containment, ATT&CK map, timeline) ======== */
+  function idList(s) { return s ? String(s).split(",").filter(Boolean) : []; }
+  function idOk(x) { return typeof x === "string" && /^[a-z0-9]{1,8}$/.test(x); }
+  function partOf(spec, ok, ans, you) { return { ok: ok, t: spec.t, ans: ans, you: you, why: spec.why, d: spec.d, obj: spec.obj }; }
+  function specOk(q, x, ds) { return x && str(x.t, 200) && U.pw(q, x, ds); }
+
+  /* ---------- chat: talk to the user who reported it (pick questions; some must be asked, some never) ---------- */
+  var chat = {
+    title: "Chat with the user", tab: "Chat",
+    valid: function (q, c, ds) {
+      if (!c || !str(c.who, 80) || !str(c.intro, 400) || !Array.isArray(c.qs) || c.qs.length < 2 || c.qs.length > 8) return false;
+      var seen = {};
+      if (!c.qs.every(function (x) { var g = x && idOk(x.id) && !seen[x.id] && str(x.q, 140) && str(x.a, 500) && fxOk(x); if (g) seen[x.id] = 1; return g; })) return false;
+      function grp(g) { return g === undefined || (specOk(q, g, ds) && Array.isArray(g.ids) && g.ids.length >= 1 && g.ids.every(function (i) { return seen[i]; })); }
+      return grp(c.need) && grp(c.never) && !!(c.need || c.never) && asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) { var a = s.split("|"); if (a[0] !== "q") return []; var x = c.qs.filter(function (z) { return z.id === a[1]; })[0]; return x ? ["chat:q:" + x.id].concat(fxOf(x)) : []; },
+    parts: function (q, c, it) {
+      var st = (it.pick.px || {}).chat || {}, asked = idList(st.l), out = [];
+      function qt(i) { var x = c.qs.filter(function (z) { return z.id === i; })[0]; return x ? x.q : i; }
+      if (c.need) { var miss = c.need.ids.filter(function (i) { return asked.indexOf(i) < 0; }); out.push(partOf(c.need, !miss.length, c.need.ids.map(qt).join(" / "), miss.length ? "didn't ask: " + miss.map(qt).join(" / ") : "asked")); }
+      if (c.never) { var bad2 = c.never.ids.filter(function (i) { return asked.indexOf(i) >= 0; }); out.push(partOf(c.never, asked.length > 0 && !bad2.length, "don't ask: " + c.never.ids.map(qt).join(" / "), !asked.length ? "no questions asked" : bad2.length ? "asked: " + bad2.map(qt).join(" / ") : "didn't ask it")); }
+      return out.concat(asksParts(c, it, "chat"));
+    },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), log = h("ol", "st-chat", undefined, { "aria-label": "Conversation with " + c.who, "aria-live": "polite" }), pick = h("div", "st-qs", undefined, { role: "group", "aria-label": "Questions you can ask" });
+      function draw(focusLast) {
+        var asked = idList(st.l);
+        clear(log); clear(pick);
+        add(log, add(h("li", "st-msg-u"), h("b", "", c.who + ": "), document.createTextNode(c.intro)));
+        asked.forEach(function (i) {
+          var x = c.qs.filter(function (z) { return z.id === i; })[0]; if (!x) return;
+          add(log, add(h("li", "st-msg-me"), h("b", "", "You: "), document.createTextNode(x.q)), add(h("li", "st-msg-u"), h("b", "", c.who + ": "), document.createTextNode(x.a)));
+        });
+        var left = c.qs.filter(function (x) { return asked.indexOf(x.id) < 0; });
+        left.forEach(function (x) {
+          var b = h("button", "st-row", x.q, { type: "button", "data-lk": "" });
+          if (ctx.up()) b.disabled = true;
+          b.addEventListener("click", function () { var l = idList(st.l); if (l.indexOf(x.id) < 0) l.push(x.id); st.l = l.join(","); ctx.act(id, "q|" + x.id); ctx.save(); draw(true); ctx.say(c.who + " answered."); });
+          pick.appendChild(b);
+        });
+        if (!left.length) pick.appendChild(h("p", "st-sub", "You've asked everything you can here."));
+        var f = pick.querySelector("button"); if (focusLast && f) f.focus();
+      }
+      add(host, h("p", "st-sub", "Chat with " + c.who + ". Pick what to ask; you can't take a question back. Ask what you need, and nothing a real SOC would never ask."), log, add(h("div", "st-box"), h("h4", "st-h4", "Ask"), pick));
+      draw(false);
+      asksUi(ctx, id, c, host);
+    }
+  };
+
+  /* ---------- cont: containment console (each action is applied for real in the story and shows what it did) ---------- */
+  var cont = {
+    title: "Containment console", tab: "Contain",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.acts) || c.acts.length < 3 || c.acts.length > 10) return false;
+      var seen = {};
+      if (!c.acts.every(function (x) { var g = x && idOk(x.id) && !seen[x.id] && str(x.label, 120) && str(x.res, 300) && ["good", "bad", "ok"].indexOf(x.kind) >= 0; if (g) seen[x.id] = 1; return g; })) return false;
+      return c.acts.some(function (x) { return x.kind === "good"; }) && c.acts.some(function (x) { return x.kind === "bad"; }) && specOk(q, c.good, ds) && specOk(q, c.bad, ds) && asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) { var a = s.split("|"); return a[0] === "do" && c.acts.some(function (x) { return x.id === a[1]; }) ? ["cont:" + a[1]] : []; },
+    parts: function (q, c, it) {
+      var st = (it.pick.px || {}).cont || {}, done = c.acts.filter(function (x) { return st["a" + x.id] === "1"; });
+      var good = c.acts.filter(function (x) { return x.kind === "good"; }), bad2 = done.filter(function (x) { return x.kind === "bad"; }), miss = good.filter(function (x) { return done.indexOf(x) < 0; });
+      function labs(l) { return l.map(function (x) { return x.label; }).join("; "); }
+      return [partOf(c.good, !miss.length, labs(good), miss.length ? "not done: " + labs(miss) : "all done"),
+        partOf(c.bad, done.length > 0 && !bad2.length, "none of: " + labs(c.acts.filter(function (x) { return x.kind === "bad"; })), !done.length ? "no actions taken" : bad2.length ? "did: " + labs(bad2) : "avoided them")].concat(asksParts(c, it, "cont"));
+    },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), ul = h("ul", "st-acts", undefined, { "aria-label": "Containment actions" });
+      c.acts.forEach(function (x) {
+        var li = h("li", "st-act"), b = h("button", "st-btn", "Apply", { type: "button", "aria-label": "Apply: " + x.label, "data-lk": "" }), res = h("p", "st-mean", "", { role: "status" });
+        function show() { var on = st["a" + x.id] === "1"; b.disabled = on || ctx.up(); b.textContent = on ? "Applied" : "Apply"; res.textContent = on ? x.res : ""; li.classList.toggle("on", on); }
+        b.addEventListener("click", function () { if (st["a" + x.id] === "1") return; st["a" + x.id] = "1"; ctx.act(id, "do|" + x.id); ctx.save(); show(); ctx.say(x.res); });
+        add(li, add(h("div", "st-actl"), h("span", "", x.label), b), res);
+        ul.appendChild(li); show();
+      });
+      add(host, h("p", "st-sub", "Simulated: these change the story, not real systems. Each action is final and shows what happened. Contain the threat without hurting the business."), ul);
+      asksUi(ctx, id, c, host);
+    }
+  };
+
+  /* ---------- att: ATT&CK map (toggle the techniques you saw evidence of) ---------- */
+  var att = {
+    title: "ATT&CK map", tab: "ATT&CK",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.cols) || c.cols.length < 2 || c.cols.length > 7 || !specOk(q, c, ds)) return false;
+      var seen = {}, n = 0;
+      if (!c.cols.every(function (col) { return Array.isArray(col) && col.length === 2 && str(col[0], 40) && Array.isArray(col[1]) && col[1].length >= 1 && col[1].length <= 5 && col[1].every(function (t) { var g = Array.isArray(t) && t.length === 2 && /^T\d{4}(\.\d{3})?$/.test(t[0]) && !seen[t[0]] && str(t[1], 60); if (g) { seen[t[0]] = 1; n++; } return g; }); })) return false;
+      return n >= 6 && Array.isArray(c.ans) && c.ans.length >= 1 && c.ans.length < n && c.ans.every(function (t) { return seen[t]; }) && asksOk(q, c, ds);
+    },
+    facts: function () { return ["att:pick"]; },
+    parts: function (q, c, it) {
+      var st = (it.pick.px || {}).att || {}, got = idList(st.s), want = c.ans.slice().sort(), g2 = got.slice().sort();
+      return [partOf(c, g2.join(",") === want.join(","), want.join(", "), got.length ? g2.join(", ") : "nothing marked")].concat(asksParts(c, it, "att"));
+    },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), grid2 = h("div", "st-att", undefined, { role: "group", "aria-label": "ATT&CK techniques by tactic" }), cnt = h("p", "st-sub", "", { role: "status" });
+      function draw() {
+        var got = idList(st.s);
+        clear(grid2);
+        c.cols.forEach(function (col) {
+          var box = add(h("div", "st-attc"), h("h4", "st-h4", col[0]));
+          col[1].forEach(function (t) {
+            var on = got.indexOf(t[0]) >= 0, b = h("button", "st-attt", undefined, { type: "button", "aria-pressed": String(on), "data-lk": "" });
+            add(b, h("b", "", t[0]), h("span", "", t[1]));
+            if (ctx.up()) b.disabled = true;
+            b.addEventListener("click", function () { var l = idList(st.s), k = l.indexOf(t[0]); if (k >= 0) l.splice(k, 1); else if (l.length < 10) l.push(t[0]); st.s = l.join(","); ctx.act(id, "pick|"); ctx.save(); draw(); var f = grid2.querySelector("[data-t=\"" + t[0] + "\"]"); if (f) f.focus(); });
+            b.setAttribute("data-t", t[0]);
+            box.appendChild(b);
+          });
+          grid2.appendChild(box);
+        });
+        cnt.textContent = got.length + " technique" + (got.length === 1 ? "" : "s") + " marked.";
+      }
+      add(host, h("p", "st-sub", c.t + " Mark every technique you found evidence for, and only those."), grid2, cnt);
+      draw();
+      asksUi(ctx, id, c, host);
+    }
+  };
+
+  /* ---------- tl: timeline builder (put the attack steps in the order they happened) ---------- */
+  var tl = {
+    title: "Timeline builder", tab: "Timeline",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.items) || c.items.length < 3 || c.items.length > 8 || !specOk(q, c, ds)) return false;
+      var seen = {};
+      if (!c.items.every(function (x) { var g = x && idOk(x.id) && !seen[x.id] && str(x.t, 140); if (g) seen[x.id] = 1; return g; })) return false;
+      return Array.isArray(c.start) && c.start.length === c.items.length && c.start.every(function (i) { return seen[i]; }) && c.start.join(",") !== c.items.map(function (x) { return x.id; }).join(",") && asksOk(q, c, ds);
+    },
+    facts: function () { return ["tl:order"]; },
+    parts: function (q, c, it) {
+      var st = (it.pick.px || {}).tl || {}, o = idList(st.o), want = c.items.map(function (x) { return x.id; });
+      function lab(i) { var x = c.items.filter(function (z) { return z.id === i; })[0]; return x ? x.t : i; }
+      var moved = !!st.o;
+      return [partOf(c, moved && o.join(",") === want.join(","), want.map(lab).join(" → "), moved ? o.map(lab).join(" → ") : "not ordered")].concat(asksParts(c, it, "tl"));
+    },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), ol = h("ol", "st-tl", undefined, { "aria-label": "Attack timeline, first step at the top" });
+      function order() { var o = idList(st.o); return o.length === c.items.length ? o : c.start.slice(); }
+      function draw(focusId, dir) {
+        var o = order(), toF = null;
+        clear(ol);
+        o.forEach(function (i, k) {
+          var x = c.items.filter(function (z) { return z.id === i; })[0], li = h("li", "st-tli"), up = h("button", "st-btn", "↑", { type: "button", "aria-label": "Move up: " + x.t, "data-lk": "" }), dn = h("button", "st-btn", "↓", { type: "button", "aria-label": "Move down: " + x.t, "data-lk": "" });
+          if (k === 0 || ctx.up()) up.disabled = true;
+          if (k === o.length - 1 || ctx.up()) dn.disabled = true;
+          function mv(d) { var oo = order(), j = k + d; oo[k] = oo[j]; oo[j] = i; st.o = oo.join(","); ctx.act(id, "move|"); ctx.save(); draw(i, d); ctx.say("Moved to step " + (j + 1) + "."); }
+          up.addEventListener("click", function () { mv(-1); }); dn.addEventListener("click", function () { mv(1); });
+          add(li, add(h("span", "st-tln"), document.createTextNode(String(k + 1))), h("span", "st-tlt", x.t), add(h("span", "st-tlb"), up, dn));
+          ol.appendChild(li);
+          if (focusId === i) toF = dir < 0 ? (k === 0 ? dn : up) : (k === o.length - 1 ? up : dn);
+        });
+        if (toF) toF.focus();
+      }
+      add(host, h("p", "st-sub", c.t + " Use the evidence in the other screens; the steps here have no times on purpose."), ol);
+      draw();
+      asksUi(ctx, id, c, host);
+    }
+  };
+
   /* ---------- styles: no animation or transition anywhere ---------- */
   var CSS = ".st-box{border:1px solid var(--v-line);border-radius:10px;padding:10px;margin-top:10px;display:grid;gap:8px;min-width:0}.st-h4{margin:10px 0 6px;font:600 11px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--v-muted)}.st-box>.st-h4{margin-top:0}.st-h5{margin:6px 0 2px;font:600 12px var(--f-ui)}" +
     ".st-sub{margin:0;font:400 12px/1.5 var(--f-ui);color:var(--v-muted);overflow-wrap:anywhere}.st-mean{margin:6px 0 0;font:500 12.5px/1.5 var(--f-ui);min-height:1.2em}.st-err{margin:6px 0 0;font:600 12.5px var(--f-ui);color:#ff8a7a}" +
@@ -1231,10 +1414,16 @@
     ".st-docs{display:grid;gap:6px;min-width:0}.st-doc{border:1px solid var(--v-line);border-radius:8px;padding:4px 8px;min-width:0}.st-doc summary{cursor:pointer;min-height:32px;font:400 11.5px/1.5 var(--f-mono);overflow-wrap:anywhere}" +
     ".st-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.st-top .st-box{margin-top:0}.st-bars{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-barrow{display:grid;gap:4px}.st-barl{font:400 12px var(--f-mono);overflow-wrap:anywhere}.st-bart{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--v-line) 60%,transparent)}.st-barf{display:block;height:6px;border-radius:3px;background:var(--v-accent)}" +
     ".st-rules{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-rule{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:400 12.5px/1.5 var(--f-ui)}.st-rule span{flex:1 1 200px}" +
+    ".st-toks{display:flex;flex-wrap:wrap;gap:4px;font:400 12px var(--f-mono)}.st-tok{min-height:44px;min-width:44px;padding:0 8px;border:1px solid var(--v-line);border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.st-tok[aria-pressed=true]{border-color:#e6b422;background:color-mix(in srgb,#e6b422 22%,transparent)}" +
+    ".st-chat{list-style:none;margin:0;padding:0;display:grid;gap:8px;font:400 13px/1.55 var(--f-ui)}.st-chat li{padding:8px 10px;border-radius:10px;max-width:90%;overflow-wrap:anywhere}.st-msg-u{background:color-mix(in srgb,var(--v-line) 45%,transparent)}.st-msg-me{justify-self:end;background:color-mix(in srgb,var(--v-accent) 18%,transparent)}.st-qs{display:grid;gap:6px}" +
+    ".st-acts{list-style:none;margin:0;padding:0;display:grid;gap:8px}.st-act{border:1px solid var(--v-line);border-radius:10px;padding:8px 10px}.st-act.on{border-color:var(--v-accent)}.st-actl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font:500 13px/1.5 var(--f-ui)}.st-actl span{flex:1 1 200px}" +
+    ".st-att{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.st-attc{display:grid;gap:6px;align-content:start}.st-attc .st-h4{margin:0}.st-attt{display:grid;gap:2px;text-align:left;min-height:44px;padding:6px 8px;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;font:400 12px/1.4 var(--f-ui);cursor:pointer}.st-attt b{font:600 11.5px var(--f-mono)}.st-attt[aria-pressed=true]{border-color:#ff8a7a;background:color-mix(in srgb,#ff8a7a 22%,transparent)}" +
+    ".st-tl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-tli{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--v-line);border-radius:8px;padding:4px 6px;font:400 13px/1.45 var(--f-ui)}.st-tln{font:600 12px var(--f-mono);min-width:20px;text-align:center}.st-tlt{overflow-wrap:anywhere}.st-tlb{display:flex;gap:4px}" +
     "@media (max-width:640px){.st-disc{grid-template-columns:1fr}}@media (max-width:420px){.st-filter{grid-template-columns:1fr}.st-dl{grid-template-columns:1fr}.st-sn{min-width:0;flex:1 0 100%}}@media (pointer:coarse),(max-width:640px){.st-filter input,.st-ask input,.st-ask select,.st-bar select,.st-ta{font-size:16px}}";
   var sty = document.createElement("style"); sty.id = "socsim-tools-css"; sty.textContent = CSS; document.head.appendChild(sty);
 
   S.addPane("mail", mail); S.addPane("pcap", pcap); S.addPane("edr", edr); S.addPane("chef", chef);
   S.addPane("evtx", evtx); S.addPane("authlog", authlog); S.addPane("weblog", weblog); S.addPane("kql", kql); S.addPane("fw", fw);
+  S.addPane("chat", chat); S.addPane("cont", cont); S.addPane("att", att); S.addPane("tl", tl);
   S.tools = { parseFilter: fparse, matchFilter: fmatch, chain: chain, shell: shRun, kqlParse: kParse, kqlMatch: kMatch, evFilter: evFilter, ruleHits: ruleHits };
 })();

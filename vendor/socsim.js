@@ -111,7 +111,8 @@
       if (!Array.isArray(al) || al.length < 1 || al.length > MAX_ALERTS) return false;
       if (!al.every(function (a) {
         var ok = a && /^[a-z0-9]{1,6}$/.test(a.id) && !aid[a.id] && str(a.name, 120) && SEV.indexOf(a.sev) >= 0 && secs(a.t) >= 0 && str(a.host, 60) && str(a.desc, 600) &&
-          (a.at === undefined || int(a.at, 0, 2700)) && (a.after === undefined || (typeof a.after === "string" && aid[a.after])) && a.ans && typeof a.ans === "object";
+          (a.at === undefined || int(a.at, 0, 2700)) && (a.after === undefined || (typeof a.after === "string" && aid[a.after])) && a.ans && typeof a.ans === "object" &&
+          (a.reopens === undefined || (typeof a.reopens === "string" && aid[a.reopens] && (a.at !== undefined || a.after !== undefined)));   /* v2.106: a twist alert lets you reopen an earlier case */
         if (ok) aid[a.id] = a;
         return ok;
       })) return false;
@@ -422,7 +423,7 @@
   function actl(id) { var t = pair(ACT, id); return t ? t[1] : "none"; }
   function parts(q, it) {
     var p = it.pick, out = [], blank = answered(q, it) === 0;
-    function add(x, o) { o.d = x.d || q.d; o.obj = x.obj || q.obj; o.why = x.why; if (blank) { o.ok = false; o.you = "not answered"; } out.push(o); }
+    function add(x, o, tool) { o.d = x.d || q.d; o.obj = x.obj || q.obj; o.why = x.why; o.tool = o.tool || tool || "Case reports"; if (blank) { o.ok = false; o.you = "not answered"; } out.push(o); }
     q.alerts.forEach(function (a) {
       var an = a.ans, r = p.r[a.id] || rr({ r: {} }, a.id), nm = short(a.name, 48) + ": ", tp = an.tp, esc1 = an.esc.v !== undefined ? an.esc.v : tp;
       add(an.cls, { ok: r.c === (tp ? "tp" : "fp"), t: nm + "true or false positive", ans: tp ? "true positive" : "false positive", you: r.c === "tp" ? "true positive" : r.c === "fp" ? "false positive" : "not answered" });
@@ -442,8 +443,8 @@
       add(an, { ok: worked && !missed && !wrongEsc, t: nm + "triage outcome", ans: tp ? "true positive escalated" : "false positive closed", you: !worked ? "case report not submitted" : missed ? "missed a true positive" : wrongEsc ? "escalated a false positive" : "right call" });
     });
     var fs = facts(q, p.act), nact = p.act.length;
-    (q.checks || []).forEach(function (c) { var good = checkOne(c, fs, nact); add(c, { ok: good, t: c.t, ans: "done", you: good ? "done" : nact ? "not done" : "nothing run" }); });
-    (q.panes || []).forEach(function (x) { if (PANES[x]) PANES[x].parts(q, q.tools[x], it).forEach(function (o) { add(o, o); }); });
+    (q.checks || []).forEach(function (c) { var good = checkOne(c, fs, nact); add(c, { ok: good, t: c.t, ans: "done", you: good ? "done" : nact ? "not done" : "nothing run" }, "Investigation steps"); });
+    (q.panes || []).forEach(function (x) { if (PANES[x]) PANES[x].parts(q, q.tools[x], it).forEach(function (o) { add(o, o, PANES[x].title); }); });
     return out;
   }
   function score(q, it) { var ps = parts(q, it), n = 0; ps.forEach(function (x) { if (x.ok) n++; }); return ps.length ? n / ps.length : 0; }
@@ -482,6 +483,7 @@
     ".ss-sev{align-self:start;padding:2px 7px;border-radius:6px;font:700 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;border:1px solid currentColor}.ss-sev.low{color:#5fb3ff}.ss-sev.medium{color:#e6b422}.ss-sev.high{color:#ff9a3c}.ss-sev.critical{color:#ff6b6b}" +
     ".ss-st{font-weight:600}.ss-ad{padding:4px 12px 12px;display:grid;gap:8px;font:400 13px/1.55 var(--f-ui)}.ss-ad p{margin:0}.ss-row{display:flex;flex-wrap:wrap;gap:8px}.ss-empty{margin:0;color:var(--v-muted);font:400 12.5px var(--f-ui)}" +
     ".ss-btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;font:600 12.5px var(--f-ui);cursor:pointer}.ss-btn.pri{border-color:var(--v-accent);background:color-mix(in srgb,var(--v-accent) 16%,transparent)}.ss-btn:disabled{opacity:.45;cursor:default}" +
+    ".ss-tw{border:1px solid #e6b422;border-radius:10px;padding:10px;margin-bottom:10px;display:grid;gap:8px;font:400 13px/1.5 var(--f-ui);background:color-mix(in srgb,#e6b422 10%,transparent)}.ss-tw p{margin:0}" +
     ".ss-f{display:grid;gap:10px}.ss-f label{display:grid;gap:4px;font:600 12px var(--f-ui)}.ss-f label small{font:400 11.5px var(--f-ui);color:var(--v-muted)}.ss-f select,.ss-f input,.ss-f textarea,.ss-q input,.ss-q select,.ss-tool input,.ss-tool select{min-height:44px;width:100%;box-sizing:border-box;border:1px solid var(--v-line);border-radius:8px;background:transparent;color:inherit;padding:0 10px;font:400 13px var(--f-mono)}" +
     ".ss-f textarea{padding:8px 10px;min-height:84px;font-family:var(--f-ui)}.ss select option{color:#111}.ss-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ss-msg{margin:0;font:600 12.5px var(--f-ui);color:#ff8a7a}.ss-ok{color:#7be0a2}" +
     ".ss-q{display:grid;gap:8px}.ss-q .ss-g2{align-items:end}.ss-res{margin-top:10px;display:grid;gap:8px;min-width:0}.ss-cnt{margin:0;font:500 12px var(--f-mono);color:var(--v-muted)}.ss-hist{display:flex;align-items:flex-end;gap:3px;height:56px}.ss-hist i{flex:1;height:100%;background:var(--v-accent);opacity:.75;transform-origin:bottom;border-radius:2px 2px 0 0}" +
@@ -571,7 +573,8 @@
     });
 
     /* ---- alert queue ---- */
-    function stat(a) { var r = p.r[a.id]; return r && r.d ? (r.e === "y" ? "Escalated" : "Closed") : p.own[a.id] ? "In progress" : "New"; }
+    function twist(a) { return q.alerts.filter(function (x) { return x.reopens === a.id && seen(x, p); })[0]; }
+    function stat(a) { var r = p.r[a.id]; return r && r.d ? (r.e === "y" ? "Escalated" : "Closed") + (twist(a) ? " · new evidence" : "") : p.sub[a.id] !== undefined ? "Reopened" : p.own[a.id] ? "In progress" : "New"; }
     function visible() { return q.alerts.filter(function (a) { return seen(a, p); }); }
     function renderList(focusId) {
       var vs = visible(), b = body.al;
@@ -609,6 +612,8 @@
         "<label>Summary <small>(not scored; write it like a real handoff)</small><textarea id=\"ss-n\" maxlength=\"600\"" + dis + ">" + esc(r.n) + "</textarea></label>" +
         "<p class=\"ss-msg\" id=\"ss-m\" role=\"alert\"></p><div class=\"ss-row\"><button type=\"submit\" class=\"ss-btn pri\"" + dis + ">" + (r.d ? "Submitted" : "Submit case report") + "</button></div></form>";
       if (p.up && !r.d) b.querySelector("#ss-m").textContent = "Time is up for this scenario. Your answers so far are saved.";
+      var tw = r.d && twist(a);
+      if (tw) b.insertAdjacentHTML("afterbegin", "<div class=\"ss-tw\" role=\"note\"><p><b>New evidence:</b> the alert &ldquo;" + esc(tw.name) + "&rdquo; may change this case. You can reopen it and submit again.</p><button type=\"button\" class=\"ss-btn\" data-reopen=\"" + esc(a.id) + "\" data-lk" + (p.up ? " disabled" : "") + ">Reopen this case</button></div>");
     }
     body.rp.addEventListener("input", function (e) {
       var t = e.target, r = A(p.sel) && rr(p, p.sel); if (!r || r.d || p.up) return;
@@ -617,13 +622,17 @@
       else if (t.dataset.i) r.i[t.dataset.i] = t.value.slice(0, 200); else return;
       env.save();
     });
-    body.rp.addEventListener("click", function (e) { var t = e.target.closest("[data-take]"); if (t && !p.up) { p.own[t.dataset.take] = 1; renderList(); renderRep(); say("Alert taken."); env.save(); } });
+    body.rp.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-take]"), ro = e.target.closest("[data-reopen]");
+      if (t && !p.up) { p.own[t.dataset.take] = 1; renderList(); renderRep(); say("Alert taken."); env.save(); }
+      else if (ro && !p.up) { var rx = p.r[ro.dataset.reopen]; if (rx && rx.d && twist(A(ro.dataset.reopen))) { rx.d = 0; renderList(); renderRep(); say("Case reopened. Change what you need and submit again."); env.save(); var c1 = body.rp.querySelector("#ss-c"); if (c1) c1.focus(); } }
+    });
     body.rp.addEventListener("submit", function (e) {
       e.preventDefault();
       var a = A(p.sel), r = a && rr(p, a.id), m = body.rp.querySelector("#ss-m");
       if (!a || r.d || p.up) return;
       if (!r.c || !r.e) { m.textContent = "Choose a classification and whether to escalate before you submit."; return; }
-      r.d = 1; p.sub[a.id] = p.el; renderList(); renderRep(); say("Case report submitted for " + a.name + ". " + (r.e === "y" ? "Escalated." : "Closed.")); env.save();
+      r.d = 1; if (p.sub[a.id] === undefined) p.sub[a.id] = p.el; renderList(); renderRep(); say("Case report submitted for " + a.name + ". " + (r.e === "y" ? "Escalated." : "Closed.")); env.save();
     });
 
     /* ---- SIEM ---- */

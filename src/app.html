@@ -840,6 +840,7 @@ html.lite .rb .rb-mark::before,html.lite .rb .rb-mark svg{animation:none}
 .mx-sub1{margin:0 0 24px}
 .mx-ftab{margin-top:6px}
 .mx-res .g-qend{margin-bottom:6px}
+.mx-res .mx-tlh{margin-top:14px}
 /* in-page dropdowns (v2.64): mouse/trackpad devices get these instead of the browser's own pop-up lists */
 .pk-in{position:relative;display:block}
 .pk-btn{display:none}
@@ -2637,7 +2638,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.105</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.106</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -6363,6 +6364,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.106",d:"2026-11-28",t:"SAL1 practice exam: chat with the user, contain an attack, map it to ATT&CK, build a timeline, and reopen cases when new evidence lands. Results now show a score for each tool."},
   {v:"2.105",d:"2026-11-28",t:"SAL1 practice exam: Windows event logs, a Linux log shell, a web log and WAF console, a second SIEM style and a firewall dashboard. Plus a new password-spray scenario."},
   {v:"2.104",d:"2026-11-28",t:"SAL1 practice exam: new phishing inbox, packet viewer, process tree and decoder tools."},
   {v:"2.103",d:"2026-11-28",t:"New SAL2 and SEC1 practice exams: 20 questions plus 5 scenarios each (pass at 750 of 1000). Both are shorter than, and different from, the real exams."},
@@ -6370,7 +6372,6 @@ var WHATS_NEW=[
   {v:"2.101",d:"2026-11-28",t:"Groundwork for a Pentest Lab practice question: a simulated hacking lab with a terminal, web view and findings report. Legal-lab practice only. No lab exam yet."},
   {v:"2.100",d:"2026-11-28",t:"New SAL1 practice exam: 20 questions plus 5 timed SOC Simulator scenarios, scored like the real exam (pass at 750 of 1000). It is shorter than the real one."},
   {v:"2.99",d:"2026-11-28",t:"Groundwork for a timed SOC Simulator practice exam: an alert queue, a log search, an analyst terminal and a case report. The first simulator exam is coming soon."},
-  {v:"2.98",d:"2026-11-28",t:"Two full practice exams in a row at 85% or better now unlock \u201cReady to book\u201d: CG COOL funding, then booking your exam. The new logo draws itself as the app opens."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -15236,7 +15237,7 @@ function ptlLoad(){
 function pbqxReady(q){var e=pbqxE(q);return !!(e&&e.v===1);}
 var socTP=null;
 function socScript(src,okf,reset){return new Promise(function(res){var s=document.createElement("script");s.src=src;s.onload=function(){res(!!okf());};s.onerror=function(){reset();res(false);};document.head.appendChild(s);});}
-/* tools=true: a scenario uses an extra screen (mail, pcap, edr, chef, evtx, authlog, weblog, kql, fw), so vendor/socsim-tools.js loads too (only then) */
+/* tools=true: a scenario uses an extra screen (mail, pcap, edr, chef, evtx, authlog, weblog, kql, fw, chat, cont, att, tl), so vendor/socsim-tools.js loads too (only then) */
 function socLoad(tools){
   var core=(window.SOCSIM&&window.SOCSIM.v===1)?Promise.resolve(true):(socP||(socP=socScript("vendor/socsim.js",function(){return window.SOCSIM&&window.SOCSIM.v===1;},function(){socP=null;})));
   return core.then(function(ok){
@@ -15621,7 +15622,7 @@ function mxReview(quiet){
 }
 function mxSubmit(auto){
   if(!mxRun||mxRun.done) return;
-  var G=mxG(), run=mxRun, by={}, s=0, list=[], ids=[], wsum=0, wtot=0, PT=mxPts(G,run);
+  var G=mxG(), run=mxRun, by={}, s=0, list=[], ids=[], wsum=0, wtot=0, PT=mxPts(G,run), tl={}, tlo=[];
   run.items.forEach(function(it){
     var q=mxQ(run,G,it);if(!q) return;
     var v=mxScore(q,it), k=wsKey(G,q.d,q.v||run.ver);
@@ -15630,7 +15631,8 @@ function mxSubmit(auto){
     var qid=run.src==="bank"?run.ver+":"+q.id:q.id;
     if(pbqxNew(q)){   /* each part counts as a slice of ONE question, in its own domain (a part with no domain uses the question's) */
       var ps=pbqxE(q).parts(q,it), dm={}, ord=[];
-      ps.forEach(function(x){var kk=wsKey(G,x.d||q.d,q.v||run.ver);if(!dm[kk]){dm[kk]=[0,0];ord.push(kk);}dm[kk][1]++;if(x.ok) dm[kk][0]++;});
+      ps.forEach(function(x){var kk=wsKey(G,x.d||q.d,q.v||run.ver);if(!dm[kk]){dm[kk]=[0,0];ord.push(kk);}dm[kk][1]++;if(x.ok) dm[kk][0]++;
+        if(typeof x.tool==="string"&&x.tool){if(!tl[x.tool]){tl[x.tool]=[0,0];tlo.push(x.tool);}tl[x.tool][1]++;if(x.ok) tl[x.tool][0]++;}});   /* v2.106: score by tool (SOC Simulator parts carry the screen they came from) */
       ord.forEach(function(kk,n){list.push({k:kk,ok:dm[kk][0]/dm[kk][1],w:dm[kk][1]/ps.length,id:n===0?qid:null,idok:v});});
     } else list.push({k:k,ok:v,id:qid});
     ids.push(q.id);
@@ -15639,7 +15641,8 @@ function mxSubmit(auto){
   wsRecord(G,list);
   Object.keys(by).forEach(function(k){by[k][0]=Math.round(by[k][0]*100)/100;});
   var rec={t:Date.now(),k:run.kind,x:run.src==="bank"?G.versions[run.ver].code:"quiz",n:run.items.length,s:Math.round(s*100)/100,by:by,u:run.used,d:run.dur,ids:ids.slice(0,200)};
-  if(PT&&wtot){rec.s=Math.round(wsum/wtot*run.items.length*100)/100;rec.pts=Math.round(wsum/wtot*PT.top);rec.pass=PT.pass;rec.top=PT.top;}   /* weighted exams (SAL1): points out of the real total */
+  if(PT&&wtot){rec.s=Math.round(wsum/wtot*run.items.length*100)/100;rec.pts=Math.round(wsum/wtot*PT.top);rec.pass=PT.pass;rec.top=PT.top;}
+  if(tlo.length) rec.tl=tlo.slice(0,16).map(function(k){return [k.slice(0,40),tl[k][0],tl[k][1]];});   /* weighted exams (SAL1): points out of the real total */
   var h=mxHist(G);h.unshift(rec);gSet("cgcp.mx."+G.id,h.slice(0,12));rsSave(G,run.cert);
   gSet("cgcp.mx.run",null);
   mxRes={run:run,rec:rec,auto:!!auto};
@@ -15676,6 +15679,7 @@ function mxResults(){
   var h='<div class="mx-res"><div class="g-qend"><div class="g-qscore" style="--p:'+pct+'"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52"/></svg><b>'+Math.round(pct*100)+'<small>%</small></b></div>'+
     '<div class="g-qsum"><p class="lab">'+(R.auto?'Time\'s up &middot; ':'')+gEsc(MX_KINDS[run.kind])+' &middot; '+(rec.pts!=null?rec.pts+' of '+rec.top+' points (pass '+rec.pass+')':(Math.round(rec.s*10)/10)+' of '+rec.n)+' &middot; '+mxFmt(rec.u)+' used</p><p class="g-qmsg">'+gEsc(mxVerdict(rec,run.kind))+'</p>'+
     '<ul class="g-qdom">'+keys.map(function(k){var x=rec.by[k], a=x[0]/x[1], L=wsLabel(G,k,run.ver);return '<li class="'+(a>=.7?'ok':'no')+'"><span>'+gEsc(L.num+" "+L.name)+'</span><i><b style="width:'+(a*100)+'%"></b></i><em>'+Math.round(a*100)+'%</em></li>';}).join("")+'</ul>'+
+    (rec.tl&&rec.tl.length?'<p class="lab mx-tlh">Score by tool</p><ul class="g-qdom mx-tl">'+rec.tl.slice().sort(function(a,b){return a[1]/a[2]-b[1]/b[2];}).map(function(x){var a=x[1]/x[2];return '<li class="'+(a>=.7?'ok':'no')+'"><span>'+gEsc(x[0])+'</span><i><b style="width:'+(a*100)+'%"></b></i><em>'+Math.round(a*100)+'%</em></li>';}).join("")+'</ul>':'')+
     (rec.pts!=null?'<p class="mx-note">Scored like the real exam: multiple choice is worth 200 points and the hands-on scenarios 800. This practice exam is shorter than the real one, so treat the score as a guide.</p>':run.kind==="full"||run.kind==="half"?'<p class="mx-note">'+(mxPassFail(G)?'The real exam is pass/fail with no score, and CompTIA doesn\'t publish the cut line':'CompTIA doesn\'t publish how raw scores turn into its 100&ndash;900 scale')+', so this shows a percent. Aim for 85% or better on two different runs.</p>':'')+
     '</div></div>'+
     '<div class="mx-sub">'+(missed.length?'<button type="button" class="g-btn" data-mxa="missed"><span class="g-btn-l">Retry the '+missed.length+' I missed &rarr;</span></button>':'')+

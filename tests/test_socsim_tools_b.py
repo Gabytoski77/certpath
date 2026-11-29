@@ -33,7 +33,7 @@ def test_scenarios_pass_the_bank_checker_and_bad_tool_data_fails():
     for q, lead in zip(NEW, IDS):
         assert cs.check_new_pbq(q, DS) == [], q["id"]
         assert q["lead"] == lead == q["panes"][0] and "al" in q["panes"] and "rep" in q["panes"]
-        assert 1 <= sum(len(c.get("asks", [])) for c in q["tools"].values()) <= 2
+        assert 1 <= sum(len(c.get("asks", [])) for c in q["tools"].values()) <= 3
     assert NOISY["start"]["kind"] == "page" and "siem" not in NOISY["panes"]
     assert len([q for q in SAL1["q"] if q.get("kind") == "socsim"]) == 8
     bad = copy.deepcopy(SPRAY); bad["tools"]["evtx"]["evs"][0]["id"] = "4625"
@@ -299,6 +299,8 @@ def test_each_scenario_can_be_finished_by_keyboard(site, q):
         p.focus("#ss-p-weblog .st-no"); p.keyboard.press("Enter")
         assert "403" in p.inner_text("#ss-p-weblog .st-det")
         kb_pick(p, "#st-ask-weblog-norm", "5"); kb_pick(p, "#st-ask-weblog-shadow", "no403")
+        a3 = [a for a in q["tools"]["weblog"]["asks"] if a.get("line")][0]
+        p.focus("#st-ask-weblog-%s [data-n='%s']" % (a3["id"], a3["ans"])); p.keyboard.press("Enter")
     elif lead == "kql":
         p.focus("#st-kq"); p.keyboard.type("index:itsm"); p.keyboard.press("Enter")
         kb_pick(p, "#st-ask-kql-every", "300"); kb_pick(p, "#st-ask-kql-tkt", "TKT-7730")

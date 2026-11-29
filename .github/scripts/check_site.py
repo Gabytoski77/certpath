@@ -584,7 +584,7 @@ def check_socsim_data(q):
 
 
 SS_CORE_PANES = ("al", "siem", "term", "rep")
-SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw")
+SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw", "chat", "cont", "att", "tl")
 
 
 def check_socsim_panes(q, why, facts):
@@ -620,12 +620,17 @@ def check_socsim_panes(q, why, facts):
             continue
         facts.add(p + ":use")
         asks = c.get("asks") or []
-        if len(asks) > 2:
-            out.append(f"socsim tools.{p} has more than 2 asks")
+        if len(asks) > 3:
+            out.append(f"socsim tools.{p} has more than 3 asks")
         for a in asks:
             why(a, f"ask {a.get('id')!r} in tools.{p}")
             if not re.fullmatch(r"[a-z0-9]{1,8}", str(a.get("id"))) or not isinstance(a.get("t"), str) or not a.get("ans"):
                 out.append(f"an ask in tools.{p} needs id, t and ans")
+            if a.get("line") is not None:   # v2.106 click-the-evidence ask: ans = index of a word in the line
+                words = str(a["line"]).split(" ")
+                if a.get("opts") is not None or not all(re.fullmatch(r"\d{1,2}", str(x)) and int(x) < len(words) and words[int(x)] for x in (a["ans"] if isinstance(a["ans"], list) else [a["ans"]])):
+                    out.append(f"ask {a.get('id')!r} in tools.{p}: a line ask needs ans = the index of a word in the line, and no opts")
+                continue
             vs = [o[0] for o in a.get("opts") or []]
             if a.get("opts") is not None and (not 2 <= len(vs) <= 8 or any(x not in vs for x in (a["ans"] if isinstance(a["ans"], list) else [a["ans"]]))):
                 out.append(f"ask {a.get('id')!r} in tools.{p}: opts need 2-8 choices and ans must be one of them")
@@ -700,6 +705,41 @@ def check_socsim_panes(q, why, facts):
             facts.update(["weblog:filter", "weblog:decode", "weblog:waf"])
         elif p == "kql":
             facts.add("kql:q")
+        elif p == "chat":   # v2.106
+            qs = c.get("qs") or []
+            ids2 = {x.get("id") for x in qs}
+            if not 2 <= len(qs) <= 8 or len(ids2) != len(qs):
+                out.append("tools.chat needs 2-8 qs with different ids")
+            for g in ("need", "never"):
+                if c.get(g) is not None:
+                    why(c[g], f"tools.chat {g}")
+                    if not c[g].get("ids") or any(i not in ids2 for i in c[g]["ids"]):
+                        out.append(f"tools.chat {g}.ids must name questions in qs")
+            if c.get("need") is None and c.get("never") is None:
+                out.append("tools.chat needs need or never (something to grade)")
+            for x in qs:
+                facts.add("chat:q:" + str(x.get("id")))
+                fx = x.get("fx", [])
+                facts.update([fx] if isinstance(fx, str) else fx)
+        elif p == "cont":
+            acts = c.get("acts") or []
+            if not 3 <= len(acts) <= 10 or not any(x.get("kind") == "good" for x in acts) or not any(x.get("kind") == "bad" for x in acts) or any(x.get("kind") not in ("good", "bad", "ok") for x in acts):
+                out.append("tools.cont needs 3-10 acts with kind good/bad/ok, at least one good and one bad")
+            for g in ("good", "bad"):
+                why(c.get(g) or {}, f"tools.cont {g}")
+            facts.update("cont:" + str(x.get("id")) for x in acts)
+        elif p == "att":
+            why(c, "tools.att")
+            ids2 = [t[0] for col in c.get("cols") or [] for t in col[1]]
+            if len(ids2) < 6 or len(set(ids2)) != len(ids2) or not c.get("ans") or any(t not in ids2 for t in c["ans"]):
+                out.append("tools.att needs 6+ different techniques and ans from them")
+            facts.add("att:pick")
+        elif p == "tl":
+            why(c, "tools.tl")
+            ids2 = [x.get("id") for x in c.get("items") or []]
+            if not 3 <= len(ids2) <= 8 or sorted(c.get("start") or []) != sorted(ids2) or c.get("start") == ids2:
+                out.append("tools.tl needs 3-8 items and a start order that is a shuffle of them (not already right)")
+            facts.add("tl:order")
         elif p == "fw":
             fl = c.get("flows") or []
             if not 3 <= len(fl) <= 200 or len({x.get("n") for x in fl}) != len(fl):
@@ -742,6 +782,8 @@ def check_socsim(q, dset, why, text):
             out.append(f"{lab} 'at' must be seconds from 0 to 2700")
         if "after" in a and a["after"] not in ids:
             out.append(f"{lab} 'after' must name an alert listed before it")
+        if "reopens" in a and (a["reopens"] not in ids or ("at" not in a and "after" not in a)):
+            out.append(f"{lab} 'reopens' must name an alert listed before it, and the twist alert must arrive later (at or after)")
         ids[aid] = a
         an = a.get("ans") or {}
         if an.get("tp") not in (0, 1):
