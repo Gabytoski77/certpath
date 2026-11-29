@@ -88,34 +88,46 @@ def test_guide_pbq_dropdown_keyboard_and_escape(site):
     assert p.evaluate("document.querySelector('#g-pbq select').value") == want
 
 
-def test_practice_exam_pbq_dropdown_inside_the_dialog(site):
-    # a saved exam holding one table PBQ: the full exam picks its PBQs at random and can now pick the newer types
-    # (log / rules / terminal / diagram), which do not use this dropdown
-    import json, pathlib, time
-    bank = json.loads((pathlib.Path(__file__).resolve().parent.parent / "qbank" / "sy0-701.json").read_text(encoding="utf8"))
-    q = next(x for x in bank["q"] if x["id"] == "s7-p-01")
-    item = {"id": q["id"], "ro": list(range(len(q["rows"]))), "co": [list(range(len(o))) for o in q["opts"]],
-            "pick": [[-1] * len(q["cols"]) for _ in q["rows"]]}
-    run = {"v": 1, "gid": "secplus", "cert": "Security+", "kind": "full", "src": "bank", "ver": "v7", "title": "Security+ V7",
-           "items": [item], "i": 0, "dur": 5400, "used": 0, "t": int(time.time() * 1000)}
-    w = site()
+def _exam(site, q, pick, **kw):
+    """Open the app with a saved Security+ exam holding one PBQ and resume it."""
+    import json, time
+    w = site(**kw)
     p = w.page
+    run = {"v": 1, "gid": "secplus", "cert": "Security+", "kind": "full", "src": "bank", "ver": "v7", "title": "Security+ V7",
+           "items": [{"id": q["id"], "ro": [], "pick": pick}], "i": 0, "dur": 5400, "used": 0, "t": int(time.time() * 1000)}
     p.evaluate("r=>localStorage.setItem('cgcp.mx.run',JSON.stringify(r))", run)
     open_guide(p, "security+")
     p.click('#mxp [data-mx="resume"]')
     p.wait_for_selector("#mx[open]")
     p.wait_for_timeout(500)
-    s = p.locator("#mx-body select").first
+    return w, p
+
+
+def _pick_with_mouse(p, sel, nth=1):
+    """Click a dropdown the way a mouse does on a locked-down PC: our list must open, and picking must set the value."""
+    s = p.locator(sel).first
+    before = s.evaluate("e=>e.value")
     _click(p, s)
-    assert _pk_open(p)
+    assert _pk_open(p), "the in-page list did not open for " + sel
     assert p.evaluate("!!document.getElementById('pk').closest('dialog#mx')"), "the list must live inside the exam dialog"
-    p.locator("#pk [role=option]").nth(1).click()
+    p.locator("#pk [role=option]").nth(nth).click()
     p.wait_for_timeout(200)
-    assert p.evaluate("document.querySelector('#mx-body select').value") != "-1"
-    assert p.evaluate("document.querySelector('#mx-body .g-sel').classList.contains('set')")
+    assert s.evaluate("e=>e.value") != before, "picking did not change " + sel
     assert p.locator("#mx[open]").count() == 1, "picking must not close the exam"
+
+
+def test_practice_exam_pbq_dropdown_inside_the_dialog(site):
+    # v2.111: the new PBQ engine builds plain <select>s (no .g-sel wrapper); on CG PCs those never opened
+    import json, pathlib
+    bank = json.loads((pathlib.Path(__file__).resolve().parent.parent / "qbank" / "sy0-701.json").read_text(encoding="utf8"))
+    q = next(x for x in bank["q"] if x.get("kind") == "logsel" and x.get("ask"))
+    w, p = _exam(site, q, {"m": [0] * len(q["lines"]), "s": -1, "t": 0})
+    p.wait_for_selector("#mx-body #px-ask")
+    assert p.evaluate("getComputedStyle(document.querySelector('#px-ask')).pointerEvents") == "none", \
+        "the select itself must not take the click (Edge on CG PCs would try its own list)"
+    _pick_with_mouse(p, "#px-ask")
     # Escape closes only the list, not the exam
-    _click(p, s)
+    _click(p, p.locator("#px-ask"))
     assert _pk_open(p)
     p.keyboard.press("Escape")
     p.wait_for_timeout(200)

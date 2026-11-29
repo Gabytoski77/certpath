@@ -75,6 +75,25 @@
   function refang(s) { return String(s).replace(/\[\.\]|\(\.\)|\[dot\]/gi, ".").replace(/\[:\]/g, ":").replace(/\[@\]/g, "@").replace(/hxxp/gi, "http"); }
   function defang(s) { return String(s).replace(/http/gi, function (m) { return m.charAt(0) === "H" ? "Hxxp" : "hxxp"; }).replace(/\./g, "[.]").replace(/@/g, "[@]"); }
   function nrm(s) { return refang(s).toLowerCase().replace(/["']/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, ""); }
+  /* v2.111: things a learner can pick instead of typing (CG work PCs can block typing into a site) */
+  var RX = {
+    ip: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g, hash: /\b(?:[a-f0-9]{64}|[a-f0-9]{40}|[a-f0-9]{32})\b/gi,
+    domain: /\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}\b/gi,
+    file: /\b[\w-][\w.-]*\.(?:exe|dll|ps1|psm1|bat|cmd|vbs|js|hta|lnk|scr|msi|iso|img|zip|rar|7z|pdf|docx?|docm|xlsx?|xlsm|pptx?|one|eml|sh|py|elf|bin|jar|apk|tmp|dat)\b/gi,
+    b64: /[A-Za-z0-9+/]{16,}={0,2}/g, url: /[^\s"'<>]*%[0-9A-Fa-f]{2}[^\s"'<>]*/g, fang: /[^\s"'<>]*(?:\[\.\]|\[@\]|\[:\]|hxxp)[^\s"'<>]*/gi
+  };
+  var FEXT = /\.(?:exe|dll|ps1|psm1|bat|cmd|vbs|js|hta|lnk|scr|msi|iso|img|zip|rar|7z|pdf|docx?|docm|xlsx?|xlsm|pptx?|one|eml|sh|py|elf|bin|jar|apk|tmp|dat|log|txt|csv|json|xml|html?|php|aspx?|conf|cfg|ini|evtx|local)$/i;
+  function grab(text, kind, max) {
+    var out = [], seenk = {}, m = String(text).match(RX[kind]) || [];
+    m.forEach(function (x) {
+      x = x.replace(/[.,;:)\]]+$/, "");
+      if (kind === "ip" && !x.split(".").every(function (o) { return +o <= 255; })) return;
+      if (kind === "domain" && (FEXT.test(x) || /^[\d.]+$/.test(x) || x.indexOf(".") < 0)) return;
+      if (kind === "b64" && (/^[a-f0-9]+$/i.test(x) || /^[a-z]+$/i.test(x) || /^[\d/]+$/.test(x) || x.indexOf("/") === 0)) return;
+      var k = x.toLowerCase(); if (seenk[k] || out.length >= (max || 60)) return; seenk[k] = 1; out.push(x);
+    });
+    return out;
+  }
   function toks(s) { return String(s).split(/[\s,;]+/).map(nrm).filter(Boolean); }
   function glob(pat, s) {   /* case-insensitive * wildcard match, by hand (no RegExp from data) */
     pat = pat.toLowerCase(); s = s.toLowerCase();
@@ -503,6 +522,8 @@
     ".ss-ab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;width:100%;min-height:48px;text-align:left;background:none;border:0;padding:8px 10px;color:inherit;font:inherit;cursor:pointer}.ss-ab .nm{font:600 13px/1.4 var(--f-ui);overflow-wrap:anywhere}.ss-ab .mt{grid-column:2;font:400 11.5px var(--f-mono);color:var(--v-muted)}" +
     ".ss-sev{align-self:start;padding:2px 7px;border-radius:6px;font:700 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;border:1px solid currentColor}.ss-sev.low{color:#5fb3ff}.ss-sev.medium{color:#e6b422}.ss-sev.high{color:#ff9a3c}.ss-sev.critical{color:#ff6b6b}" +
     ".ss-st{font-weight:600}.ss-ad{padding:4px 12px 12px;display:grid;gap:8px;font:400 13px/1.55 var(--f-ui)}.ss-ad p{margin:0}.ss-row{display:flex;flex-wrap:wrap;gap:8px}.ss-empty{margin:0;color:var(--v-muted);font:400 12.5px var(--f-ui)}" +
+    ".ss-run{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}.ss-run label{flex:1 1 140px;min-width:0;display:grid;gap:4px;font:600 11px var(--f-ui);color:var(--v-muted)}.ss-run select,select.ss-pk{min-height:44px;width:100%;min-width:0;border:1px solid var(--v-line);border-radius:8px;background:transparent;color:inherit;padding:0 10px;font:400 12.5px var(--f-mono)}.ss-run select option,select.ss-pk option{color:#111}" +
+    ".ss-pkr{display:flex;gap:6px;margin-top:4px}.ss-pkr select{flex:1}" +
     ".ss-btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;font:600 12.5px var(--f-ui);cursor:pointer}.ss-btn.pri{border-color:var(--v-accent);background:color-mix(in srgb,var(--v-accent) 16%,transparent)}.ss-btn:disabled{opacity:.45;cursor:default}" +
     ".ss-tw{border:1px solid #e6b422;border-radius:10px;padding:10px;margin-bottom:10px;display:grid;gap:8px;font:400 13px/1.5 var(--f-ui);background:color-mix(in srgb,#e6b422 10%,transparent)}.ss-tw p{margin:0}" +
     ".ss-f{display:grid;gap:10px}.ss-f label{display:grid;gap:4px;font:600 12px var(--f-ui)}.ss-f label small{font:400 11.5px var(--f-ui);color:var(--v-muted)}.ss-f select,.ss-f input,.ss-f textarea,.ss-q input,.ss-q select,.ss-tool input,.ss-tool select{min-height:44px;width:100%;box-sizing:border-box;border:1px solid var(--v-line);border-radius:8px;background:transparent;color:inherit;padding:0 10px;font:400 13px var(--f-mono)}" +
@@ -653,7 +674,35 @@
         "<p class=\"ss-msg\" id=\"ss-m\" role=\"alert\"></p><div class=\"ss-row\"><button type=\"submit\" class=\"ss-btn pri\"" + dis + ">" + (r.d ? "Submitted" : "Submit case report") + "</button></div></form>";
       if (p.up && !r.d) b.querySelector("#ss-m").textContent = "Time is up for this scenario. Your answers so far are saved.";
       var tw = r.d && twist(a);
+      repPicks(b);
       if (tw) b.insertAdjacentHTML("afterbegin", "<div class=\"ss-tw\" role=\"note\"><p><b>New evidence:</b> the alert &ldquo;" + esc(tw.name) + "&rdquo; may change this case. You can reopen it and submit again.</p><button type=\"button\" class=\"ss-btn\" data-reopen=\"" + esc(a.id) + "\" data-lk" + (p.up ? " disabled" : "") + ">Reopen this case</button></div>");
+    }
+    function repPicks(b) {   /* v2.111: fill the typed report fields from lists of what this scenario has shown */
+      var h0 = b.querySelector("#ss-h"); if (!h0 || h0.disabled) return;
+      var t = shownText(), who = [], times = [];
+      function add(l, v) { v = String(v || "").trim(); if (v && l.indexOf(v) < 0) l.push(v); }
+      q.events.forEach(function (e) { for (var f in e.f) if (has(e.f, f) && /host|user|computer|account|workstation/i.test(f)) add(who, e.f[f]); add(times, String(e.t).slice(0, 5)); });
+      visible().forEach(function (a) { add(who, a.host); });
+      who.sort(); times.sort();
+      function pk(inp, list, addMode, what) {
+        if (!inp) return;
+        var row = document.createElement("span"); row.className = "ss-pkr";
+        row.innerHTML = "<select class=\"ss-pk\" aria-label=\"" + esc("Pick " + what) + "\">" + opts(list.map(function (x) { return [x, short(x, 80)]; }), "", list.length ? (addMode ? "Add from this scenario…" : "Pick from this scenario…") : "Nothing found yet") + "</select>" +
+          (addMode ? "<button type=\"button\" class=\"ss-btn\" aria-label=\"" + esc("Clear " + what) + "\">Clear</button>" : "");
+        inp.insertAdjacentElement("afterend", row);
+        var sl = row.querySelector("select");
+        sl.addEventListener("change", function () {
+          var v = sl.value; if (!v) return;
+          if (addMode) { var cur = inp.value.trim(), have = cur.split(/[\s,]+/).map(nrm); if (have.indexOf(nrm(v)) < 0) inp.value = (cur ? cur + ", " : "") + v; }
+          else inp.value = v;
+          inp.value = inp.value.slice(0, +inp.getAttribute("maxlength") || 200);
+          inp.dispatchEvent(new Event("input", { bubbles: true })); sl.value = ""; say(what + " set to " + inp.value + ".");
+        });
+        var cb = row.querySelector("button"); if (cb) cb.addEventListener("click", function () { inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true })); say(what + " cleared."); });
+      }
+      pk(h0, who, false, "the affected host or user");
+      IOCK.forEach(function (k) { pk(b.querySelector("[data-i=\"" + k[0] + "\"]"), grab(t, k[0]), true, k[1].toLowerCase()); });
+      pk(b.querySelector("#ss-w"), times, false, "the start time");
     }
     body.rp.addEventListener("input", function (e) {
       var t = e.target, r = A(p.sel) && rr(p, p.sel); if (!r || r.d || p.up) return;
@@ -683,6 +732,7 @@
     body.si.innerHTML = "<form class=\"ss-q\" autocomplete=\"off\"><label class=\"ss-sr\" for=\"ss-qi\">Search</label><input id=\"ss-qi\" type=\"text\" maxlength=\"" + MAX_Q + "\" spellcheck=\"false\" placeholder=\"index=win EventCode=4625 | stats count by user\" value=\"" + esc(p.lq) + "\">" +
       "<div class=\"ss-g2\"><label class=\"ss-sr\" for=\"ss-qr\">Time range</label><select id=\"ss-qr\">" + opts(Object.keys(RANGES).map(function (k) { return [k, RANGES[k][0]]; }), p.lr) + "</select><button type=\"submit\" class=\"ss-btn pri\">Search</button></div></form>" +
       "<p class=\"px-hint\" style=\"margin:8px 0 0\">Supported: index= sourcetype= field=value (* wildcard), free words, AND OR NOT, brackets, then | stats count by f, | table f1 f2, | sort -f, | head N. Fields: _time, host, user and more. Up to " + MAX_QRY + " searches.</p>" +
+      "<div class=\"ss-run\" id=\"ss-qb\" role=\"group\" aria-label=\"Build a search without typing\"><label>Index<select data-b=\"i\"></select></label><label>Field<select data-b=\"f\"></select></label><label>Value<select data-b=\"v\"></select></label><label>Then<select data-b=\"s\"></select></label><button type=\"button\" class=\"ss-btn\" id=\"ss-qgo\">Search</button></div>" +
       (q.suggestq && q.suggestq.length ? "<div class=\"ss-chips\" style=\"margin-top:8px\" role=\"group\" aria-label=\"Search suggestions\">" + q.suggestq.map(function (s) { return "<button type=\"button\" class=\"ss-chip\" data-c=\"" + esc(s) + "\">" + esc(s) + "</button>"; }).join("") + "</div>" : "") +
       "<div class=\"ss-res\" id=\"ss-res\" aria-live=\"polite\"></div>";
     var qi = body.si.querySelector("#ss-qi"), qr = body.si.querySelector("#ss-qr"), res = body.si.querySelector("#ss-res");
@@ -722,6 +772,25 @@
       showRes(parsed, range);
     }
     body.si.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); search(true); });
+    (function () {   /* v2.111: build a search from lists (index, field, value, stats) instead of typing it */
+      var qb = body.si.querySelector("#ss-qb"), bi = qb.querySelector("[data-b=i]"), bf = qb.querySelector("[data-b=f]"), bv = qb.querySelector("[data-b=v]"), bs = qb.querySelector("[data-b=s]");
+      function inIdx() { return q.events.filter(function (e) { return !bi.value || e.i === bi.value; }); }
+      function keys(evs) { var k = []; evs.forEach(function (e) { for (var f in e.f) if (has(e.f, f) && k.indexOf(f) < 0) k.push(f); }); return k.sort(); }
+      function fillV() {
+        var vals = []; if (bf.value) inIdx().forEach(function (e) { var v = has(e.f, bf.value) ? String(e.f[bf.value]) : null; if (v !== null && vals.indexOf(v) < 0 && vals.length < 60) vals.push(v); });
+        vals.sort(); bv.innerHTML = opts(vals.map(function (v) { return [v, v]; }), "", bf.value ? "Any value" : "Pick a field first");
+      }
+      function fillF() { var k = keys(inIdx()); bf.innerHTML = opts(k.map(function (f) { return [f, f]; }), "", "No filter"); bs.innerHTML = opts(k.map(function (f) { return [f, "stats count by " + f]; }), "", "Show the events"); fillV(); }
+      var idx = []; q.events.forEach(function (e) { if (idx.indexOf(e.i) < 0) idx.push(e.i); });
+      bi.innerHTML = opts(idx.sort().map(function (i) { return [i, i]; }), "", "All indexes"); fillF();
+      bi.addEventListener("change", fillF); bf.addEventListener("change", fillV);
+      qb.querySelector("#ss-qgo").addEventListener("click", function () {
+        var v = bv.value.replace(/\s+/g, "*").replace(/"/g, "");
+        var s2 = [bi.value ? "index=" + bi.value : "", bf.value && v ? bf.value + "=" + v : ""].filter(Boolean).join(" ") || "*";
+        if (bs.value) s2 += " | stats count by " + bs.value;
+        qi.value = s2.slice(0, MAX_Q); search(true);
+      });
+    })();
     body.si.addEventListener("click", function (e) { var c = e.target.closest(".ss-chip"); if (c) { qi.value = c.dataset.c; qi.focus(); } });
 
     /* ---- analyst VM ---- */
@@ -730,6 +799,9 @@
       (q.suggest && q.suggest.length ? "<div class=\"ss-chips\" style=\"margin-top:8px\" role=\"group\" aria-label=\"Command suggestions\">" + q.suggest.map(function (s) { return "<button type=\"button\" class=\"ss-chip\" data-c=\"" + esc(s) + "\">" + esc(s) + "</button>"; }).join("") + "</div>" : "") +
       "<div class=\"ss-tool\"><form id=\"ss-ti\" autocomplete=\"off\"><label class=\"ss-sr\" for=\"ss-tii\">Threat-intel lookup</label><input id=\"ss-tii\" type=\"text\" maxlength=\"200\" placeholder=\"Threat intel: IP, domain or file hash\" spellcheck=\"false\"><button type=\"submit\" class=\"ss-btn\">Look up</button></form>" +
       "<form id=\"ss-dc\" class=\"dec\" autocomplete=\"off\"><label class=\"ss-sr\" for=\"ss-dk\">Decode tool</label><select id=\"ss-dk\">" + opts(DEC, "b64") + "</select><label class=\"ss-sr\" for=\"ss-di\">Text to convert</label><input id=\"ss-di\" type=\"text\" maxlength=\"500\" placeholder=\"Text to convert\" spellcheck=\"false\"><button type=\"submit\" class=\"ss-btn\">Run</button></form></div>";
+    body.vm.insertAdjacentHTML("beforeend", "<div class=\"ss-run\" id=\"ss-vr\"><label>Or pick a command (no typing)<select id=\"ss-cs\"></select></label><button type=\"button\" class=\"ss-btn\" id=\"ss-cgo\">Run</button></div>" +
+      "<div class=\"ss-run\" id=\"ss-tr\"><label>Or pick an indicator to look up<select id=\"ss-ts\"></select></label><button type=\"button\" class=\"ss-btn\" id=\"ss-tgo\">Look up</button></div>" +
+      "<div class=\"ss-run\" id=\"ss-dr\"><label>Or pick text to convert<select id=\"ss-ds\"></select></label><button type=\"button\" class=\"ss-btn\" id=\"ss-dgo\">Convert</button></div>");
     var scr = body.vm.querySelector(".ss-scr"), ci = body.vm.querySelector("#ss-ci"), hi = -1;
     function line(t, cls) { var d = el("div", cls || "", t); scr.appendChild(d); scr.scrollTop = scr.scrollHeight; }
     function cnt(k) { return p.act.filter(function (a) { return a.k === k; }).length; }
@@ -740,27 +812,53 @@
       else if (a.k === "t") { line("ti> " + a.s, "t"); line(tiText(q, a.s)); }
       else if (a.k === "d") { var kd = a.s.split(":")[0], src = a.s.slice(kd.length + 1); line(kd + "> " + short(src, 80), "t"); line(decode(kd, src)); }
     });
-    body.vm.querySelector(".ss-term form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var s = ci.value.replace(/\s+/g, " ").trim(); if (!s || full("c", MAX_CMDS, "Command")) { ci.value = ""; return; }
+    function doCmd(raw) {
+      var s = String(raw).replace(/\s+/g, " ").trim().slice(0, MAX_CMD_LEN); if (!s || full("c", MAX_CMDS, "Command")) { ci.value = ""; return; }
       p.act.push({ k: "c", s: s }); var o = runCmd(q, s); line(user + "$ " + s, "c"); line(o.out, o.bad ? "e" : ""); ci.value = ""; hi = -1; env.save();
-    });
+    }
+    body.vm.querySelector(".ss-term form").addEventListener("submit", function (e) { e.preventDefault(); doCmd(ci.value); });
     ci.addEventListener("keydown", function (e) {
       var h = p.act.filter(function (a) { return a.k === "c"; }).map(function (a) { return a.s; });
       if (e.key === "ArrowUp" && h.length) { e.preventDefault(); hi = hi < 0 ? h.length - 1 : Math.max(0, hi - 1); ci.value = h[hi]; }
       else if (e.key === "ArrowDown" && hi >= 0) { e.preventDefault(); hi++; if (hi >= h.length) { hi = -1; ci.value = ""; } else ci.value = h[hi]; }
     });
     body.vm.addEventListener("click", function (e) { var c = e.target.closest(".ss-chip"); if (c) { ci.value = c.dataset.c; ci.focus(); } });
-    body.vm.querySelector("#ss-ti").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var f = body.vm.querySelector("#ss-tii"), s = f.value.replace(/\s+/g, " ").trim(); if (!s || full("t", MAX_TI, "Lookup")) return;
+    function doTi(raw) {
+      var f = body.vm.querySelector("#ss-tii"), s = String(raw).replace(/\s+/g, " ").trim().slice(0, 200); if (!s || full("t", MAX_TI, "Lookup")) return;
       p.act.push({ k: "t", s: s }); line("ti> " + s, "t"); line(tiText(q, s)); f.value = ""; env.save();
-    });
-    body.vm.querySelector("#ss-dc").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var f = body.vm.querySelector("#ss-di"), kd = body.vm.querySelector("#ss-dk").value, s = f.value.trim().slice(0, 500); if (!s || !pair(DEC, kd) || full("d", MAX_DEC, "Decode")) return;
+    }
+    function doDec(raw) {
+      var f = body.vm.querySelector("#ss-di"), kd = body.vm.querySelector("#ss-dk").value, s = String(raw).trim().slice(0, 500); if (!s || !pair(DEC, kd) || full("d", MAX_DEC, "Decode")) return;
       p.act.push({ k: "d", s: kd + ":" + s }); line(kd + "> " + short(s, 80), "t"); line(decode(kd, s)); f.value = ""; env.save();
-    });
+    }
+    body.vm.querySelector("#ss-ti").addEventListener("submit", function (e) { e.preventDefault(); doTi(body.vm.querySelector("#ss-tii").value); });
+    body.vm.querySelector("#ss-dc").addEventListener("submit", function (e) { e.preventDefault(); doDec(body.vm.querySelector("#ss-di").value); });
+    /* v2.111: pick instead of typing. The lists hold only what this scenario has shown so far: the SIEM events, the alerts
+       in the queue, and the output of commands, lookups and decodes already run. */
+    function shownText(raw) {
+      var t = q.events.map(function (e) { var v = [e.raw]; for (var f in e.f) if (has(e.f, f)) v.push(e.f[f]); return v.join(" "); });
+      visible().forEach(function (a) { t.push(a.name, a.host || "", a.desc || ""); });
+      p.act.forEach(function (a) {
+        if (a.k === "c") t.push(runCmd(q, a.s).out); else if (a.k === "t") t.push(tiText(q, a.s));
+        else if (a.k === "d") { var kd = a.s.split(":")[0]; t.push(decode(kd, a.s.slice(kd.length + 1))); }
+      });
+      t = t.join("\n"); return raw ? t : refang(t);
+    }
+    function iocs() { var t = shownText(); return grab(t, "ip").concat(grab(t, "domain"), grab(t, "hash")); }
+    function fillSel(sel, list, blank) { var keep = sel.value; sel.innerHTML = opts(list.map(function (x) { return [x, short(x, 90)]; }), "", blank); if (list.indexOf(keep) >= 0) sel.value = keep; }
+    function fillVm() {
+      fillSel(body.vm.querySelector("#ss-cs"), ["help"].concat((q.cmds || []).map(function (c) { return c.run[0]; })), "Choose a command…");
+      fillSel(body.vm.querySelector("#ss-ts"), iocs(), "Choose an IP, domain or hash…");
+      var kd = body.vm.querySelector("#ss-dk").value, t = shownText(true);
+      fillSel(body.vm.querySelector("#ss-ds"), kd === "b64" ? grab(t, "b64") : kd === "url" ? grab(t, "url") : kd === "refang" ? grab(t, "fang") : iocs(), "Choose text from this scenario…");
+    }
+    fillVm();
+    ["#ss-vr", "#ss-tr", "#ss-dr"].forEach(function (id) { var r0 = body.vm.querySelector(id); r0.addEventListener("pointerenter", fillVm); r0.addEventListener("focusin", function (e) { if (e.target.tagName === "SELECT") fillVm(); }); });
+    body.vm.querySelector("#ss-dk").addEventListener("change", fillVm);
+    function pickGo(selId, fn, what) { var sl = body.vm.querySelector(selId); if (!sl.value) { say("Choose " + what + " first."); sl.focus(); return; } fn(sl.value); sl.value = ""; fillVm(); sl.focus(); }
+    body.vm.querySelector("#ss-cgo").addEventListener("click", function () { pickGo("#ss-cs", doCmd, "a command"); });
+    body.vm.querySelector("#ss-tgo").addEventListener("click", function () { pickGo("#ss-ts", doTi, "an indicator"); });
+    body.vm.querySelector("#ss-dgo").addEventListener("click", function () { pickGo("#ss-ds", doDec, "the text"); });
 
     /* ---- extra tool panes (vendor/socsim-tools.js) ---- */
     var ctx = {
