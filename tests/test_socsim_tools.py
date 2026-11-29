@@ -399,6 +399,13 @@ def tool_acts(q):
         for k in ("src", "dst", "dp"):
             for v in sorted({str(f[k]) for f in t["fw"]["flows"] if f.get("fx")}):
                 out.append("fw|chip|%s|%s" % (k, v))
+    # v2.108 Tier 2 screens
+    if "fleet" in t:
+        out += ["fleet|proc|%d" % x["n"] for x in t["fleet"]["procs"] if x.get("fx")] + ["fleet|q|upd8"]
+    if "signin" in t:
+        out += ["signin|row|%d" % r["n"] for r in t["signin"]["rows"] if r.get("fx")] + ["signin|mfa|"]
+    if "art" in t:
+        out += ["art|view|%s|%s" % (x["h"], k) for x in t["art"]["hosts"] for k in x["cats"]]
     return [{"k": "x", "s": s} for s in out[:120]]
 
 
@@ -430,6 +437,8 @@ def ask_answers(q):
                     px.setdefault(pn, {})["b%d" % i] = v
             else:
                 px.setdefault(pn, {})["p"] = ",".join(o[0] for o in c["opts"] if o[2])
+        if pn == "art" and c.get("ans"):
+            px.setdefault(pn, {})["m"] = ",".join(c["ans"])
     return px
 
 

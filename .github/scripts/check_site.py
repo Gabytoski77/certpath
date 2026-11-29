@@ -584,7 +584,7 @@ def check_socsim_data(q):
 
 
 SS_CORE_PANES = ("al", "siem", "term", "rep")
-SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw", "chat", "cont", "att", "tl", "out", "hunt")
+SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw", "chat", "cont", "att", "tl", "out", "hunt", "fleet", "signin", "art")
 
 
 def check_socsim_panes(q, why, facts):
@@ -746,6 +746,47 @@ def check_socsim_panes(q, why, facts):
             else:
                 out.append("tools.out kind must be block or pick")
             facts.add("out:done")
+        elif p == "fleet":   # v2.108
+            hs = {x.get("h") for x in c.get("hosts") or []}
+            pr = c.get("procs") or []
+            if not 2 <= len(hs) <= 20 or not 3 <= len(pr) <= 200 or len({x.get("n") for x in pr}) != len(pr) or any(x.get("h") not in hs for x in pr):
+                out.append("tools.fleet needs 2-20 hosts and 3-200 procs (different n) on those hosts")
+            if any("sha" in x and not re.fullmatch(r"[0-9a-f]{32,64}", str(x["sha"])) for x in pr):
+                out.append("tools.fleet proc sha must be a lowercase hex hash (32-64 characters)")
+            facts.update(["fleet:q"] + ["fleet:host:" + str(h).lower() for h in hs] + ["fleet:proc:%s" % x.get("n") for x in pr])
+            for x in pr:
+                fx = x.get("fx", [])
+                facts.update([fx] if isinstance(fx, str) else fx)
+        elif p == "signin":
+            rows = c.get("rows") or []
+            if not 3 <= len(rows) <= 200 or len({x.get("n") for x in rows}) != len(rows) or any(x.get("res") not in ("success", "failure", "mfa_required", "interrupted") for x in rows):
+                out.append("tools.signin needs 3-200 rows (different n) with res success/failure/mfa_required/interrupted")
+            if any(m.get("res") not in ("approved", "denied", "no_response") for m in c.get("mfa") or []):
+                out.append("tools.signin mfa res must be approved/denied/no_response")
+            facts.update(["signin:filter", "signin:mfa"] + ["signin:user:" + str(x.get("user")).lower() for x in rows] + ["signin:row:%s" % x.get("n") for x in rows])
+            for x in rows + (c.get("mfa") or []):
+                fx = x.get("fx", [])
+                facts.update([fx] if isinstance(fx, str) else fx)
+        elif p == "art":
+            ids2 = []
+            for hx in c.get("hosts") or []:
+                for k, items in (hx.get("cats") or {}).items():
+                    if k not in ("task", "svc", "run", "lsass", "recent"):
+                        out.append(f"tools.art category {k!r} must be task/svc/run/lsass/recent")
+                    facts.add("art:%s:%s" % (str(hx.get("h")).lower(), k))
+                    for it in items:
+                        ids2.append(it.get("id"))
+                        fx = it.get("fx", [])
+                        facts.update([fx] if isinstance(fx, str) else fx)
+                        if it.get("sig") not in ("yes", "no"):
+                            out.append(f"tools.art item {it.get('id')!r} needs sig yes/no")
+            if len(ids2) < 3 or len(set(ids2)) != len(ids2):
+                out.append("tools.art needs 3+ items with different ids")
+            if c.get("ans") is not None:
+                why(c, "tools.art")
+                if not c["ans"] or any(i not in ids2 for i in c["ans"]) or len(c["ans"]) >= len(ids2):
+                    out.append("tools.art ans must name some (not all) of its items")
+            facts.add("art:mark")
         elif p == "hunt":
             if not text(c.get("hyp"), 500) or not 1 <= len(c.get("leads") or []) <= 5 or len(c.get("asks") or []) < 2:
                 out.append("tools.hunt needs hyp, 1-5 leads and 2-3 asks")
