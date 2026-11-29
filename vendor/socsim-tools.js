@@ -1,6 +1,6 @@
 /* MyNextCert SOC Simulator tool screens v1 (our own code, not a third-party library).
    Loaded by the practice-exam code only when a "socsim" scenario lists a pane that vendor/socsim.js does not have built in
-   (q.panes). It adds fifteen screens through SOCSIM.addPane(id, {title, tab, valid, render, facts, parts}):
+   (q.panes). It adds eighteen screens through SOCSIM.addPane(id, {title, tab, valid, render, facts, parts}):
      mail  "Phishing inbox"   inbox, a rendered email, its raw headers (click one for a one-line meaning), defanged links, an attachment hash
      pcap  "Packet viewer"    packet list, detail tree, hex bytes, follow-stream text, a display-filter subset and a Conversations view
      edr   "Process tree"     a keyboard-friendly tree of processes with their network and file events, and an "Isolate host" button
@@ -19,6 +19,10 @@
    v2.107 adds:
      out     "Final output"         the case's deliverable: a block list (indicators to block, and ones not to) or a pick list (handover, manager summary)
      hunt    "Hunt notebook"        a threat hunt with no alert: a hypothesis, what to look for, and graded findings
+   v2.108 adds Tier 2 screens:
+     fleet   "Fleet EDR"            process events from every host: search the whole fleet, see on how many hosts a program ran
+     signin  "Sign-in logs"         cloud sign-ins (user, IP, country, app, result, MFA, managed device) and every MFA prompt
+     art     "Forensic artifacts"   a triage collection per host (tasks, services, Run keys, LSASS access, recent programs); mark what doesn't belong
    All data is made up and lives in the question (q.tools.<pane>). Nothing from the data or the learner is ever run: the packet
    filter is parsed by hand (no eval, no RegExp built from input), every learner-facing string goes through textContent or esc(),
    and no screen here animates anything. Each screen can log "facts" (what the learner looked at) and grade up to 2 "asks". */
@@ -1491,6 +1495,233 @@
     }
   };
 
+  /* ======== v2.108: Tier 2 screens (fleet EDR, sign-in logs, forensic artifacts) ======== */
+  function cnt2(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function hostOk(x) { return typeof x === "string" && /^[A-Za-z0-9][A-Za-z0-9-]{0,30}$/.test(x); }
+
+  /* ---------- fleet: EDR across every host (search the whole fleet, see where a program runs) ---------- */
+  var fleet = {
+    title: "Fleet EDR", tab: "Fleet",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.hosts) || c.hosts.length < 2 || c.hosts.length > 20 || !Array.isArray(c.procs) || c.procs.length < 3 || c.procs.length > 200) return false;
+      var hs = {}, seen = {};
+      if (!c.hosts.every(function (x) { var g = x && hostOk(x.h) && !hs[x.h] && ipOk(x.ip) && str(x.role, 60); if (g) hs[x.h] = 1; return g; })) return false;
+      return c.procs.every(function (p) { var g = p && int(p.n, 1, 99999) && !seen[p.n] && hms(p.t) && hs[p.h] && str(p.user, 40) && str(p.img, 120) && str(p.cmd, 300) && str(p.par, 120) && (p.sha === undefined || /^[0-9a-f]{32,64}$/.test(p.sha)) && fxOk(p); if (g) seen[p.n] = 1; return g; }) && asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) {
+      var a = s.split("|"), out = [];
+      function hit(p) { fxOf(p).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); }
+      if (a[0] === "q") { var w = (a[1] || "").trim(); if (w.length < 3) return []; out.push("fleet:q"); c.procs.forEach(function (p) { if (has1(p.img, w) || has1(p.cmd, w) || has1(p.user, w) || (p.sha && has1(p.sha, w))) hit(p); }); }
+      else if (a[0] === "host") { out.push("fleet:host:" + low(a[1] || "")); c.procs.forEach(function (p) { if (p.h === a[1]) hit(p); }); }
+      else if (a[0] === "proc") { var p = c.procs.filter(function (x) { return String(x.n) === a[1]; })[0]; if (p) { out.push("fleet:proc:" + p.n); hit(p); } }
+      return out;
+    },
+    parts: function (q, c, it) { return asksParts(c, it, "fleet"); },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), form = h("form", "st-filter", undefined, { autocomplete: "off" }), lab = h("label", "st-sub", "Search every host: a program name, part of a command line, a user or a hash (3+ characters)", { "for": "st-fl-q" });
+      var inp = h("input", "", undefined, { id: "st-fl-q", type: "text", maxlength: "80", spellcheck: "false", autocapitalize: "off", placeholder: "upd8.exe" }), go = h("button", "st-btn", "Search", { type: "submit" });
+      var msg = h("p", "st-err", "", { role: "alert" }), cnt = h("p", "st-sub", "", { role: "status" }), hostsBox = h("div"), res = h("div"), det = h("div", "st-det", undefined, { "aria-live": "polite" });
+      add(form, lab, inp, go);
+      add(host, h("p", "st-sub", "Process events from the EDR agent on " + cnt2(c.hosts.length, "host", "hosts") + ". Pick a host, or search the whole fleet."), hostsBox, form, msg, cnt, res, det);
+      function rows() {
+        if (st.f) return c.procs.filter(function (p) { return p.h === st.f; });
+        var w = (st.q || "").trim();
+        return w.length >= 3 ? c.procs.filter(function (p) { return has1(p.img, w) || has1(p.cmd, w) || has1(p.user, w) || (p.sha && has1(p.sha, w)); }) : [];
+      }
+      function drawHosts() {
+        clear(hostsBox);
+        hostsBox.appendChild(grid("Hosts", ["Host", "IP", "Role", "Process events"], c.hosts.map(function (x) {
+          return { cells: [x.h, x.ip, x.role, c.procs.filter(function (p) { return p.h === x.h; }).length], btn: "Show processes on " + x.h, sel: st.f === x.h, on: function () { st.f = x.h; st.q = ""; inp.value = ""; ctx.act(id, "host|" + x.h); ctx.save(); draw(); } };
+        })));
+      }
+      function open(p) {
+        st.s = String(p.n); ctx.act(id, "proc|" + p.n); ctx.save(); draw();
+        clear(det);
+        var same = c.procs.filter(function (x) { return p.sha ? x.sha === p.sha : low(x.img) === low(p.img); }), on = [];
+        same.forEach(function (x) { if (on.indexOf(x.h) < 0) on.push(x.h); });
+        var dl = h("dl", "st-dl");
+        [["Host", p.h], ["Time", p.t + " UTC"], ["User", p.user], ["Process", p.img], ["Parent", p.par], ["Command line", p.cmd]].concat(p.sha ? [["SHA-256", p.sha]] : []).forEach(function (r) { add(dl, h("dt", "", r[0]), h("dd", "", r[1])); });
+        add(det, h("h4", "st-h4", "Process event " + p.n), dl, h("p", "st-mean", (p.sha ? "This hash" : "A program with this name") + " ran " + cnt2(same.length, "time", "times") + " on " + cnt2(on.length, "host", "hosts") + ": " + on.join(", ") + "."));
+      }
+      function draw() {
+        drawHosts();
+        var rs = rows().slice().sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : a.n - b.n; });
+        clear(res);
+        if (st.f || (st.q || "").trim().length >= 3) res.appendChild(grid("Process events", ["No.", "Time", "Host", "User", "Process", "Parent", "Command line"], rs.slice(0, 150).map(function (p) {
+          return { cells: [p.n, p.t, p.h, p.user, p.img, p.par, p.cmd.length > 80 ? p.cmd.slice(0, 78) + "…" : p.cmd], btn: "Open process event " + p.n, sel: st.s === String(p.n), on: function () { open(p); } };
+        })));
+        cnt.textContent = st.f ? "Showing " + cnt2(rs.length, "process event", "process events") + " on " + st.f + "." : (st.q || "").trim().length >= 3 ? cnt2(rs.length, "match", "matches") + " across the fleet for “" + st.q.trim() + "”." : "";
+      }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); msg.textContent = "";
+        var w = inp.value.trim().slice(0, 80);
+        if (w.length < 3) { msg.textContent = "Type at least 3 characters."; return; }
+        st.q = w; st.f = ""; ctx.act(id, "q|" + w); ctx.save(); draw();
+      });
+      if (st.q) inp.value = st.q;
+      draw();
+      var sp = st.s && c.procs.filter(function (x) { return String(x.n) === st.s; })[0]; if (sp) open(sp);
+      asksUi(ctx, id, c, host);
+    }
+  };
+
+  /* ---------- signin: cloud sign-in logs and MFA prompts ---------- */
+  var SRES = ["success", "failure", "mfa_required", "interrupted"];
+  var signin = {
+    title: "Sign-in logs", tab: "Sign-ins",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.rows) || c.rows.length < 3 || c.rows.length > 200) return false;
+      var seen = {};
+      if (!c.rows.every(function (r) { var g = r && int(r.n, 1, 99999) && !seen[r.n] && hms(r.t) && str(r.user, 40) && ipOk(r.ip) && str(r.cc, 40) && str(r.app, 40) && SRES.indexOf(r.res) >= 0 && str(r.mfa, 40) && str(r.dev, 40) && ["yes", "no", "unknown"].indexOf(r.ok) >= 0 && fxOk(r); if (g) seen[r.n] = 1; return g; })) return false;
+      if (c.mfa !== undefined && !(Array.isArray(c.mfa) && c.mfa.length <= 120 && c.mfa.every(function (m) { return m && hms(m.t) && str(m.user, 40) && str(m.method, 40) && ["approved", "denied", "no_response"].indexOf(m.res) >= 0 && int(m.prompt, 1, 99) && ipOk(m.ip) && fxOk(m); }))) return false;
+      return asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) {
+      var a = s.split("|"), out = [];
+      function hit(r) { fxOf(r).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); }
+      if (a[0] === "f") { out.push("signin:filter"); if (a[1]) out.push("signin:user:" + low(a[1])); c.rows.forEach(function (r) { if ((!a[1] || r.user === a[1]) && (!a[2] || r.res === a[2]) && (!a[3] || r.cc === a[3])) hit(r); }); }
+      else if (a[0] === "row") { var r = c.rows.filter(function (x) { return String(x.n) === a[1]; })[0]; if (r) { out.push("signin:row:" + r.n); hit(r); } }
+      else if (a[0] === "mfa") { out.push("signin:mfa"); (c.mfa || []).forEach(function (m) { if (!a[1] || m.user === a[1]) hit(m); }); }
+      return out;
+    },
+    parts: function (q, c, it) { return asksParts(c, it, "signin"); },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), bar = h("div", "st-bar", undefined, { role: "group", "aria-label": "Sign-in views" }), vS = h("button", "st-btn", "Sign-ins", { type: "button" }), vM = h("button", "st-btn", "MFA prompts (" + (c.mfa || []).length + ")", { type: "button" }), main = h("div");
+      add(bar, vS); if (c.mfa && c.mfa.length) bar.appendChild(vM);
+      add(host, h("p", "st-sub", "Cloud identity sign-ins: who signed in, from where, to which app, and how MFA went. Times are UTC."), bar, main);
+      function users(l) { var u = []; l.forEach(function (r) { if (u.indexOf(r.user) < 0) u.push(r.user); }); return u.sort(); }
+      function setV(v) { st.v = v; vS.setAttribute("aria-pressed", String(v !== "m")); vM.setAttribute("aria-pressed", String(v === "m")); (v === "m" ? drawM : drawS)(); }
+      vS.addEventListener("click", function () { setV("s"); ctx.save(); });
+      vM.addEventListener("click", function () { setV("m"); ctx.save(); });
+      function drawS() {
+        clear(main);
+        var ccs = []; c.rows.forEach(function (r) { if (ccs.indexOf(r.cc) < 0) ccs.push(r.cc); }); ccs.sort();
+        var form = h("form", "st-evf", undefined, { autocomplete: "off", "aria-label": "Filter sign-ins" });
+        var sU = pickSel([["", "Every user"]].concat(users(c.rows).map(function (u) { return [u, u]; })), st.u || "", "User", "st-si-u"), sR = pickSel([["", "Any result"]].concat(SRES.map(function (r) { return [r, r.replace("_", " ")]; })), st.r || "", "Result", "st-si-r"), sC = pickSel([["", "Any country"]].concat(ccs.map(function (x) { return [x, x]; })), st.c || "", "Country", "st-si-c");
+        var go = h("button", "st-btn", "Apply", { type: "submit" }), cnt = h("p", "st-sub", "", { role: "status" }), sum = h("div"), list2 = h("div"), det = h("div", "st-det", undefined, { "aria-live": "polite" });
+        function lab(t, el2) { var l = h("label", "st-ask"); add(l, h("span", "", t)); l.appendChild(el2); return l; }
+        add(form, lab("User", sU), lab("Result", sR), lab("Country", sC), add(h("div", "st-bar"), go));
+        add(main, form, cnt, sum, list2, det);
+        function rows() { return c.rows.filter(function (r) { return (!st.u || r.user === st.u) && (!st.r || r.res === st.r) && (!st.c || r.cc === st.c); }).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : a.n - b.n; }); }
+        function open(r) {
+          st.o = String(r.n); ctx.act(id, "row|" + r.n); ctx.save(); draw();
+          clear(det);
+          var dl = h("dl", "st-dl");
+          [["Time", r.t + " UTC"], ["User", r.user], ["IP address", r.ip], ["Country", r.cc], ["App", r.app], ["Result", r.res.replace("_", " ")], ["MFA", r.mfa], ["Device", r.dev], ["Managed device", r.ok]].forEach(function (x) { add(dl, h("dt", "", x[0]), h("dd", "", x[1])); });
+          add(det, h("h4", "st-h4", "Sign-in " + r.n), dl);
+        }
+        function draw() {
+          var rs = rows();
+          clear(sum); clear(list2);
+          if (st.u) {
+            var by = {}, ord = [];
+            c.rows.filter(function (r) { return r.user === st.u; }).forEach(function (r) { var k = r.cc + " · " + r.ip; if (!has(by, k)) { by[k] = [r.t, r.t, 0]; ord.push(k); } by[k][1] = r.t; by[k][2]++; });
+            sum.appendChild(add(h("div", "st-box"), h("h4", "st-h4", "Where " + st.u + " signs in from"), grid("Locations for " + st.u, ["Country · IP", "First", "Last", "Sign-ins"], ord.map(function (k) { return { cells: [k, by[k][0], by[k][1], by[k][2]] }; }))));
+          }
+          list2.appendChild(grid("Sign-ins", ["No.", "Time", "User", "IP", "Country", "App", "Result", "MFA", "Managed"], rs.slice(0, 200).map(function (r) {
+            return { cells: [r.n, r.t, r.user, r.ip, r.cc, r.app, r.res.replace("_", " "), r.mfa, r.ok], btn: "Open sign-in " + r.n, sel: st.o === String(r.n), on: function () { open(r); }, cls: r.res === "failure" || r.res === "interrupted" ? "st-r-fail" : "" };
+          })));
+          cnt.textContent = "Showing " + rs.length + " of " + c.rows.length + " sign-ins.";
+        }
+        form.addEventListener("submit", function (e) { e.preventDefault(); st.u = sU.value; st.r = sR.value; st.c = sC.value; ctx.act(id, "f|" + st.u + "|" + st.r + "|" + st.c); ctx.save(); draw(); });
+        draw();
+        var so = st.o && c.rows.filter(function (x) { return String(x.n) === st.o; })[0]; if (so) open(so);
+        asksUi(ctx, id, c, main);
+      }
+      function drawM() {
+        clear(main);
+        var sU = pickSel([["", "Every user"]].concat(users(c.mfa).map(function (u) { return [u, u]; })), st.mu || "", "User", "st-si-mu"), sumB = h("div"), list2 = h("div");
+        function lab(t, el2) { var l = h("label", "st-ask"); add(l, h("span", "", t)); l.appendChild(el2); return l; }
+        sU.addEventListener("change", function () { st.mu = sU.value; ctx.act(id, "mfa|" + st.mu); ctx.save(); draw(); });
+        add(main, h("p", "st-sub", "Every MFA prompt sent: the method, the user's answer and the address the sign-in came from."), lab("User", sU), sumB, list2);
+        function draw() {
+          var ms = c.mfa.filter(function (m) { return !st.mu || m.user === st.mu; }).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
+          clear(sumB); clear(list2);
+          var by = {}, ord = [];
+          ms.forEach(function (m) { if (!has(by, m.user)) { by[m.user] = [0, 0, m.t, m.t]; ord.push(m.user); } var b2 = by[m.user]; b2[0]++; if (m.res === "approved") b2[1]++; b2[3] = m.t; });
+          sumB.appendChild(add(h("div", "st-box"), h("h4", "st-h4", "Prompts per user"), grid("Prompts per user", ["User", "Prompts", "Approved", "First", "Last"], ord.map(function (u) { return { cells: [u, by[u][0], by[u][1], by[u][2], by[u][3]] }; }))));
+          list2.appendChild(grid("MFA prompts", ["Time", "User", "Method", "Prompt", "Answer", "IP"], ms.map(function (m) { return { cells: [m.t, m.user, m.method, m.prompt, m.res.replace("_", " "), m.ip], cls: m.res === "approved" ? "" : "st-r-fail" }; })));
+        }
+        draw();
+        asksUi(ctx, id, c, main);
+      }
+      setV(st.v === "m" && c.mfa && c.mfa.length ? "m" : "s");
+    }
+  };
+
+  /* ---------- art: forensic artifact collection per host (tasks, services, Run keys, LSASS access, recent programs) ---------- */
+  var ARTC = [["task", "Scheduled tasks"], ["svc", "Services"], ["run", "Run keys"], ["lsass", "LSASS access"], ["recent", "Recent programs"]];
+  function artItems(c) { var o = []; c.hosts.forEach(function (x) { ARTC.forEach(function (k) { (x.cats[k[0]] || []).forEach(function (it) { o.push({ h: x.h, k: k[0], it: it }); }); }); }); return o; }
+  var art = {
+    title: "Forensic artifacts", tab: "Artifacts",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.hosts) || c.hosts.length < 1 || c.hosts.length > 8) return false;
+      var hs = {}, ids = {}, n = 0;
+      if (!c.hosts.every(function (x) {
+        if (!x || !hostOk(x.h) || hs[x.h] || !x.cats || typeof x.cats !== "object" || Array.isArray(x.cats)) return false;
+        hs[x.h] = 1;
+        return Object.keys(x.cats).every(function (k) {
+          return ARTC.some(function (a) { return a[0] === k; }) && Array.isArray(x.cats[k]) && x.cats[k].length <= 12 && x.cats[k].every(function (it) {
+            var g = it && idOk(it.id) && !ids[it.id] && str(it.name, 100) && str(it.path, 260) && str(it.by, 60) && hms(it.at) && (it.sig === "yes" || it.sig === "no") && fxOk(it);
+            if (g) { ids[it.id] = 1; n++; } return g;
+          });
+        });
+      })) return false;
+      if (n < 3) return false;
+      if (c.ans !== undefined && !(Array.isArray(c.ans) && c.ans.length >= 1 && c.ans.length < n && c.ans.every(function (i) { return ids[i]; }) && specOk(q, c, ds))) return false;
+      return asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) {
+      var a = s.split("|"), out = [];
+      if (a[0] === "view") {
+        out.push("art:" + low(a[1] || "") + ":" + (a[2] || ""));
+        var x = c.hosts.filter(function (z) { return z.h === a[1]; })[0];
+        if (x) (x.cats[a[2]] || []).forEach(function (it) { fxOf(it).forEach(function (f) { if (out.indexOf(f) < 0) out.push(f); }); });
+      } else if (a[0] === "mark") out.push("art:mark");
+      return out;
+    },
+    parts: function (q, c, it) {
+      var out = asksParts(c, it, "art");
+      if (!c.ans) return out;
+      var st = (it.pick.px || {}).art || {}, got = idList(st.m), all = artItems(c);
+      function lab(i) { var z = all.filter(function (y) { return y.it.id === i; })[0]; return z ? z.h + ": " + z.it.name : i; }
+      return [partOf(c, got.length > 0 && got.slice().sort().join(",") === c.ans.slice().sort().join(","), c.ans.map(lab).join("; "), got.length ? got.map(lab).join("; ") : "nothing marked")].concat(out);
+    },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), hb = h("div", "st-bar", undefined, { role: "group", "aria-label": "Hosts" }), cb = h("div", "st-bar", undefined, { role: "group", "aria-label": "Artifact types" }), tbl = h("div"), cnt = h("p", "st-sub", "", { role: "status" });
+      if (!st.h || !c.hosts.some(function (x) { return x.h === st.h; })) st.h = c.hosts[0].h;
+      add(host, h("p", "st-sub", "A triage collection from each host: what starts automatically, what touched LSASS (where Windows keeps credentials) and what ran recently." + (c.ans ? " " + c.t + " Mark each entry that doesn't belong." : "")), hb, cb, cnt, tbl);
+      function curHost() { return c.hosts.filter(function (x) { return x.h === st.h; })[0]; }
+      function cats() { var x = curHost(); return ARTC.filter(function (k) { return (x.cats[k[0]] || []).length; }); }
+      function draw() {
+        clear(hb); clear(cb); clear(tbl);
+        c.hosts.forEach(function (x) { var b = h("button", "st-btn", x.h, { type: "button", "aria-pressed": String(x.h === st.h) }); b.addEventListener("click", function () { st.h = x.h; st.k = ""; draw(); if (st.k) ctx.act(id, "view|" + st.h + "|" + st.k); ctx.save(); }); hb.appendChild(b); });
+        var ks = cats();
+        if (!st.k || !ks.some(function (k) { return k[0] === st.k; })) st.k = ks.length ? ks[0][0] : "";
+        ks.forEach(function (k) { var b = h("button", "st-btn", k[1] + " (" + curHost().cats[k[0]].length + ")", { type: "button", "aria-pressed": String(k[0] === st.k) }); b.addEventListener("click", function () { st.k = k[0]; ctx.act(id, "view|" + st.h + "|" + st.k); ctx.save(); draw(); }); cb.appendChild(b); });
+        if (!st.k) { cnt.textContent = "Nothing collected on " + st.h + "."; return; }
+        var items = curHost().cats[st.k], got = idList(st.m);
+        var w = h("div", "st-scroll", undefined, { role: "region", "aria-label": st.h + " " + st.k, tabindex: "0" }), t2 = h("table", "st-tab"), th = h("thead"), tr = h("tr"), bd = h("tbody");
+        ["Name", st.k === "lsass" ? "Program that opened LSASS" : "Runs / path", "Created by", "Time", "Signed"].concat(c.ans ? ["Doesn't belong?"] : []).forEach(function (x) { tr.appendChild(h("th", "", x, { scope: "col" })); });
+        items.forEach(function (it) {
+          var row = h("tr", it.sig === "no" ? "st-r-fail" : "");
+          [it.name, it.path, it.by, it.at, it.sig].forEach(function (x) { row.appendChild(h("td", "", x)); });
+          if (c.ans) {
+            var on = got.indexOf(it.id) >= 0, b = h("button", "st-btn", on ? "Marked" : "Mark", { type: "button", "aria-pressed": String(on), "aria-label": "Doesn't belong: " + st.h + " " + it.name, "data-lk": "" });
+            if (ctx.up()) b.disabled = true;
+            b.addEventListener("click", function () { var l = idList(st.m), j = l.indexOf(it.id); if (j >= 0) l.splice(j, 1); else if (l.length < 12) l.push(it.id); st.m = l.join(","); ctx.act(id, "mark|"); ctx.save(); draw(); var f = tbl.querySelector("[aria-label=\"Doesn't belong: " + st.h + " " + it.name.replace(/"/g, "") + "\"]"); if (f) f.focus(); });
+            row.appendChild(add(h("td"), b));
+          }
+          bd.appendChild(row);
+        });
+        tbl.appendChild(add(w, add(t2, add(th, tr), bd)));
+        cnt.textContent = st.h + ": " + cnt2(items.length, "entry", "entries") + (c.ans ? ". " + cnt2(got.length, "entry", "entries") + " marked across all hosts." : ".");
+      }
+      draw();
+      asksUi(ctx, id, c, host);
+    }
+  };
+
   /* ---------- styles: no animation or transition anywhere ---------- */
   var CSS = ".st-box{border:1px solid var(--v-line);border-radius:10px;padding:10px;margin-top:10px;display:grid;gap:8px;min-width:0}.st-h4{margin:10px 0 6px;font:600 11px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--v-muted)}.st-box>.st-h4{margin-top:0}.st-h5{margin:6px 0 2px;font:600 12px var(--f-ui)}" +
     ".st-sub{margin:0;font:400 12px/1.5 var(--f-ui);color:var(--v-muted);overflow-wrap:anywhere}.st-mean{margin:6px 0 0;font:500 12.5px/1.5 var(--f-ui);min-height:1.2em}.st-err{margin:6px 0 0;font:600 12.5px var(--f-ui);color:#ff8a7a}" +
@@ -1526,5 +1757,6 @@
   S.addPane("evtx", evtx); S.addPane("authlog", authlog); S.addPane("weblog", weblog); S.addPane("kql", kql); S.addPane("fw", fw);
   S.addPane("chat", chat); S.addPane("cont", cont); S.addPane("att", att); S.addPane("tl", tl);
   S.addPane("out", out); S.addPane("hunt", hunt);
+  S.addPane("fleet", fleet); S.addPane("signin", signin); S.addPane("art", art);
   S.tools = { parseFilter: fparse, matchFilter: fmatch, chain: chain, shell: shRun, kqlParse: kParse, kqlMatch: kMatch, evFilter: evFilter, ruleHits: ruleHits };
 })();

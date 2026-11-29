@@ -6,7 +6,7 @@
  "ver": "cur",
  "exam": "SAL2",
  "title": "SAL2 practice exam (shorter than the real one)",
- "rev": "2026-11-28",
+ "rev": "2026-11-29",
  "format": {
   "n": 25,
   "min": 150,
@@ -1664,7 +1664,7 @@
       "tp": 1,
       "why": "Summary: svc-adm, a server admin account, was used from the VPN at 11:44 (203.0.113.88, no MFA) and then to log on to WS-212 (11:46) and FS-02 (11:58). The account normally never uses VPN or workstations, so this is a stolen credential (valid accounts). Scope so far: svc-adm, WS-212, FS-02. Next: reset svc-adm, then chase what it did on FS-02.",
       "cls": {
-       "why": "No ticket, no baseline match and a first-ever VPN login with no MFA make this a real misuse of a stolen account."
+       "why": "No ticket, no baseline match and a VPN login with no MFA, after none in the last 30 days, make this a real misuse of a stolen account."
       },
       "esc": {
        "why": "An admin account is moving between machines. That is beyond L1 and needs L2 containment and a wider hunt."
@@ -1703,8 +1703,38 @@
         "need": 0,
         "why": "Our own VPN pool address handed out to the attacker. Useful for scope, not an outside indicator."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "svc-adm passed a hardware-token MFA prompt when it signed in to the VPN",
+         0
+        ],
+        [
+         "e2",
+         "svc-adm signed in to the VPN from an outside address with no MFA",
+         1
+        ],
+        [
+         "e3",
+         "The logons came from the approved scanner, scan-01 (10.10.5.20), during CHG-20877",
+         0
+        ],
+        [
+         "e4",
+         "svc-adm then opened an RDP session on WS-212 from the VPN pool",
+         1
+        ]
+       ],
+       "why": "An admin account that never uses the VPN signing in from outside without MFA, then hopping to a workstation, is a stolen account. Date it from the VPN sign-in or the first RDP logon.",
+       "when": [
+        "11:44:20",
+        "11:46:02"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a2",
@@ -1715,14 +1745,40 @@
      "desc": "One account touched the C$ share on many servers and workstations within a minute, including FS-02 and DB-01. It looks like lateral movement. SLA: decide within 10 min of triage.",
      "ans": {
       "tp": 0,
-      "why": "This is the approved weekend vulnerability scan. CHG-20877 covers scan-svc from scan-01 (10.10.5.20) between 12:00 and 12:30, and every event comes from that one source in that window. It only reads shares and writes no files. Close it, and note that the scan touched FS-02 and DB-01 so nobody mixes it up with svc-adm.",
+      "why": "This is the approved weekend vulnerability scan. CHG-20877 covers scan-svc from scan-01 (10.10.5.20) between 12:00 and 12:30, and every event comes from that one source in that window. Close it, and note that the scan touched FS-02 and DB-01 so nobody mixes it up with svc-adm.",
       "cls": {
        "why": "Same account, source and window as the approved ticket. The pattern looks scary but the source is the scanner, not a workstation."
       },
       "esc": {
        "why": "An approved scan needs no escalation. A short note in the case helps the next analyst avoid the same false alarm."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "CHG-20877 approves a weekend scan by scan-svc from 10.10.5.20, 12:00-12:30",
+         1
+        ],
+        [
+         "e2",
+         "The C$ accesses were spread across more than 30 minutes of the afternoon",
+         0
+        ],
+        [
+         "e3",
+         "The burst came from WS-212, the workstation the stolen svc-adm account used",
+         0
+        ],
+        [
+         "e4",
+         "Every C$ access came from 10.10.5.20 inside that window",
+         1
+        ]
+       ],
+       "why": "The approved scanner, from its own address, inside its window: a planned scan."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "a3",
@@ -1781,8 +1837,39 @@
         "need": 0,
         "why": "WS-212 inside our network. It is a scope item, not an outside indicator."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The new service is part of CHG-20881's approved patching of DC-01",
+         0
+        ],
+        [
+         "e2",
+         "svc-adm wrote upd8.exe to FS-02's ADMIN$ share from WS-212",
+         1
+        ],
+        [
+         "e3",
+         "A new LocalSystem service on FS-02 runs C:\\Windows\\upd8.exe",
+         1
+        ],
+        [
+         "e4",
+         "Threat intel lists upd8.exe's SHA-256 as a known clean file",
+         0
+        ]
+       ],
+       "why": "A file pushed over ADMIN$ by the stolen account and installed as a SYSTEM service is remote execution. Date it from the ADMIN$ write or from the start of the chain.",
+       "when": [
+        "12:03:15",
+        "12:03:12",
+        "11:44:20"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a4",
@@ -1795,14 +1882,40 @@
      "desc": "An administrator opened a remote desktop session to a domain controller on a Saturday. It is a high-value host. SLA: decide within 10 min of triage.",
      "ans": {
       "tp": 0,
-      "why": "The session came from the jump host JMP-01, it_adm1 passed a hardware-token MFA prompt at 12:07:40, and CHG-20881 approves DC-01 patching in this window. Close it. The real danger is svc-adm, and svc-adm never touched DC-01.",
+      "why": "The session came from the jump host JMP-01, it_adm1 passed a hardware-token MFA prompt at 12:07:40, and CHG-20881 approves DC-01 patching in this window. Close it. The real danger is svc-adm, and no event shows svc-adm on DC-01 in this window.",
       "cls": {
        "why": "Jump host, MFA and an approved change all agree. An admin on a DC on a weekend is only suspicious when nothing explains it."
       },
       "esc": {
        "why": "A planned change by a known admin through the jump host needs no escalation."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "CHG-20881 approves it_adm1 patching DC-01 through JMP-01, 11:30-13:00",
+         1
+        ],
+        [
+         "e2",
+         "The RDP session to DC-01 came from FS-02, the server upd8.exe ran on",
+         0
+        ],
+        [
+         "e3",
+         "The session came from the admin jump host JMP-01 (10.10.5.10)",
+         1
+        ],
+        [
+         "e4",
+         "it_adm1 passed a hardware-token MFA prompt for JMP-01 just before the DC-01 logon",
+         1
+        ]
+       ],
+       "why": "The approved admin, through the jump host, with hardware MFA, inside the change window."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "a5",
@@ -1812,7 +1925,7 @@
      "host": "db-01",
      "after": "a3",
      "at": 120,
-     "desc": "svc-adm opened a remote desktop session from FS-02, a server that cannot reach DB-01 for normal work, to the database server. SLA: contain within 30 min of triage.",
+     "desc": "svc-adm opened a remote desktop session from FS-02, a server that cannot reach DB-01 for normal work, to the database server. SLA: contain within 30 min of triage. The svc-adm reset and session end are already ordered under the a1 case.",
      "ans": {
       "tp": 1,
       "why": "Summary: the attacker moved on from FS-02 to DB-01 at 12:14 using svc-adm over RDP, a second hop. Chain: VPN 11:44 > WS-212 11:46 > FS-02 11:58 > service 12:03 > DB-01 12:14. Scope is now svc-adm, FS-02, DB-01 and WS-212. Next: isolate DB-01 and look for what ran there.",
@@ -1840,7 +1953,7 @@
       },
       "act": {
        "v": "iso",
-       "why": "Isolate DB-01. Resetting svc-adm would kill new logons but not the session that is already open or tools already on disk. Isolation cuts the live session. Trade-off: the database goes offline, so get the owner's OK but do not wait past the SLA.",
+       "why": "Isolate DB-01. The svc-adm reset is already ordered under a1, but it does not undo what the attacker already did on this host or remove what was left on it. Isolation cuts the attacker off from the host and keeps memory and files for forensics. Trade-off: the database goes offline, so get the owner's OK but do not wait past the SLA.",
        "d": "5.0",
        "obj": "5.1"
       },
@@ -1856,8 +1969,38 @@
         "v": "b8f1e1a403c89f618ed3523ee797639030ec43cd725866278eeb7a620657cf1b",
         "why": "The same upd8.exe hash later ran on DB-01."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The DB-01 logon came from the jump host JMP-01 (10.10.5.10)",
+         0
+        ],
+        [
+         "e2",
+         "svc-adm opened an RDP session on DB-01 from FS-02's address",
+         1
+        ],
+        [
+         "e3",
+         "The database service account svc-sql made the DB-01 logon",
+         0
+        ],
+        [
+         "e4",
+         "upd8.exe then ran on DB-01 from C:\\Windows\\Temp",
+         1
+        ]
+       ],
+       "why": "The stolen account moving from the first compromised server to the database server, then running the same tool, is lateral movement. Date it from the RDP logon or from the start of the chain.",
+       "when": [
+        "12:14:50",
+        "11:44:20"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a6",
@@ -1867,7 +2010,7 @@
      "host": "db-01",
      "after": "a5",
      "at": 90,
-     "desc": "ESCALATED BY L1. L1 note: DB-01 sends a small packet to the same outside address every minute. I think it is a backup agent but I am not sure. SLA: report to the IR lead within 15 min.",
+     "desc": "ESCALATED BY L1. L1 note: DB-01 sends a small packet to the same outside address every minute. I think it is a backup agent but I am not sure. SLA: report to the IR lead within 15 min. DB-01 isolation is already ordered under the a5 case; the open question is the outside address.",
      "ans": {
       "tp": 1,
       "why": "Summary: the L1 guess is wrong. upd8.exe (same hash as on FS-02) runs on DB-01 and calls out every 60 seconds to 198.51.100.60 on port 443, a command channel. Who: svc-adm, from a VPN login at 11:44. How far: WS-212, FS-02, DB-01. Done: svc-adm reset, FS-02 and DB-01 isolated. Next: hunt for the hash and the IP, rebuild hosts, review svc-adm's rights, report to IR lead.",
@@ -1914,8 +2057,38 @@
         "v": "upd8.exe",
         "why": "The file name used on both servers."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "DB-01 makes small, regular connections to 198.51.100.60",
+         1
+        ],
+        [
+         "e2",
+         "Threat intel lists 198.51.100.60 as malicious",
+         1
+        ],
+        [
+         "e3",
+         "The connections go to the internal patch server, so they are routine",
+         0
+        ],
+        [
+         "e4",
+         "The connections began right after upd8.exe ran on DB-01",
+         1
+        ]
+       ],
+       "why": "A steady callout to a known-bad address that began right after upd8.exe ran is command and control. Date it from upd8.exe starting or the first connection.",
+       "when": [
+        "12:20:44",
+        "12:21:10"
+       ]
+      }
+     },
+     "sla": 900
     }
    ],
    "events": [
@@ -3180,7 +3353,312 @@
     "index=win user=svc-adm",
     "index=win eventcode=5145 | stats count by user",
     "index=fw dest_ip=198.51.100.60 | stats count by src_ip"
-   ]
+   ],
+   "panes": [
+    "fleet",
+    "al",
+    "siem",
+    "term",
+    "tl",
+    "rep"
+   ],
+   "lead": "fleet",
+   "start": {
+    "kind": "page",
+    "from": "L1 analyst, J. Ortega",
+    "body": "Escalating two alerts to you: svc-adm signing in from the VPN pool to a workstation and a file server, and DB-01 sending a small packet out every minute. My handoff notes are on the VM."
+   },
+   "vary": 1,
+   "tools": {
+    "fleet": {
+     "hosts": [
+      {
+       "h": "WS-212",
+       "ip": "10.10.20.212",
+       "role": "Workstation (dkim)"
+      },
+      {
+       "h": "WS-220",
+       "ip": "10.10.20.220",
+       "role": "Workstation (lpatel)"
+      },
+      {
+       "h": "WS-231",
+       "ip": "10.10.20.231",
+       "role": "Workstation (mross)"
+      },
+      {
+       "h": "FS-01",
+       "ip": "10.10.12.10",
+       "role": "File server"
+      },
+      {
+       "h": "FS-02",
+       "ip": "10.10.12.20",
+       "role": "File server"
+      },
+      {
+       "h": "DB-01",
+       "ip": "10.10.12.30",
+       "role": "Database server"
+      },
+      {
+       "h": "JMP-01",
+       "ip": "10.10.5.10",
+       "role": "Admin jump host"
+      },
+      {
+       "h": "DC-01",
+       "ip": "10.10.5.5",
+       "role": "Domain controller"
+      }
+     ],
+     "procs": [
+      {
+       "n": 3001,
+       "t": "08:18:55",
+       "h": "WS-212",
+       "user": "dkim",
+       "img": "explorer.exe",
+       "cmd": "C:\\Windows\\explorer.exe",
+       "par": "userinit.exe"
+      },
+      {
+       "n": 3002,
+       "t": "08:19:40",
+       "h": "WS-212",
+       "user": "dkim",
+       "img": "OUTLOOK.EXE",
+       "cmd": "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE\"",
+       "par": "explorer.exe"
+      },
+      {
+       "n": 3003,
+       "t": "08:42:00",
+       "h": "JMP-01",
+       "user": "it_adm1",
+       "img": "explorer.exe",
+       "cmd": "C:\\Windows\\explorer.exe",
+       "par": "userinit.exe"
+      },
+      {
+       "n": 3004,
+       "t": "09:10:02",
+       "h": "FS-01",
+       "user": "SYSTEM",
+       "img": "svchost.exe",
+       "cmd": "C:\\Windows\\System32\\svchost.exe -k netsvcs",
+       "par": "services.exe"
+      },
+      {
+       "n": 3005,
+       "t": "10:16:35",
+       "h": "WS-220",
+       "user": "lpatel",
+       "img": "explorer.exe",
+       "cmd": "C:\\Windows\\explorer.exe",
+       "par": "userinit.exe"
+      },
+      {
+       "n": 3006,
+       "t": "10:17:10",
+       "h": "WS-220",
+       "user": "lpatel",
+       "img": "chrome.exe",
+       "cmd": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"",
+       "par": "explorer.exe"
+      },
+      {
+       "n": 3007,
+       "t": "11:00:00",
+       "h": "DB-01",
+       "user": "svc-sql",
+       "img": "sqlservr.exe",
+       "cmd": "\"C:\\Program Files\\Microsoft SQL Server\\MSSQL\\Binn\\sqlservr.exe\" -sMSSQLSERVER",
+       "par": "services.exe"
+      },
+      {
+       "n": 3008,
+       "t": "11:46:20",
+       "h": "WS-212",
+       "user": "svc-adm",
+       "img": "rdpclip.exe",
+       "cmd": "C:\\Windows\\System32\\rdpclip.exe",
+       "par": "svchost.exe"
+      },
+      {
+       "n": 3009,
+       "t": "11:55:00",
+       "h": "WS-231",
+       "user": "mross",
+       "img": "explorer.exe",
+       "cmd": "C:\\Windows\\explorer.exe",
+       "par": "userinit.exe"
+      },
+      {
+       "n": 3010,
+       "t": "11:58:30",
+       "h": "WS-212",
+       "user": "svc-adm",
+       "img": "cmd.exe",
+       "cmd": "cmd.exe /c net use \\\\FS-02\\ADMIN$",
+       "par": "explorer.exe"
+      },
+      {
+       "n": 3011,
+       "t": "12:03:12",
+       "h": "WS-212",
+       "user": "svc-adm",
+       "img": "cmd.exe",
+       "cmd": "cmd.exe /c copy C:\\Users\\svc-adm\\Downloads\\upd8.exe \\\\FS-02\\ADMIN$\\upd8.exe",
+       "par": "explorer.exe",
+       "fx": "fl_copy"
+      },
+      {
+       "n": 3012,
+       "t": "12:04:02",
+       "h": "FS-02",
+       "user": "SYSTEM",
+       "img": "upd8.exe",
+       "cmd": "C:\\Windows\\upd8.exe",
+       "par": "services.exe",
+       "sha": "b8f1e1a403c89f618ed3523ee797639030ec43cd725866278eeb7a620657cf1b",
+       "fx": "proc_fs"
+      },
+      {
+       "n": 3013,
+       "t": "12:08:00",
+       "h": "JMP-01",
+       "user": "it_adm1",
+       "img": "mstsc.exe",
+       "cmd": "mstsc.exe /v:DC-01",
+       "par": "explorer.exe"
+      },
+      {
+       "n": 3014,
+       "t": "12:10:30",
+       "h": "DC-01",
+       "user": "it_adm1",
+       "img": "wusa.exe",
+       "cmd": "wusa.exe C:\\Patches\\windows-kb.msu /quiet",
+       "par": "explorer.exe"
+      },
+      {
+       "n": 3015,
+       "t": "12:20:44",
+       "h": "DB-01",
+       "user": "svc-adm",
+       "img": "upd8.exe",
+       "cmd": "C:\\Windows\\Temp\\upd8.exe",
+       "par": "explorer.exe",
+       "sha": "b8f1e1a403c89f618ed3523ee797639030ec43cd725866278eeb7a620657cf1b",
+       "fx": "proc_db"
+      }
+     ],
+     "asks": [
+      {
+       "id": "hosts",
+       "t": "On how many hosts did upd8.exe (the same hash) run?",
+       "opts": [
+        [
+         "1",
+         "1"
+        ],
+        [
+         "2",
+         "2"
+        ],
+        [
+         "3",
+         "3"
+        ],
+        [
+         "4",
+         "4"
+        ]
+       ],
+       "ans": "2",
+       "why": "Search the fleet for upd8.exe: it ran on FS-02 (12:04, from services.exe) and DB-01 (12:20, from explorer.exe), same SHA-256 both times. WS-212 only copied it across; nothing ran it there.",
+       "obj": "4.1"
+      },
+      {
+       "id": "par",
+       "t": "On DB-01, upd8.exe's parent is explorer.exe. What does that tell you?",
+       "opts": [
+        [
+         "svc",
+         "The service manager started it"
+        ],
+        [
+         "sql",
+         "SQL Server launched it as a child"
+        ],
+        [
+         "hand",
+         "A person ran it at the desktop"
+        ],
+        [
+         "task",
+         "The task scheduler started it"
+        ]
+       ],
+       "ans": "hand",
+       "why": "explorer.exe is the desktop shell, so a person double-clicked or ran it in a desktop session, here the svc-adm RDP session from FS-02. On FS-02 the parent was services.exe, because the attacker had installed it as a service.",
+       "obj": "4.1"
+      }
+     ]
+    },
+    "tl": {
+     "t": "Put svc-adm's chain in order, earliest first, and leave out what isn't part of it.",
+     "items": [
+      {
+       "id": "v",
+       "t": "svc-adm signs in to the VPN from an outside address with no MFA"
+      },
+      {
+       "id": "w",
+       "t": "svc-adm opens an RDP session on WS-212 from the VPN pool"
+      },
+      {
+       "id": "f",
+       "t": "svc-adm makes a network logon to FS-02 from WS-212"
+      },
+      {
+       "id": "a",
+       "t": "upd8.exe is copied to FS-02's ADMIN$ share"
+      },
+      {
+       "id": "s",
+       "t": "The WinUpdSvc service is installed on FS-02"
+      },
+      {
+       "id": "d",
+       "t": "svc-adm opens an RDP session on DB-01 from FS-02"
+      },
+      {
+       "id": "b",
+       "t": "DB-01 starts calling 198.51.100.60 every 60 seconds"
+      },
+      {
+       "id": "x",
+       "t": "it_adm1 opens an RDP session on DC-01 from JMP-01",
+       "decoy": 1
+      }
+     ],
+     "start": [
+      "d",
+      "x",
+      "a",
+      "v",
+      "b",
+      "f",
+      "w",
+      "s"
+     ],
+     "why": "VPN sign-in 11:44, RDP to WS-212 11:46, network logon to FS-02 11:58, ADMIN$ write 12:03:15, service 12:03:31, RDP to DB-01 12:14, beacon from 12:21. it_adm1's 12:08 session to DC-01 is the approved patching (CHG-20881, hardware-token MFA), not part of the attack.",
+     "obj": "4.1"
+    }
+   }
   },
   {
    "id": "sal2-sc-2",
@@ -3205,7 +3683,7 @@
      "desc": "ESCALATED BY L1. L1 note: antivirus scans touch lsass on other hosts all the time, so I almost closed it. The source is ssync.exe in the user's Temp folder, which looked odd. SLA: contain within 30 min of triage.",
      "ans": {
       "tp": 1,
-      "why": "Summary: at 14:11 ssync.exe, an unsigned program dropped by ScreenSync_Setup.exe, opened lsass.exe on WS-318 (cwalker) and wrote a 38 MB file ssync.dat. That is credential dumping from memory. Everything cwalker or any other user typed into this PC since boot may be stolen. Next: isolate WS-318, reset cwalker, look at what the stolen credentials were used for.",
+      "why": "Summary: at 14:11 ssync.exe, an unsigned program dropped by ScreenSync_Setup.exe, opened lsass.exe on WS-318 (cwalker) and wrote a 38 MB file ssync.dat. That is credential dumping from memory. The credentials of every user signed in on this PC may be stolen. Next: isolate WS-318, reset cwalker, look at what the stolen credentials were used for.",
       "cls": {
        "why": "Antivirus is signed and runs from Program Files. This program is unsigned, sits in Temp and wrote a dump file right after."
       },
@@ -3214,7 +3692,7 @@
       },
       "sev": {
        "v": "high",
-       "why": "Credentials are stolen, but no misuse of them is confirmed at this point."
+       "why": "Credentials were probably stolen, but no misuse of them is confirmed at this point."
       },
       "tech": {
        "v": "T1003.001",
@@ -3247,10 +3725,40 @@
        {
         "k": "file",
         "v": "ssync.dat",
-        "why": "The dump file that holds the stolen secrets."
+        "why": "The dump file that probably holds the stolen secrets."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "ssync.exe is the backup agent's program in C:\\Program Files\\BackupAgent",
+         0
+        ],
+        [
+         "e2",
+         "ssync.exe, an unsigned program in cwalker's Temp folder, opened lsass.exe",
+         1
+        ],
+        [
+         "e3",
+         "ssync.exe carries a valid signature from the backup vendor",
+         0
+        ],
+        [
+         "e4",
+         "ssync.exe wrote a 38 MB file seconds later",
+         1
+        ]
+       ],
+       "why": "An unsigned program from Temp reading LSASS and writing a large file straight after is credential dumping. Date it from the LSASS read or from the download that started it.",
+       "when": [
+        "14:11:20",
+        "14:02:11"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a2",
@@ -3261,14 +3769,40 @@
      "desc": "A process opened lsass.exe on the backup server, the same behaviour as the alert on WS-318. SLA: decide within 10 min of triage.",
      "ans": {
       "tp": 0,
-      "why": "The program is bkagent.exe from Program Files, signed by the backup vendor, with the narrow access mask 0x1000. It repeats at 10:14 and 14:13 every day, so it is the agent's normal check. Compare WS-318: unsigned, Temp folder, mask 0x1010. Close it. One more check: confirm the signature in the VM.",
+      "why": "The program is bkagent.exe from Program Files, signed by the backup vendor, with the narrow access mask 0x1000. It ran at 10:14 too, hours before the attack, so it is the agent's normal check. Compare WS-318: unsigned, Temp folder, mask 0x1010. Close it. One more check: confirm the signature in the VM.",
       "cls": {
-       "why": "Same target, very different source. The signed agent with a repeating timer is the baseline, the unsigned Temp program is not."
+       "why": "Same target, very different source. The signed agent that already did this at 10:14 is the baseline, the unsigned Temp program is not."
       },
       "esc": {
        "why": "A known signed backup agent on its schedule does not need escalation."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "bkagent.exe is signed and lives in Program Files\\BackupAgent",
+         1
+        ],
+        [
+         "e2",
+         "bkagent.exe was dropped by ScreenSync_Setup.exe minutes before",
+         0
+        ],
+        [
+         "e3",
+         "It did the same thing at 10:14, hours before the attack began",
+         1
+        ],
+        [
+         "e4",
+         "bkagent.exe runs from a user's Temp folder on SRV-BKP-01",
+         0
+        ]
+       ],
+       "why": "The signed backup agent from its install folder, doing what it already did earlier in the day, is routine."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "a3",
@@ -3323,8 +3857,38 @@
         "v": "ssync.exe",
         "why": "The tool on the same PC that ran before the ticket burst."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "cwalker's workstation asked for RC4 tickets for svc-sql and svc-backup within seconds",
+         1
+        ],
+        [
+         "e2",
+         "The requests came from the approved test lab, sec-lab-02 (10.10.40.5)",
+         0
+        ],
+        [
+         "e3",
+         "The RC4 tickets were for file-share services such as fs-svc",
+         0
+        ],
+        [
+         "e4",
+         "Ordinary users (hnguyen, tgreen, pdiaz, mross) got AES tickets today",
+         1
+        ]
+       ],
+       "why": "A burst of RC4 service tickets for service accounts from a user's workstation is Kerberoasting. Date it from the ticket burst or from the download.",
+       "when": [
+        "14:18:30",
+        "14:02:11"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a4",
@@ -3343,8 +3907,34 @@
       },
       "esc": {
        "why": "No escalation for an authorised test. Do pass the test owner a heads-up about the real incident on svc-sql."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The requests came from cwalker's workstation, WS-318 (10.10.30.18)",
+         0
+        ],
+        [
+         "e2",
+         "SEC-ASMT-0412 approves it_sec1 testing svc-sql and svc-web from 10.10.40.5",
+         1
+        ],
+        [
+         "e3",
+         "The requests came inside the 14:30-15:30 window",
+         1
+        ],
+        [
+         "e4",
+         "it_sec1 then used the cracked ticket to log on as svc-sql",
+         0
+        ]
+       ],
+       "why": "A written, approved test from the named lab, for the named targets, inside its window."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "a5",
@@ -3354,19 +3944,19 @@
      "host": "srv-sql-02",
      "after": "a3",
      "at": 150,
-     "desc": "svc-sql logged on over the network to SRV-SQL-02 from 10.10.30.18, a workstation address. The account normally logs on only from application servers. SLA: contain within 30 min of triage.",
+     "desc": "svc-sql logged on over the network to SRV-SQL-02 from 10.10.30.18, a workstation address. The account normally logs on only from application servers. SLA: contain within 30 min of triage. WS-318 isolation is already ordered under the a1 case.",
      "ans": {
       "tp": 1,
       "why": "Summary: at 14:41 someone used svc-sql's password from WS-318. It lasted 1m53s and no process started, so far it looks like a test of the cracked password. Chain: download 14:02, LSASS dump 14:11, Kerberoast 14:18, svc-sql logon 14:41. Done: WS-318 isolated, svc-sql reset. Next: check for use of svc-backup, review SQL logs for data access.",
       "cls": {
-       "why": "The password was cracked and used from the workstation within 25 minutes. That is real use of stolen credentials."
+       "why": "The password was most likely cracked offline and used from the workstation within 25 minutes. That is real use of stolen credentials."
       },
       "esc": {
        "why": "A stolen service account touched a production database server. The IR lead and the database owner must know."
       },
       "sev": {
        "v": "critical",
-       "why": "The attacker has proven that the cracked password works on a production server."
+       "why": "The attacker has shown that the stolen password works on a production server."
       },
       "tech": {
        "v": "T1078",
@@ -3382,7 +3972,7 @@
       },
       "act": {
        "v": "pwd",
-       "why": "Reset svc-sql and end its sessions. Isolating a production SQL server for one short logon with no commands would hurt the business more than it helps, and the source PC is already cut off. Watch SRV-SQL-02 closely and isolate it if the attacker returns. State the trade-off in the report.",
+       "why": "Reset svc-sql and end its sessions. Isolating a production SQL server for one short logon with no commands would hurt the business more than it helps, and WS-318's isolation is already ordered. Watch SRV-SQL-02 closely and isolate it if the attacker returns. State the trade-off in the report.",
        "d": "6.0",
        "obj": "6.1"
       },
@@ -3398,8 +3988,38 @@
         "v": "ssync.exe",
         "why": "The tool on the source PC that started the chain."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The session started a new process on SRV-SQL-02, such as a SQL job runner",
+         0
+        ],
+        [
+         "e2",
+         "svc-sql logged on to SRV-SQL-02 from cwalker's workstation address, 10.10.30.18",
+         1
+        ],
+        [
+         "e3",
+         "svc-sql's password dates from 2021 and RC4 is allowed",
+         1
+        ],
+        [
+         "e4",
+         "The session lasted under two minutes",
+         1
+        ]
+       ],
+       "why": "A service account used from the workstation that roasted its ticket means the password was cracked. Date it from the logon or from the download.",
+       "when": [
+        "14:41:12",
+        "14:02:11"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a6",
@@ -3409,12 +4029,12 @@
      "host": "ws-318",
      "after": "a1",
      "at": 240,
-     "desc": "ESCALATED BY L1. L1 note: cwalker downloaded ScreenSync_Setup.exe from dl.screensync.test, a new domain. I had no sign of harm at 14:03, so I left it as low priority. SLA: report to the IR lead within 15 min.",
+     "desc": "ESCALATED BY L1. L1 note: cwalker downloaded ScreenSync_Setup.exe from dl.screensync.test, a new domain. I had no sign of harm at 14:02, so I left it as low priority. SLA: report to the IR lead within 15 min. WS-318 isolation is already ordered under the a1 case.",
      "ans": {
       "tp": 1,
       "why": "Summary: this is the start of the incident. At 14:02:11 cwalker downloaded ScreenSync_Setup.exe from dl.screensync.test (203.0.113.140), ran it at 14:03, and it dropped ssync.exe. L1 escalated it late, after the LSASS alert, which is why the LSASS alert looked like the first event. Done: PC isolated. Next: block the domain and search the proxy for other downloads.",
       "cls": {
-       "why": "A newly seen domain, an installer nobody approved and the hash that later dumped credentials."
+       "why": "A newly seen domain, a download that ran minutes before the credential dump, and a hash that threat intel marks malicious."
       },
       "esc": {
        "why": "This is the root cause of a confirmed credential theft, so it goes in the IR lead's report."
@@ -3436,7 +4056,7 @@
       },
       "act": {
        "v": "blk",
-       "why": "Block dl.screensync.test and 203.0.113.140 at the proxy so no one else can fetch it. The PC is already isolated, so the block is the extra step that protects the rest of the unit.",
+       "why": "Block dl.screensync.test and 203.0.113.140 at the proxy so no one else can fetch it. WS-318's isolation is already ordered, so the block is the extra step that protects the rest of the unit.",
        "d": "1.0",
        "obj": "1.3"
       },
@@ -3461,8 +4081,35 @@
         "v": "ScreenSync_Setup.exe",
         "why": "The fake installer."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "cwalker downloaded ScreenSync_Setup.exe from a domain first seen today",
+         1
+        ],
+        [
+         "e2",
+         "Other hosts downloaded ScreenSync_Setup.exe from the same domain too",
+         0
+        ],
+        [
+         "e3",
+         "It came from the unit's approved software portal",
+         0
+        ],
+        [
+         "e4",
+         "Threat intel lists dl.screensync.test as malicious",
+         1
+        ]
+       ],
+       "why": "A download from a brand-new, known-bad domain that is then run is how it started.",
+       "when": "14:02:11"
+      }
+     },
+     "sla": 900
     }
    ],
    "events": [
@@ -4468,7 +5115,7 @@
      "run": [
       "cat /home/analyst/notes/l1_handoff.txt"
      ],
-     "out": "L1 handoff 14:12\nLSASS read on WS-318 from Temp. I suspect antivirus noise.\nAlso a download from a new domain at 14:03, left at low priority.",
+     "out": "L1 handoff 14:12\nLSASS read on WS-318 from Temp. I suspect antivirus noise.\nAlso a download from a new domain at 14:02, left at low priority.",
      "fx": "l1note"
     },
     {
@@ -4612,7 +5259,262 @@
     "index=kerb enc_type=0x17",
     "index=kerb enc_type=0x17 | stats count by user",
     "index=win user=svc-sql"
-   ]
+   ],
+   "panes": [
+    "art",
+    "al",
+    "siem",
+    "term",
+    "cont",
+    "rep"
+   ],
+   "lead": "art",
+   "start": {
+    "kind": "page",
+    "from": "L1 analyst, R. Silva",
+    "body": "Two escalations for you: an LSASS read on WS-318 and a download alert from earlier. The backup-server LSASS alert came straight from EDR. Notes are on the VM."
+   },
+   "vary": 1,
+   "tools": {
+    "art": {
+     "t": "Mark every entry that shows the attacker at work on these hosts.",
+     "hosts": [
+      {
+       "h": "WS-318",
+       "cats": {
+        "lsass": [
+         {
+          "id": "l1",
+          "name": "ssync.exe (access 0x1010)",
+          "path": "C:\\Users\\cwalker\\AppData\\Local\\Temp\\ssync.exe",
+          "by": "cwalker",
+          "at": "14:11:20",
+          "sig": "no",
+          "fx": "art_lsass"
+         }
+        ],
+        "recent": [
+         {
+          "id": "r1",
+          "name": "OUTLOOK.EXE",
+          "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE",
+          "by": "cwalker",
+          "at": "13:20:02",
+          "sig": "yes"
+         },
+         {
+          "id": "r2",
+          "name": "ScreenSync_Setup.exe",
+          "path": "C:\\Users\\cwalker\\Downloads\\ScreenSync_Setup.exe",
+          "by": "cwalker",
+          "at": "14:03:40",
+          "sig": "yes",
+          "fx": "art_setup"
+         },
+         {
+          "id": "r3",
+          "name": "ssync.exe",
+          "path": "C:\\Users\\cwalker\\AppData\\Local\\Temp\\ssync.exe",
+          "by": "cwalker",
+          "at": "14:04:10",
+          "sig": "no"
+         },
+         {
+          "id": "r4",
+          "name": "chrome.exe",
+          "path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+          "by": "cwalker",
+          "at": "14:01:30",
+          "sig": "yes"
+         }
+        ],
+        "task": [
+         {
+          "id": "t1",
+          "name": "OneDrive Standalone Update Task",
+          "path": "C:\\Users\\cwalker\\AppData\\Local\\Microsoft\\OneDrive\\OneDriveStandaloneUpdater.exe",
+          "by": "cwalker",
+          "at": "08:01:10",
+          "sig": "yes"
+         }
+        ],
+        "run": [
+         {
+          "id": "k1",
+          "name": "SecurityHealth",
+          "path": "C:\\Windows\\System32\\SecurityHealthSystray.exe",
+          "by": "SYSTEM",
+          "at": "08:00:05",
+          "sig": "yes"
+         }
+        ]
+       }
+      },
+      {
+       "h": "SRV-BKP-01",
+       "cats": {
+        "lsass": [
+         {
+          "id": "l2",
+          "name": "bkagent.exe (access 0x1000)",
+          "path": "C:\\Program Files\\BackupAgent\\bkagent.exe",
+          "by": "SYSTEM",
+          "at": "10:14:05",
+          "sig": "yes",
+          "fx": "art_bk"
+         },
+         {
+          "id": "l3",
+          "name": "bkagent.exe (access 0x1000)",
+          "path": "C:\\Program Files\\BackupAgent\\bkagent.exe",
+          "by": "SYSTEM",
+          "at": "14:13:50",
+          "sig": "yes",
+          "fx": "art_bk"
+         }
+        ],
+        "svc": [
+         {
+          "id": "s1",
+          "name": "BackupAgentSvc",
+          "path": "C:\\Program Files\\BackupAgent\\bkagent.exe",
+          "by": "SYSTEM",
+          "at": "07:30:00",
+          "sig": "yes"
+         }
+        ]
+       }
+      },
+      {
+       "h": "SRV-SQL-02",
+       "cats": {
+        "recent": [
+         {
+          "id": "r5",
+          "name": "sqlservr.exe",
+          "path": "C:\\Program Files\\Microsoft SQL Server\\MSSQL\\Binn\\sqlservr.exe",
+          "by": "svc-sql",
+          "at": "06:00:00",
+          "sig": "yes"
+         }
+        ],
+        "svc": [
+         {
+          "id": "s2",
+          "name": "MSSQLSERVER",
+          "path": "C:\\Program Files\\Microsoft SQL Server\\MSSQL\\Binn\\sqlservr.exe",
+          "by": "SYSTEM",
+          "at": "06:00:00",
+          "sig": "yes"
+         }
+        ]
+       }
+      }
+     ],
+     "ans": [
+      "l1",
+      "r2",
+      "r3"
+     ],
+     "why": "On WS-318: the ScreenSync installer from a known-bad domain (signed, but a signature only says who signed it, not that it is safe), the ssync.exe it dropped in Temp and ssync.exe reading LSASS memory. Everything on SRV-BKP-01 and SRV-SQL-02 is installed software in Program Files doing its normal job.",
+     "obj": "1.1",
+     "asks": [
+      {
+       "id": "acc",
+       "t": "Why is ssync.exe's LSASS access worse than bkagent.exe's?",
+       "opts": [
+        [
+         "more",
+         "ssync.exe opened LSASS more times"
+        ],
+        [
+         "read",
+         "0x1010 adds memory read; 0x1000 doesn't"
+        ],
+        [
+         "time",
+         "ssync.exe ran during working hours"
+        ],
+        [
+         "user",
+         "bkagent.exe runs as SYSTEM, so it's safe"
+        ]
+       ],
+       "ans": "read",
+       "why": "Access 0x1000 is PROCESS_QUERY_LIMITED_INFORMATION: enough to see the process, not to read it. 0x1010 adds PROCESS_VM_READ, which is what credential dumpers need to copy passwords and hashes out of LSASS memory. Running as SYSTEM doesn't make an access safe; the backup agent opened LSASS twice, ssync.exe once.",
+       "obj": "1.1"
+      }
+     ]
+    },
+    "cont": {
+     "acts": [
+      {
+       "id": "iso",
+       "label": "Isolate WS-318 from the network",
+       "res": "WS-318 can only talk to the EDR console now. cwalker is moved to a loaner laptop.",
+       "kind": "good"
+      },
+      {
+       "id": "cw",
+       "label": "Reset cwalker's password and sign out all of cwalker's sessions",
+       "res": "Done. Anything stolen from WS-318's memory for cwalker no longer works.",
+       "kind": "good"
+      },
+      {
+       "id": "sql",
+       "label": "Reset svc-sql's password to a long random one",
+       "res": "Done. A cracked copy of the old svc-sql password is now useless. The database team updates the service.",
+       "kind": "good"
+      },
+      {
+       "id": "bkp",
+       "label": "Reset svc-backup's password to a long random one",
+       "res": "Done. svc-backup's RC4 ticket was requested in the same burst, so a cracked copy would have worked.",
+       "kind": "good"
+      },
+      {
+       "id": "blk",
+       "label": "Block dl.screensync.test and 203.0.113.140 at the proxy",
+       "res": "Done. Nobody else can fetch the fake installer or reach the attacker's server.",
+       "kind": "good"
+      },
+      {
+       "id": "rc4",
+       "label": "Open a change to turn off RC4 for service accounts",
+       "res": "Change opened for the identity team to schedule. It hardens every account but doesn't end today's access.",
+       "kind": "ok"
+      },
+      {
+       "id": "sec",
+       "label": "Disable it_sec1's account",
+       "res": "The authorised Kerberos test (SEC-ASMT-0412) stops halfway, and it_sec1 is locked out for nothing.",
+       "kind": "bad"
+      },
+      {
+       "id": "lab",
+       "label": "Block sec-lab-02 (10.10.40.5) at the firewall",
+       "res": "The approved assessment lab can't reach the domain controller, and the test fails.",
+       "kind": "bad"
+      },
+      {
+       "id": "all",
+       "label": "Disable every service account in the domain",
+       "res": "Backups, the database and the web apps all stop at once. Most of these accounts were never touched.",
+       "kind": "bad"
+      }
+     ],
+     "good": {
+      "t": "Containment: end the stolen credentials and isolate the host",
+      "why": "LSASS was read on WS-318, so cwalker's credentials are burned, and both RC4 tickets (svc-sql and svc-backup) may be cracked offline, so both passwords need resetting. Isolating WS-318 stops ssync.exe from doing more, and blocking the download domain and its server stops anyone else getting it. Turning off RC4 is a good follow-up but doesn't end today's access.",
+      "obj": "1.2"
+     },
+     "bad": {
+      "t": "Containment: avoid actions the evidence doesn't support",
+      "why": "it_sec1 and sec-lab-02 are the authorised test in SEC-ASMT-0412, and disabling every service account takes down the business to fix two. Contain what the evidence shows.",
+      "obj": "1.2"
+     }
+    }
+   }
   },
   {
    "id": "sal2-sc-3",
@@ -4681,8 +5583,38 @@
         "v": "cdn-sync.test",
         "why": "Where the program was fetched."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The task is part of CHG-21098's approved MonthlyPatchScan rollout",
+         0
+        ],
+        [
+         "e2",
+         "The task runs svcupd.exe from rcole's Temp folder at logon",
+         1
+        ],
+        [
+         "e3",
+         "svcupd.exe was written less than a minute earlier, after Excel started PowerShell",
+         1
+        ],
+        [
+         "e4",
+         "The task runs a signed program from C:\\Program Files",
+         0
+        ]
+       ],
+       "why": "A task running a fresh, unsigned program from Temp, right after a macro launched PowerShell, is persistence. Date it from the task or from the phishing mail.",
+       "when": [
+        "09:16:02",
+        "09:12:48"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a2",
@@ -4699,8 +5631,34 @@
       },
       "esc": {
        "why": "Nothing to escalate. Note on the case that WS-422 is in the list but its real problem is the other task."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "CHG-21098 approves MonthlyPatchScan on 10 workstations, 09:35-09:50",
+         1
+        ],
+        [
+         "e2",
+         "rcole created MonthlyPatchScan on the 10 workstations",
+         0
+        ],
+        [
+         "e3",
+         "The task runs a program from rcole's Temp folder",
+         0
+        ],
+        [
+         "e4",
+         "The task runs C:\\Program Files\\PatchAgent\\scan.exe as patch-svc",
+         1
+        ]
+       ],
+       "why": "The approved task, the approved account, the approved path and window."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "a3",
@@ -4710,7 +5668,7 @@
      "host": "ws-422",
      "after": "a1",
      "at": 90,
-     "desc": "HKCU Run value UpdHelper on WS-422 starts svcupd.exe whenever rcole logs on. SLA: contain within 30 min of triage.",
+     "desc": "HKCU Run value UpdHelper on WS-422 starts svcupd.exe whenever rcole logs on. SLA: contain within 30 min of triage. WS-422 isolation is already ordered under the a1 case.",
      "ans": {
       "tp": 1,
       "why": "Summary: a second foothold. UpdHelper in the Run key at 09:16:40 starts the same svcupd.exe (same hash) at user logon. It is a different mechanism from the task, so removing one still leaves the other. Next: remove the key after the host is isolated, then block the command server.",
@@ -4757,8 +5715,38 @@
         "v": "dad52cf711eebc5a097d607ddaa4ec386ad0ed6d30ddbaf43d031fa96403eaaa",
         "why": "The file the Run key starts."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The UpdHelper Run value points to the same svcupd.exe in Temp",
+         1
+        ],
+        [
+         "e2",
+         "UpdHelper belongs to the real OneDrive client, which updates at logon",
+         0
+        ],
+        [
+         "e3",
+         "It was set less than a minute after the scheduled task",
+         1
+        ],
+        [
+         "e4",
+         "The value is under HKLM, so it runs for every user on WS-422",
+         0
+        ]
+       ],
+       "why": "A second autostart for the same Temp program is a backup way back in. Date it from the Run key or the phishing mail.",
+       "when": [
+        "09:16:40",
+        "09:12:48"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a4",
@@ -4768,12 +5756,12 @@
      "host": "ws-422",
      "after": "a3",
      "at": 120,
-     "desc": "ESCALATED BY L1. L1 note: service WinSyncSvc looks like a Windows name, so I was unsure. It runs as LocalSystem. SLA: contain within 30 min of triage.",
+     "desc": "ESCALATED BY L1. L1 note: service WinSyncSvc looks like a Windows name, so I was unsure. It runs as LocalSystem. SLA: contain within 30 min of triage. WS-422 isolation is already ordered under the a1 case, and its owner asks to lift it once this service is deleted.",
      "ans": {
       "tp": 1,
-      "why": "Summary: a third foothold at 09:31. Service WinSyncSvc runs svcupd.exe from rcole's Temp folder as LocalSystem. Real services are not installed from a user profile, and it proves rcole has local admin rights. It survives log-off and a password reset. Next: rebuild WS-422, remove local admin from rcole, check other hosts for the same service.",
+      "why": "Summary: a third foothold at 09:31. Service WinSyncSvc runs svcupd.exe from rcole's Temp folder as LocalSystem. Real services are not installed from a user profile, and installing a LocalSystem service needs admin rights, so find out how the attacker got them. It survives log-off and a password reset. Next: rebuild WS-422, check how rcole's session got admin rights, check other hosts for the same service.",
       "cls": {
-       "why": "Services come from Program Files or System32. A service from a user Temp folder with the malware's hash is malicious."
+       "why": "Services come from Program Files or System32. A service that runs svcupd.exe from a user Temp folder, the same file as the task and the Run key, is malicious."
       },
       "esc": {
        "why": "SYSTEM-level persistence needs the IR lead and a rebuild decision."
@@ -4791,11 +5779,11 @@
         "ws-422",
         "rcole"
        ],
-       "why": "The PC, and the account that had the rights to install it."
+       "why": "The PC, and the user whose session the malware runs in."
       },
       "act": {
        "v": "iso",
-       "why": "Isolate WS-422. Resetting rcole's password would not stop a SYSTEM service and the malware would keep beaconing. The cost is that rcole cannot work for a while, which is acceptable for a rebuild.",
+       "why": "Keep WS-422 isolated (don't lift the a1 isolation) and rebuild it. Deleting the service or resetting rcole's password would not stop a SYSTEM service and the malware would keep beaconing. The cost is that rcole cannot work for a while, which is acceptable for a rebuild.",
        "d": "3.0",
        "obj": "3.2"
       },
@@ -4808,10 +5796,40 @@
        {
         "k": "hash",
         "v": "dad52cf711eebc5a097d607ddaa4ec386ad0ed6d30ddbaf43d031fa96403eaaa",
-        "why": "Same hash as the task and Run key."
+        "why": "Same path as the task and Run key; hash the service program to confirm."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The patch agent installed the service as part of CHG-21098",
+         0
+        ],
+        [
+         "e2",
+         "The service program is signed and lives in C:\\Program Files",
+         0
+        ],
+        [
+         "e3",
+         "WinSyncSvc runs svcupd.exe from rcole's Temp folder as LocalSystem",
+         1
+        ],
+        [
+         "e4",
+         "It starts automatically at boot",
+         1
+        ]
+       ],
+       "why": "A SYSTEM service that runs a user's Temp program is a third way back in, with the highest rights. Date it from the install or the phishing mail.",
+       "when": [
+        "09:31:15",
+        "09:12:48"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a5",
@@ -4862,15 +5880,45 @@
        {
         "k": "hash",
         "v": "dad52cf711eebc5a097d607ddaa4ec386ad0ed6d30ddbaf43d031fa96403eaaa",
-        "why": "Same hash as on WS-422."
+        "why": "Same file name as on WS-422; hash the copy to confirm."
        },
        {
         "k": "ip",
         "v": "198.51.100.88",
         "why": "The command server both hosts call."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "rcole's account copied svcupd.exe to APP-09's C$ share from WS-422's address",
+         1
+        ],
+        [
+         "e2",
+         "patch-svc created the APP-09 task during the patch window",
+         0
+        ],
+        [
+         "e3",
+         "The new APP-09 task runs at startup as SYSTEM",
+         1
+        ],
+        [
+         "e4",
+         "APP-09 starts calling 198.51.100.88 from 09:50",
+         1
+        ]
+       ],
+       "why": "Copying the tool to a server and planting a SYSTEM startup task there spreads the persistence. Date it from the copy or the phishing mail.",
+       "when": [
+        "09:43:50",
+        "09:12:48"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a6",
@@ -4887,8 +5935,34 @@
       },
       "esc": {
        "why": "A routine monitoring job needs no escalation."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "It decodes to a download of a.bin from cdn-sync.test",
+         0
+        ],
+        [
+         "e2",
+         "monitor-agent.exe started the PowerShell as svc-monitor",
+         1
+        ],
+        [
+         "e3",
+         "Excel started the PowerShell on APP-03",
+         0
+        ],
+        [
+         "e4",
+         "Its hash matches the approved health-check script in the baseline",
+         1
+        ]
+       ],
+       "why": "The monitoring agent's own approved script, matching the baseline hash: routine encoded PowerShell."
       }
-     }
+     },
+     "sla": 600
     }
    ],
    "events": [
@@ -6078,7 +7152,7 @@
      "run": [
       "cat /home/analyst/notes/l1_handoff.txt"
      ],
-     "out": "L1 handoff 09:20\n09:14 Excel started PowerShell on WS-422. Closed: user macro, AV found nothing.\n09:16 task OneDriveSyncCheck created. Not sure, escalating.",
+     "out": "L1 handoff 09:20\n09:14 Excel started PowerShell on WS-422. Closed: user macro, AV found nothing.\n09:16 task OneDriveSyncCheck created. Not sure, escalating.\nWS-422 (rcole's desk) is 10.10.40.22.",
      "fx": "l1note"
     },
     {
@@ -6106,7 +7180,7 @@
      "run": [
       "show-tasks app-09"
      ],
-     "out": "Name                 Action                          Trigger  Account\nOneDriveSyncCheck    C:\\Windows\\Temp\\svcupd.exe   startup  SYSTEM  created 09:44:10",
+     "out": "Name                 Action                          Trigger  Account\nOneDriveSyncCheck    C:\\Windows\\Temp\\svcupd.exe   startup  SYSTEM  created 09:44:10\nAPP-09 (shared application server) is 10.10.41.9.",
      "fx": "tasks_app"
     },
     {
@@ -6223,7 +7297,232 @@
     "index=win eventcode=4698 | stats count by user",
     "index=sysmon user=rcole",
     "index=fw dest_ip=198.51.100.88 | stats count by src_ip"
-   ]
+   ],
+   "panes": [
+    "art",
+    "al",
+    "siem",
+    "term",
+    "rep"
+   ],
+   "lead": "art",
+   "start": {
+    "kind": "page",
+    "from": "L1 analyst, M. Kaur",
+    "body": "Escalating two to you: a new scheduled task, OneDriveSyncCheck, on WS-422 after Excel started PowerShell (I closed the PowerShell one as a user macro, but I'm not sure), and a new auto-start service, WinSyncSvc, running as LocalSystem. Notes are on the VM."
+   },
+   "vary": 1,
+   "tools": {
+    "art": {
+     "t": "Mark every entry on these hosts that runs svcupd.exe: each way back in, and the program itself.",
+     "hosts": [
+      {
+       "h": "WS-422",
+       "cats": {
+        "task": [
+         {
+          "id": "t1",
+          "name": "OneDriveSyncCheck",
+          "path": "C:\\Users\\rcole\\AppData\\Local\\Temp\\svcupd.exe (at logon)",
+          "by": "rcole",
+          "at": "09:16:02",
+          "sig": "no",
+          "fx": "art_task"
+         },
+         {
+          "id": "t2",
+          "name": "VendorUpdateCheck",
+          "path": "C:\\Program Files\\VendorUpdater\\check.exe (daily)",
+          "by": "SYSTEM",
+          "at": "07:02:10",
+          "sig": "no"
+         },
+         {
+          "id": "t3",
+          "name": "MonthlyPatchScan",
+          "path": "C:\\Program Files\\PatchAgent\\scan.exe",
+          "by": "patch-svc",
+          "at": "09:40:12",
+          "sig": "yes"
+         }
+        ],
+        "run": [
+         {
+          "id": "k1",
+          "name": "UpdHelper (HKCU)",
+          "path": "C:\\Users\\rcole\\AppData\\Local\\Temp\\svcupd.exe",
+          "by": "rcole",
+          "at": "09:16:40",
+          "sig": "no",
+          "fx": "art_run"
+         },
+         {
+          "id": "k2",
+          "name": "OneDrive (HKCU)",
+          "path": "C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe /background",
+          "by": "rcole",
+          "at": "08:05:00",
+          "sig": "yes"
+         },
+         {
+          "id": "k3",
+          "name": "SecurityHealth (HKLM)",
+          "path": "C:\\Windows\\System32\\SecurityHealthSystray.exe",
+          "by": "SYSTEM",
+          "at": "08:00:05",
+          "sig": "yes"
+         }
+        ],
+        "svc": [
+         {
+          "id": "s1",
+          "name": "WinSyncSvc",
+          "path": "C:\\Users\\rcole\\AppData\\Local\\Temp\\svcupd.exe (auto, LocalSystem)",
+          "by": "SYSTEM",
+          "at": "09:31:15",
+          "sig": "no",
+          "fx": "art_svc"
+         },
+         {
+          "id": "s2",
+          "name": "PatchAgentSvc",
+          "path": "C:\\Program Files\\PatchAgent\\agent.exe (auto)",
+          "by": "SYSTEM",
+          "at": "07:00:00",
+          "sig": "yes"
+         }
+        ],
+        "recent": [
+         {
+          "id": "r1",
+          "name": "EXCEL.EXE",
+          "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE",
+          "by": "rcole",
+          "at": "09:13:40",
+          "sig": "yes"
+         },
+         {
+          "id": "r2",
+          "name": "svcupd.exe",
+          "path": "C:\\Users\\rcole\\AppData\\Local\\Temp\\svcupd.exe",
+          "by": "rcole",
+          "at": "09:15:30",
+          "sig": "no"
+         }
+        ]
+       }
+      },
+      {
+       "h": "APP-09",
+       "cats": {
+        "task": [
+         {
+          "id": "t4",
+          "name": "OneDriveSyncCheck",
+          "path": "C:\\Windows\\Temp\\svcupd.exe (at startup, as SYSTEM)",
+          "by": "rcole",
+          "at": "09:44:10",
+          "sig": "no",
+          "fx": "art_task9"
+         },
+         {
+          "id": "t5",
+          "name": "LogRotate",
+          "path": "C:\\Program Files\\AppSuite\\logrotate.exe (daily)",
+          "by": "SYSTEM",
+          "at": "06:30:00",
+          "sig": "yes"
+         }
+        ]
+       }
+      },
+      {
+       "h": "WS-401",
+       "cats": {
+        "task": [
+         {
+          "id": "t6",
+          "name": "MonthlyPatchScan",
+          "path": "C:\\Program Files\\PatchAgent\\scan.exe",
+          "by": "patch-svc",
+          "at": "09:40:00",
+          "sig": "yes"
+         },
+         {
+          "id": "t7",
+          "name": "VendorUpdateCheck",
+          "path": "C:\\Program Files\\VendorUpdater\\check.exe (daily)",
+          "by": "SYSTEM",
+          "at": "08:20:11",
+          "sig": "no"
+         }
+        ]
+       }
+      },
+      {
+       "h": "APP-03",
+       "cats": {
+        "recent": [
+         {
+          "id": "r3",
+          "name": "powershell.exe (from monitor-agent.exe)",
+          "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "by": "svc-monitor",
+          "at": "09:57:55",
+          "sig": "yes"
+         }
+        ],
+        "svc": [
+         {
+          "id": "s3",
+          "name": "MonitorAgent",
+          "path": "C:\\Program Files\\Monitor\\monitor-agent.exe (auto)",
+          "by": "SYSTEM",
+          "at": "06:00:00",
+          "sig": "yes"
+         }
+        ]
+       }
+      }
+     ],
+     "ans": [
+      "t1",
+      "k1",
+      "s1",
+      "r2",
+      "t4"
+     ],
+     "why": "Everything that runs svcupd.exe: on WS-422 the logon task, the Run key, the LocalSystem service and the program itself; on APP-09 the startup task. VendorUpdateCheck is unsigned, but it is the vendor's updater in Program Files, set up by SYSTEM on several hosts before the attack: unsigned alone doesn't make something bad. MonthlyPatchScan (CHG-21098), LogRotate, OneDrive, SecurityHealth, PatchAgentSvc and the monitor agent are installed tools too.",
+     "obj": "3.1",
+     "asks": [
+      {
+       "id": "boot",
+       "t": "Which part of the APP-09 task makes it start with nobody signed in?",
+       "opts": [
+        [
+         "logon",
+         "Its trigger is 'at logon'"
+        ],
+        [
+         "path",
+         "Its program is in C:\\Windows\\Temp"
+        ],
+        [
+         "name",
+         "Its name copies OneDrive"
+        ],
+        [
+         "boot",
+         "Its trigger is 'at startup'"
+        ]
+       ],
+       "ans": "boot",
+       "why": "The trigger decides when a task runs. WS-422's task waits for rcole to log on, but APP-09's copy triggers at startup, so it runs on every boot with nobody signed in (and as SYSTEM, with full rights). The folder and the OneDrive-looking name help it hide; they don't make it start.",
+       "obj": "3.1"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "sal2-sc-4",
@@ -8170,7 +9469,7 @@
       "tp": 1,
       "why": "What: tbrooks's cloud account was taken over. Who: tbrooks. When: the first attempt from 203.0.113.50 (Romania) was at 07:38:04 and the sign-in succeeded at 07:47:41, after the user approved one of 13 MFA prompts. How far: see the inbox rule, the new phone method and the key use found later. We did: reset the password and end all sessions. Next: remove the attacker's phone method and check the other alerts.",
       "cls": {
-       "why": "A success from a country this user never uses, a device the tenant has never seen, and a burst of MFA prompts first. Together that is account takeover, not travel."
+       "why": "A success from a country this user never uses, an unknown device, and a burst of MFA prompts first. Together that is account takeover, not travel."
       },
       "esc": {
        "why": "The attacker now holds a live session, so Tier 3 and the duty officer must hear about it."
@@ -8181,7 +9480,7 @@
       },
       "tech": {
        "v": "T1078.004",
-       "why": "The alert is about a cloud account used with a stolen password and a tricked-in MFA approval, so pick the cloud accounts technique."
+       "why": "The alert is about a cloud account used with a valid password and a tricked-in MFA approval, so pick the cloud accounts technique."
       },
       "host": {
        "v": [
@@ -8206,8 +9505,38 @@
         "why": "Our own office egress address, not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "tbrooks signed in from 203.0.113.50 in Romania on an unknown device",
+         1
+        ],
+        [
+         "e2",
+         "tbrooks has signed in from Romania before, on earlier trips",
+         0
+        ],
+        [
+         "e3",
+         "Threat intel lists 203.0.113.50 as malicious",
+         1
+        ],
+        [
+         "e4",
+         "The sign-in came from a managed, compliant laptop",
+         0
+        ]
+       ],
+       "why": "A new country, an unknown device, a known-bad address and an MFA flood right before it: a takeover. Date it from the first sign-in attempt or from the successful sign-in.",
+       "when": [
+        "07:38:04",
+        "07:47:41"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a5",
@@ -8224,8 +9553,34 @@
       },
       "esc": {
        "why": "Nothing is wrong. Escalating would waste Tier 3 time and the 30 minute containment clock for real alerts."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The sign-in came from 203.0.113.50, the address behind the tbrooks takeover",
+         0
+        ],
+        [
+         "e2",
+         "mwalker has approved travel to Berlin for these dates",
+         1
+        ],
+        [
+         "e3",
+         "mwalker signed in from an unknown, unmanaged device",
+         0
+        ],
+        [
+         "e4",
+         "mwalker approved a single number-match prompt",
+         1
+        ]
+       ],
+       "why": "Approved travel, one normal MFA prompt and mwalker's own laptop: a real trip, not a takeover."
       }
-     }
+     },
+     "sla": 900
     },
     {
      "id": "a2",
@@ -8233,7 +9588,7 @@
      "sev": "high",
      "t": "07:47:30",
      "host": "entra-tenant",
-     "desc": "MFA phone-call prompts for tbrooks came every 40 seconds from 07:38 and one was approved at 07:47:26. SLA: contain within 30 minutes of triage.",
+     "desc": "MFA phone-call prompts for tbrooks came every 40 seconds from 07:38 and one was approved at 07:47:26. SLA: contain within 30 minutes of triage. The password reset and session revocation are already ordered under the a1 case.",
      "after": "a1",
      "at": 30,
      "ans": {
@@ -8269,8 +9624,35 @@
         "v": "203.0.113.50",
         "why": "The address that triggered every prompt."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "tbrooks approved the very first prompt, within seconds",
+         0
+        ],
+        [
+         "e2",
+         "The prompts used number matching, so the user had to type a code",
+         0
+        ],
+        [
+         "e3",
+         "Voice-call prompts came about every 40 seconds from the same outside address",
+         1
+        ],
+        [
+         "e4",
+         "One prompt was finally approved and the sign-in worked seconds later",
+         1
+        ]
+       ],
+       "why": "A flood of calls until one is approved is MFA fatigue. Date it from the first sign-in attempt.",
+       "when": "07:38:04"
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a3",
@@ -8278,7 +9660,7 @@
      "sev": "high",
      "t": "07:57:00",
      "host": "o365",
-     "desc": "A rule named \".\" was created for tbrooks. It forwards mail with 'invoice', 'wire' or 'password' in the subject to ext-backup@mailbox-sync.test and moves it to RSS Subscriptions. SLA: contain within 30 minutes of triage.",
+     "desc": "A rule named \".\" was created for tbrooks. It forwards mail with 'invoice', 'wire' or 'password' in the subject to ext-backup@mailbox-sync.test and moves it to RSS Subscriptions. SLA: contain within 30 minutes of triage. The password reset and session revocation are already ordered under the a1 case.",
      "after": "a2",
      "at": 45,
      "ans": {
@@ -8288,11 +9670,11 @@
        "why": "A rule named with only a dot, created from the attacker's IP, forwarding to an outside domain, is a classic hiding spot."
       },
       "esc": {
-       "why": "Mail is leaving the organization, so this needs Tier 3 and the privacy officer."
+       "why": "Mail may already be leaving the organization, so this needs Tier 3 and the privacy officer."
       },
       "sev": {
        "v": "high",
-       "why": "Data is already leaving by forwarding, but the content is limited to certain subjects."
+       "why": "Mail may already be leaving by forwarding, but the content is limited to certain subjects."
       },
       "tech": {
        "v": "T1114.003",
@@ -8319,8 +9701,38 @@
         "v": "203.0.113.50",
         "why": "The address that created the rule."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "A rule named '.' forwards mail with invoice, wire or password in the subject outside",
+         1
+        ],
+        [
+         "e2",
+         "It was created from 203.0.113.50, minutes after the takeover",
+         1
+        ],
+        [
+         "e3",
+         "tbrooks made the rule from the office address, 192.0.2.10",
+         0
+        ],
+        [
+         "e4",
+         "The rule forwards to another unit.example mailbox inside the unit",
+         0
+        ]
+       ],
+       "why": "A hidden forwarding rule made from the attacker's address keeps stealing mail. Date it from the rule or from the start of the takeover.",
+       "when": [
+        "07:56:19",
+        "07:38:04"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a4",
@@ -8333,16 +9745,16 @@
      "at": 60,
      "ans": {
       "tp": 1,
-      "why": "What: the attacker found a cloud access key in tbrooks's mailbox (searches at 07:58:44 and 07:59:20) and used it from 08:22:51 to list buckets and read 6 files from unit-reports-archive. Who: tbrooks's account, then the svc-reports key. How far: data in one bucket. We did: disable the key and rotate it. Next: review what the 6 files held.",
+      "why": "What: the attacker searched tbrooks's mailbox for 'access key' and 'AKIAEXAMPLE' (07:58:44, 07:59:20), which is likely how the key was found, and used it from 08:22:51 to list buckets and read 6 files from unit-reports-archive. Who: tbrooks's account, then the svc-reports key. How far: data in one bucket. We did: disable the key and rotate it. Next: review what the 6 files held.",
       "cls": {
-       "why": "Same IP as the sign-in, the key's first-ever outside call, and the mailbox search for the key just before. Not a vendor."
+       "why": "Same IP as the sign-in, the key's first call from outside 10.50.2.0/24, and the mailbox search for the key just before. Not a vendor."
       },
       "esc": {
        "why": "Data was read, so Tier 3, the data owner and the duty officer need to know."
       },
       "sev": {
        "v": "critical",
-       "why": "Real data was read from a cloud bucket with a credential that was not meant to leave the building."
+       "why": "Files were read from a cloud bucket with a credential that was not meant to leave the building."
       },
       "tech": {
        "v": "T1530",
@@ -8353,7 +9765,7 @@
         "svc-reports",
         "tbrooks"
        ],
-       "why": "The key belongs to svc-reports, but the attacker found it in tbrooks's mailbox. Both are in scope."
+       "why": "The key belongs to svc-reports, and the attacker searched tbrooks's mailbox for it. Both are in scope."
       },
       "act": {
        "v": "pwd",
@@ -8373,11 +9785,41 @@
        {
         "k": "ip",
         "v": "10.50.2.20",
-        "why": "Our automation host, not an indicator.",
+        "why": "Our monitoring and reporting host (patch, cost and ops roles), not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The key was used from its usual 10.50.2.0/24 range",
+         0
+        ],
+        [
+         "e2",
+         "svc-reports' key was used from 203.0.113.50, the address behind the tbrooks takeover",
+         1
+        ],
+        [
+         "e3",
+         "The attacker searched tbrooks's mail for 'access key' before the key was used",
+         1
+        ],
+        [
+         "e4",
+         "The key was used to read 6 files from unit-reports-archive",
+         1
+        ]
+       ],
+       "why": "The same attacker address, after a mailbox search for keys, using a key that normally only works from inside: a stolen key. Date it from the first key use or the start of the takeover.",
+       "when": [
+        "08:22:51",
+        "07:38:04"
+       ]
+      }
+     },
+     "sla": 1800
     },
     {
      "id": "a6",
@@ -8396,8 +9838,34 @@
       },
       "esc": {
        "why": "Approved work. Nothing to escalate."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "CHG-9027 approves the weekly key rotation for svc-backup-cfg, Tuesdays at 02:00",
+         1
+        ],
+        [
+         "e2",
+         "The new key was created from 203.0.113.50 after the takeover",
+         0
+        ],
+        [
+         "e3",
+         "KeyRotationBot ran it from 10.50.2.15 and the old key was deleted",
+         1
+        ],
+        [
+         "e4",
+         "The rotation ran on a Monday, outside its Tuesday 02:00 slot",
+         0
+        ]
+       ],
+       "why": "The approved weekly rotation, by its bot, from inside, on schedule."
       }
-     }
+     },
+     "sla": 900
     }
    ],
    "events": [
@@ -9694,7 +11162,7 @@
     {
      "t": "Search tbrooks's sign-ins and find the earliest event from the new country",
      "has": "firstmal",
-     "why": "The first failed attempt at 07:38:04 starts the timeline, not the success."
+     "why": "The first attempt at 07:38:04 starts the timeline, not the success."
     },
     {
      "t": "Find the MFA prompt burst before the approval",
@@ -9714,13 +11182,13 @@
     {
      "t": "Find what the attacker searched in the mailbox",
      "has": "mailsearch",
-     "why": "The searches show how the key was found."
+     "why": "The searches suggest how the key was found."
     },
     {
      "t": "Check the key use after you saw the mailbox searches",
      "after": "ctkey",
      "of": "mailsearch",
-     "why": "Cause first, then effect: the search found the key, then the key was used."
+     "why": "Cause first, then effect: the mailbox search for the key, then the key's use."
     },
     {
      "t": "Check mwalker's travel record to clear the other sign-in",
@@ -9746,7 +11214,586 @@
     "index=o365 user=tbrooks",
     "index=cloudtrail src_ip=203.0.113.50",
     "index=cloudtrail eventname=CreateAccessKey"
-   ]
+   ],
+   "panes": [
+    "signin",
+    "al",
+    "siem",
+    "term",
+    "chat",
+    "rep"
+   ],
+   "lead": "signin",
+   "start": {
+    "kind": "page",
+    "from": "L1 analyst, A. Brooks",
+    "body": "Two alerts escalated: tbrooks from Romania after a lot of MFA prompts, and the svc-reports key used from a new IP. I couldn't reach tbrooks, so I haven't reset anything."
+   },
+   "vary": 1,
+   "tools": {
+    "signin": {
+     "rows": [
+      {
+       "n": 1,
+       "t": "06:12:08",
+       "user": "anguyen",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 2,
+       "t": "06:39:14",
+       "user": "kfoster",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 3,
+       "t": "06:55:12",
+       "user": "mwalker",
+       "ip": "192.0.2.88",
+       "cc": "Germany",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "LAPTOP-MW02",
+       "ok": "yes",
+       "fx": [
+        "travelev",
+        "signins_mw"
+       ]
+      },
+      {
+       "n": 4,
+       "t": "06:55:35",
+       "user": "dpatel",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 5,
+       "t": "06:58:40",
+       "user": "mwalker",
+       "ip": "192.0.2.88",
+       "cc": "Germany",
+       "app": "Teams",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "LAPTOP-MW02",
+       "ok": "yes",
+       "fx": [
+        "signins_mw"
+       ]
+      },
+      {
+       "n": 6,
+       "t": "07:05:52",
+       "user": "dpatel",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 7,
+       "t": "07:07:02",
+       "user": "anguyen",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 8,
+       "t": "07:11:26",
+       "user": "lchavez",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 9,
+       "t": "07:38:04",
+       "user": "tbrooks",
+       "ip": "203.0.113.50",
+       "cc": "Romania",
+       "app": "Office",
+       "res": "mfa_required",
+       "mfa": "required",
+       "dev": "unknown",
+       "ok": "unknown",
+       "fx": [
+        "firstmal",
+        "signins",
+        "newcountry"
+       ]
+      },
+      {
+       "n": 10,
+       "t": "07:47:41",
+       "user": "tbrooks",
+       "ip": "203.0.113.50",
+       "cc": "Romania",
+       "app": "Office",
+       "res": "success",
+       "mfa": "voice call",
+       "dev": "unknown",
+       "ok": "unknown",
+       "fx": [
+        "signins",
+        "newcountry",
+        "succ"
+       ]
+      },
+      {
+       "n": 11,
+       "t": "07:57:10",
+       "user": "rsingh",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 12,
+       "t": "07:58:23",
+       "user": "anguyen",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 13,
+       "t": "08:23:11",
+       "user": "rsingh",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 14,
+       "t": "08:55:09",
+       "user": "anguyen",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 15,
+       "t": "08:58:15",
+       "user": "rsingh",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      },
+      {
+       "n": 16,
+       "t": "09:07:52",
+       "user": "rsingh",
+       "ip": "192.0.2.10",
+       "cc": "United States",
+       "app": "Office",
+       "res": "success",
+       "mfa": "number match",
+       "dev": "managed",
+       "ok": "yes"
+      }
+     ],
+     "mfa": [
+      {
+       "t": "06:08:50",
+       "user": "lchavez",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      },
+      {
+       "t": "06:16:19",
+       "user": "kfoster",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      },
+      {
+       "t": "06:26:11",
+       "user": "rsingh",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      },
+      {
+       "t": "06:46:48",
+       "user": "dpatel",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      },
+      {
+       "t": "06:55:03",
+       "user": "mwalker",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.88",
+       "fx": [
+        "travelev"
+       ]
+      },
+      {
+       "t": "07:07:39",
+       "user": "kfoster",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      },
+      {
+       "t": "07:18:58",
+       "user": "dpatel",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      },
+      {
+       "t": "07:24:23",
+       "user": "dpatel",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      },
+      {
+       "t": "07:38:31",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 1,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst"
+       ]
+      },
+      {
+       "t": "07:39:12",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 2,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:39:50",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 3,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:40:33",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "denied",
+       "prompt": 4,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:41:15",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 5,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:41:58",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 6,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:42:40",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 7,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:43:22",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "denied",
+       "prompt": 8,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:44:05",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 9,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:44:48",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 10,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:45:30",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "denied",
+       "prompt": 11,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:46:14",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "no_response",
+       "prompt": 12,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "signins"
+       ]
+      },
+      {
+       "t": "07:47:26",
+       "user": "tbrooks",
+       "method": "voice call",
+       "res": "approved",
+       "prompt": 13,
+       "ip": "203.0.113.50",
+       "fx": [
+        "mfaburst",
+        "mfaok"
+       ]
+      },
+      {
+       "t": "07:54:03",
+       "user": "dpatel",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      },
+      {
+       "t": "08:13:05",
+       "user": "dpatel",
+       "method": "number match",
+       "res": "approved",
+       "prompt": 1,
+       "ip": "192.0.2.10"
+      }
+     ],
+     "asks": [
+      {
+       "id": "ans",
+       "t": "How did tbrooks answer the voice-call prompts?",
+       "opts": [
+        [
+         "deny",
+         "Denied all 13 calls, approved none"
+        ],
+        [
+         "first",
+         "Approved the very first call that rang"
+        ],
+        [
+         "mix",
+         "Ignored 9, denied 3, approved the 13th"
+        ],
+        [
+         "none",
+         "Got no calls; it was a text-message code"
+        ]
+       ],
+       "ans": "mix",
+       "why": "The MFA prompts view shows 13 calls about 40 seconds apart: 9 not answered, 3 denied, and the 13th approved at 07:47:26. That's MFA fatigue: the attacker keeps calling until a tired user gives in.",
+       "obj": "4.2"
+      },
+      {
+       "id": "other",
+       "t": "Did 203.0.113.50 sign in to Entra ID as any other user?",
+       "opts": [
+        [
+         "mw",
+         "Yes, mwalker (Germany)"
+        ],
+        [
+         "no",
+         "No, only tbrooks signs in from it"
+        ],
+        [
+         "rs",
+         "No, and its only sign-in never got past MFA"
+        ],
+        [
+         "dp",
+         "Yes, dpatel, after an MFA prompt"
+        ]
+       ],
+       "ans": "no",
+       "why": "Filter the sign-ins for Romania (or look at the IPs): every sign-in from 203.0.113.50 is tbrooks. The same address did use the svc-reports access key in AWS, but that is a key, not a sign-in, so check CloudTrail too when you scope it.",
+       "obj": "4.2"
+      }
+     ]
+    },
+    "chat": {
+     "who": "tbrooks (Logistics)",
+     "intro": "Hi, the help desk said the SOC wanted to talk to me. What's going on?",
+     "qs": [
+      {
+       "id": "calls",
+       "q": "Did you get phone calls asking you to approve a sign-in this morning?",
+       "a": "Yes, my phone kept ringing from about 7:40. I ignored most and hung up on a few, then I pressed the key on one just to make it stop. Was that bad?",
+       "fx": "chat_calls"
+      },
+      {
+       "id": "trav",
+       "q": "Have you been to Romania, or are you using a VPN?",
+       "a": "No, I'm at my desk in the logistics office. I've never been there and I don't use a VPN.",
+       "fx": "chat_trav"
+      },
+      {
+       "id": "phone",
+       "q": "Did you add a new phone number for MFA today?",
+       "a": "No, I've had the same phone for years. I didn't change anything.",
+       "fx": "chat_phone"
+      },
+      {
+       "id": "rules",
+       "q": "Have you made any inbox rules lately?",
+       "a": "No, I don't even know how to do that."
+      },
+      {
+       "id": "code",
+       "q": "Can you approve the next prompt on your phone so I can watch it work?",
+       "a": "OK, my phone is ringing again... done, I pressed the key."
+      },
+      {
+       "id": "pw",
+       "q": "What's your password, so I can check the account?",
+       "a": "I'm not giving my password to anyone. Can I call you back through the help desk?"
+      }
+     ],
+     "need": {
+      "ids": [
+       "calls",
+       "trav"
+      ],
+      "t": "Chat: confirm the MFA calls and that tbrooks wasn't really in Romania",
+      "why": "Those two answers prove it: tbrooks approved one call to stop the ringing, and was at their desk, not in Romania. That turns 'risky sign-in' into a confirmed takeover. The new phone number tbrooks didn't add is a bonus.",
+      "obj": "4.3"
+     },
+     "never": {
+      "ids": [
+       "code",
+       "pw"
+      ],
+      "t": "Chat: never ask a user to approve a prompt or share a password",
+      "why": "The attacker is still trying to sign in, so the next prompt may be theirs: asking tbrooks to approve one hands them the account again. A password is the same: phishers pose as IT to get it. A real SOC revokes sessions, resets and re-registers MFA instead.",
+      "obj": "4.3"
+     }
+    }
+   }
   },
   {
    "id": "sal2-sc-6",
