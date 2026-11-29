@@ -64,7 +64,7 @@ def test_engine_loads_only_for_banks_that_need_it(site):
     assert not [u for u in reqs if "pbq-engine" in u], "the engine downloaded for an exam that has no new PBQ types"
     p.keyboard.press("Escape")
     w2, p2, reqs2 = start(site, ["s7-p-07"])
-    assert [u for u in reqs2 if u.endswith("vendor/pbq-engine.js")], "the engine did not load for a bank that has the new types"
+    assert [u for u in reqs2 if u.split("?")[0].endswith("vendor/pbq-engine.js")], "the engine did not load for a bank that has the new types"
 
 
 def test_logsel_keyboard_only_at_320_scores_and_explains_after_submit(site):

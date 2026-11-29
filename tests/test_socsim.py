@@ -167,7 +167,7 @@ def test_engine_loads_only_when_a_bank_needs_it(site):
     assert not [u for u in reqs if "socsim" in u], "the SOC engine downloaded for an exam with no socsim item"
     p.keyboard.press("Escape")
     w2, p2, reqs2 = start(site)
-    assert [u for u in reqs2 if u.endswith("vendor/socsim.js")]
+    assert [u for u in reqs2 if u.split("?")[0].endswith("vendor/socsim.js")]
 
 
 # ---------------------------------------------------------------- queue, dynamic alert, report
