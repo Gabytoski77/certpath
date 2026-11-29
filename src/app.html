@@ -47,27 +47,18 @@ body{position:fixed;inset:0;width:100%}
   animation:spFail .5s ease 7s forwards;cursor:default}
 #splash.out{pointer-events:none}
 #sp-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* v2.98: the Hex Break mark draws itself above the word while the app loads (no extra wait: it rides the same timeline) */
-.sp-mark{position:absolute;left:0;top:0;width:64px;height:64px;color:#e8eef5;opacity:0;pointer-events:none;will-change:transform,opacity}
+/* v2.111: the Hex Break mark draws itself, then its chevron slides right and uncovers the name; on the way out the
+   name flies into the wordmark and the logo closes up and flies into the corner mark. No progress bar. */
+.sp-mark{position:absolute;left:0;top:0;width:64px;height:64px;color:#e8eef5;opacity:0;pointer-events:none;overflow:visible;will-change:transform,opacity;transform-origin:0 0}
 .sp-mark path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .sp-hex{stroke-width:9;stroke-dasharray:1;stroke-dashoffset:1}
-.sp-chev{stroke-width:11;opacity:0;transform:translateX(-26px);transform-box:fill-box}
-#splash.go .sp-hex{animation:spHex .7s cubic-bezier(.65,0,.35,1) forwards}
-#splash.go .sp-chev{animation:spChev .55s cubic-bezier(.16,1,.3,1) .5s forwards}
-#splash.still .sp-hex{stroke-dashoffset:0}#splash.still .sp-chev{opacity:1;transform:none}
-@keyframes spHex{to{stroke-dashoffset:0}}
-@keyframes spChev{to{opacity:1;transform:none}}
-.sp-meta{position:absolute;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;font-family:"CP Mono","IBM Plex Mono",ui-monospace,Menlo,monospace}
-.sp-top{position:absolute;left:0;bottom:14px;margin:0;display:flex;justify-content:space-between;gap:20px;width:100%;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8d97a5;white-space:nowrap}
-.sp-top span:first-child{color:#c9d0d9}
-.sp-brand{display:inline-flex;align-items:center;gap:8px}
-.sp-brand .mk{width:13px;height:13px;color:#e8f1f8}
-.sp-bot{position:absolute;left:0;top:18px;width:100%;display:flex;align-items:center;gap:14px}
-.sp-bar{position:relative;flex:1;height:1px;background:rgba(255,255,255,.12);overflow:hidden}
-.sp-bar i{position:absolute;inset:0;background:#f3f5f8;transform-origin:0 50%;transform:scaleX(0)}
-.sp-n{font-size:11px;color:#f3f5f8;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.sp-chev{stroke-width:11;opacity:0}
+.sp-still{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:clamp(10px,1.8vw,22px);color:#f3f5f8;padding-bottom:6vh}
+.sp-still svg{height:clamp(50px,8vw,100px);width:auto;overflow:visible}
+.sp-still path{fill:none;stroke:#e8eef5;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.sp-still path.ch{stroke-width:11}
+.sp-still b{font:700 clamp(34px,6.4vw,84px)/1 var(--f-disp);letter-spacing:-.055em;white-space:nowrap}
+#splash.still{animation:none}#splash.still #sp-cv,#splash.still .sp-mark{display:none}#splash.still .sp-still{display:flex}
 @keyframes spFail{to{opacity:0;visibility:hidden}}
-@media (max-width:720px){.sp-top span:last-child{display:none}}
 body{margin:0;background:var(--grain),radial-gradient(60% 58% at 50% 46%,#3a4c5d 0%,#273441 38%,#19212a 72%,var(--bg) 100%);background-color:var(--bg);color:var(--fg);font-family:var(--f-ui);overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* feel native on phones: no tap flash, no font inflation, instant taps, no text selection on controls */
@@ -847,7 +838,8 @@ html.lite .rb .rb-mark::before,html.lite .rb .rb-mark svg{animation:none}
 html.pk .pk-in input{padding-right:42px}
 html.pk .pk-in input::-webkit-calendar-picker-indicator{display:none}
 html.pk .g-sel{cursor:pointer}
-html.pk .g-sel select{pointer-events:none}
+html.pk .g-sel select,html.pk select:not([multiple]):not([size]){pointer-events:none}
+html.pk :has(> select:not([multiple]):not([size]):not(:disabled)){cursor:pointer}
 html.pk .pk-btn{display:grid;place-items:center;position:absolute;right:4px;top:50%;width:36px;height:36px;margin-top:-18px;border:0;border-radius:8px;background:transparent;color:var(--ink-2,#aab3bf);cursor:pointer}
 .pk-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pk-box{position:fixed;inset:auto;margin:0;padding:4px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#161b22;color:#eef0f3;box-shadow:0 14px 40px rgba(0,0,0,.5);font:500 14px/1.3 var(--f-ui);overflow:hidden;max-width:min(420px,calc(100vw - 16px));z-index:2147483000}
@@ -2307,7 +2299,7 @@ html.lite .pa-v{transition:none!important}
 /* v2.66: in Light the Explore sheet changes in one step. The .2s fades that Light keeps elsewhere made a tab switch
    light up two tabs at once and the panel open empty, then fill in (the "glitch" seen on work PCs) */
 html.lite #sheet,html.lite #sheet *,html.lite #sheet *::before,html.lite #sheet *::after,html.lite #veil{transition:none!important}
-html.lite #splash,html.lite #pk-back,html.lite #pk-front{display:none}
+html.lite #pk-back,html.lite #pk-front{display:none}
 html.lite .sr-card{background:linear-gradient(180deg,#232a35 0%,#171c24 100%)}
 html.lite .sr-bg{background:rgba(6,8,12,.72)}
 html.lite .gshadow{filter:none}
@@ -2622,9 +2614,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
 <div id="splash" aria-hidden="true">
   <canvas id="sp-cv"></canvas>
   <svg class="sp-mark" id="sp-mark" viewBox="0 0 120 120"><path class="sp-hex" pathLength="1" d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82"/><path class="sp-chev" d="M66 38L96 60 66 82"/></svg>
-  <div class="sp-meta" id="sp-meta">
-    <div class="sp-bot"><span class="sp-bar"><i id="sp-fill"></i></span><span class="sp-n" id="sp-n">000</span></div>
-  </div>
+  <div class="sp-still"><svg viewBox="16 0 92 120"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82"/></svg><b>MyNextCert</b><svg viewBox="58 0 46 120"><path class="ch" d="M66 38L96 60 66 82"/></svg></div>
 </div>
 <div id="app">
   <div class="bloom" aria-hidden="true"></div>
@@ -2638,7 +2628,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.110</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.111</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -3561,7 +3551,7 @@ var still={cv:null,ctx:null,R:0,R0:0,lon:-40,lat:22,rings:null,on:false,mode:"",
 /* Lite, and Graphics set to Light, are the same still version (v2.58): a picture of the globe, no animations */
 if(LITE.on||GFX.tier>=2){
   reduced=true;document.documentElement.classList.add("lite");
-  (function(){var sp=document.getElementById("splash");if(sp&&sp.parentNode) sp.parentNode.removeChild(sp);})();
+  (function(){var sp=document.getElementById("splash");if(sp) sp.classList.add("still");})();   /* v2.111: a still picture of the logo, then a short fade */
 }
 var finePointer=!!(window.matchMedia&&matchMedia("(pointer: fine)").matches);
 var EZ="cubic-bezier(.16,1,.3,1)";
@@ -6364,6 +6354,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.111",d:"2026-11-29",t:"New loading screen. On work PCs, PBQ dropdowns now open, and every command, search and report field can be picked from a list (no typing). Old-style Security+ PBQs removed."},
   {v:"2.110",d:"2026-11-29",t:"PT1 practice exam: a request editor, an SMB share browser, a password spray lab and an attack-path builder, plus a new Active Directory engagement. Fixed the home screen after hands-on questions."},
   {v:"2.109",d:"2026-11-29",t:"SAL2 and SEC1 practice exams: every scenario now uses its own tools, with a DLP chart, an audit log console and a case board. SEC1 adds guided steps for beginners."},
   {v:"2.108",d:"2026-11-29",t:"SAL2 practice exam: 4 scenarios now use Tier 2 tools: a fleet-wide EDR search, cloud sign-in and MFA logs, and per-host forensic artifacts. Every alert has a graded report and an SLA."},
@@ -6371,7 +6362,6 @@ var WHATS_NEW=[
   {v:"2.106",d:"2026-11-28",t:"SAL1 practice exam: chat with the user, contain an attack, map it to ATT&CK, build a timeline, and reopen cases when new evidence lands. Results now show a score for each tool."},
   {v:"2.105",d:"2026-11-28",t:"SAL1 practice exam: Windows event logs, a Linux log shell, a web log and WAF console, a second SIEM style and a firewall dashboard. Plus a new password-spray scenario."},
   {v:"2.104",d:"2026-11-28",t:"SAL1 practice exam: new phishing inbox, packet viewer, process tree and decoder tools."},
-  {v:"2.103",d:"2026-11-28",t:"New SAL2 and SEC1 practice exams: 20 questions plus 5 scenarios each (pass at 750 of 1000). Both are shorter than, and different from, the real exams."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -17868,6 +17858,18 @@ window.addEventListener("pointerdown",function(e){
 window.addEventListener("resize",function(){specs.forEach(function(q){q.r=null;});specWake();});
 specScan(document);
 
+/* ---------- buttons that submit a form (v2.111). On CG work PCs a web filter can open the site in read-only mode and
+   block form submits. Every form here is handled by script (the CSP has form-action 'none'), so a click on a submit
+   button hands the form its submit event directly, and the page never needs the browser to submit anything. ---------- */
+document.addEventListener("click",function(e){
+  if(e.defaultPrevented||e.button!==0) return;
+  var b=e.target.closest&&e.target.closest("button");
+  if(!b||!b.form||b.disabled||(b.getAttribute("type")||"submit").toLowerCase()!=="submit") return;
+  e.preventDefault();
+  var ev;try{ev=new SubmitEvent("submit",{bubbles:true,cancelable:true,submitter:b});}catch(x){ev=new Event("submit",{bubbles:true,cancelable:true});}
+  b.form.dispatchEvent(ev);
+});
+
 /* ---------- in-page dropdowns (v2.64). On some locked-down work PCs the browser never shows its own
    pop-up lists (<select>, date and time pickers), so on mouse/trackpad devices we draw our own inside the
    page instead. The real <select>/<input> stays in place and keeps the value; phones keep their native pickers. ---------- */
@@ -18042,19 +18044,28 @@ var PK=(function(){
   }
   /* ----- open from the page ----- */
   function isList(t){return t&&t.tagName==="SELECT"&&!t.multiple&&!(t.size>1)&&!t.disabled;}
-  /* the <select> itself has pointer-events:none here (CSS html.pk .g-sel select), so Edge on locked-down PCs never
-     even starts its own list; the click lands on the .g-sel wrapper and we open ours (v2.65) */
-  function selOf(t){if(isList(t)) return t;var w=t&&t.closest&&t.closest(".g-sel");var s=w&&w.querySelector("select");return isList(s)?s:null;}
+  /* the <select> itself has pointer-events:none here (CSS html.pk select), so Edge on locked-down PCs never
+     even starts its own list; the click lands on whatever holds the select and we open ours (v2.65).
+     v2.111: every dropdown, not only the .g-sel ones (the PBQ engines, SOC simulator and pentest lab build plain
+     selects), so we find the select under the pointer. */
+  function selOf(t,x,y){
+    if(isList(t)) return t;
+    var w=t&&t.closest&&t.closest(".g-sel"), s=w&&w.querySelector("select");if(isList(s)) return s;
+    if(!t||!t.querySelectorAll||x==null) return null;
+    var all=t.querySelectorAll("select");
+    for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(isList(all[i])&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom) return all[i];}
+    return null;
+  }
   document.addEventListener("mousedown",function(e){
     if(!on()||e.button!==0) return;
-    var t=e.target, s=selOf(t);
+    var t=e.target, s=selOf(t,e.clientX,e.clientY);
     if(s){e.preventDefault();if(!(cur&&cur.src===s)) s.focus({preventScroll:true});open(s,"list");return;}
     var pb=t.closest&&t.closest("[data-pk]");
     if(pb){e.preventDefault();var inp=document.getElementById(pb.dataset.pk);if(inp) open(inp,inp.type==="date"?"cal":"list");}
   },true);
   document.addEventListener("pointerdown",function(e){
     if(!cur) return;var t=e.target;
-    if(box.contains(t)||t===cur.src||selOf(t)===cur.src||(t.closest&&t.closest('[data-pk="'+cur.src.id+'"]'))) return;
+    if(box.contains(t)||t===cur.src||selOf(t,e.clientX,e.clientY)===cur.src||(t.closest&&t.closest('[data-pk="'+cur.src.id+'"]'))) return;
     close(false);
   },true);
   document.addEventListener("keydown",function(e){
@@ -18065,7 +18076,7 @@ var PK=(function(){
     if(isList(t)&&(drop||((k==="Enter"||k===" ")&&!e.altKey&&!e.ctrlKey&&!e.metaKey))){e.preventDefault();e.stopPropagation();open(t,"list");return;}
     if(t&&t.tagName==="INPUT"&&(t.type==="date"||t.type==="time")&&drop){e.preventDefault();e.stopPropagation();open(t,t.type==="date"?"cal":"list");}
   },true);
-  document.addEventListener("click",function(e){if(on()&&e.button===0&&!isList(e.target)&&selOf(e.target)&&e.target.closest("label")) e.preventDefault();},true);
+  document.addEventListener("click",function(e){if(on()&&e.button===0&&!isList(e.target)&&selOf(e.target,e.clientX,e.clientY)&&e.target.closest("label")) e.preventDefault();},true);
   window.addEventListener("resize",function(){close(false);});
   document.addEventListener("scroll",function(e){if(cur&&!(e.target.nodeType===1&&box.contains(e.target))) place();},{passive:true,capture:true});
   return {open:open,close:close,on:on};
@@ -18285,58 +18296,76 @@ setReopenGo();liteWatch();
 if(has3D) loadWorld();   /* the still globe is a picture; stillDrawn loads the map only if the pictures can't load */
 runSplash();
 
-/* ---------- launch screen: MyNextCert rises in, then flies into its place behind the globe ---------- */
+/* ---------- launch screen (v2.111): the Hex Break mark draws itself, its chevron slides right and uncovers
+   MyNextCert; then the name flies into its place behind the globe while the logo closes up and flies into the
+   corner mark. Light/Lite and reduced motion get a still picture of the same lockup that just fades. ---------- */
 function runSplash(){
-  var el=$("#splash"), cv=$("#sp-cv"), meta=$("#sp-meta"), fill=$("#sp-fill"), num=$("#sp-n"), mark=$("#sp-mark"), MK=64;
+  var el=$("#splash"), cv=$("#sp-cv"), mark=$("#sp-mark"), MK=64;
   var ttEls=[$("#tt"),$("#tt-front")];
   if(!el){splashCover=false;startHome();lateWorld();return;}
+  if(reduced||el.classList.contains("still")){   /* Light, Lite or reduced motion: the still lockup, then a short fade */
+    el.classList.add("still");
+    splashCover=false;startHome();lateWorld();ttEls.forEach(function(c){if(c) c.style.opacity="";});
+    var seen0=null;try{seen0=sessionStorage.getItem("cgcp.splash");sessionStorage.setItem("cgcp.splash","1");}catch(err){}
+    if(seen0){if(el.parentNode) el.parentNode.removeChild(el);return;}
+    el.style.transition="opacity .3s ease";setTimeout(function(){el.style.opacity="0";},650);   /* Lite forces its own .2s fade with no delay, so the wait is a timer */
+    setTimeout(function(){if(el.parentNode) el.parentNode.removeChild(el);},1000);
+    return;
+  }
   if(tt) tt.skipIntro();
   ttEls.forEach(function(c){if(c) c.style.opacity="0";});
+  var hexP=mark.querySelector(".sp-hex"), chevP=mark.querySelector(".sp-chev");
+  var corner=$(".top .mark .mk");if(corner) corner.style.opacity="0";   /* the flying logo becomes this one */
   var ctx=cv.getContext("2d"), dpr=Math.min(window.devicePixelRatio||1,2), vw=0, vh=0;
   function size(){vw=window.innerWidth;vh=window.innerHeight;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);}
   size();window.addEventListener("resize",size);
   var phase="wait", t0=0, exitAt=0, done=false, snap=null;
-  var REVEAL=820, STAG=55, HOLD=1500, EXIT=1150;
-  function eo(x){return 1-Math.pow(1-x,4);}
+  var HOLD=1900, EXIT=1150;
+  function eo(x){return 1-Math.pow(1-x,3);}
   function eio(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
   function cl(x){return x<0?0:x>1?1:x;}
-  function pose(e){
-    /* e=0: centered splash pose, e=1: exactly where the real wordmark sits */
-    var w=snap.word, r=snap.rect, ww=w.right-w.left;
-    var c1x=r.left+(w.left+w.right)/2, c1y=r.top+(w.top+w.bottom)/2;
-    var s0=Math.min(1,Math.max(.3,Math.min(vw*(vw<720?.8:.56),780)/ww));
-    var s=s0+(1-s0)*e, cx=vw/2+(c1x-vw/2)*e, cy=vh*.47+(c1y-vh*.47)*e;
-    return {s:s,cx:cx,cy:cy,c1x:c1x,c1y:c1y,s0:s0};
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function lock(){
+    /* the splash lockup: [hexagon] MyNextCert [chevron], centered once the name is out */
+    var w=snap.word, r=snap.rect, ww=w.right-w.left, h=w.bottom-w.top;
+    var s0=Math.min(1,Math.max(.3,Math.min(vw*(vw<720?.56:.42),600)/ww));
+    var M=Math.max(40,Math.min(124,h*s0*1.18)), u=M/120, gap=M*.2, WW=ww*s0;
+    var travel=WW+2*gap+41*u;   /* chevron from its seat (left edge 60.5) to a gap after the last letter */
+    return {w:w,r:r,h:h,s0:s0,M:M,u:u,gap:gap,WW:WW,travel:travel,cy:vh*.47};
   }
+  var last=0;
   function draw(now){
     if(done) return;
+    /* a slow frame (first shaders, a busy work laptop) pauses the timeline instead of skipping the reveal */
+    if(last&&now-last>70){var lag=now-last-16;if(phase==="exit") exitAt+=lag;else t0+=lag;}
+    last=now;
     snap=tt?tt.snap():null;
     if(!snap){finish();return;}
-    var w=snap.word, r=snap.rect, el_=now-t0;
-    var ex=phase==="exit"?cl((now-exitAt)/EXIT):0, e=eio(ex), P=pose(e);
+    var K=lock(), w=K.w, r=K.r, el_=now-t0;
+    var ex=phase==="exit"?cl((now-exitAt)/EXIT):0, e=eio(ex);
+    var a=reduced?1:cl(el_/600), b=reduced?1:cl((el_-380)/340), c=reduced?1:eio(cl((el_-820)/700));
+    /* the logo in the splash pose (c=1: the lockup is centered) */
+    var X0=vw/2-60*K.u-c*K.travel/2, Y0=K.cy-K.M/2;
+    var back=eio(cl(ex/.55)), chevPx=(-26*K.u)*(1-eo(b))+c*K.travel*(1-back);
+    /* the name: from its splash spot to exactly where the real wordmark sits */
+    var c1x=r.left+(w.left+w.right)/2, c1y=r.top+(w.top+w.bottom)/2;
+    var cx0=X0+102*K.u+K.gap+K.WW/2, s=lerp(K.s0,1,e), cx=lerp(cx0,c1x,e), cy=lerp(K.cy,c1y,e);
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
-    ctx.setTransform(dpr*P.s,0,0,dpr*P.s,dpr*(P.cx-P.s*P.c1x),dpr*(P.cy-P.s*P.c1y));
-    var h=w.bottom-w.top;
     ctx.save();
-    ctx.beginPath();ctx.rect(r.left+w.left-h,r.top+w.top-h*.12,(w.right-w.left)+h*2,h*1.32);ctx.clip();
-    snap.glyphs.forEach(function(g,i){
-      var p=reduced?1:cl((el_-i*STAG)/REVEAL), k=eo(p);
-      if(k<=0) return;
-      ctx.globalAlpha=Math.min(1,k*1.6)*(phase==="exit"?1-cl((ex-.62)/.38):1);
-      ctx.drawImage(g.image,r.left+g.left,r.top+g.top+(1-k)*h*1.08,g.image.width/snap.dpr,g.image.height/snap.dpr);
-    });
+    if(phase!=="exit"){var edge=X0+60.5*K.u+chevPx-K.gap;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.beginPath();ctx.rect(0,0,Math.max(0,edge),vh);ctx.clip();}
+    ctx.setTransform(dpr*s,0,0,dpr*s,dpr*(cx-s*c1x),dpr*(cy-s*c1y));
+    ctx.globalAlpha=phase==="exit"?1-cl((ex-.62)/.38):1;
+    snap.glyphs.forEach(function(g){ctx.drawImage(g.image,r.left+g.left,r.top+g.top,g.image.width/snap.dpr,g.image.height/snap.dpr);});
     ctx.restore();ctx.globalAlpha=1;
-    /* meta: caption above, progress line + counter below the word in its splash pose */
-    var bw=(w.right-w.left)*P.s, bx=P.cx-bw/2, top=P.cy-h*P.s/2, bot=P.cy+h*P.s/2;
-    meta.style.transform="translate("+bx.toFixed(1)+"px,0)";meta.style.width=bw.toFixed(1)+"px";
-    meta.firstElementChild.style.top="";meta.firstElementChild.style.bottom="auto";
-    meta.firstElementChild.style.transform="translateY("+(top-26).toFixed(1)+"px)";
-    meta.lastElementChild.style.transform="translateY("+(bot).toFixed(1)+"px)";
-    var prog=phase==="wait"?0:cl(el_/HOLD);
-    fill.style.transform="scaleX("+eio(prog).toFixed(4)+")";
-    num.textContent=String(Math.round(eio(prog)*100)).padStart(3,"0");
-    meta.style.opacity=phase==="wait"?"0":String(cl(el_/250)*(1-cl(ex/.22)));
-    if(mark){mark.style.transform="translate("+(P.cx-MK/2).toFixed(1)+"px,"+(top-MK-48).toFixed(1)+"px)";mark.style.opacity=meta.style.opacity;}
+    /* the logo: hexagon draws, chevron slides in, then out; on exit it closes up and flies into the corner mark */
+    hexP.style.strokeDashoffset=String(1-eio(a));chevP.style.opacity=String(eo(b));
+    var T=corner?corner.getBoundingClientRect():null, g=eio(cl((ex-.15)/.85)), M=K.M, x=X0, y=Y0;
+    if(phase==="exit"){
+      if(T&&T.width){M=lerp(K.M,T.width,g);x=lerp(X0,T.left,g);y=lerp(Y0,T.top,g);}
+      else mark.style.opacity=String(1-cl(ex/.3));   /* no corner mark showing: just fade */
+    } else mark.style.opacity=phase==="wait"?"0":"1";
+    chevP.setAttribute("transform","translate("+(chevPx/K.u).toFixed(2)+" 0)");
+    mark.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+(M/MK).toFixed(4)+")";
     if(phase==="exit"){
       bgLayer.style.opacity=String(1-eio(cl((ex-.1)/.7)));
       if(ex>.6&&!ttShown){ttShown=true;ttEls.forEach(function(c){if(c){c.style.transition="opacity .5s cubic-bezier(.16,1,.3,1)";c.style.opacity="";}});}
@@ -18358,6 +18387,7 @@ function runSplash(){
     if(done) return;done=true;
     if(!homeStarted) startHome();
     splashCover=false;lateWorld();
+    if(corner) corner.style.opacity="";
     ttEls.forEach(function(c){if(c){c.style.opacity="";setTimeout(function(){c.style.transition="";},600);}});
     if(tt&&tt.holdSweep) tt.holdSweep(2.2);
     window.removeEventListener("resize",size);
@@ -18369,11 +18399,6 @@ function runSplash(){
   /* v2.98: the launch screen plays on the first load of a visit only; a reload in the same tab goes straight home */
   var seen=null;try{seen=sessionStorage.getItem("cgcp.splash");sessionStorage.setItem("cgcp.splash","1");}catch(err){}
   if(seen){startHome();ttEls.forEach(function(c){if(c) c.style.opacity="";});finish();return;}
-  if(reduced){
-    if(mark){el.classList.add("still");mark.style.transform="translate("+(vw/2-MK/2).toFixed(1)+"px,"+(vh*.47-MK/2).toFixed(1)+"px)";mark.style.opacity="1";}
-    startHome();ttEls.forEach(function(c){if(c) c.style.opacity="";});
-    anim(el,[{opacity:1},{opacity:0}],{duration:300,delay:250,fill:"forwards"});setTimeout(finish,600);return;
-  }
   /* wait (briefly) for the display font so the word is drawn in Inter Tight, then go */
   var fontP=document.fonts&&document.fonts.load?document.fonts.load("700 100px 'Inter Tight'","MyNextCert"):Promise.resolve();
   /* and for the world map (capped), so the globe already has its outlines when the home screen appears */

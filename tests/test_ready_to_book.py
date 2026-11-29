@@ -118,10 +118,13 @@ def test_ready_key_is_backed_up():
 
 # Record what the launch screen did from inside the page: on slow CI the whole launch screen can be over before the test
 # gets a turn, so waiting for it from outside missed it (PR #84 CI).
-_SPY = """window.__sp={go:false,anim:null,seen:false};
-new MutationObserver(function(){var s=document.getElementById('splash'),h=document.querySelector('.sp-hex');
-  if(s){window.__sp.seen=true;if(s.classList.contains('go')&&h&&!window.__sp.go){window.__sp.go=true;window.__sp.anim=getComputedStyle(h).animationName;}}
-}).observe(document,{subtree:true,childList:true,attributes:true});"""
+_SPY = """window.__sp={go:false,seen:false,offs:[],chev:[],bar:false};
+new MutationObserver(function(){var s=document.getElementById('splash');
+  if(s){window.__sp.seen=true;if(document.getElementById('sp-n')) window.__sp.bar=true;if(s.classList.contains('go')) window.__sp.go=true;}
+}).observe(document,{subtree:true,childList:true,attributes:true});
+(function tick(){var h=document.querySelector('#splash .sp-hex'),c=document.querySelector('#splash .sp-chev');
+  if(h&&window.__sp.go){window.__sp.offs.push(+getComputedStyle(h).strokeDashoffset.replace('px',''));window.__sp.chev.push(c.getAttribute('transform')||'');}
+  if(!window.__sp.seen||document.getElementById('splash')) requestAnimationFrame(tick);})();"""
 
 
 @pytest.mark.xdist_group("3d")
@@ -132,7 +135,13 @@ def test_mark_draws_on_the_first_load_and_reload_skips_the_splash(site):
     p = ctx.new_page()   # a new tab = a new visit, so the launch screen plays
     p.goto(w.page.url)
     p.wait_for_selector("#splash", state="detached", timeout=30000)
-    assert p.evaluate("window.__sp.go && window.__sp.anim") == "spHex", p.evaluate("window.__sp")
+    sp = p.evaluate("window.__sp")
+    assert sp["go"] and not sp["bar"], "the launch screen played, with no progress bar (v2.111)"
+    offs = sp["offs"]
+    assert any(0.05 < o < 0.95 for o in offs) and min(offs) == 0, "the hexagon draws itself: %r" % offs[:12]
+    moved = [float(t.split("(")[1].split()[0]) for t in sp["chev"] if t.startswith("translate(")]
+    assert moved and max(moved) > 100, "the chevron slides right to uncover the name"
+    assert p.evaluate("getComputedStyle(document.querySelector('.top .mark .mk')).opacity") == "1", "the corner mark shows after the logo flies in"
     p.reload()           # same tab, same visit: straight home
     p.wait_for_selector("#start", state="attached", timeout=30000)
     p.wait_for_timeout(300)
@@ -144,11 +153,11 @@ def test_mark_draws_on_the_first_load_and_reload_skips_the_splash(site):
 def test_mark_is_still_with_reduced_motion(site):
     w = site(lite=False, reduced_motion="reduce")
     ctx = w.page.context
-    # a new tab has a fresh visit (sessionStorage), so the launch screen runs again; record the mark before it goes
-    ctx.add_init_script("""new MutationObserver(function(){var s=document.getElementById('splash'),h=document.querySelector('.sp-hex');
-      if(s&&h&&s.classList.contains('still')&&!window.__still) window.__still=[getComputedStyle(h).strokeDashoffset,getComputedStyle(h).animationName];
+    # a new tab has a fresh visit (sessionStorage), so the launch screen runs again; record it before it goes
+    ctx.add_init_script("""new MutationObserver(function(){var s=document.getElementById('splash'),k=document.querySelector('#splash .sp-still');
+      if(s&&k&&s.classList.contains('still')&&!window.__still) window.__still=[getComputedStyle(k).display,s.classList.contains('go'),k.textContent];
     }).observe(document,{subtree:true,childList:true,attributes:true});""")
     p = ctx.new_page()
     p.goto(w.page.url)
     p.wait_for_selector("#splash", state="detached", timeout=20000)
-    assert p.evaluate("window.__still") in (["0", "none"], ["0px", "none"])
+    assert p.evaluate("window.__still") == ["flex", False, "MyNextCert"], "reduced motion gets the still logo and name, no animation"

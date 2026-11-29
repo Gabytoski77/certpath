@@ -241,6 +241,9 @@
     ".px-term form{display:flex;border-top:1px solid #1d2530}.px-term form:focus-within{box-shadow:inset 0 0 0 2px var(--v-accent)}.px-ps{display:grid;place-items:center;padding-left:12px;font:500 12px var(--f-mono);color:#7be0a2;white-space:nowrap}" +
     ".px-term input{flex:1;min-width:0;min-height:44px;background:none;border:0;outline:none;padding:0 8px;font:400 13px var(--f-mono);color:#fff}.px-term form button{min-height:44px;padding:0 16px;border:0;border-left:1px solid #1d2530;background:none;color:#d6dbe2;font:600 12px var(--f-ui);cursor:pointer}" +
     ".px-chips{display:flex;flex-wrap:wrap;gap:6px}.px-chip{min-height:44px;padding:0 12px;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;font:500 11.5px var(--f-mono);text-align:left;overflow-wrap:anywhere;cursor:pointer}" +
+    /* v2.111: pick a command and press Run, for work PCs where typing into a site is blocked */
+    ".px-run{display:flex;gap:8px;align-items:flex-end}.px-run label{flex:1;min-width:0;display:grid;gap:4px;font:600 11px var(--f-ui);letter-spacing:.04em;color:var(--v-muted)}" +
+    ".px-run select{min-height:44px;width:100%;min-width:0;border:1px solid var(--v-line);border-radius:8px;background:transparent;color:inherit;padding:0 10px;font:400 12.5px var(--f-mono)}.px-run select option,.px-run select optgroup{color:#111}" +
     ".px-dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.px-zone{border:1px dashed var(--v-line);border-radius:12px;padding:8px;display:grid;gap:8px;align-content:start}.px-zone .lab{text-align:center}" +
     ".px-top{display:grid;place-items:center;min-height:64px;border:1px solid var(--v-line);border-radius:10px;font:600 12px var(--f-ui);background:color-mix(in srgb,var(--v-fg) 5%,transparent)}" +
     ".px-slot{min-height:64px;width:100%;border:1px solid var(--v-line);border-radius:10px;background:color-mix(in srgb,var(--v-fg) 4%,transparent);color:var(--v-muted);padding:6px;display:grid;place-items:center;text-align:center;font:500 11.5px/1.35 var(--f-ui);cursor:pointer}" +
@@ -252,7 +255,7 @@
     "@media (max-width:640px){.px-cols{grid-template-columns:1fr}.px-dg{grid-template-columns:1fr}}" +
     /* iPhone Safari zooms into any text box or dropdown under 16 px when you tap it, and the terminal line ends up off screen.
        16 px on touch screens stops the zoom without turning pinch-zoom off; long commands still scroll sideways inside the box. */
-    "@media (pointer:coarse),(max-width:640px){.px-term input,.px-pick select{font-size:16px}}" +
+    "@media (pointer:coarse),(max-width:640px){.px-term input,.px-pick select,.px-run select{font-size:16px}}" +
     "@media (prefers-reduced-motion:no-preference){.px-slot,.px-rc,.px-dev,.px-ln{transition:background .2s,border-color .2s,box-shadow .2s}}";
   function addCss() {
     if (document.getElementById("pbqx-css")) return;
@@ -343,17 +346,31 @@
     var p = it.pick, hi = -1, user = q.host || "host";
     host.innerHTML = ticketHtml(q) + "<p class=\"px-hint\">Only a few commands work in this lab. Type one and press " + kb("Enter") + ", or tap a suggestion. " + kb("↑") + " recalls the last command. Type " + kb("help") + " to see them all. Up to " + MAX_CMDS + " commands.</p>" +
       "<div class=\"px-term\"><div class=\"px-scr\" role=\"log\" aria-live=\"polite\" tabindex=\"0\" aria-label=\"Terminal output\"></div><form autocomplete=\"off\"><span class=\"px-ps\">" + esc(user) + "$</span><input type=\"text\" aria-label=\"Command\" maxlength=\"" + MAX_CMD_LEN + "\" spellcheck=\"false\" autocapitalize=\"none\" autocomplete=\"off\"><button type=\"submit\">Run</button></form></div>" +
-      (q.suggest && q.suggest.length ? "<div class=\"px-chips\" role=\"group\" aria-label=\"Command suggestions\">" + q.suggest.map(function (s) { return "<button type=\"button\" class=\"px-chip\" data-c=\"" + esc(s) + "\">" + esc(s) + "</button>"; }).join("") + "</div>" : "");
-    var scr = host.querySelector(".px-scr"), inp = host.querySelector("input");
+      (q.suggest && q.suggest.length ? "<div class=\"px-chips\" role=\"group\" aria-label=\"Command suggestions\">" + q.suggest.map(function (s) { return "<button type=\"button\" class=\"px-chip\" data-c=\"" + esc(s) + "\">" + esc(s) + "</button>"; }).join("") + "</div>" : "") +
+      "<div class=\"px-run\"><label>Or pick a command (no typing)<select class=\"px-rsel\"></select></label><button type=\"button\" class=\"px-sm px-rgo\">Run</button></div>";
+    var scr = host.querySelector(".px-scr"), inp = host.querySelector("input"), rsel = host.querySelector(".px-rsel");
+    function fill() {   /* the lab's commands; an <ip> becomes each address seen so far (ticket, intro, outputs already shown) */
+      var seen = [q.ticket, q.intro, q.scenario].concat(sim(q, p.h).lines.map(function (l) { return l.out; })).join("\n"), ips = [], keep = rsel.value;
+      (seen.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || []).forEach(function (x) { if (ipOk(x) && ips.indexOf(x) < 0) ips.push(x); });
+      var list = ["help"];
+      q.cmds.forEach(function (c) { var r0 = c.run[0]; if (r0.indexOf("{ip}") < 0) list.push(r0); else ips.forEach(function (ip) { list.push(r0.split("{ip}").join(ip)); }); });
+      rsel.innerHTML = "<option value=\"\">Choose a command…</option>" + list.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+      rsel.value = list.indexOf(keep) >= 0 ? keep : "";
+    }
+    fill(); rsel.parentNode.parentNode.addEventListener("pointerenter", fill); rsel.addEventListener("focus", fill);
     function line(t, cls) { var d = document.createElement("div"); if (cls) d.className = cls; d.textContent = t; scr.appendChild(d); scr.scrollTop = scr.scrollHeight; }
     if (q.intro) line(q.intro); else line(user + " · type help");
     sim(q, p.h).lines.forEach(function (l) { line(user + "$ " + l.cmd, "c"); line(l.out, l.bad ? "e" : ""); });
-    host.querySelector("form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var s = inp.value.replace(/\s+/g, " ").trim(); if (!s) return;
+    function exec(raw) {
+      var s = String(raw).replace(/\s+/g, " ").trim().slice(0, MAX_CMD_LEN); if (!s) return;
       if (p.h.length >= MAX_CMDS) { line("Command limit reached (" + MAX_CMDS + "). Move on when you are ready.", "e"); inp.value = ""; return; }
       p.h.push(s); var l = sim(q, p.h).lines.pop();
-      line(user + "$ " + s, "c"); line(l.out, l.bad ? "e" : ""); inp.value = ""; hi = -1; env.save();
+      line(user + "$ " + s, "c"); line(l.out, l.bad ? "e" : ""); inp.value = ""; hi = -1; env.save(); fill();
+    }
+    host.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); exec(inp.value); });
+    host.querySelector(".px-rgo").addEventListener("click", function () {
+      if (!rsel.value) { env.say("Choose a command first."); rsel.focus(); return; }
+      exec(rsel.value); rsel.value = ""; rsel.focus();
     });
     inp.addEventListener("keydown", function (e) {
       if (e.key === "ArrowUp" && p.h.length) { e.preventDefault(); hi = hi < 0 ? p.h.length - 1 : Math.max(0, hi - 1); inp.value = p.h[hi]; }
