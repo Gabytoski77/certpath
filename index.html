@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-yyg/hGL+R132K2nGfQHUE736MgDxsumFc2bsam5M76U=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-3EMlAUnL0K2B5nDquF9kbdKYXs8WYgI7mvkQD+3mGwY=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -10248,11 +10248,15 @@ function runSplash(){
     var travel=WW+2*gap+41*u;   /* chevron from its seat (left edge 60.5) to a gap after the last letter */
     return {w:w,r:r,h:h,s0:s0,M:M,u:u,gap:gap,WW:WW,travel:travel,cy:vh*.47};
   }
-  var last=0;
+  var last=0, first=0, lagLeft=1500;
   function draw(now){
     if(done) return;
-    /* a slow frame (first shaders, a busy work laptop) pauses the timeline instead of skipping the reveal */
-    if(last&&now-last>70){var lag=now-last-16;if(phase==="exit") exitAt+=lag;else t0+=lag;}
+    /* a slow frame (first shaders, a busy work laptop) pauses the timeline instead of skipping the reveal, but only
+       for 1.5 s in all: on a computer where every frame is slow the animation still moves on, and after 8 s the
+       launch screen always ends (a slow PC once kept it for 30+ s) */
+    if(!first) first=now;
+    if(now-first>8000){finish();return;}
+    if(last&&now-last>70&&lagLeft>0){var lag=Math.min(now-last-50,lagLeft);lagLeft-=lag;if(phase==="exit") exitAt+=lag;else t0+=lag;}
     last=now;
     snap=tt?tt.snap():null;
     if(!snap){finish();return;}

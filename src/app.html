@@ -18333,11 +18333,15 @@ function runSplash(){
     var travel=WW+2*gap+41*u;   /* chevron from its seat (left edge 60.5) to a gap after the last letter */
     return {w:w,r:r,h:h,s0:s0,M:M,u:u,gap:gap,WW:WW,travel:travel,cy:vh*.47};
   }
-  var last=0;
+  var last=0, first=0, lagLeft=1500;
   function draw(now){
     if(done) return;
-    /* a slow frame (first shaders, a busy work laptop) pauses the timeline instead of skipping the reveal */
-    if(last&&now-last>70){var lag=now-last-16;if(phase==="exit") exitAt+=lag;else t0+=lag;}
+    /* a slow frame (first shaders, a busy work laptop) pauses the timeline instead of skipping the reveal, but only
+       for 1.5 s in all: on a computer where every frame is slow the animation still moves on, and after 8 s the
+       launch screen always ends (a slow PC once kept it for 30+ s) */
+    if(!first) first=now;
+    if(now-first>8000){finish();return;}
+    if(last&&now-last>70&&lagLeft>0){var lag=Math.min(now-last-50,lagLeft);lagLeft-=lag;if(phase==="exit") exitAt+=lag;else t0+=lag;}
     last=now;
     snap=tt?tt.snap():null;
     if(!snap){finish();return;}

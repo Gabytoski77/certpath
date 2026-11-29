@@ -161,3 +161,22 @@ def test_mark_is_still_with_reduced_motion(site):
     p.goto(w.page.url)
     p.wait_for_selector("#splash", state="detached", timeout=20000)
     assert p.evaluate("window.__still") == ["flex", False, "MyNextCert"], "reduced motion gets the still logo and name, no animation"
+
+
+@pytest.mark.xdist_group("3d")
+def test_launch_screen_ends_on_a_very_slow_computer(site):
+    # v2.111 CI: on a computer where every frame is slow, the "pause on a slow frame" rule kept the launch screen up for
+    # 30+ s. Pauses are now capped at 1.5 s in all and the launch screen always ends by 8 s.
+    import time
+    w = site(lite=False)
+    ctx = w.page.context
+    p = ctx.new_page()   # a new tab = a new visit, so the launch screen plays
+    cdp = ctx.new_cdp_session(p)
+    cdp.send("Emulation.setCPUThrottlingRate", {"rate": 12})
+    t0 = time.time()
+    p.goto(w.page.url)
+    p.wait_for_selector("#splash.go", state="attached", timeout=60000)
+    t1 = time.time()
+    p.wait_for_selector("#splash", state="detached", timeout=25000)
+    assert time.time() - t1 < 20, "the launch screen must end soon after it starts, even on a slow computer"
+    assert p.evaluate("getComputedStyle(document.querySelector('.top .mark .mk')).opacity") == "1"
