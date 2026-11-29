@@ -378,6 +378,11 @@ def tool_acts(q):
         out += ["weblog|decode|", "weblog|waf|"] + ["weblog|req|%d" % r["n"] for r in t["weblog"]["reqs"] if r.get("fx")]
     if "kql" in t:
         out.append("kql|q|index:*")
+    if "chat" in t:
+        never = set((t["chat"].get("never") or {}).get("ids", []))
+        out += ["chat|q|" + x["id"] for x in t["chat"]["qs"] if x["id"] not in never]
+    if "cont" in t:
+        out += ["cont|do|" + x["id"] for x in t["cont"]["acts"] if x["kind"] == "good"]
     if "fw" in t:
         for k in ("src", "dst", "dp"):
             for v in sorted({str(f[k]) for f in t["fw"]["flows"] if f.get("fx")}):
@@ -393,6 +398,18 @@ def ask_answers(q):
         if pn == "fw" and c.get("rule"):
             w = c["rule"]["want"]
             px.setdefault(pn, {})["r0"] = "|".join([w["dir"], "any", w["dst"], "any", "any"])
+        # v2.106 task screens: the model answer for each
+        if pn == "chat":
+            never = set((c.get("never") or {}).get("ids", []))
+            px.setdefault(pn, {})["l"] = ",".join(x["id"] for x in c["qs"] if x["id"] not in never)
+        if pn == "cont":
+            for x in c["acts"]:
+                if x["kind"] == "good":
+                    px.setdefault(pn, {})["a" + x["id"]] = "1"
+        if pn == "att":
+            px.setdefault(pn, {})["s"] = ",".join(c["ans"])
+        if pn == "tl":
+            px.setdefault(pn, {})["o"] = ",".join(x["id"] for x in c["items"])
     return px
 
 
@@ -487,7 +504,8 @@ def test_each_remade_scenario_can_be_finished_by_keyboard(site, q):
         p.focus("#st-ask-pcap-gap"); p.keyboard.press("ArrowDown"); p.keyboard.press("ArrowDown"); kb_select(p, "#st-ask-pcap-req", "POST")
     kb_alerts(p, q)
     px = sx(p)["px"]
-    assert px == ask_answers(q) or all(px[k][i] == v for k, d in ask_answers(q).items() for i, v in d.items()), px
+    typed = {k: {a["id"] for a in q["tools"][k].get("asks", []) if not a.get("line")} for k in q["tools"]}   # v2.106: line asks and task screens have their own tests
+    assert all(px[k][i] == v for k, d in ask_answers(q).items() for i, v in d.items() if i in typed.get(k, ())), px
     assert sx(p)["act"], "keyboard use is recorded"
     assert set(sx(p)["sub"]) == {a["id"] for a in q["alerts"]}
     rec = finish(p)
