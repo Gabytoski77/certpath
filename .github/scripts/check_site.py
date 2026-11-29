@@ -584,7 +584,7 @@ def check_socsim_data(q):
 
 
 SS_CORE_PANES = ("al", "siem", "term", "rep")
-SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw", "chat", "cont", "att", "tl", "out", "hunt", "fleet", "signin", "art")
+SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw", "chat", "cont", "att", "tl", "out", "hunt", "fleet", "signin", "art", "dlp", "audit", "board")
 
 
 def check_socsim_panes(q, why, facts):
@@ -594,6 +594,8 @@ def check_socsim_panes(q, why, facts):
         s = q["start"]
         if not isinstance(s, dict) or s.get("kind") not in ("alert", "user", "intel", "page", "hunt") or not isinstance(s.get("from"), str) or not 0 < len(s["from"]) <= 120 or not isinstance(s.get("body"), str) or not 0 < len(s["body"]) <= 900:
             out.append("socsim 'start' needs kind (alert/user/intel/page/hunt), from (up to 120 characters) and body (up to 900)")
+    if "guided" in q and (q["guided"] != 1 or len([c for c in q.get("checks") or [] if "lacks" not in c]) < 2):
+        out.append("socsim 'guided' must be 1 and needs 2+ checks that aren't 'lacks' (they become the step list)")
     panes = q.get("panes")
     if panes is None:
         if "lead" in q or "tools" in q:
@@ -787,6 +789,37 @@ def check_socsim_panes(q, why, facts):
                 if not c["ans"] or any(i not in ids2 for i in c["ans"]) or len(c["ans"]) >= len(ids2):
                     out.append("tools.art ans must name some (not all) of its items")
             facts.add("art:mark")
+        elif p == "dlp":   # v2.109
+            rows = c.get("rows") or []
+            if not 3 <= len(rows) <= 200 or len({x.get("n") for x in rows}) != len(rows) or c.get("bin", 5) not in (1, 5, 10, 15):
+                out.append("tools.dlp needs 3-200 rows (different n) and bin 1/5/10/15")
+            if any(x.get("act") not in ("read", "upload", "export", "mail", "print", "copy") or x.get("unit") not in ("files", "MB", "KB", "rows", "pages") or not isinstance(x.get("qty"), int) for x in rows):
+                out.append("tools.dlp rows need act read/upload/export/mail/print/copy, unit files/MB/KB/rows/pages and a whole-number qty")
+            facts.update(["dlp:filter"] + ["dlp:who:" + str(x.get("who")).lower() for x in rows] + ["dlp:row:%s" % x.get("n") for x in rows])
+            for x in rows:
+                fx = x.get("fx", [])
+                facts.update([fx] if isinstance(fx, str) else fx)
+        elif p == "audit":
+            recs, allow = c.get("recs") or [], c.get("allow") or {}
+            if not text(c.get("src"), 60) or not isinstance(allow, dict) or not 1 <= len(allow) <= 12 or not 3 <= len(recs) <= 200 or len({x.get("n") for x in recs}) != len(recs) or any(x.get("role") not in allow for x in recs):
+                out.append("tools.audit needs src, an allow map (1-12 roles) and 3-200 recs (different n) whose roles are in it")
+            facts.update(["audit:filter", "audit:outside", "audit:roles"] + ["audit:user:" + str(x.get("user")).lower() for x in recs] + ["audit:row:%s" % x.get("n") for x in recs])
+            for x in recs:
+                fx = x.get("fx", [])
+                facts.update([fx] if isinstance(fx, str) else fx)
+        elif p == "board":
+            cards, cols, ans = c.get("cards") or [], c.get("cols") or [], c.get("ans") or {}
+            cids, kids = [x.get("id") for x in cards], [x.get("id") for x in cols]
+            why(c, "tools.board")
+            if not 3 <= len(cards) <= 10 or not 2 <= len(cols) <= 4 or len(set(cids)) != len(cids) or len(set(kids)) != len(kids) or sorted(ans) != sorted(cids) or any(v not in kids for v in ans.values()):
+                out.append("tools.board needs 3-10 cards, 2-4 cols and an ans that puts every card in a column")
+            elif len(set(ans.values())) < 2:
+                out.append("tools.board ans must use at least 2 columns")
+            if c.get("first") is not None:
+                why(c["first"], "tools.board first")
+                if c["first"].get("ans") not in cids:
+                    out.append("tools.board first.ans must be a card id")
+            facts.update(["board:move", "board:first"])
         elif p == "hunt":
             if not text(c.get("hyp"), 500) or not 1 <= len(c.get("leads") or []) <= 5 or len(c.get("asks") or []) < 2:
                 out.append("tools.hunt needs hyp, 1-5 leads and 2-3 asks")

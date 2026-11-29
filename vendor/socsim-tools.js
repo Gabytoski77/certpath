@@ -1,6 +1,6 @@
 /* MyNextCert SOC Simulator tool screens v1 (our own code, not a third-party library).
    Loaded by the practice-exam code only when a "socsim" scenario lists a pane that vendor/socsim.js does not have built in
-   (q.panes). It adds eighteen screens through SOCSIM.addPane(id, {title, tab, valid, render, facts, parts}):
+   (q.panes). It adds twenty-one screens through SOCSIM.addPane(id, {title, tab, valid, render, facts, parts}):
      mail  "Phishing inbox"   inbox, a rendered email, its raw headers (click one for a one-line meaning), defanged links, an attachment hash
      pcap  "Packet viewer"    packet list, detail tree, hex bytes, follow-stream text, a display-filter subset and a Conversations view
      edr   "Process tree"     a keyboard-friendly tree of processes with their network and file events, and an "Isolate host" button
@@ -23,6 +23,10 @@
      fleet   "Fleet EDR"            process events from every host: search the whole fleet, see on how many hosts a program ran
      signin  "Sign-in logs"         cloud sign-ins (user, IP, country, app, result, MFA, managed device) and every MFA prompt
      art     "Forensic artifacts"   a triage collection per host (tasks, services, Run keys, LSASS access, recent programs); mark what doesn't belong
+   v2.109 adds:
+     dlp     "DLP console"          every read, upload, export, mail, print and copy: filter by who and what, a bar chart over time and totals
+     audit   "Audit log console"    an app or cloud audit trail with each role's allowed actions; filter to actions outside the user's role
+     board   "Case board"           sort the shift's alerts into cases, and mark the one to work first
    All data is made up and lives in the question (q.tools.<pane>). Nothing from the data or the learner is ever run: the packet
    filter is parsed by hand (no eval, no RegExp built from input), every learner-facing string goes through textContent or esc(),
    and no screen here animates anything. Each screen can log "facts" (what the learner looked at) and grade up to 2 "asks". */
@@ -1722,6 +1726,175 @@
     }
   };
 
+  /* ======== v2.109: DLP console, audit log console, case board ======== */
+  function binOf(t, w) { var p = t.split(":"), m = +p[0] * 60 + +p[1], b = m - (m % w); return (b < 600 ? "0" : "") + Math.floor(b / 60) + ":" + (b % 60 < 10 ? "0" : "") + (b % 60); }
+  function sumBy(rows, key) { var o = {}, ord = []; rows.forEach(function (r) { var k = key(r); if (!has(o, k)) { o[k] = 0; ord.push(k); } o[k] += r.qty !== undefined ? r.qty : r.cnt; }); return { o: o, ord: ord }; }
+  function fmtN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  /* ---------- dlp: data-loss console (who moved how much data where, charted over time) ---------- */
+  var DACT = ["read", "upload", "export", "mail", "print", "copy"], DUNIT = ["files", "MB", "KB", "rows", "pages"];
+  var dlp = {
+    title: "DLP console", tab: "DLP",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.rows) || c.rows.length < 3 || c.rows.length > 200 || (c.bin !== undefined && [1, 5, 10, 15].indexOf(c.bin) < 0)) return false;
+      var seen = {};
+      return c.rows.every(function (r) { var g = r && int(r.n, 1, 99999) && !seen[r.n] && hms(r.t) && str(r.who, 40) && str(r.src, 40) && str(r.dest, 80) && DACT.indexOf(r.act) >= 0 && int(r.qty, 0, 99999999) && DUNIT.indexOf(r.unit) >= 0 && (r.pol === undefined || str(r.pol, 80)) && fxOk(r); if (g) seen[r.n] = 1; return g; }) && asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) {
+      var a = s.split("|"), out = [];
+      function hit(r) { fxOf(r).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); }
+      if (a[0] === "f") { out.push("dlp:filter"); if (a[1]) out.push("dlp:who:" + low(a[1])); c.rows.forEach(function (r) { if ((!a[1] || r.who === a[1]) && (!a[2] || r.act === a[2])) hit(r); }); }
+      else if (a[0] === "row") { var r = c.rows.filter(function (x) { return String(x.n) === a[1]; })[0]; if (r) { out.push("dlp:row:" + r.n); hit(r); } }
+      return out;
+    },
+    parts: function (q, c, it) { return asksParts(c, it, "dlp"); },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), w = c.bin || 5, form = h("form", "st-evf", undefined, { autocomplete: "off", "aria-label": "Filter data movement" });
+      var whos = []; c.rows.forEach(function (r) { if (whos.indexOf(r.who) < 0) whos.push(r.who); }); whos.sort();
+      var acts = DACT.filter(function (x) { return c.rows.some(function (r) { return r.act === x; }); });
+      var sW = pickSel([["", "Everyone"]].concat(whos.map(function (x) { return [x, x]; })), st.w || "", "User or account", "st-dl-w"), sA = pickSel([["", "Any action"]].concat(acts.map(function (x) { return [x, x]; })), st.a || "", "Action", "st-dl-a");
+      var go = h("button", "st-btn", "Apply", { type: "submit" }), cnt = h("p", "st-sub", "", { role: "status" }), chart = h("div"), tot = h("div"), list2 = h("div"), det = h("div", "st-det", undefined, { "aria-live": "polite" });
+      function lab(t, e2) { var l = h("label", "st-ask"); add(l, h("span", "", t)); l.appendChild(e2); return l; }
+      add(form, lab("User or account", sW), lab("Action", sA), add(h("div", "st-bar"), go));
+      add(host, h("p", "st-sub", "Every file read, upload, export, mail, print and copy the DLP agents saw. Filter by who and what, then read the chart and the totals. Times are UTC, " + w + "-minute bars."), form, cnt, chart, tot, list2, det);
+      function rows() { return c.rows.filter(function (r) { return (!st.w || r.who === st.w) && (!st.a || r.act === st.a); }).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : a.n - b.n; }); }
+      function open(r) {
+        st.o = String(r.n); ctx.act(id, "row|" + r.n); ctx.save(); draw();
+        clear(det);
+        var dl = h("dl", "st-dl");
+        [["Time", r.t + " UTC"], ["Who", r.who], ["From", r.src], ["To / object", r.dest], ["Action", r.act], ["Amount", fmtN(r.qty) + " " + r.unit]].concat(r.pol ? [["Policy", r.pol]] : []).forEach(function (x) { add(dl, h("dt", "", x[0]), h("dd", "", x[1])); });
+        add(det, h("h4", "st-h4", "Event " + r.n), dl);
+      }
+      function draw() {
+        var rs = rows(), units = [];
+        rs.forEach(function (r) { if (units.indexOf(r.unit) < 0) units.push(r.unit); });
+        clear(chart); clear(tot); clear(list2);
+        if (units.length === 1 && rs.length) {   /* one unit: chart it (bars plus the same numbers as a table, for screen readers and small screens) */
+          var by = sumBy(rs, function (r) { return binOf(r.t, w); }), mx = Math.max.apply(null, by.ord.map(function (k) { return by.o[k]; })) || 1, hist = h("div", "st-hist", undefined, { "aria-hidden": "true" });
+          by.ord.forEach(function (k) { hist.appendChild(h("span", "st-hb", undefined, { style: "height:" + Math.max(2, Math.round(by.o[k] * 100 / mx)) + "%", title: k + " " + fmtN(by.o[k]) + " " + units[0] })); });
+          chart.appendChild(add(h("div", "st-box"), h("h4", "st-h4", units[0] + " per " + w + " minutes"), hist, grid("Amount per " + w + " minutes", ["From", units[0]], by.ord.map(function (k) { return { cells: [k, fmtN(by.o[k])] }; }))));
+        } else if (rs.length) chart.appendChild(h("p", "st-sub", "These events mix " + units.join(", ") + ". Pick one action (or one person) to chart them."));
+        var tt = sumBy(rs, function (r) { return r.who + " | " + r.act + " | " + r.dest + " | " + r.unit; });
+        tot.appendChild(add(h("div", "st-box"), h("h4", "st-h4", "Totals"), grid("Totals", ["Who", "Action", "To / object", "Total"], tt.ord.map(function (k) { var p = k.split(" | "); return { cells: [p[0], p[1], p[2], fmtN(tt.o[k]) + " " + p[3]] }; }))));
+        list2.appendChild(grid("Events", ["No.", "Time", "Who", "Action", "To / object", "Amount"], rs.slice(0, 200).map(function (r) {
+          return { cells: [r.n, r.t, r.who, r.act, r.dest, fmtN(r.qty) + " " + r.unit], btn: "Open event " + r.n, sel: st.o === String(r.n), on: function () { open(r); }, cls: r.pol ? "st-r-fail" : "" };
+        })));
+        cnt.textContent = "Showing " + rs.length + " of " + c.rows.length + " events.";
+      }
+      form.addEventListener("submit", function (e) { e.preventDefault(); st.w = sW.value; st.a = sA.value; ctx.act(id, "f|" + st.w + "|" + st.a); ctx.save(); draw(); });
+      draw();
+      var so = st.o && c.rows.filter(function (x) { return String(x.n) === st.o; })[0]; if (so) open(so);
+      asksUi(ctx, id, c, host);
+    }
+  };
+
+  /* ---------- audit: an application or cloud audit trail, with each role's allowed actions ---------- */
+  var audit = {
+    title: "Audit log console", tab: "Audit",
+    valid: function (q, c, ds) {
+      if (!c || !str(c.src, 60) || !Array.isArray(c.recs) || c.recs.length < 3 || c.recs.length > 200 || !c.allow || typeof c.allow !== "object" || Array.isArray(c.allow)) return false;
+      var roles = Object.keys(c.allow), seen = {};
+      if (!roles.length || roles.length > 12 || !roles.every(function (r) { return str(r, 40) && Array.isArray(c.allow[r]) && c.allow[r].length <= 10 && c.allow[r].every(function (x) { return str(x, 60); }); })) return false;
+      return c.recs.every(function (r) { var g = r && int(r.n, 1, 99999) && !seen[r.n] && hms(r.t) && str(r.user, 40) && has(c.allow, r.role) && str(r.act, 30) && str(r.obj, 60) && int(r.cnt, 0, 9999999) && ipOk(r.ip) && (r.tk === undefined || str(r.tk, 40)) && fxOk(r); if (g) seen[r.n] = 1; return g; }) && asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) {
+      var a = s.split("|"), out = [];
+      function hit(r) { fxOf(r).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); }
+      if (a[0] === "f") { out.push("audit:filter"); if (a[1]) out.push("audit:user:" + low(a[1])); if (a[3] === "1") out.push("audit:outside"); c.recs.forEach(function (r) { if ((!a[1] || r.user === a[1]) && (!a[2] || r.act === a[2]) && (a[3] !== "1" || outside(c, r))) hit(r); }); }
+      else if (a[0] === "row") { var r = c.recs.filter(function (x) { return String(x.n) === a[1]; })[0]; if (r) { out.push("audit:row:" + r.n); hit(r); } }
+      else if (a[0] === "roles") out.push("audit:roles");
+      return out;
+    },
+    parts: function (q, c, it) { return asksParts(c, it, "audit"); },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), form = h("form", "st-evf", undefined, { autocomplete: "off", "aria-label": "Filter audit records" });
+      var us = [], acts = []; c.recs.forEach(function (r) { if (us.indexOf(r.user) < 0) us.push(r.user); if (acts.indexOf(r.act) < 0) acts.push(r.act); }); us.sort(); acts.sort();
+      var sU = pickSel([["", "Every user"]].concat(us.map(function (x) { return [x, x]; })), st.u || "", "User", "st-au-u"), sA = pickSel([["", "Any action"]].concat(acts.map(function (x) { return [x, x]; })), st.a || "", "Action", "st-au-a");
+      var cb = h("input", "", undefined, { type: "checkbox", id: "st-au-x" }), cbl = h("label", "st-chk", undefined, { "for": "st-au-x" }); cb.checked = st.x === "1"; add(cbl, cb, h("span", "", "Only actions outside the user's role"));
+      var go = h("button", "st-btn", "Apply", { type: "submit" }), rb = h("button", "st-btn", "Show what each role may do", { type: "button", "aria-expanded": String(st.r === "1"), "aria-controls": "st-au-roles" }), rbox = h("div", "st-box", undefined, { id: "st-au-roles" });
+      var cnt = h("p", "st-sub", "", { role: "status" }), sum = h("div"), list2 = h("div"), det = h("div", "st-det", undefined, { "aria-live": "polite" });
+      function lab(t, e2) { var l = h("label", "st-ask"); add(l, h("span", "", t)); l.appendChild(e2); return l; }
+      add(form, lab("User", sU), lab("Action", sA), cbl, add(h("div", "st-bar"), go));
+      add(host, h("p", "st-sub", "Audit trail from " + c.src + ": who did what to which object, how many records, from where, under which ticket. Times are UTC."), add(h("div", "st-bar"), rb), rbox, form, cnt, sum, list2, det);
+      function drawRoles() {
+        rbox.hidden = st.r !== "1"; rb.setAttribute("aria-expanded", String(st.r === "1")); clear(rbox);
+        if (st.r === "1") add(rbox, h("h4", "st-h4", "What each role may do"), grid("Roles", ["Role", "Allowed"], Object.keys(c.allow).map(function (r) { return { cells: [r, c.allow[r].length ? c.allow[r].join(", ") : "nothing in this system"] }; })));
+      }
+      rb.addEventListener("click", function () { st.r = st.r === "1" ? "" : "1"; if (st.r) ctx.act(id, "roles|"); ctx.save(); drawRoles(); });
+      function rows() { return c.recs.filter(function (r) { return (!st.u || r.user === st.u) && (!st.a || r.act === st.a) && (st.x !== "1" || outside(c, r)); }).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : a.n - b.n; }); }
+      function open(r) {
+        st.o = String(r.n); ctx.act(id, "row|" + r.n); ctx.save(); draw();
+        clear(det);
+        var dl = h("dl", "st-dl");
+        [["Time", r.t + " UTC"], ["User", r.user], ["Role", r.role], ["Action", r.act], ["Object", r.obj], ["Records", fmtN(r.cnt)], ["From", r.ip], ["Ticket", r.tk || "none"], ["Inside the role?", outside(c, r) ? "No: the role doesn't allow " + r.act + " on " + r.obj : "Yes"]].forEach(function (x) { add(dl, h("dt", "", x[0]), h("dd", "", x[1])); });
+        add(det, h("h4", "st-h4", "Record " + r.n), dl);
+      }
+      function draw() {
+        var rs = rows(); clear(sum); clear(list2);
+        var by = sumBy(rs, function (r) { return r.user + " | " + r.act + " | " + r.obj; });
+        sum.appendChild(add(h("div", "st-box"), h("h4", "st-h4", "Summary"), grid("Summary by user, action and object", ["User", "Action", "Object", "Records"], by.ord.map(function (k) { var p = k.split(" | "); return { cells: [p[0], p[1], p[2], fmtN(by.o[k])] }; }))));
+        list2.appendChild(grid("Audit records", ["No.", "Time", "User", "Role", "Action", "Object", "Records", "Ticket"], rs.slice(0, 200).map(function (r) {
+          return { cells: [r.n, r.t, r.user, r.role, r.act, r.obj, fmtN(r.cnt), r.tk || "none"], btn: "Open record " + r.n, sel: st.o === String(r.n), on: function () { open(r); }, cls: outside(c, r) ? "st-r-fail" : "" };
+        })));
+        cnt.textContent = "Showing " + rs.length + " of " + c.recs.length + " records" + (st.x === "1" ? " outside their role." : ".");
+      }
+      form.addEventListener("submit", function (e) { e.preventDefault(); st.u = sU.value; st.a = sA.value; st.x = cb.checked ? "1" : ""; ctx.act(id, "f|" + st.u + "|" + st.a + "|" + st.x); ctx.save(); draw(); });
+      drawRoles(); draw();
+      var so = st.o && c.recs.filter(function (x) { return String(x.n) === st.o; })[0]; if (so) open(so);
+      asksUi(ctx, id, c, host);
+    }
+  };
+  function outside(c, r) { var al = c.allow[r.role] || []; return al.indexOf(r.act + " " + r.obj) < 0 && al.indexOf(r.act + " *") < 0; }
+
+  /* ---------- board: a case board (sort alerts into cases, pick what to work first) ---------- */
+  var board = {
+    title: "Case board", tab: "Board",
+    valid: function (q, c, ds) {
+      if (!c || !Array.isArray(c.cards) || c.cards.length < 3 || c.cards.length > 10 || !Array.isArray(c.cols) || c.cols.length < 2 || c.cols.length > 4 || !c.ans || typeof c.ans !== "object") return false;
+      var cs = {}, ks = {};
+      if (!c.cols.every(function (x) { var g = x && idOk(x.id) && !ks[x.id] && str(x.t, 60); if (g) ks[x.id] = 1; return g; })) return false;
+      if (!c.cards.every(function (x) { var g = x && idOk(x.id) && !cs[x.id] && str(x.t, 120) && (x.sub === undefined || str(x.sub, 120)); if (g) cs[x.id] = 1; return g; })) return false;
+      if (!c.cards.every(function (x) { return has(ks, c.ans[x.id]); }) || Object.keys(c.ans).length !== c.cards.length) return false;
+      if (c.first !== undefined && !(c.first && has(cs, c.first.ans) && specOk(q, c.first, ds))) return false;
+      return specOk(q, c, ds) && asksOk(q, c, ds);
+    },
+    facts: function (q, c, s) { var a = s.split("|"); return a[0] === "move" ? ["board:move"] : a[0] === "first" ? ["board:first"] : []; },
+    parts: function (q, c, it) {
+      var st = (it.pick.px || {}).board || {}, got = placed(st), out = [];
+      function col(i) { var z = c.cols.filter(function (x) { return x.id === i; })[0]; return z ? z.t : "not placed"; }
+      var wrong = c.cards.filter(function (x) { return got[x.id] !== c.ans[x.id]; });
+      out.push(partOf(c, !wrong.length, c.cards.map(function (x) { return x.t + " → " + col(c.ans[x.id]); }).join("; "), Object.keys(got).length ? (wrong.length ? cnt2(wrong.length, "card", "cards") + " in the wrong column: " + wrong.map(function (x) { return x.t + " → " + col(got[x.id]); }).join("; ") : "all placed right") : "nothing placed"));
+      if (c.first) { var f = c.cards.filter(function (x) { return x.id === st.f; })[0], fa = c.cards.filter(function (x) { return x.id === c.first.ans; })[0]; out.push(partOf(c.first, st.f === c.first.ans, fa.t, f ? f.t : "nothing picked")); }
+      return out.concat(asksParts(c, it, "board"));
+    },
+    render: function (ctx, c, host, id) {
+      var st = ctx.st(id), ul = h("ul", "st-acts", undefined, { "aria-label": "Cards" }), cnt = h("p", "st-sub", "", { role: "status" });
+      add(host, h("p", "st-sub", c.t + " Put each card in a column" + (c.first ? ", then mark the one card to work first." : ".")), cnt, ul);
+      function draw() {
+        var got = placed(st); clear(ul);
+        c.cards.forEach(function (x) {
+          var li = h("li", "st-act" + (st.f === x.id ? " on" : "")), row = h("div", "st-actl");
+          var sel = pickSel([["", "Not placed yet"]].concat(c.cols.map(function (k) { return [k.id, k.t]; })), got[x.id] || "", "Column for: " + x.t, "st-bd-" + x.id);
+          if (ctx.up()) sel.disabled = true;
+          sel.addEventListener("change", function () { var g = placed(st); if (sel.value) g[x.id] = sel.value; else delete g[x.id]; st.a = Object.keys(g).map(function (k) { return k + ":" + g[k]; }).join(","); ctx.act(id, "move|"); ctx.save(); draw(); var f = host.querySelector("#st-bd-" + x.id); if (f) f.focus(); });
+          add(row, add(h("span"), h("b", "", x.t), x.sub ? h("span", "st-sub", " " + x.sub) : null));
+          if (c.first) {
+            var on = st.f === x.id, b = h("button", "st-btn", on ? "Working first" : "Work first", { type: "button", "aria-pressed": String(on), "aria-label": "Work first: " + x.t, id: "st-bf-" + x.id });
+            if (ctx.up()) b.disabled = true;
+            b.addEventListener("click", function () { st.f = st.f === x.id ? "" : x.id; ctx.act(id, "first|"); ctx.save(); draw(); var f = host.querySelector("#st-bf-" + x.id); if (f) f.focus(); });
+            row.appendChild(b);
+          }
+          ul.appendChild(add(li, row, add(h("label", "st-ask"), h("span", "", "Column"), sel)));
+        });
+        var n = Object.keys(placed(st)).length;
+        cnt.textContent = n + " of " + c.cards.length + " cards placed." + (c.first ? (st.f ? " One card marked to work first." : " No card marked to work first yet.") : "");
+      }
+      draw();
+      asksUi(ctx, id, c, host);
+    }
+  };
+  function placed(st) { var o = {}; idList(st.a).forEach(function (p) { var k = p.split(":"); if (k.length === 2 && idOk(k[0]) && idOk(k[1])) o[k[0]] = k[1]; }); return o; }
+
   /* ---------- styles: no animation or transition anywhere ---------- */
   var CSS = ".st-box{border:1px solid var(--v-line);border-radius:10px;padding:10px;margin-top:10px;display:grid;gap:8px;min-width:0}.st-h4{margin:10px 0 6px;font:600 11px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--v-muted)}.st-box>.st-h4{margin-top:0}.st-h5{margin:6px 0 2px;font:600 12px var(--f-ui)}" +
     ".st-sub{margin:0;font:400 12px/1.5 var(--f-ui);color:var(--v-muted);overflow-wrap:anywhere}.st-mean{margin:6px 0 0;font:500 12.5px/1.5 var(--f-ui);min-height:1.2em}.st-err{margin:6px 0 0;font:600 12.5px var(--f-ui);color:#ff8a7a}" +
@@ -1750,6 +1923,7 @@
     ".st-att{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.st-attc{display:grid;gap:6px;align-content:start}.st-attc .st-h4{margin:0}.st-attt{display:grid;gap:2px;text-align:left;min-height:44px;padding:6px 8px;border:1px solid var(--v-line);border-radius:8px;background:none;color:inherit;font:400 12px/1.4 var(--f-ui);cursor:pointer}.st-attt b{font:600 11.5px var(--f-mono)}.st-attt[aria-pressed=true]{border-color:#ff8a7a;background:color-mix(in srgb,#ff8a7a 22%,transparent)}" +
     ".st-tli.off{opacity:.6;border-style:dashed}.st-tlx{font-size:11.5px}.st-pick{margin-top:6px}" +
     ".st-tl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.st-tli{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--v-line);border-radius:8px;padding:4px 6px;font:400 13px/1.45 var(--f-ui)}.st-tln{font:600 12px var(--f-mono);min-width:20px;text-align:center}.st-tlt{overflow-wrap:anywhere}.st-tlb{display:flex;gap:4px}" +
+    ".st-box[hidden]{display:none}.st-chk{display:flex;gap:8px;align-items:center;min-height:44px;font:600 12px var(--f-ui);cursor:pointer}.st-chk input{width:20px;height:20px;margin:0}" +
     "@media (max-width:640px){.st-disc{grid-template-columns:1fr}}@media (max-width:420px){.st-filter{grid-template-columns:1fr}.st-dl{grid-template-columns:1fr}.st-sn{min-width:0;flex:1 0 100%}}@media (pointer:coarse),(max-width:640px){.st-filter input,.st-ask input,.st-ask select,.st-bar select,.st-ta{font-size:16px}}";
   var sty = document.createElement("style"); sty.id = "socsim-tools-css"; sty.textContent = CSS; document.head.appendChild(sty);
 
@@ -1758,5 +1932,6 @@
   S.addPane("chat", chat); S.addPane("cont", cont); S.addPane("att", att); S.addPane("tl", tl);
   S.addPane("out", out); S.addPane("hunt", hunt);
   S.addPane("fleet", fleet); S.addPane("signin", signin); S.addPane("art", art);
+  S.addPane("dlp", dlp); S.addPane("audit", audit); S.addPane("board", board);
   S.tools = { parseFilter: fparse, matchFilter: fmatch, chain: chain, shell: shRun, kqlParse: kParse, kqlMatch: kMatch, evFilter: evFilter, ruleHits: ruleHits };
 })();

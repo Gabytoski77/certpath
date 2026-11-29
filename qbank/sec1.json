@@ -6,7 +6,7 @@
  "ver": "cur",
  "exam": "SEC1",
  "title": "SEC1 practice exam (easier and shorter than the real one)",
- "rev": "2026-11-28",
+ "rev": "2026-11-29",
  "format": {
   "n": 25,
   "min": 90,
@@ -1566,7 +1566,7 @@
    "obj": "4.3",
    "title": "Beginner: a fake password-reset email",
    "short": "A look-alike sender, a fake login page, and a harmless vendor newsletter.",
-   "scenario": "You are a new Tier 1 analyst. The mail gateway raised two alerts this morning. Read the mail details, find out who clicked, and decide which alerts are real. Take your time: this is a practice case.",
+   "scenario": "You are a new Tier 1 analyst. The mail gateway raised two alerts this morning, and the proxy may add more. Read the mail details, find out who clicked, and decide which alerts are real. Take your time: this is a practice case.",
    "minutes": 15,
    "day": "2026-11-24",
    "now": "10:30:00",
@@ -1578,7 +1578,7 @@
      "sev": "medium",
      "t": "09:12:10",
      "host": "mailgw01",
-     "desc": "Three users got a mail called 'Password expires today' from it-support@un1t.example. Our real domain is unit.example. The mail links to unit-passwords.test.",
+     "desc": "Three users got a mail called 'Password expires today' from it-support@un1t.example. Our real domain is unit.example. The mail links to unit-passwords.test. SLA: triage within 10 min.",
      "ans": {
       "tp": 1,
       "why": "This is phishing. Phishing means a fake message that tries to trick you into giving away a password or running something. The sender domain un1t.example copies our name by swapping the letter i for the number 1, SPF failed (SPF is a check that says whether a server may send mail for a domain), and the Reply-To goes to a different site.",
@@ -1630,8 +1630,37 @@
         "why": "Our own real domain. It is not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The mail passed both the SPF and the DKIM checks for unit.example",
+         0
+        ],
+        [
+         "e2",
+         "The mail came from un1t.example, with a 1 in place of the i in unit",
+         1
+        ],
+        [
+         "e3",
+         "The button's link points to the real unit.example password website",
+         0
+        ],
+        [
+         "e4",
+         "Replies would go to reset@mail-box.test, a different domain from the sender",
+         1
+        ]
+       ],
+       "why": "A look-alike domain, failed SPF, a Reply-To on another domain and a link to a new site: phishing. It started when the mail arrived.",
+       "when": [
+        "09:12:04"
+       ]
+      }
+     },
+     "sla": 600
     },
     {
      "id": "p2",
@@ -1639,7 +1668,7 @@
      "sev": "low",
      "t": "09:05:40",
      "host": "mailgw01",
-     "desc": "Four users got 'Monthly product news' from news@vendor.example. The gateway gave it a high spam score because it has 14 links.",
+     "desc": "Four users got 'Monthly product news' from news@vendor.example. The gateway gave it a high spam score because it has 14 links. SLA: triage within 12 min.",
      "ans": {
       "tp": 0,
       "why": "This is a false positive, which means the rule fired but nothing bad happened. The sender is our vendor, SPF and DKIM both passed (DKIM is a digital signature that proves the mail was not changed), and the links go only to docs.vendor.example. Newsletters often have many links, which is why the spam score was high.",
@@ -1648,8 +1677,34 @@
       },
       "esc": {
        "why": "Nothing here is harmful, so nobody else needs to look at it. Close it with a short note."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The newsletter passed both the SPF and DKIM checks for vendor.example",
+         1
+        ],
+        [
+         "e2",
+         "The newsletter's links point to unit-passwords.test, the fake site",
+         0
+        ],
+        [
+         "e3",
+         "All 14 links in the newsletter go to the vendor's own docs.vendor.example",
+         1
+        ],
+        [
+         "e4",
+         "The newsletter was sent from it-support@un1t.example, the fake sender",
+         0
+        ]
+       ],
+       "why": "A real vendor newsletter: it passes SPF and DKIM and every link goes to the vendor's own site. A high spam score alone doesn't make mail malicious."
       }
-     }
+     },
+     "sla": 720
     },
     {
      "id": "p3",
@@ -1657,7 +1712,7 @@
      "sev": "high",
      "t": "09:21:50",
      "host": "WS-188",
-     "desc": "A user sent a login form (HTTP POST) to unit-passwords.test, a site nobody has visited before.",
+     "desc": "A user sent a login form (HTTP POST) to unit-passwords.test, a site nobody has visited before. SLA: triage within 8 min.",
      "after": "p1",
      "at": 60,
      "ans": {
@@ -1705,8 +1760,38 @@
         "why": "Our own mail gateway. It is not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The login form went to the unit's real password portal on unit.example",
+         0
+        ],
+        [
+         "e2",
+         "Three different users sent a login form to the fake site",
+         0
+        ],
+        [
+         "e3",
+         "kfoster opened the fake reset page, then sent a login form 33 seconds later",
+         1
+        ],
+        [
+         "e4",
+         "Threat intel lists unit-passwords.test as malicious",
+         1
+        ]
+       ],
+       "why": "A POST to the phishing site means kfoster probably typed a password there. Date it from the form or from the phishing mail.",
+       "when": [
+        "09:21:48",
+        "09:12:04"
+       ]
+      }
+     },
+     "sla": 480
     }
    ],
    "cmds": [
@@ -1791,8 +1876,13 @@
    ],
    "checks": [
     {
-     "t": "Read the bad mail's headers in the VM",
-     "has": "hdrs",
+     "t": "Read the headers of the 'Password expires today' mail (Mail tab or VM)",
+     "has": [
+      "hdrs",
+      "mail:hdr:authentication-results",
+      "mail:hdr:reply-to",
+      "mail:hdr:return-path"
+     ],
      "why": "The headers show the failed SPF check and the Reply-To on another domain."
     },
     {
@@ -1801,13 +1891,20 @@
      "why": "You need to know who else got the mail, not only one user."
     },
     {
-     "t": "Find who sent a form to the fake site",
-     "has": "post",
+     "t": "Find who sent a form to unit-passwords.test",
+     "has": [
+      "post",
+      "proxy_cmd"
+     ],
      "why": "A POST after a click means a password may have been typed in."
     },
     {
      "t": "Check the newsletter's headers or SIEM events",
-     "has": "news_ok",
+     "has": [
+      "news_ok",
+      "news_hdrs",
+      "mail:open:m2"
+     ],
      "why": "Seeing SPF and DKIM pass is the proof that the newsletter alert is a false positive."
     },
     {
@@ -2260,7 +2357,151 @@
      },
      "raw": "Successful logon user=lcruz host=WS-133 logon_type=2"
     }
-   ]
+   ],
+   "panes": [
+    "mail",
+    "al",
+    "siem",
+    "term",
+    "rep"
+   ],
+   "lead": "mail",
+   "vary": 1,
+   "guided": 1,
+   "start": {
+    "kind": "page",
+    "from": "Your SOC mentor, A. Reyes",
+    "body": "Welcome to the shift. Users reported some odd mail this morning. Work the queue, and use the guided steps to see what a careful check looks like."
+   },
+   "tools": {
+    "mail": {
+     "msgs": [
+      {
+       "id": "m1",
+       "from": "\"IT Support\" <it-support@un1t.example>",
+       "to": "kfoster@unit.example",
+       "subj": "Password expires today",
+       "date": "Tue 24 Nov 2026 09:12",
+       "body": "Hello,\n\nYour unit password expires today. To keep using your account, confirm your password now:\n\n[ Keep my password ]\n\nThank you,\nIT Support",
+       "links": [
+        {
+         "label": "https://unit.example/keep-password",
+         "url": "http://unit-passwords.test/reset"
+        }
+       ],
+       "hdr": [
+        {
+         "k": "Return-Path",
+         "v": "<it-support@un1t.example>"
+        },
+        {
+         "k": "Received",
+         "v": "from mx.un1t.example ([203.0.113.30]) by mailgw01.unit.example; Tue, 24 Nov 2026 09:12:04"
+        },
+        {
+         "k": "Authentication-Results",
+         "v": "mailgw01.unit.example; spf=fail smtp.mailfrom=un1t.example; dkim=none"
+        },
+        {
+         "k": "From",
+         "v": "\"IT Support\" <it-support@un1t.example>"
+        },
+        {
+         "k": "Reply-To",
+         "v": "reset@mail-box.test"
+        },
+        {
+         "k": "To",
+         "v": "kfoster@unit.example"
+        },
+        {
+         "k": "Subject",
+         "v": "Password expires today"
+        }
+       ]
+      },
+      {
+       "id": "m2",
+       "from": "\"Vendor News\" <news@vendor.example>",
+       "to": "jlee@unit.example",
+       "subj": "Monthly product news",
+       "date": "Tue 24 Nov 2026 09:05",
+       "body": "Hi,\n\nThis month: three new guides, a webinar and our release notes. All 14 links in this mail go to docs.vendor.example.\n\nThe Vendor team",
+       "links": [
+        {
+         "label": "Read the release notes",
+         "url": "https://docs.vendor.example/release-notes"
+        },
+        {
+         "label": "Join the webinar",
+         "url": "https://docs.vendor.example/webinar"
+        }
+       ],
+       "hdr": [
+        {
+         "k": "Return-Path",
+         "v": "<news@vendor.example>"
+        },
+        {
+         "k": "Received",
+         "v": "from mail.vendor.example ([192.0.2.25]) by mailgw01.unit.example; Tue, 24 Nov 2026 09:05:35"
+        },
+        {
+         "k": "Authentication-Results",
+         "v": "mailgw01.unit.example; spf=pass smtp.mailfrom=vendor.example; dkim=pass"
+        },
+        {
+         "k": "From",
+         "v": "\"Vendor News\" <news@vendor.example>"
+        },
+        {
+         "k": "To",
+         "v": "jlee@unit.example"
+        },
+        {
+         "k": "Subject",
+         "v": "Monthly product news"
+        }
+       ]
+      }
+     ],
+     "asks": [
+      {
+       "id": "reply",
+       "t": "If kfoster clicked Reply on the password mail, where would the reply go?",
+       "opts": [
+        [
+         "fr",
+         "it-support@un1t.example"
+        ],
+        [
+         "me",
+         "kfoster@unit.example"
+        ],
+        [
+         "gw",
+         "mailgw01.unit.example"
+        ],
+        [
+         "rt",
+         "reset@mail-box.test"
+        ]
+       ],
+       "ans": "rt",
+       "why": "The Reply-To header sends replies to reset@mail-box.test, a different domain from the sender. Attackers do this so they get the answers.",
+       "obj": "4.3"
+      },
+      {
+       "id": "spf",
+       "t": "Click the word in this header that shows the sender's domain failed its check.",
+       "line": "Authentication-Results: spf=fail smtp.mailfrom=un1t.example; dkim=none",
+       "ans": "1",
+       "why": "spf=fail: un1t.example does not allow the server that sent this mail (its SPF record is \"v=spf1 -all\", so it allows no server at all). dkim=none means there was no signature to check either.",
+       "obj": "4.3"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "sec1-sc-2",
@@ -2282,7 +2523,7 @@
      "sev": "medium",
      "t": "09:33:30",
      "host": "vpn01",
-     "desc": "The VPN server saw 14 failed logins for rsmith in about two minutes from 203.0.113.50, then a success from the same address.",
+     "desc": "The VPN server saw 14 failed logins for rsmith in about two minutes from 203.0.113.50, then a success from the same address. SLA: triage within 10 min.",
      "ans": {
       "tp": 1,
       "why": "This is password guessing, called brute force: an attacker tries many passwords until one works. The failures came every 9 seconds from an outside address. Right after that the same address got in. rsmith normally logs in from 192.0.2.44, not from 203.0.113.50, so the success is not the real user.",
@@ -2323,8 +2564,37 @@
         "why": "rsmith's usual home address. It is not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The failures came from many different outside addresses, one guess each",
+         0
+        ],
+        [
+         "e2",
+         "A successful login from the same address came right after the failures",
+         1
+        ],
+        [
+         "e3",
+         "14 failed VPN logins for rsmith came from 203.0.113.50 in about two minutes",
+         1
+        ],
+        [
+         "e4",
+         "Earlier that morning rsmith had signed in from 203.0.113.50",
+         0
+        ]
+       ],
+       "why": "Many guesses on one account from one outside address, then a success: a guessed password. It started with the first failure.",
+       "when": [
+        "09:31:00"
+       ]
+      }
+     },
+     "sla": 600
     },
     {
      "id": "b2",
@@ -2332,7 +2602,7 @@
      "sev": "medium",
      "t": "10:17:35",
      "host": "WS-118",
-     "desc": "Five failed logons for klopez on WS-118, then a success a few minutes later.",
+     "desc": "Five failed logons for klopez on WS-118, then a success a few minutes later. SLA: triage within 10 min.",
      "ans": {
       "tp": 0,
       "why": "This is a false positive. All events come from the user's own desk computer (logon type 2 means typing at the keyboard). Ticket INC-5521 shows klopez came back from leave and forgot the password. The help desk reset it at 10:16, and the success came right after. Five slow failures from the user's own computer is normal human behavior.",
@@ -2341,8 +2611,34 @@
       },
       "esc": {
        "why": "There is nothing to escalate. A short note that INC-5521 explains it is enough."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "INC-5521 says klopez forgot the password after three weeks of leave",
+         1
+        ],
+        [
+         "e2",
+         "klopez failed to log on 14 times before the successful logon",
+         0
+        ],
+        [
+         "e3",
+         "The failed logons came from an outside address over the VPN",
+         0
+        ],
+        [
+         "e4",
+         "helpdesk3 reset the password at 10:16, and the next logon worked",
+         1
+        ]
+       ],
+       "why": "Five tries at the desk, a help-desk ticket and a reset, then a normal logon: a user who forgot a password."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "b3",
@@ -2350,7 +2646,7 @@
      "sev": "high",
      "t": "09:33:35",
      "host": "vpn01",
-     "desc": "rsmith logged in to the VPN from 203.0.113.50 and then reached the file server on port 445.",
+     "desc": "rsmith logged in to the VPN from 203.0.113.50 and then reached the file server on port 445. SLA: triage within 8 min.",
      "after": "b1",
      "at": 75,
      "ans": {
@@ -2393,8 +2689,38 @@
         "why": "Our file server. It is not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "rsmith's usual address that morning was 203.0.113.50",
+         0
+        ],
+        [
+         "e2",
+         "whois-lite shows 203.0.113.50 has no link to our staff or vendors",
+         1
+        ],
+        [
+         "e3",
+         "rsmith's VPN session came from 203.0.113.50, the address behind the 14 failures",
+         1
+        ],
+        [
+         "e4",
+         "The VPN session never reached any internal server after the login",
+         0
+        ]
+       ],
+       "why": "The attacker is now inside with rsmith's password and has reached the file server. Date it from the success or the first failure.",
+       "when": [
+        "09:33:20",
+        "09:31:00"
+       ]
+      }
+     },
+     "sla": 480
     }
    ],
    "cmds": [
@@ -2445,21 +2771,29 @@
    "checks": [
     {
      "t": "Count the failed VPN logins and see where they came from",
-     "has": "vpn_fail",
+     "has": [
+      "vpn_fail",
+      "vpn_cmd",
+      "authlog:fail"
+     ],
      "why": "The count and the single outside address show it is guessing."
     },
     {
      "t": "Confirm the VPN success from the same outside address",
-     "has": "vpn_ok",
+     "has": [
+      "vpn_ok",
+      "vpn_cmd",
+      "authlog:ok"
+     ],
      "why": "A success after many failures means the guess worked."
     },
     {
-     "t": "Find klopez's failed logons and the help desk reset",
+     "t": "Look at klopez's logons on WS-118 and the events around them",
      "has": "kl_reset",
      "why": "The reset shows why the user's password failed and then worked."
     },
     {
-     "t": "Find the help-desk ticket for klopez",
+     "t": "Check the tickets folder on the VM for klopez",
      "has": "ticket",
      "why": "A ticket is proof that an alert is a normal event."
     },
@@ -3031,7 +3365,90 @@
      },
      "raw": "GET http://portal.unit.example/ 200 lcruz"
     }
-   ]
+   ],
+   "panes": [
+    "authlog",
+    "al",
+    "siem",
+    "term",
+    "rep"
+   ],
+   "lead": "authlog",
+   "vary": 1,
+   "guided": 1,
+   "start": {
+    "kind": "page",
+    "from": "Your SOC mentor, A. Reyes",
+    "body": "Morning. The sign-in alerts are yours today. Count before you decide, and look for a reason behind each one."
+   },
+   "tools": {
+    "authlog": {
+     "file": "/var/log/vpn/auth.log",
+     "lines": [
+      "Nov 25 09:18:10 vpn01 vpnd[812]: LOGIN OK user=rsmith src=192.0.2.44",
+      "Nov 25 09:31:00 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:31:09 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:31:18 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:31:27 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:31:36 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:31:45 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:31:54 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:32:03 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:32:12 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:32:21 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:32:30 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:32:39 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:32:48 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:32:57 vpn01 vpnd[812]: LOGIN FAIL user=rsmith src=203.0.113.50 reason=bad_password",
+      "Nov 25 09:33:20 vpn01 vpnd[812]: LOGIN OK user=rsmith src=203.0.113.50"
+     ],
+     "find": [
+      [
+       "fail",
+       "FAIL"
+      ],
+      [
+       "ok",
+       "LOGIN OK"
+      ]
+     ],
+     "asks": [
+      {
+       "id": "fails",
+       "t": "How many failed VPN logins for rsmith came from 203.0.113.50? (type the number)",
+       "ans": "14",
+       "why": "grep FAIL, then grep 203.0.113.50, then wc -l: 14 failures, one every 9 seconds from 09:31:00 to 09:32:57.",
+       "obj": "4.1"
+      },
+      {
+       "id": "kind",
+       "t": "What kind of attack do these log lines show?",
+       "opts": [
+        [
+         "brute",
+         "Brute force: many tries on one account"
+        ],
+        [
+         "spray",
+         "Password spraying across many accounts"
+        ],
+        [
+         "phish",
+         "A phishing link that stole the password"
+        ],
+        [
+         "mfa",
+         "An MFA fatigue attack on rsmith's phone"
+        ]
+       ],
+       "ans": "brute",
+       "why": "One account, one outside address, 14 bad passwords in a row and then a success: brute force. Spraying is one or two guesses each on many accounts.",
+       "obj": "5.1",
+       "d": "5.0"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "sec1-sc-3",
@@ -3053,10 +3470,10 @@
      "sev": "high",
      "t": "09:52:41",
      "host": "WS-132",
-     "desc": "WINWORD.EXE (Word) started update_svc.exe from dpatel's Temp folder.",
+     "desc": "WINWORD.EXE (Word) started update_svc.exe from dpatel's Temp folder. SLA: triage within 8 min.",
      "ans": {
       "tp": 1,
-      "why": "This is malware. Word should open documents, not start other programs. The program ran from a Temp folder, a place where normal software rarely lives but malware often drops files. Word started it at 09:52, only four minutes after dpatel got a macro-enabled document (a Word file with a small script inside).",
+      "why": "This is malware. Word should open documents, not start other programs. The program ran from a Temp folder, a place where normal software rarely lives but malware often drops files. Word started it at 09:52, about four and a half minutes after dpatel got a macro-enabled document (a Word file with a small script inside).",
       "cls": {
        "why": "The parent is Word, the path is Temp and the file arrived by a document. Each sign is weak alone, but together they point to a document that dropped malware."
       },
@@ -3098,8 +3515,38 @@
         "v": "Statement_Nov.docm",
         "why": "The document that started it."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "Threat intel lists update_svc.exe's hash as malicious",
+         1
+        ],
+        [
+         "e2",
+         "update_svc.exe is installed in C:\\Program Files\\VendorApp, a normal app folder",
+         0
+        ],
+        [
+         "e3",
+         "services.exe started update_svc.exe as a scheduled update",
+         0
+        ],
+        [
+         "e4",
+         "WINWORD.EXE started update_svc.exe from dpatel's Temp folder",
+         1
+        ]
+       ],
+       "why": "A document that starts a program from Temp, and a hash that threat intel knows: malware from a macro. Date it from the program start or the mail with the document.",
+       "when": [
+        "09:52:40",
+        "09:48:10"
+       ]
+      }
+     },
+     "sla": 480
     },
     {
      "id": "c2",
@@ -3107,7 +3554,7 @@
      "sev": "low",
      "t": "10:08:01",
      "host": "WS-120",
-     "desc": "updater.exe started on WS-120 and connected to the internet. The rule says: unknown program making outside connections.",
+     "desc": "updater.exe started on WS-120 and connected to the internet. The rule says: unknown program making outside connections. SLA: triage within 12 min.",
      "ans": {
       "tp": 0,
       "why": "This is a false positive. updater.exe lives in Program Files, which normal installed software uses. It was started by services.exe, the Windows service manager, and the same task also ran at 08:10 today (ticket SW-211: daily at 08:10 and 10:08). It is digitally signed by the vendor, and it talked to updates.vendor.example. That is what an updater does.",
@@ -3116,8 +3563,34 @@
       },
       "esc": {
        "why": "Nothing here is suspicious. Close it and note the signed vendor path."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "updater.exe on WS-120 connects out to 198.51.100.88 on port 443",
+         0
+        ],
+        [
+         "e2",
+         "updater.exe is signed by Vendor Software and runs from C:\\Program Files\\VendorApp",
+         1
+        ],
+        [
+         "e3",
+         "SW-211 approves the updater task on WS-120 every day at 08:10 and 10:08",
+         1
+        ],
+        [
+         "e4",
+         "WINWORD.EXE started updater.exe on WS-120 after a document opened",
+         0
+        ]
+       ],
+       "why": "The vendor's own signed updater, started by Windows on its approved schedule, calling the vendor."
       }
-     }
+     },
+     "sla": 720
     },
     {
      "id": "c3",
@@ -3125,7 +3598,7 @@
      "sev": "high",
      "t": "09:52:45",
      "host": "WS-132",
-     "desc": "update_svc.exe on WS-132 connects to 198.51.100.88 on port 443, again and again.",
+     "desc": "update_svc.exe on WS-132 connects to 198.51.100.88 on port 443, again and again. SLA: triage within 8 min.",
      "after": "c1",
      "at": 45,
      "ans": {
@@ -3167,8 +3640,38 @@
         "v": "update_svc.exe",
         "why": "The program making the calls."
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The connection goes to the vendor's update server, updates.vendor.example",
+         0
+        ],
+        [
+         "e2",
+         "update_svc.exe on WS-132 connects to 198.51.100.88 on port 443",
+         1
+        ],
+        [
+         "e3",
+         "The outside connection started before Word was opened on WS-132",
+         0
+        ],
+        [
+         "e4",
+         "Threat intel lists 198.51.100.88 as malicious",
+         1
+        ]
+       ],
+       "why": "The malware calling a known-bad address again and again is command and control. Date it from the first connection or the program start.",
+       "when": [
+        "09:52:44",
+        "09:52:40"
+       ]
+      }
+     },
+     "sla": 480
     }
    ],
    "cmds": [
@@ -3237,12 +3740,20 @@
    "checks": [
     {
      "t": "Find which program started update_svc.exe",
-     "has": "proc_bad",
+     "has": [
+      "proc_bad",
+      "edr:node:6044",
+      "edr:node:5120"
+     ],
      "why": "The parent process (Word) is the clue that a document started it."
     },
     {
      "t": "See the live process tree in the VM",
-     "has": "proc",
+     "has": [
+      "proc",
+      "edr:node:5120",
+      "edr:node:6044"
+     ],
      "why": "A second source confirms what the SIEM says."
     },
     {
@@ -3251,7 +3762,7 @@
      "why": "A known-bad hash settles the doubt."
     },
     {
-     "t": "Find the updater's normal start events",
+     "t": "Find earlier start events for updater.exe",
      "has": "proc_ok",
      "why": "Seeing it run the same way earlier is how you know it is routine."
     },
@@ -3696,7 +4207,134 @@
      },
      "raw": "Scheduled scan finished on WS-133, 0 threats"
     }
-   ]
+   ],
+   "panes": [
+    "edr",
+    "al",
+    "siem",
+    "term",
+    "rep"
+   ],
+   "lead": "edr",
+   "vary": 1,
+   "guided": 1,
+   "start": {
+    "kind": "page",
+    "from": "Your SOC mentor, A. Reyes",
+    "body": "Two endpoint alerts are waiting. Look at what started each program and where it lives before you judge it."
+   },
+   "tools": {
+    "edr": {
+     "host": "WS-132",
+     "procs": [
+      {
+       "pid": 4410,
+       "ppid": 0,
+       "img": "explorer.exe",
+       "cmd": "C:\\Windows\\explorer.exe",
+       "user": "dpatel",
+       "t": "08:31:10"
+      },
+      {
+       "pid": 3720,
+       "ppid": 4410,
+       "img": "msedge.exe",
+       "cmd": "\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\"",
+       "user": "dpatel",
+       "t": "08:40:15",
+       "net": [
+        "10.20.0.20:443 TCP out (intranet site)"
+       ]
+      },
+      {
+       "pid": 4980,
+       "ppid": 4410,
+       "img": "OUTLOOK.EXE",
+       "cmd": "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE\"",
+       "user": "dpatel",
+       "t": "08:32:02",
+       "net": [
+        "10.20.0.40:443 TCP out (mail server)"
+       ]
+      },
+      {
+       "pid": 5120,
+       "ppid": 4980,
+       "img": "WINWORD.EXE",
+       "cmd": "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE\" Statement_Nov.docm",
+       "user": "dpatel",
+       "t": "09:51:30",
+       "files": [
+        "opened Statement_Nov.docm (macro-enabled, from email)",
+        "wrote C:\\Users\\dpatel\\AppData\\Local\\Temp\\update_svc.exe"
+       ]
+      },
+      {
+       "pid": 6044,
+       "ppid": 5120,
+       "img": "update_svc.exe",
+       "cmd": "C:\\Users\\dpatel\\AppData\\Local\\Temp\\update_svc.exe",
+       "user": "dpatel",
+       "t": "09:52:40",
+       "net": [
+        "198.51.100.88:443 TCP out, again every 60 seconds"
+       ]
+      }
+     ],
+     "asks": [
+      {
+       "id": "par",
+       "t": "Which process started update_svc.exe?",
+       "opts": [
+        [
+         "word",
+         "WINWORD.EXE"
+        ],
+        [
+         "exp",
+         "explorer.exe"
+        ],
+        [
+         "out",
+         "OUTLOOK.EXE"
+        ],
+        [
+         "edge",
+         "msedge.exe"
+        ]
+       ],
+       "ans": "word",
+       "why": "In the tree, update_svc.exe (PID 6044) sits under WINWORD.EXE (PID 5120), which opened the macro-enabled Statement_Nov.docm.",
+       "obj": "6.3"
+      },
+      {
+       "id": "flag",
+       "t": "Why is Word starting a program a red flag?",
+       "opts": [
+        [
+         "slow",
+         "Programs that Word starts run more slowly"
+        ],
+        [
+         "norm",
+         "Word documents don't normally start programs"
+        ],
+        [
+         "size",
+         "The new program is larger than Word itself"
+        ],
+        [
+         "admin",
+         "Word runs with administrator rights"
+        ]
+       ],
+       "ans": "norm",
+       "why": "Opening a document shouldn't launch a new program. When it does, a macro or exploit in the document usually ran it: a common way malware gets in.",
+       "obj": "6.1"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "sec1-sc-4",
@@ -3718,12 +4356,12 @@
      "sev": "medium",
      "t": "09:40:40",
      "host": "fw01",
-     "desc": "203.0.113.77 tried 18 different ports on 10.10.5.20 in 35 seconds. Nearly all were denied.",
+     "desc": "203.0.113.77 tried 18 different ports on 10.10.5.20 in 35 seconds. Nearly all were denied. SLA: triage within 10 min.",
      "ans": {
       "tp": 1,
       "why": "This is a real port scan from outside. A port is a numbered door on a computer. The scanner knocked on 18 doors quickly, which a person or normal software never does. The address 203.0.113.77 is outside the unit and has no ticket. This is often the first step of an attack, called reconnaissance.",
       "cls": {
-       "why": "One outside address, many ports, a few seconds and no approval. Real users connect to one or two ports, not seventeen."
+       "why": "One outside address, many ports, a few seconds and no approval. Real users connect to one or two ports, not eighteen."
       },
       "esc": {
        "why": "One port got through, so Tier 2 must check 10.10.5.20 and the firewall rule that allowed it."
@@ -3759,8 +4397,37 @@
         "why": "Our own scanned host. It is not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "203.0.113.77 tried 18 different ports on 10.10.5.20 in about 35 seconds",
+         1
+        ],
+        [
+         "e2",
+         "The scan came from nmap-mon01 during change CHG-30417",
+         0
+        ],
+        [
+         "e3",
+         "Threat intel lists 203.0.113.77 as malicious",
+         1
+        ],
+        [
+         "e4",
+         "Every one of the outside address's attempts was denied",
+         0
+        ]
+       ],
+       "why": "One outside address trying many ports on one server, fast: a port scan. It started with the first attempt.",
+       "when": [
+        "09:40:00"
+       ]
+      }
+     },
+     "sla": 600
     },
     {
      "id": "d2",
@@ -3768,7 +4435,7 @@
      "sev": "medium",
      "t": "10:00:25",
      "host": "fw01",
-     "desc": "10.10.9.5 connected to four internal hosts on several ports in under 30 seconds.",
+     "desc": "10.10.9.5 connected to four internal hosts on several ports in under 30 seconds. SLA: triage within 10 min.",
      "ans": {
       "tp": 0,
       "why": "This is a false positive. 10.10.9.5 is nmap-mon01, the unit's own monitoring scanner (Nmap is a common scanning tool). Change CHG-30417 approves a weekly scan every Thursday from 10:00 to 10:30, and this alert is inside that window. Scanning our own network on purpose is how we find weak spots before attackers do.",
@@ -3777,8 +4444,34 @@
       },
       "esc": {
        "why": "Nothing to escalate. Note the ticket number in the case and close it."
+      },
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The internal scan from 10.10.9.5 ran outside its approved Thursday window",
+         0
+        ],
+        [
+         "e2",
+         "10.10.9.5 tried 18 different ports on 10.10.5.20",
+         0
+        ],
+        [
+         "e3",
+         "CHG-30417 approves a weekly scan from nmap-mon01 (10.10.9.5), Thursdays 10:00-10:30",
+         1
+        ],
+        [
+         "e4",
+         "10.10.9.5 resolves to nmap-mon01.unit.example",
+         1
+        ]
+       ],
+       "why": "Our own vulnerability scanner, inside its approved weekly window."
       }
-     }
+     },
+     "sla": 600
     },
     {
      "id": "d3",
@@ -3786,7 +4479,7 @@
      "sev": "high",
      "t": "09:40:45",
      "host": "fw01",
-     "desc": "The firewall allowed 203.0.113.77 to reach 10.10.5.20 on port 3389 (remote desktop).",
+     "desc": "The firewall allowed 203.0.113.77 to reach 10.10.5.20 on port 3389 (remote desktop). SLA: triage within 8 min.",
      "after": "d1",
      "at": 60,
      "ans": {
@@ -3829,8 +4522,38 @@
         "why": "Our monitoring scanner. It is not an indicator.",
         "need": 0
        }
-      ]
-     }
+      ],
+      "rep": {
+       "ev": [
+        [
+         "e1",
+         "The allowed connection on port 3389 came from our own scanner, nmap-mon01",
+         0
+        ],
+        [
+         "e2",
+         "The allowed attempt was part of the same 35-second sweep",
+         1
+        ],
+        [
+         "e3",
+         "The firewall allowed 203.0.113.77 to reach 10.10.5.20 on port 3389",
+         1
+        ],
+        [
+         "e4",
+         "Port 3389 is the standard port for secure web traffic over HTTPS",
+         0
+        ]
+       ],
+       "why": "The scan found remote desktop open to the internet. Date it from the allowed connection or the start of the scan.",
+       "when": [
+        "09:40:30",
+        "09:40:00"
+       ]
+      }
+     },
+     "sla": 480
     }
    ],
    "cmds": [
@@ -3882,16 +4605,23 @@
    "checks": [
     {
      "t": "List the denied ports from the outside address",
-     "has": "scan_deny",
+     "has": [
+      "scan_deny",
+      "fw_cmd",
+      "fw:chip:src:203.0.113.77"
+     ],
      "why": "Many different ports in seconds is what makes it a scan."
     },
     {
-     "t": "Find the one port that was allowed",
-     "has": "scan_allow",
+     "t": "List which ports were allowed and which were denied",
+     "has": [
+      "scan_allow",
+      "fw:chip:dp:3389"
+     ],
      "why": "The allowed port is what turns a scan into a real exposure."
     },
     {
-     "t": "Find the approved change ticket for the internal scan",
+     "t": "Check the tickets folder on the VM for 10.10.9.5",
      "has": "ticket",
      "why": "A ticket proves the scan is planned."
     },
@@ -4483,7 +5213,389 @@
      },
      "raw": "query portal.unit.example from WS-114 A"
     }
-   ]
+   ],
+   "panes": [
+    "fw",
+    "al",
+    "siem",
+    "term",
+    "rep"
+   ],
+   "lead": "fw",
+   "vary": 1,
+   "guided": 1,
+   "start": {
+    "kind": "page",
+    "from": "Your SOC mentor, A. Reyes",
+    "body": "The firewall has been busy this morning. Look at who is scanning and what each scan reached."
+   },
+   "tools": {
+    "fw": {
+     "flows": [
+      {
+       "n": 1,
+       "t": "09:12:40",
+       "src": "10.10.20.41",
+       "dst": "192.0.2.80",
+       "dp": 443,
+       "proto": "TCP",
+       "b": 184220,
+       "act": "allow"
+      },
+      {
+       "n": 2,
+       "t": "09:40:00",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 21,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 3,
+       "t": "09:40:02",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 22,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 4,
+       "t": "09:40:04",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 23,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 5,
+       "t": "09:40:06",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 25,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 6,
+       "t": "09:40:08",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 53,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 7,
+       "t": "09:40:10",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 80,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 8,
+       "t": "09:40:12",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 110,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 9,
+       "t": "09:40:14",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 135,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 10,
+       "t": "09:40:16",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 139,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 11,
+       "t": "09:40:18",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 443,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 12,
+       "t": "09:40:20",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 445,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 13,
+       "t": "09:40:22",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 1433,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 14,
+       "t": "09:40:24",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 3306,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 15,
+       "t": "09:40:28",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 5900,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 16,
+       "t": "09:40:30",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 8080,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 17,
+       "t": "09:40:30",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 3389,
+       "proto": "TCP",
+       "b": 2904,
+       "act": "allow",
+       "fx": "scan_allow"
+      },
+      {
+       "n": 18,
+       "t": "09:40:32",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 8443,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 19,
+       "t": "09:40:34",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "dp": 9100,
+       "proto": "TCP",
+       "b": 0,
+       "act": "deny",
+       "fx": "scan_deny"
+      },
+      {
+       "n": 20,
+       "t": "09:58:02",
+       "src": "10.10.20.57",
+       "dst": "192.0.2.80",
+       "dp": 443,
+       "proto": "TCP",
+       "b": 96412,
+       "act": "allow"
+      },
+      {
+       "n": 21,
+       "t": "10:00:00",
+       "src": "10.10.9.5",
+       "dst": "10.10.1.10",
+       "dp": 22,
+       "proto": "TCP",
+       "b": 640,
+       "act": "allow",
+       "fx": "mon_scan"
+      },
+      {
+       "n": 22,
+       "t": "10:00:03",
+       "src": "10.10.9.5",
+       "dst": "10.10.1.10",
+       "dp": 80,
+       "proto": "TCP",
+       "b": 640,
+       "act": "allow",
+       "fx": "mon_scan"
+      },
+      {
+       "n": 23,
+       "t": "10:00:06",
+       "src": "10.10.9.5",
+       "dst": "10.10.2.15",
+       "dp": 445,
+       "proto": "TCP",
+       "b": 640,
+       "act": "allow",
+       "fx": "mon_scan"
+      },
+      {
+       "n": 24,
+       "t": "10:00:09",
+       "src": "10.10.9.5",
+       "dst": "10.10.2.15",
+       "dp": 443,
+       "proto": "TCP",
+       "b": 640,
+       "act": "allow",
+       "fx": "mon_scan"
+      },
+      {
+       "n": 25,
+       "t": "10:00:12",
+       "src": "10.10.9.5",
+       "dst": "10.10.3.30",
+       "dp": 3306,
+       "proto": "TCP",
+       "b": 640,
+       "act": "allow",
+       "fx": "mon_scan"
+      },
+      {
+       "n": 26,
+       "t": "10:00:15",
+       "src": "10.10.9.5",
+       "dst": "10.10.3.30",
+       "dp": 22,
+       "proto": "TCP",
+       "b": 640,
+       "act": "allow",
+       "fx": "mon_scan"
+      },
+      {
+       "n": 27,
+       "t": "10:00:18",
+       "src": "10.10.9.5",
+       "dst": "10.10.4.40",
+       "dp": 80,
+       "proto": "TCP",
+       "b": 640,
+       "act": "allow",
+       "fx": "mon_scan"
+      },
+      {
+       "n": 28,
+       "t": "10:00:21",
+       "src": "10.10.9.5",
+       "dst": "10.10.4.40",
+       "dp": 443,
+       "proto": "TCP",
+       "b": 640,
+       "act": "allow",
+       "fx": "mon_scan"
+      },
+      {
+       "n": 29,
+       "t": "10:11:15",
+       "src": "10.10.20.41",
+       "dst": "10.10.1.10",
+       "dp": 53,
+       "proto": "UDP",
+       "b": 210,
+       "act": "allow"
+      }
+     ],
+     "rule": {
+      "t": "Add one inbound block rule that stops 203.0.113.77 reaching 10.10.5.20.",
+      "want": {
+       "dir": "in",
+       "src": "203.0.113.77",
+       "dst": "10.10.5.20",
+       "port": 3389
+      },
+      "why": "Block inbound traffic from 203.0.113.77 to 10.10.5.20 (port 3389 or any port). That shuts the one door the scan found open. Then ask why remote desktop is reachable from the internet at all.",
+      "obj": "2.3"
+     },
+     "asks": [
+      {
+       "id": "ports",
+       "t": "How many different ports did 203.0.113.77 try on 10.10.5.20? (type the number)",
+       "ans": "18",
+       "why": "Filter on the source 203.0.113.77: 18 flows, each to a different port, from 09:40:00 to 09:40:34.",
+       "obj": "2.3"
+      },
+      {
+       "id": "open",
+       "t": "Which port did the firewall let through?",
+       "opts": [
+        [
+         "22",
+         "22 (SSH remote shell)"
+        ],
+        [
+         "445",
+         "445 (SMB file sharing)"
+        ],
+        [
+         "8080",
+         "8080 (alternate web port)"
+        ],
+        [
+         "3389",
+         "3389 (remote desktop)"
+        ]
+       ],
+       "ans": "3389",
+       "why": "Every attempt was denied except 3389, remote desktop. An internet address reaching RDP is the real danger here.",
+       "obj": "2.3"
+      }
+     ]
+    }
+   }
   },
   {
    "id": "sec1-sc-5",
