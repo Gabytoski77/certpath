@@ -113,12 +113,15 @@ def test_attack_map_toggles_and_needs_the_exact_set(site):
 
 # ---------- timeline ----------
 def test_timeline_moves_by_keyboard_and_grades_the_order(site):
-    w, p, _ = begin(site, fast(BRK))
+    q0 = copy.deepcopy(BRK)                                  # v2.107 added a decoy step; this test is about ordering only
+    c = q0["tools"]["tl"]
+    c["items"] = [x for x in c["items"] if not x.get("decoy")]
+    c["start"] = [i for i in c["start"] if i in {x["id"] for x in c["items"]}]
+    w, p, _ = begin(site, fast(q0))
     base = pane(p, "tl")
-    c = BRK["tools"]["tl"]
     want = [x["id"] for x in c["items"]]
     labels = {x["id"]: x["t"] for x in c["items"]}
-    assert part(p, BRK, {"px": {"tl": {}}}, c["t"]) is False                       # untouched = not ordered
+    assert part(p, q0, {"px": {"tl": {}}}, c["t"]) is False                        # untouched = not ordered
     for k, i in enumerate(want):                                                 # selection sort with the arrow buttons only
         while True:
             cur = [labels_inv for labels_inv in p.locator(base + " .st-tlt").all_inner_texts()]
@@ -127,8 +130,8 @@ def test_timeline_moves_by_keyboard_and_grades_the_order(site):
                 break
             p.focus(base + " button[aria-label='Move up: %s']" % labels[i]); p.keyboard.press("Enter")
     assert sx(p)["px"]["tl"]["o"] == ",".join(want)
-    assert part(p, BRK, {"px": {"tl": {"o": ",".join(want)}}}, c["t"]) is True
-    assert part(p, BRK, {"px": {"tl": {"o": ",".join(want[1:] + want[:1])}}}, c["t"]) is False
+    assert part(p, q0, {"px": {"tl": {"o": ",".join(want)}}}, c["t"]) is True
+    assert part(p, q0, {"px": {"tl": {"o": ",".join(want[1:] + want[:1])}}}, c["t"]) is False
     assert "no times on purpose" in p.inner_text(base) and not any(":" in x["t"] for x in c["items"])
 
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-3jGmDEzvDunRLrk4FJFsRd+OrRtO55E/RqvWJHJs8FE=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-ZYQYL/NjQKeLXoe17G3qD3wujQqyVvaFhcsBlaWuuBk=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -2673,7 +2673,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.106</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.107</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -6399,6 +6399,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.107",d:"2026-11-28",t:"SAL1 practice exam: graded case reports, a 12-alert queue with SLA timers, block lists, handover notes, a threat hunt, and new lab values on every attempt."},
   {v:"2.106",d:"2026-11-28",t:"SAL1 practice exam: chat with the user, contain an attack, map it to ATT&CK, build a timeline, and reopen cases when new evidence lands. Results now show a score for each tool."},
   {v:"2.105",d:"2026-11-28",t:"SAL1 practice exam: Windows event logs, a Linux log shell, a web log and WAF console, a second SIEM style and a firewall dashboard. Plus a new password-spray scenario."},
   {v:"2.104",d:"2026-11-28",t:"SAL1 practice exam: new phishing inbox, packet viewer, process tree and decoder tools."},
@@ -6406,7 +6407,6 @@ var WHATS_NEW=[
   {v:"2.102",d:"2026-11-28",t:"New PT1 practice exam: 20 questions plus 5 hands-on Pentest Lab engagements, scored like the real exam (pass at 750 of 1000). It is different from the real PT1, which is a 48-hour practical."},
   {v:"2.101",d:"2026-11-28",t:"Groundwork for a Pentest Lab practice question: a simulated hacking lab with a terminal, web view and findings report. Legal-lab practice only. No lab exam yet."},
   {v:"2.100",d:"2026-11-28",t:"New SAL1 practice exam: 20 questions plus 5 timed SOC Simulator scenarios, scored like the real exam (pass at 750 of 1000). It is shorter than the real one."},
-  {v:"2.99",d:"2026-11-28",t:"Groundwork for a timed SOC Simulator practice exam: an alert queue, a log search, an analyst terminal and a case report. The first simulator exam is coming soon."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -7313,8 +7313,36 @@ function mxAlloc(n,doms){   /* split n questions across domains by weight (large
   parts.sort(function(a,b){return b.r-a.r;});for(var i=0;used<n;i++,used++) out[parts[i%parts.length].n]++;
   return out;
 }
+/* v2.107: a SOC Simulator scenario marked vary:1 gets fresh lab values on every attempt (seed it.sv). The last number of each
+   lab IP (10.x, 192.0.2.x, 198.51.100.x, 203.0.113.x) and the number in each WS-123 host name are swapped the same way all
+   through the scenario, so the answers still match the data but retakes can't be memorized. Subnets stay the same. */
+var SOC_VC=new Map();
+function socRand(seed){var x=(seed>>>0)||1;return function(){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
+function socPick(rnd,lo,hi,taken){for(var t=0;t<500;t++){var n=lo+Math.floor(rnd()*(hi-lo+1));if(!taken.has(n)){taken.add(n);return n;}}return -1;}
+function socWalk(x,f){   /* a copy of x with f applied to every string in it (keys stay as they are) */
+  if(typeof x==="string") return f(x);
+  if(Array.isArray(x)) return x.map(function(y){return socWalk(y,f);});
+  if(x&&typeof x==="object"){var o={};Object.keys(x).forEach(function(k){o[k]=socWalk(x[k],f);});return o;}
+  return x;
+}
+function socVary(q,seed){
+  var key=q.id+":"+seed;if(SOC_VC.has(key)) return SOC_VC.get(key);
+  var rnd=socRand(seed), ipRe=/\b(10\.\d{1,3}\.\d{1,3}|192\.0\.2|198\.51\.100|203\.0\.113)\.(\d{1,3})\b/g, wsRe=/\b(WS|ws)-(\d{2,3})\b/g, used=new Map(), map=new Map(), wsUsed=new Set(), wsMap=new Map();
+  socWalk(q,function(t){
+    t.replace(ipRe,function(all,pre,o){if(!used.has(pre)) used.set(pre,new Set());used.get(pre).add(Number(o));return all;});
+    t.replace(wsRe,function(all,pre,n){wsUsed.add(Number(n));return all;});
+    return t;
+  });
+  Array.from(used.keys()).sort().forEach(function(pre){var u=used.get(pre);Array.from(u).sort(function(a,b){return a-b;}).forEach(function(o){if(o<1||o>254) return;var n=socPick(rnd,2,253,u);if(n>0) map.set(pre+"."+o,pre+"."+n);});});
+  Array.from(wsUsed).sort(function(a,b){return a-b;}).forEach(function(n){var lo=n<100?10:100, hi=n<100?99:999, v=socPick(rnd,lo,hi,wsUsed);if(v>0) wsMap.set(n,n<100?("0"+v).slice(-2):String(v));});
+  var q2=socWalk(q,function(t){
+    return t.replace(ipRe,function(all,pre,o){var k=pre+"."+Number(o);return map.has(k)&&String(Number(o))===o?map.get(k):all;}).replace(wsRe,function(all,pre,n){return wsMap.has(Number(n))&&String(Number(n)).length===n.length?pre+"-"+wsMap.get(Number(n)):all;});
+  });
+  SOC_VC.set(key,q2);return q2;
+}
 function mxItem(q){   /* run item: question id + the order things are shown in */
   var it={id:q.id};
+  if(q.kind==="socsim"&&q.vary===1) it.sv=1+Math.floor(Math.random()*2147483646);
   if(pbqxNew(q)){var nw=pbqxE(q).newItem(q);it.ro=nw.ro;it.pick=nw.pick;}
   else if(q.t==="pbq"){if(q.kind==="table"){it.ro=gShuf(q.rows.length);it.co=q.opts.map(function(o){return gShuf(o.length);});it.pick=q.rows.map(function(){return q.cols.map(function(){return -1;});});}
     else{it.ro=gShuf(q.items.length);it.co=[gShuf(q.choices.length)];it.pick=q.items.map(function(){return -1;});}}
@@ -7359,7 +7387,7 @@ function mxNewRun(G,kind,opt){
 }
 /* resolve a run item to its question (bank or guide quiz) */
 function mxQ(run,G,it){
-  if(run.src==="bank"){var B=MX_BANKS[(mxBankList(G).filter(function(x){return x.ver===run.ver;})[0]||{}).path];return B&&B.byId[it.id]||null;}
+  if(run.src==="bank"){var B=MX_BANKS[(mxBankList(G).filter(function(x){return x.ver===run.ver;})[0]||{}).path], q0=B&&B.byId[it.id]||null;return q0&&q0.vary===1&&it&&typeof it.sv==="number"&&it.sv>0?socVary(q0,it.sv):q0;}
   var q=null;G.quiz.forEach(function(x){if(!q&&mxQid(x)===it.id) q=x;});
   return q?{id:it.id,d:q.d,v:q.v,q:q.q,code:q.code,o:q.o,a:q.a}:null;
 }

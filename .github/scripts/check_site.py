@@ -584,7 +584,7 @@ def check_socsim_data(q):
 
 
 SS_CORE_PANES = ("al", "siem", "term", "rep")
-SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw", "chat", "cont", "att", "tl")
+SS_TOOL_PANES = ("mail", "pcap", "edr", "chef", "evtx", "authlog", "weblog", "kql", "fw", "chat", "cont", "att", "tl", "out", "hunt")
 
 
 def check_socsim_panes(q, why, facts):
@@ -592,8 +592,8 @@ def check_socsim_panes(q, why, facts):
     out = []
     if q.get("start") is not None:
         s = q["start"]
-        if not isinstance(s, dict) or s.get("kind") not in ("alert", "user", "intel", "page") or not isinstance(s.get("from"), str) or not 0 < len(s["from"]) <= 120 or not isinstance(s.get("body"), str) or not 0 < len(s["body"]) <= 900:
-            out.append("socsim 'start' needs kind (alert/user/intel/page), from (up to 120 characters) and body (up to 900)")
+        if not isinstance(s, dict) or s.get("kind") not in ("alert", "user", "intel", "page", "hunt") or not isinstance(s.get("from"), str) or not 0 < len(s["from"]) <= 120 or not isinstance(s.get("body"), str) or not 0 < len(s["body"]) <= 900:
+            out.append("socsim 'start' needs kind (alert/user/intel/page/hunt), from (up to 120 characters) and body (up to 900)")
     panes = q.get("panes")
     if panes is None:
         if "lead" in q or "tools" in q:
@@ -734,11 +734,30 @@ def check_socsim_panes(q, why, facts):
             if len(ids2) < 6 or len(set(ids2)) != len(ids2) or not c.get("ans") or any(t not in ids2 for t in c["ans"]):
                 out.append("tools.att needs 6+ different techniques and ans from them")
             facts.add("att:pick")
+        elif p == "out":   # v2.107
+            why(c, "tools.out")
+            if c.get("kind") == "block":
+                if not 1 <= len(c.get("want") or []) <= 6:
+                    out.append("tools.out (block) needs 1-6 want indicators")
+            elif c.get("kind") == "pick":
+                o2 = c.get("opts") or []
+                if not 4 <= len(o2) <= 8 or not any(o[2] == 1 for o in o2) or not any(o[2] == 0 for o in o2):
+                    out.append("tools.out (pick) needs 4-8 opts with at least one right and one wrong line")
+            else:
+                out.append("tools.out kind must be block or pick")
+            facts.add("out:done")
+        elif p == "hunt":
+            if not text(c.get("hyp"), 500) or not 1 <= len(c.get("leads") or []) <= 5 or len(c.get("asks") or []) < 2:
+                out.append("tools.hunt needs hyp, 1-5 leads and 2-3 asks")
+            facts.add("hunt:open")
         elif p == "tl":
             why(c, "tools.tl")
             ids2 = [x.get("id") for x in c.get("items") or []]
             if not 3 <= len(ids2) <= 8 or sorted(c.get("start") or []) != sorted(ids2) or c.get("start") == ids2:
                 out.append("tools.tl needs 3-8 items and a start order that is a shuffle of them (not already right)")
+            nd = sum(1 for x in c.get("items") or [] if x.get("decoy"))
+            if nd > 2 or len(ids2) - nd < 3:
+                out.append("tools.tl can have at most 2 decoys and needs at least 3 real steps")
             facts.add("tl:order")
         elif p == "fw":
             fl = c.get("flows") or []
@@ -782,6 +801,18 @@ def check_socsim(q, dset, why, text):
             out.append(f"{lab} 'at' must be seconds from 0 to 2700")
         if "after" in a and a["after"] not in ids:
             out.append(f"{lab} 'after' must name an alert listed before it")
+        if "sla" in a and not ints(a["sla"], 60, 2700):
+            out.append(f"{lab} 'sla' must be seconds from 60 to 2700")
+        rep = (a.get("ans") or {}).get("rep")
+        if rep is not None:   # v2.107 graded case report
+            why(rep, f"{lab} rep")
+            ev2 = rep.get("ev") or []
+            tp1 = (a.get("ans") or {}).get("tp") == 1
+            if not 3 <= len(ev2) <= 6 or len({e[0] for e in ev2}) != len(ev2) or not any(e[2] == 1 for e in ev2) or not any(e[2] == 0 for e in ev2) or any(not re.fullmatch(r"[a-z0-9]{1,4}", str(e[0])) or not text(e[1], 160) for e in ev2):
+                out.append(f"{lab} rep.ev needs 3-6 [id, statement, 1/0] with at least one true and one false statement")
+            wl = rep.get("when") if isinstance(rep.get("when"), list) else [rep.get("when")]
+            if tp1 != ("when" in rep) or ("when" in rep and (not 1 <= len(wl) <= 3 or any(_ss_secs(t) < 0 for t in wl))):
+                out.append(f"{lab} rep.when (HH:MM:SS, or a list of up to 3) is needed on true positives and only there")
         if "reopens" in a and (a["reopens"] not in ids or ("at" not in a and "after" not in a)):
             out.append(f"{lab} 'reopens' must name an alert listed before it, and the twist alert must arrive later (at or after)")
         ids[aid] = a
@@ -826,8 +857,11 @@ def check_socsim(q, dset, why, text):
             out.append(f"{lab} has more than 8 iocs")
     if not any(not a.get("at") and not a.get("after") for a in alerts):
         out.append("socsim needs at least one alert that is in the queue from the start")
-    if not any((a.get("ans") or {}).get("tp") == 1 for a in alerts) or not any((a.get("ans") or {}).get("tp") == 0 for a in alerts):
-        out.append("socsim needs at least one true positive and one false positive alert")
+    hunt = (q.get("start") or {}).get("kind") == "hunt"
+    if (not hunt and not any((a.get("ans") or {}).get("tp") == 1 for a in alerts)) or not any((a.get("ans") or {}).get("tp") == 0 for a in alerts):
+        out.append("socsim needs at least one true positive and one false positive alert (a hunt needs only false positives: its finding is the true positive)")
+    if hunt and "hunt" not in (q.get("panes") or []):
+        out.append("a hunt scenario (start kind hunt) needs the hunt pane")
     ev = q.get("events") or []
     if not 3 <= len(ev) <= 400:
         out.append("socsim needs 3-400 events")

@@ -10,7 +10,7 @@ import copy, json, pathlib, sys
 
 import pytest
 from test_socsim import finish, no_sideways_scroll, tab
-from test_socsim_tools import SAL1, SCEN, ask_answers, begin, fast, kb_alerts, kb_select, pane, sx, tool_acts
+from test_socsim_tools import SAL1, SCEN, ask_answers, begin, fast, kb_alerts, pane, rep_fields, sx, tool_acts
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SSH, WEB, NOISY, BREAK, SPRAY = (SCEN[k] for k in ("sal-sc-2", "sal-sc-5", "sal-sc-6", "sal-sc-7", "sal-sc-8"))
@@ -35,7 +35,7 @@ def test_scenarios_pass_the_bank_checker_and_bad_tool_data_fails():
         assert q["lead"] == lead == q["panes"][0] and "al" in q["panes"] and "rep" in q["panes"]
         assert 1 <= sum(len(c.get("asks", [])) for c in q["tools"].values()) <= 3
     assert NOISY["start"]["kind"] == "page" and "siem" not in NOISY["panes"]
-    assert len([q for q in SAL1["q"] if q.get("kind") == "socsim"]) == 8
+    assert len([q for q in SAL1["q"] if q.get("kind") == "socsim"]) == 9
     bad = copy.deepcopy(SPRAY); bad["tools"]["evtx"]["evs"][0]["id"] = "4625"
     assert cs.check_new_pbq(bad, DS)
     bad = copy.deepcopy(BREAK); bad["tools"]["fw"]["rule"]["want"]["dst"] = "203.0.113.200"
@@ -143,6 +143,7 @@ def test_kql_parser_matches_and_never_throws(site):
     base = pane(p, "kql")
     p.fill("#st-kq", "index:itsm"); p.press("#st-kq", "Enter")
     assert p.locator(base + " .st-doc").count() == sum(e["i"] == "itsm" for e in ev)
+    p.fill("#st-kq", "index:itsm and id:T*"); p.press("#st-kq", "Enter")
     p.click(base + " .st-fd summary:has-text('id')")
     p.click(base + " .st-fd button[aria-label='Filter for id TKT-7730']")
     assert p.locator(base + " .st-doc").count() == 1 and "TKT-7730" in p.inner_text(base + " .st-docs")
@@ -251,7 +252,7 @@ def perfect(q):
             for c in an["iocs"]:
                 if c.get("need") != 0:
                     rep["i"][c["k"]] = (rep["i"][c["k"]] + " " + c["v"]).strip()
-        r[a["id"]] = rep; sub[a["id"]] = 10 + i
+        rep.update(rep_fields(an)); r[a["id"]] = rep; sub[a["id"]] = 10 + i
     act = [{"k": "q", "s": "index=%s\u0001all" % i} for i in sorted({e["i"] for e in q["events"]})]   # searches first, so order checks pass
     act += tool_acts(q)
     act += [{"k": "c", "s": c["run"][0]} for c in q.get("cmds", [])] + [{"k": "t", "s": t["ind"]} for t in q.get("ti", [])]

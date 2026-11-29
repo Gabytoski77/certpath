@@ -341,7 +341,7 @@ def perfect_pick(q):
             for c in an["iocs"]:
                 if c.get("need") != 0:
                     rep["i"][c["k"]] = (rep["i"][c["k"]] + " " + c["v"]).strip()
-        r[a["id"]] = rep; sub[a["id"]] = 1
+        rep.update(rep_fields(an)); r[a["id"]] = rep; sub[a["id"]] = 1
     for c in q.get("cmds", []):
         act.append({"k": "c", "s": c["run"][0]})
     for t in q.get("ti", []):
@@ -350,6 +350,16 @@ def perfect_pick(q):
     for s in q.get("suggestq", []) + ["index=%s" % i for i in sorted({e["i"] for e in q["events"]})]:
         act.append({"k": "q", "s": s + "\u0001all"})
     return {"el": 5, "own": {a["id"]: 1 for a in q["alerts"]}, "sub": sub, "r": r, "act": act, "sel": q["alerts"][0]["id"]}
+
+
+def rep_fields(an):
+    """v2.107 graded case report: the model start time (HH:MM) and the ids of the true evidence statements."""
+    rp = an.get("rep")
+    if not rp:
+        return {}
+    w = rp.get("when")
+    w = (w[0] if isinstance(w, list) else w)[:5] if w else ""
+    return {"w": w, "v": ",".join(e[0] for e in rp["ev"] if e[2])}
 
 
 def tool_acts(q):
@@ -370,7 +380,9 @@ def tool_acts(q):
             for f in ([e["fx"]] if isinstance(e.get("fx"), str) else e.get("fx", [])):
                 if f not in seen:
                     seen.add(f); out.append("evtx|ev|%d" % e["n"])
-        out += ["evtx|group|IpAddress", "evtx|group|TargetUserName", "evtx|filter|4625,4624||"]
+        ids = sorted({e["id"] for e in t["evtx"]["evs"]})
+        keys = sorted({k for e in t["evtx"]["evs"] for k in e["f"]} | {"Computer", "EventID"})
+        out += ["evtx|group|" + k for k in keys] + ["evtx|filter|%s||" % ",".join(map(str, ids[i:i + 8])) for i in range(0, len(ids), 8)]
     if "authlog" in t:
         c = t["authlog"]; fl = c.get("file", "/var/log/auth.log")
         out += ["authlog|run|grep %s %s" % (f[1], fl) for f in c.get("find", [])] + ["authlog|run|cat %s | uniq -c" % fl]
@@ -410,6 +422,14 @@ def ask_answers(q):
             px.setdefault(pn, {})["s"] = ",".join(c["ans"])
         if pn == "tl":
             px.setdefault(pn, {})["o"] = ",".join(x["id"] for x in c["items"])
+            if any(x.get("decoy") for x in c["items"]):
+                px[pn]["x"] = ",".join(x["id"] for x in c["items"] if x.get("decoy"))
+        if pn == "out":
+            if c["kind"] == "block":
+                for i, v in enumerate(c["want"]):
+                    px.setdefault(pn, {})["b%d" % i] = v
+            else:
+                px.setdefault(pn, {})["p"] = ",".join(o[0] for o in c["opts"] if o[2])
     return px
 
 
@@ -456,6 +476,10 @@ def kb_report(p, aid, spec):
         p.focus("#ss-h"); p.keyboard.type(spec["h"])
         for k, v in spec["i"].items():
             p.focus("[data-i=%s]" % k); p.keyboard.type(v)
+    if spec.get("w"):
+        p.focus("#ss-w"); p.keyboard.type(spec["w"])
+    for v in [x for x in spec.get("v", "").split(",") if x]:
+        p.focus("#ss-p-rp [data-v='%s']" % v); p.keyboard.press("Space")
     p.focus("#ss-p-rp .ss-f button[type=submit]"); p.keyboard.press("Enter")
     tab(p, "al")
 
@@ -466,6 +490,7 @@ def kb_alerts(p, q):
         an = a["ans"]
         p.wait_for_selector('.ss-ab[data-id="%s"]' % a["id"], timeout=10000)
         spec = {"c": "T" if an["tp"] else "F", "e": "Y" if an["tp"] else "N"}
+        spec.update(rep_fields(an))
         if an["tp"]:
             h = an["host"]["v"]
             spec.update(s={"low": "L", "medium": "M", "high": "H", "critical": "C"}[an["sev"]["v"]], a={"iso": "Isolate", "purge": "Delete", "blk": "Block", "pwd": "Reset"}[an["act"]["v"]], t=an["tech"]["v"], h=h[0] if isinstance(h, list) else h, i={})

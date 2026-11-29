@@ -7,7 +7,7 @@ import json, pathlib, time
 import pytest
 from conftest import open_guide
 from test_practice import _submit
-from test_socsim_tools import ask_answers, tool_acts
+from test_socsim_tools import ask_answers, rep_fields, tool_acts
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BANK = json.loads((ROOT / "qbank" / "sal1.json").read_text(encoding="utf8"))
@@ -33,7 +33,7 @@ def perfect_pick(q):
         host = an["host"]["v"] if an.get("host") else ""
         r[a["id"]] = {"c": "tp" if tp else "fp", "s": (an.get("sev") or {}).get("v", ""), "e": "y" if esc else "n",
                       "t": (an.get("tech") or {}).get("v", ""), "h": host[0] if isinstance(host, list) else host,
-                      "a": (an.get("act") or {}).get("v", ""), "n": "model", "d": 1, "i": {k: " ".join(v) for k, v in ioc.items()}}
+                      "a": (an.get("act") or {}).get("v", ""), "n": "model", "d": 1, "i": {k: " ".join(v) for k, v in ioc.items()}, **rep_fields(an)}
     idx = sorted({e["i"] for e in q["events"]})
     act = [{"k": "q", "s": f"index={i}\u0001all"} for i in idx]
     act += [{"k": "c", "s": c["run"][0]} for c in q.get("cmds", [])]
@@ -82,12 +82,13 @@ def score_of(p):
 def test_bank_shape_and_pools():
     F = BANK["format"]
     assert (F["n"], F["pbq"], F["min"]) == (25, 5, 120) and F["pts"] == {"mcq": 200, "pbq": 800, "pass": 750}
-    assert len(SCEN) == 8 and 55 <= len(MCQ) <= 70
+    assert len(SCEN) == 9 and 55 <= len(MCQ) <= 70
     assert "shorter than the real exam" in BANK["note"].lower()
     for q in SCEN:
-        assert 3 <= len(q["alerts"]) <= 6 and 150 <= len(q["events"]) <= 400 and 18 <= q["minutes"] <= 25, q["id"]
+        assert 2 <= len(q["alerts"]) <= 12 and 150 <= len(q["events"]) <= 400 and 18 <= q["minutes"] <= 25, q["id"]   # v2.107: the flood has 12, the hunt 2
         assert any(a.get("after") or a.get("at") for a in q["alerts"]), q["id"] + " has no dynamic alert"
-        assert any(a["ans"]["tp"] == 0 for a in q["alerts"]) and any(a["ans"]["tp"] == 1 for a in q["alerts"]), q["id"]
+        hunt = (q.get("start") or {}).get("kind") == "hunt"
+        assert any(a["ans"]["tp"] == 0 for a in q["alerts"]) and (hunt or any(a["ans"]["tp"] == 1 for a in q["alerts"])), q["id"]
         assert q["cmds"] and q["ti"] and q["checks"] and all(a["ans"]["why"] for a in q["alerts"]), q["id"]
 
 
@@ -132,8 +133,8 @@ def test_weighting_and_pass_mark(site, name, mcq_right, scen_perfect, pts, passe
 
 
 def test_every_scenario_scores_full_marks_from_its_answer_key(site):
-    """Two runs of five scenarios (1-5 and 4-8) cover all eight; with the questions blank a perfect scenario run is 800."""
-    for group in (SCEN[:5], SCEN[3:]):
+    """Two runs of five scenarios (1-5 and 5-9) cover all nine; with the questions blank a perfect scenario run is 800."""
+    for group in (SCEN[:5], SCEN[4:]):
         items = [mcq_item(q, False) for q in MCQ[:20]] + [scen_item(q) for q in group]
         p = resume(site, items)
         rec = score_of(p)
@@ -157,12 +158,15 @@ def test_scenario_is_completable_through_the_forms_and_dynamic_alerts_appear(sit
     dyn = [a for a in q["alerts"] if a.get("after") or a.get("at")]
     for a in dyn:
         assert p.locator(f'.ss-ab[data-id="{a["id"]}"]').count() == 0, a["id"] + " is in the queue too early"
-    todo = list(q["alerts"])
+    todo = sorted(q["alerts"], key=lambda x: (bool(x.get("after")), x.get("at") or 0))   # v2.107: the flood's timed alerts in arrival order
     done = set()
+    clock = 0
     while len(done) < len(todo):
         a = next(x for x in todo if x["id"] not in done and (x in first or not x.get("after") or x["after"] in done))
         if a in dyn:
-            p.clock.run_for((a.get("at") or 0) * 1000 + 2000)
+            wait = (a.get("at") or 0) if a.get("after") else max(0, (a.get("at") or 0) - clock)
+            p.clock.run_for(wait * 1000 + 2000)
+            clock += wait + 2
             p.wait_for_selector(f'.ss-ab[data-id="{a["id"]}"]', timeout=8000)
         p.focus(f'.ss-ab[data-id="{a["id"]}"]'); p.keyboard.press("Enter")
         p.focus(f"#ss-p-al [data-take={a['id']}]"); p.keyboard.press("Enter")

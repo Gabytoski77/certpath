@@ -42,7 +42,7 @@
   var TABS = [["al", "Alerts"], ["si", "SIEM"], ["vm", "Analyst VM"], ["rp", "Case report"]];
   /* v2.104: a scenario may pick its own panes (q.panes, q.lead), open with its own briefing card (q.start) and use extra tool panes
      registered by vendor/socsim-tools.js through SOCSIM.addPane. Scenarios without these keys behave exactly as before. */
-  var CORE = { al: "al", siem: "si", term: "vm", rep: "rp" }, PUB = { al: "al", si: "siem", vm: "term", rp: "rep" }, PANES = {}, MAX_PANES = 6, MAX_X = 120, START = ["alert", "user", "intel", "page"];
+  var CORE = { al: "al", siem: "si", term: "vm", rep: "rp" }, PUB = { al: "al", si: "siem", vm: "term", rp: "rep" }, PANES = {}, MAX_PANES = 6, MAX_X = 120, START = ["alert", "user", "intel", "page", "hunt"];
   function iid(x) { return has(CORE, x) ? CORE[x] : x; }   /* public pane id -> the engine's own id */
   function tabsOf(q) {
     if (!q.panes) return TABS;
@@ -112,13 +112,16 @@
       if (!al.every(function (a) {
         var ok = a && /^[a-z0-9]{1,6}$/.test(a.id) && !aid[a.id] && str(a.name, 120) && SEV.indexOf(a.sev) >= 0 && secs(a.t) >= 0 && str(a.host, 60) && str(a.desc, 600) &&
           (a.at === undefined || int(a.at, 0, 2700)) && (a.after === undefined || (typeof a.after === "string" && aid[a.after])) && a.ans && typeof a.ans === "object" &&
-          (a.reopens === undefined || (typeof a.reopens === "string" && aid[a.reopens] && (a.at !== undefined || a.after !== undefined)));   /* v2.106: a twist alert lets you reopen an earlier case */
+          (a.reopens === undefined || (typeof a.reopens === "string" && aid[a.reopens] && (a.at !== undefined || a.after !== undefined))) &&   /* v2.106: a twist alert lets you reopen an earlier case */
+          (a.sla === undefined || int(a.sla, 60, 2700));   /* v2.107: seconds to work the alert after it arrives */
         if (ok) aid[a.id] = a;
         return ok;
       })) return false;
       if (!al.some(function (a) { return !a.at && !a.after; })) return false;   /* something to work on from the start */
       if (!al.every(function (a) { return ansOk(q, a.ans, ds); })) return false;
-      if (!al.some(function (a) { return a.ans.tp; }) || !al.some(function (a) { return !a.ans.tp; })) return false;   /* both kinds, or nothing to get wrong */
+      var hunt = q.start && q.start.kind === "hunt";
+      if ((!hunt && !al.some(function (a) { return a.ans.tp; })) || !al.some(function (a) { return !a.ans.tp; })) return false;   /* both kinds, or nothing to get wrong (a hunt's true positive is its finding) */
+      if (hunt && !(q.panes && q.panes.indexOf("hunt") >= 0)) return false;
       var ev = q.events;
       if (!Array.isArray(ev) || ev.length < 3 || ev.length > MAX_EVENTS) return false;
       if (!ev.every(function (e) {
@@ -160,6 +163,13 @@
     if (an.tech && !(pair(TECH, an.tech.v) && pw(q, an.tech, ds))) return false;
     if (an.act && !(pair(ACT, an.act.v) && pw(q, an.act, ds))) return false;
     if (an.host && !((str(an.host.v, 120) || (Array.isArray(an.host.v) && an.host.v.length > 0 && an.host.v.length <= 4 && an.host.v.every(function (h) { return str(h, 120); }))) && pw(q, an.host, ds))) return false;
+    if (an.rep !== undefined) {   /* v2.107 graded case report: when it started (true positives) and the evidence that supports the call */
+      var rp = an.rep, eid = {};
+      if (!rp || typeof rp !== "object" || !pw(q, rp, ds) || (rp.when !== undefined && (!tp || !(list(rp.when).length >= 1 && list(rp.when).length <= 3 && list(rp.when).every(function (t) { return secs(t) >= 0; })))) || (tp && rp.when === undefined)) return false;
+      if (!Array.isArray(rp.ev) || rp.ev.length < 3 || rp.ev.length > 6) return false;
+      if (!rp.ev.every(function (e) { var g = Array.isArray(e) && e.length === 3 && /^[a-z0-9]{1,4}$/.test(e[0]) && !eid[e[0]] && str(e[1], 160) && (e[2] === 0 || e[2] === 1); if (g) eid[e[0]] = 1; return g; })) return false;
+      if (!rp.ev.some(function (e) { return e[2]; }) || !rp.ev.some(function (e) { return !e[2]; })) return false;
+    }
     if (an.iocs !== undefined) {
       if (!Array.isArray(an.iocs) || an.iocs.length > 8) return false;
       if (!an.iocs.every(function (c) { return c && pair(IOCK, c.k) && str(c.v, 200) && (c.need === undefined || c.need === 0 || c.need === 1) && pw(q, c, ds); })) return false;
@@ -174,6 +184,7 @@
     return r && typeof r === "object" && ["", "tp", "fp"].indexOf(r.c) >= 0 && ["", "low", "medium", "high", "critical"].indexOf(r.s) >= 0 && ["", "y", "n"].indexOf(r.e) >= 0 &&
       (r.t === "" || techs.indexOf(r.t) >= 0) && typeof r.h === "string" && r.h.length <= 120 && ["", "iso", "pwd", "blk", "purge", "mon", "none"].indexOf(r.a) >= 0 &&
       typeof r.n === "string" && r.n.length <= 600 && (r.d === 0 || r.d === 1) && r.i && typeof r.i === "object" &&
+      (r.w === undefined || (typeof r.w === "string" && r.w.length <= 5)) && (r.v === undefined || (typeof r.v === "string" && r.v.length <= 40)) &&
       IOCK.every(function (k) { return typeof r.i[k[0]] === "string" && r.i[k[0]].length <= 200; });
   }
   function ok(q, it) {   /* is a saved item well-formed for this question? (resume checks this; bad data is dropped) */
@@ -204,7 +215,9 @@
     if (a.after) return p.sub[a.after] !== undefined && p.el >= p.sub[a.after] + (a.at || 0);
     return p.el >= (a.at || 0);
   }
-  function rr(p, id) { return p.r[id] || (p.r[id] = { c: "", s: "", e: "", t: "", h: "", i: { ip: "", domain: "", hash: "", file: "" }, a: "", n: "", d: 0 }); }
+  function rr(p, id) { var r = p.r[id] || (p.r[id] = { c: "", s: "", e: "", t: "", h: "", i: { ip: "", domain: "", hash: "", file: "" }, a: "", n: "", d: 0 }); if (r.w === undefined) r.w = ""; if (r.v === undefined) r.v = ""; return r; }
+  function arrive(a, p) { return a.after ? (p.sub[a.after] === undefined ? -1 : p.sub[a.after] + (a.at || 0)) : (a.at || 0); }   /* scenario second the alert reached the queue (-1 = not yet) */
+  function hm2s(t) { var m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(t || ""); return m ? +m[1] * 3600 + +m[2] * 60 : -1; }
 
   /* ---------- the analyst VM: allowed commands, threat-intel lookup, decode tool ---------- */
   function ncmd(s) { return String(s).toLowerCase().replace(/["']/g, "").replace(/\s+/g, " ").trim().replace(/^sudo /, ""); }
@@ -439,6 +452,13 @@
         add(c, { ok: need ? listed : !listed, t: nm + (need ? "IOC, " : "not an IOC, ") + pair(IOCK, c.k)[1].toLowerCase(), ans: need ? defang(c.v) : "leave " + defang(c.v) + " out", you: need ? (listed ? "listed" : "not listed") : (listed ? "listed it" : "left out") });
       });
       if (an.act) add(an.act, { ok: r.a === an.act.v, t: nm + "recommended action", ans: actl(an.act.v), you: r.a ? actl(r.a) : "not answered" });
+      if (an.rep) {
+        var rp = an.rep, w0 = hm2s(r.w || "");
+        if (rp.when) add(rp, { ok: w0 >= 0 && list(rp.when).some(function (t) { return Math.abs(w0 - Math.floor(secs(t) / 60) * 60) <= 120; }), t: nm + "report: when it started", ans: list(rp.when).map(function (t) { return t.slice(0, 5); }).join(" or ") + " (within 2 minutes)", you: r.w || "not answered" });
+        var vv = (r.v || "").split(",").filter(Boolean), good = rp.ev.filter(function (e) { return e[2]; }).map(function (e) { return e[0]; });
+        add(rp, { ok: vv.length > 0 && vv.slice().sort().join(",") === good.slice().sort().join(","), t: nm + "report: supporting evidence", ans: rp.ev.filter(function (e) { return e[2]; }).map(function (e) { return e[1]; }).join(" + "), you: vv.length ? rp.ev.filter(function (e) { return vv.indexOf(e[0]) >= 0; }).map(function (e) { return e[1]; }).join(" + ") : "none ticked" });
+      }
+      if (a.sla) { var t0 = arrive(a, p), t1 = p.sub[a.id]; add({ why: "Each alert in this queue has an SLA (" + Math.round(a.sla / 60) + " minutes for a " + a.sev + " alert here). Work the queue in order of severity and age so nothing breaches." }, { ok: t1 !== undefined && t0 >= 0 && t1 - t0 <= a.sla, t: nm + "worked within its SLA", ans: "case report in " + Math.round(a.sla / 60) + " min", you: t1 === undefined ? "not submitted" : t0 < 0 ? "submitted" : "took " + Math.ceil((t1 - t0) / 60) + " min" }, "Queue and SLAs"); }
       var worked = !!r.d, missed = tp && !(r.c === "tp" && r.e === "y"), wrongEsc = !tp && r.e === "y";
       add(an, { ok: worked && !missed && !wrongEsc, t: nm + "triage outcome", ans: tp ? "true positive escalated" : "false positive closed", you: !worked ? "case report not submitted" : missed ? "missed a true positive" : wrongEsc ? "escalated a false positive" : "right call" });
     });
@@ -495,6 +515,7 @@
     ".ss :focus-visible{outline:2px solid var(--v-accent);outline-offset:2px}.ss [disabled]{cursor:default}" +
     "@media (min-width:960px){.ss-tabs{display:none}.ss-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}.ss-pane,.ss-pane.on{display:block}.ss-grid>[data-p=al]{grid-column:1;grid-row:1}.ss-grid>[data-p=rp]{grid-column:1;grid-row:2}.ss-grid>[data-p=si]{grid-column:2;grid-row:1}.ss-grid>[data-p=vm]{grid-column:2;grid-row:2}}" +
     ".ss-pane[hidden]{display:none!important}.ss-cx>.ss-pane{grid-row:auto}.ss-s{border:1px solid var(--v-line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font:400 13px/1.55 var(--f-ui)}.ss-s p{margin:0}.ss-s .lab{font:600 11px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--v-muted)}.ss-s-m span{font:600 11px var(--f-ui);color:var(--v-muted);margin-right:6px}" +
+    ".ss-s-hunt{border-left:4px solid #7be0a2}.ss-sla{font-weight:600}.ss-sla.low{color:#e6b422}.ss-sla.out{color:#ff8a7a}.ss-ev{display:grid;gap:4px;margin:0;padding:0;border:0}.ss-ev legend{font:600 12px var(--f-ui);padding:0;margin-bottom:4px}.ss-ev label{display:flex!important;align-items:flex-start;gap:8px;font:400 13px/1.45 var(--f-ui)!important;min-height:44px}.ss-ev input{width:20px;height:20px;margin:2px 0 0;flex:none}" +
     ".ss-s-user{border-left:4px solid #e6b422}.ss-s-intel{border-left:4px solid #5fb3ff;font-family:var(--f-mono)}.ss-s-page{border-style:dashed}.ss-s-who{font:600 12px var(--f-ui)!important}.ss-s-bub{background:color-mix(in srgb,var(--v-accent) 12%,transparent);border-radius:4px 14px 14px 14px;padding:8px 12px}" +
     "@media (min-width:960px){.ss-cx>[data-p=al],.ss-cx>[data-p=rp]{grid-column:1;grid-row:auto}.ss-cx>.ss-pane:not([data-p=al]):not([data-p=rp]){grid-column:2;grid-row:auto}}" +
     "@media (max-width:420px){.ss-g2{grid-template-columns:1fr}.ss-tool form.dec{grid-template-columns:1fr}}" +
@@ -518,6 +539,7 @@
     var f = esc(s.from), b = esc(s.body), k = s.kind;
     if (k === "user") return "<div class=\"ss-s ss-s-user\"><p class=\"lab\">Forwarded to the SOC mailbox</p><p class=\"ss-s-m\"><span>From</span> " + f + "</p><p>" + b + "</p></div>";
     if (k === "intel") return "<div class=\"ss-s ss-s-intel\"><p class=\"lab\">Threat-intel feed item</p><p class=\"ss-s-m\"><span>Source</span> " + f + "</p><p>" + b + "</p></div>";
+    if (k === "hunt") return "<div class=\"ss-s ss-s-hunt\"><p class=\"lab\">Threat hunt: no alert has fired</p><p class=\"ss-s-m\"><span>Lead</span> " + f + "</p><p>" + b + "</p></div>";
     if (k === "page") return "<div class=\"ss-s ss-s-page\"><p class=\"lab\">Chat from your L2 analyst</p><p class=\"ss-s-who\">" + f + "</p><p class=\"ss-s-bub\">" + b + "</p></div>";
     return "<div class=\"px-ticket ss-s-alert\"><p class=\"lab\">Alert from " + f + "</p><p>" + b + "</p></div>";
   }
@@ -574,6 +596,13 @@
 
     /* ---- alert queue ---- */
     function twist(a) { return q.alerts.filter(function (x) { return x.reopens === a.id && seen(x, p); })[0]; }
+    function slaTxt(a) {
+      if (!a.sla || (p.r[a.id] && p.r[a.id].d) || p.sub[a.id] !== undefined) return "";
+      var t0 = arrive(a, p); if (t0 < 0) return "";
+      var lft = a.sla - (p.el - t0);
+      return lft > 0 ? "SLA " + Math.floor(lft / 60) + ":" + p2(lft % 60) : "SLA missed";
+    }
+    function slaCls(a) { var t = slaTxt(a); return !t ? "" : t === "SLA missed" ? " out" : a.sla - (p.el - arrive(a, p)) <= 60 ? " low" : ""; }
     function stat(a) { var r = p.r[a.id]; return r && r.d ? (r.e === "y" ? "Escalated" : "Closed") + (twist(a) ? " · new evidence" : "") : p.sub[a.id] !== undefined ? "Reopened" : p.own[a.id] ? "In progress" : "New"; }
     function visible() { return q.alerts.filter(function (a) { return seen(a, p); }); }
     function renderList(focusId) {
@@ -581,7 +610,7 @@
       if (!p.sel && vs.length) p.sel = vs[0].id;
       b.innerHTML = "<ul class=\"ss-list\">" + vs.map(function (a) {
         var sel = a.id === p.sel, fresh = !known[a.id];
-        return "<li class=\"ss-al" + (sel ? " sel" : "") + (fresh && known._ready ? " new" : "") + "\" data-id=\"" + esc(a.id) + "\"><button type=\"button\" class=\"ss-ab\" aria-expanded=\"" + sel + "\" data-id=\"" + esc(a.id) + "\"><span class=\"ss-sev " + esc(a.sev) + "\">" + esc(a.sev) + "</span><span class=\"nm\">" + esc(a.name) + "</span><span class=\"mt\">" + esc(a.t) + " · " + esc(a.host) + " · <span class=\"ss-st\">" + stat(a) + "</span></span></button>" +
+        return "<li class=\"ss-al" + (sel ? " sel" : "") + (fresh && known._ready ? " new" : "") + "\" data-id=\"" + esc(a.id) + "\"><button type=\"button\" class=\"ss-ab\" aria-expanded=\"" + sel + "\" data-id=\"" + esc(a.id) + "\"><span class=\"ss-sev " + esc(a.sev) + "\">" + esc(a.sev) + "</span><span class=\"nm\">" + esc(a.name) + "</span><span class=\"mt\">" + esc(a.t) + " · " + esc(a.host) + " · <span class=\"ss-st\">" + stat(a) + "</span>" + (a.sla ? " · <span class=\"ss-sla" + slaCls(a) + "\" data-sla=\"" + esc(a.id) + "\">" + slaTxt(a) + "</span>" : "") + "</span></button>" +
           (sel ? "<div class=\"ss-ad\"><p>" + esc(a.desc) + "</p><div class=\"ss-row\">" + (p.own[a.id] ? "<button type=\"button\" class=\"ss-btn pri\" data-go=\"rp\">Open case report</button>" : "<button type=\"button\" class=\"ss-btn pri\" data-take=\"" + esc(a.id) + "\"" + (p.up ? " disabled" : "") + ">Take this alert</button>") + "</div></div>" : "") + "</li>";
       }).join("") + "</ul>" + (vs.length < q.alerts.length ? "<p class=\"ss-empty\">Queue is quiet. More alerts may arrive.</p>" : "");
       vs.forEach(function (a) { known[a.id] = 1; }); known._ready = 1;
@@ -609,6 +638,8 @@
         "<label>Affected host or user<input id=\"ss-h\" type=\"text\" maxlength=\"120\" value=\"" + esc(r.h) + "\" spellcheck=\"false\"" + dis + "></label>" +
         "<p class=\"px-hint\" style=\"margin:0\">Indicators of compromise (IOCs). Separate several with spaces or commas. Defanged is fine, like 203.0.113[.]7.</p><div class=\"ss-g2\">" +
         IOCK.map(function (k) { return "<label>" + k[1] + "<input data-i=\"" + k[0] + "\" type=\"text\" maxlength=\"200\" value=\"" + esc(r.i[k[0]]) + "\" spellcheck=\"false\"" + dis + "></label>"; }).join("") + "</div>" +
+        (a.ans.rep ? (a.ans.rep.when ? "<label>When did it start? <small>(time of the first malicious event, UTC, HH:MM)</small><input id=\"ss-w\" type=\"text\" inputmode=\"numeric\" maxlength=\"5\" placeholder=\"14:05\" value=\"" + esc(r.w) + "\" spellcheck=\"false\"" + dis + "></label>" : "") +
+          "<fieldset class=\"ss-ev\"><legend>Evidence for your call <small>(tick every statement your investigation backs up, and only those)</small></legend>" + a.ans.rep.ev.map(function (e) { return "<label><input type=\"checkbox\" data-v=\"" + esc(e[0]) + "\"" + ((r.v || "").split(",").indexOf(e[0]) >= 0 ? " checked" : "") + dis + ">" + esc(e[1]) + "</label>"; }).join("") + "</fieldset>" : "") +
         "<label>Summary <small>(not scored; write it like a real handoff)</small><textarea id=\"ss-n\" maxlength=\"600\"" + dis + ">" + esc(r.n) + "</textarea></label>" +
         "<p class=\"ss-msg\" id=\"ss-m\" role=\"alert\"></p><div class=\"ss-row\"><button type=\"submit\" class=\"ss-btn pri\"" + dis + ">" + (r.d ? "Submitted" : "Submit case report") + "</button></div></form>";
       if (p.up && !r.d) b.querySelector("#ss-m").textContent = "Time is up for this scenario. Your answers so far are saved.";
@@ -619,7 +650,10 @@
       var t = e.target, r = A(p.sel) && rr(p, p.sel); if (!r || r.d || p.up) return;
       if (t.id === "ss-c") r.c = t.value; else if (t.id === "ss-s") r.s = t.value; else if (t.id === "ss-e") r.e = t.value; else if (t.id === "ss-a") r.a = t.value;
       else if (t.id === "ss-t") r.t = t.value; else if (t.id === "ss-h") r.h = t.value.slice(0, 120); else if (t.id === "ss-n") r.n = t.value.slice(0, 600);
-      else if (t.dataset.i) r.i[t.dataset.i] = t.value.slice(0, 200); else return;
+      else if (t.dataset.i) r.i[t.dataset.i] = t.value.slice(0, 200);
+      else if (t.id === "ss-w") r.w = t.value.slice(0, 5);
+      else if (t.dataset.v !== undefined) { var vl = (r.v || "").split(",").filter(Boolean), at = vl.indexOf(t.dataset.v); if (t.checked && at < 0) vl.push(t.dataset.v); if (!t.checked && at >= 0) vl.splice(at, 1); r.v = vl.join(",").slice(0, 40); }
+      else return;
       env.save();
     });
     body.rp.addEventListener("click", function (e) {
@@ -632,6 +666,7 @@
       var a = A(p.sel), r = a && rr(p, a.id), m = body.rp.querySelector("#ss-m");
       if (!a || r.d || p.up) return;
       if (!r.c || !r.e) { m.textContent = "Choose a classification and whether to escalate before you submit."; return; }
+      if (r.w && hm2s(r.w) < 0) { m.textContent = "Write the start time as HH:MM, like 14:05."; return; }
       r.d = 1; if (p.sub[a.id] === undefined) p.sub[a.id] = p.el; renderList(); renderRep(); say("Case report submitted for " + a.name + ". " + (r.e === "y" ? "Escalated." : "Closed.")); env.save();
     });
 
@@ -739,6 +774,7 @@
       p.el++;
       host.querySelector("#ss-clock").textContent = clockText();
       var cd = host.querySelector("#ss-cd"); cd.textContent = "Scenario time left " + left(); cd.classList.toggle("low", lim - p.el <= 60);
+      body.al.querySelectorAll("[data-sla]").forEach(function (x) { var a2 = A(x.dataset.sla); if (a2) { x.textContent = slaTxt(a2); x.className = "ss-sla" + slaCls(a2); } });
       var fresh = visible().filter(function (a) { return !known[a.id]; });
       if (fresh.length) {
         if (p.tab !== "al") { unseen += fresh.length; badge(); }
