@@ -1023,15 +1023,19 @@ COMPTIA_GUIDES = ("Security+", "A+", "Network+", "Cloud+", "CySA+", "PenTest+", 
 ISC2_GUIDES = ("CC", "SSCP", "CGRC", "CCSP", "CISSP")   # v2.113: ISC2 moved to the new PBQ types too
 CISCO_GUIDES = ("CCST IT Support", "CCST Networking", "CCST Cybersecurity", "CCNA", "CCNA Cybersecurity",
                 "CCNP Enterprise", "CCNP Security", "CCNP Cybersecurity")   # v2.114: and Cisco
-NEW_STYLE_GUIDES = COMPTIA_GUIDES + ISC2_GUIDES + CISCO_GUIDES
+LPI_CLOUD_GUIDES = ("Linux Essentials", "Security Essentials", "LPIC-1", "LPIC-2", "Cloud Practitioner",
+                    "Solutions Architect Associate", "Security Specialty", "Azure Fundamentals", "Azure Administrator",
+                    "Cloud and AI Security Engineer")   # v2.117: LPI, AWS and Azure too
+NEW_STYLE_GUIDES = COMPTIA_GUIDES + ISC2_GUIDES + CISCO_GUIDES + LPI_CLOUD_GUIDES
+GUIDE_PBQ_COUNT = {"LPIC-1": 4}   # LPIC-1 covers two exams (101 and 102): 2 PBQs each. Every other guide has 2
 GUIDE_PBQ_KINDS = ("logsel", "rules", "term", "diagram")   # the new types a guide can show (not the SOC simulator or pentest lab)
 
 
 def check_guide_pbqs():
     """v2.112: a guide's PBQ practice can use the new PBQ types (same engine as the exams). Those follow the exam rules
     (check_new_pbq, against the domains of the guide's own practice-exam bank). The CompTIA guides use only the new
-    types, exactly 2 each, of 2 different kinds, and their exam banks hold no old table/match PBQs (v2.112 CompTIA,
-    v2.113 ISC2, v2.114 Cisco: the user retired the old types there)."""
+    types, exactly 2 each (LPIC-1: 4), each of a different kind, and their exam banks hold no old table/match PBQs
+    (v2.112 CompTIA, v2.113 ISC2, v2.114 Cisco, v2.117 LPI/AWS/Azure: the user retired the old types there)."""
     with open("index.html", encoding="utf-8") as f:
         guides = inline_guides(f.read()) or {}
     for name, idx in guides.items():
@@ -1063,8 +1067,9 @@ def check_guide_pbqs():
                     fail(f"{tag} {q.get('id')}: {msg}")
         if name in NEW_STYLE_GUIDES:
             kinds = [q.get("kind") for q in pbqs]
-            if len(pbqs) != 2 or any(k not in GUIDE_PBQ_KINDS for k in kinds) or len(set(kinds)) != 2:
-                fail(f"{tag}: CompTIA, ISC2 and Cisco guides hold exactly 2 new-type PBQs of 2 different kinds (have {kinds})")
+            n = GUIDE_PBQ_COUNT.get(name, 2)
+            if len(pbqs) != n or any(k not in GUIDE_PBQ_KINDS for k in kinds) or len(set(kinds)) != n:
+                fail(f"{tag}: this guide holds exactly {n} new-type PBQs, each of a different kind (have {kinds})")
             for path in (g.get("mock") or {}).values():   # and their practice exams hold no old table/match PBQs
                 try:
                     with open(path, encoding="utf-8") as f:
