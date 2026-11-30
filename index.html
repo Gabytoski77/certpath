@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-SbRP77WFJbl9v2vP7Cjoz1FJtlwsw4LwYjL4kyWXnZI=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-mZx2n9ncIhYnQzUf+w1WMWQi8HJgaYyC47GKfN+WzAw=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -2682,7 +2682,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.115</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.116</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -6460,6 +6460,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.116",d:"2026-11-29",t:"On phones, pressing Run after picking a command from the list no longer opens the list again."},
   {v:"2.115",d:"2026-11-29",t:"Career paths: 8 new jobs and a Security field. Jobs now show federal and cleared contractor pay, DoD 8140 work roles and a level; ranks link to similar civilian jobs."},
   {v:"2.114",d:"2026-11-29",t:"Cisco: the CyberOps, CCNA and CCST IT Support practice exams now use the new hands-on PBQs, and every Cisco study guide has 2 of them."},
   {v:"2.113",d:"2026-11-29",t:"ISC2: CISSP, CCSP, CGRC and SSCP practice exams now use the new hands-on PBQs, and every ISC2 study guide has 2 of them."},
@@ -6467,7 +6468,6 @@ var WHATS_NEW=[
   {v:"2.111",d:"2026-11-29",t:"New loading screen. On work PCs, PBQ dropdowns now open, and every command, search and report field can be picked from a list (no typing). Old-style Security+ PBQs removed."},
   {v:"2.110",d:"2026-11-29",t:"PT1 practice exam: a request editor, an SMB share browser, a password spray lab and an attack-path builder, plus a new Active Directory engagement. Fixed the home screen after hands-on questions."},
   {v:"2.109",d:"2026-11-29",t:"SAL2 and SEC1 practice exams: every scenario now uses its own tools, with a DLP chart, an audit log console and a case board. SEC1 adds guided steps for beginners."},
-  {v:"2.108",d:"2026-11-29",t:"SAL2 practice exam: 4 scenarios now use Tier 2 tools: a fleet-wide EDR search, cloud sign-in and MFA logs, and per-host forensic artifacts. Every alert has a graded report and an SLA."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -7207,7 +7207,7 @@ function pbqxE(q){return q.kind==="socsim"?window.SOCSIM:q.kind==="pentestlab"?w
 /* the Pentest Lab ("pentestlab", vendor/pentestlab.js) is a third engine with the same interface, loaded only for banks that hold one */
 function ptlLoad(){
   if(window.PENTESTLAB&&window.PENTESTLAB.v===1) return Promise.resolve(true);
-  if(!ptlP) ptlP=new Promise(function(res){var s=document.createElement("script");s.src="vendor/pentestlab.js?h=754c50e9";s.onload=function(){res(!!(window.PENTESTLAB&&window.PENTESTLAB.v===1));};s.onerror=function(){ptlP=null;res(false);};document.head.appendChild(s);});
+  if(!ptlP) ptlP=new Promise(function(res){var s=document.createElement("script");s.src="vendor/pentestlab.js?h=a3f2ccd0";s.onload=function(){res(!!(window.PENTESTLAB&&window.PENTESTLAB.v===1));};s.onerror=function(){ptlP=null;res(false);};document.head.appendChild(s);});
   return ptlP;
 }
 function pbqxReady(q){var e=pbqxE(q);return !!(e&&e.v===1);}
@@ -7215,7 +7215,7 @@ var socTP=null;
 function socScript(src,okf,reset){return new Promise(function(res){var s=document.createElement("script");s.src=src;s.onload=function(){res(!!okf());};s.onerror=function(){reset();res(false);};document.head.appendChild(s);});}
 /* tools=true: a scenario uses an extra screen (mail, pcap, edr, chef, evtx, authlog, weblog, kql, fw, chat, cont, att, tl, out, hunt, fleet, signin, art, dlp, audit, board), so vendor/socsim-tools.js loads too (only then) */
 function socLoad(tools){
-  var core=(window.SOCSIM&&window.SOCSIM.v===1)?Promise.resolve(true):(socP||(socP=socScript("vendor/socsim.js?h=36a1f7e2",function(){return window.SOCSIM&&window.SOCSIM.v===1;},function(){socP=null;})));
+  var core=(window.SOCSIM&&window.SOCSIM.v===1)?Promise.resolve(true):(socP||(socP=socScript("vendor/socsim.js?h=659c6e20",function(){return window.SOCSIM&&window.SOCSIM.v===1;},function(){socP=null;})));
   return core.then(function(ok){
     if(!ok||!tools||window.SOCSIM.tools) return ok;
     return socTP||(socTP=socScript("vendor/socsim-tools.js?h=cdd0e77c",function(){return window.SOCSIM&&window.SOCSIM.tools;},function(){socTP=null;}));
@@ -7224,7 +7224,7 @@ function socLoad(tools){
 function socNeedsTools(x){return !!(x&&x.kind==="socsim"&&Array.isArray(x.panes)&&x.panes.some(function(p){return ["al","siem","term","rep"].indexOf(p)<0;}));}
 function pbqxLoad(){
   if(window.PBQX&&window.PBQX.v===1) return Promise.resolve(true);
-  if(!pbqxP) pbqxP=new Promise(function(res){var s=document.createElement("script");s.src="vendor/pbq-engine.js?h=404dfb97";s.onload=function(){res(!!(window.PBQX&&window.PBQX.v===1));};s.onerror=function(){pbqxP=null;res(false);};document.head.appendChild(s);});
+  if(!pbqxP) pbqxP=new Promise(function(res){var s=document.createElement("script");s.src="vendor/pbq-engine.js?h=1491100f";s.onload=function(){res(!!(window.PBQX&&window.PBQX.v===1));};s.onerror=function(){pbqxP=null;res(false);};document.head.appendChild(s);});
   return pbqxP;
 }
 function mxHash(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);}

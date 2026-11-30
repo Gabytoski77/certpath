@@ -855,10 +855,17 @@
     fillVm();
     ["#ss-vr", "#ss-tr", "#ss-dr"].forEach(function (id) { var r0 = body.vm.querySelector(id); r0.addEventListener("pointerenter", fillVm); r0.addEventListener("focusin", function (e) { if (e.target.tagName === "SELECT") fillVm(); }); });
     body.vm.querySelector("#ss-dk").addEventListener("change", fillVm);
-    function pickGo(selId, fn, what) { var sl = body.vm.querySelector(selId); if (!sl.value) { say("Choose " + what + " first."); sl.focus(); return; } fn(sl.value); sl.value = ""; fillVm(); sl.focus(); }
-    body.vm.querySelector("#ss-cgo").addEventListener("click", function () { pickGo("#ss-cs", doCmd, "a command"); });
-    body.vm.querySelector("#ss-tgo").addEventListener("click", function () { pickGo("#ss-ts", doTi, "an indicator"); });
-    body.vm.querySelector("#ss-dgo").addEventListener("click", function () { pickGo("#ss-ds", doDec, "the text"); });
+    /* v2.116: after a tap on a phone, don't put focus back on the list (focusing a <select> from a tap opens its picker again) */
+    var rpt = "";
+    function pickGo(selId, fn, what) {
+      var tap = rpt === "touch" || rpt === "pen" || !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches); rpt = "";
+      var sl = body.vm.querySelector(selId); if (!sl.value) { say("Choose " + what + " first."); if (!tap) sl.focus(); return; } fn(sl.value); sl.value = ""; fillVm(); if (!tap) sl.focus();
+    }
+    [["#ss-cgo", "#ss-cs", doCmd, "a command"], ["#ss-tgo", "#ss-ts", doTi, "an indicator"], ["#ss-dgo", "#ss-ds", doDec, "the text"]].forEach(function (x) {
+      var bt = body.vm.querySelector(x[0]);
+      bt.addEventListener("pointerdown", function (e) { rpt = e.pointerType || ""; });
+      bt.addEventListener("click", function () { pickGo(x[1], x[2], x[3]); });
+    });
 
     /* ---- extra tool panes (vendor/socsim-tools.js) ---- */
     var ctx = {
