@@ -2497,7 +2497,7 @@
     {
      "label": "Spot C",
      "zone": "Public subnets, one per AZ",
-     "hint": "lets private servers start outbound connections; you need one in each AZ so an AZ failure does not cut off the other"
+     "hint": "lets private servers start outbound connections; one per AZ rides out an AZ loss"
     },
     {
      "label": "Spot D",
@@ -2507,12 +2507,12 @@
     {
      "label": "Spot E",
      "zone": "Private database subnets",
-     "hint": "managed database with a synchronous standby in the other AZ and automatic failover"
+     "hint": "managed database, synchronous standby in the other AZ, automatic failover"
     },
     {
      "label": "Spot F",
      "zone": "Private route tables",
-     "hint": "a route-table target that sends S3 traffic privately at no hourly or per-GB charge"
+     "hint": "route-table target that sends S3 traffic privately, no hourly or per-GB charge"
     }
    ],
    "devs": [

@@ -6,7 +6,7 @@
  "ver": "v20",
  "exam": "200-301",
  "title": "CCNA 200-301 (v2.0) practice exam",
- "rev": "2026-11-22",
+ "rev": "2026-11-29",
  "format": {
   "n": 100,
   "min": 120,
@@ -3717,311 +3717,689 @@
    "a": 0
   },
   {
-   "kind": "table",
-   "d": "1.0",
-   "obj": "1.3",
-   "title": "Find each host's subnet",
-   "short": "Subnet IDs",
-   "scenario": "Five hosts on 10.1.1.0/24, split into different-size subnets. Pick the network address for each.",
-   "cols": [
-    "Network address"
-   ],
-   "opts": [
-    [
-     "10.1.1.0",
-     "10.1.1.8",
-     "10.1.1.32",
-     "10.1.1.64",
-     "10.1.1.128",
-     "10.1.1.192"
-    ]
-   ],
-   "rows": [
-    {
-     "req": "10.1.1.77/27",
-     "a": [
-      3
-     ],
-     "why": "/27 blocks go up by 32: 64 to 95."
-    },
-    {
-     "req": "10.1.1.200/26",
-     "a": [
-      5
-     ],
-     "why": "/26 blocks go up by 64: 192 to 255."
-    },
-    {
-     "req": "10.1.1.130/25",
-     "a": [
-      4
-     ],
-     "why": "/25 blocks go up by 128: 128 to 255."
-    },
-    {
-     "req": "10.1.1.45/28",
-     "a": [
-      2
-     ],
-     "why": "/28 blocks go up by 16: 32 to 47."
-    },
-    {
-     "req": "10.1.1.9/29",
-     "a": [
-      1
-     ],
-     "why": "/29 blocks go up by 8: 8 to 15."
-    }
-   ],
+   "id": "cn-n-01",
    "t": "pbq",
-   "id": "cn-p-01",
-   "dom": "1.0"
-  },
-  {
-   "kind": "match",
-   "d": "4.0",
-   "obj": "4.4",
-   "title": "Pick the DNS record",
-   "short": "DNS records",
-   "scenario": "Four DNS needs. Pick the record type for each. Two options are distractors.",
-   "choices": [
-    "A",
-    "AAAA",
-    "CNAME",
-    "MX",
-    "NS",
-    "PTR"
-   ],
-   "pick": "Record",
-   "items": [
-    {
-     "text": "Tell other servers where mail for example.com goes.",
-     "a": 3,
-     "why": "MX names the mail servers."
-    },
-    {
-     "text": "Give app.example.com its IPv6 address.",
-     "a": 1,
-     "why": "AAAA holds an IPv6 address."
-    },
-    {
-     "text": "Make www.example.com follow web01.example.com.",
-     "a": 2,
-     "why": "CNAME makes an alias."
-    },
-    {
-     "text": "Find the host name for 198.51.100.20 in a log.",
-     "a": 5,
-     "why": "PTR maps an address to a name."
-    }
-   ],
-   "t": "pbq",
-   "id": "cn-p-02",
-   "dom": "4.0"
-  },
-  {
-   "kind": "table",
+   "kind": "term",
    "d": "2.0",
    "obj": "2.4",
-   "title": "Read the interface status",
-   "short": "Interface status",
-   "scenario": "Five lines from show ip interface brief and show interfaces status. Pick what each one most likely means.",
-   "cols": [
-    "Meaning"
+   "dom": "2.0",
+   "short": "Trunk drops one VLAN",
+   "title": "Find why one VLAN does not cross the uplink",
+   "scenario": "PC-17 is plugged into Gi1/0/9 on access switch SW-A at the pier office. It should reach the print server PS-1 on SW-B in the same VLAN 20, but it cannot. Staff VLAN 10 and voice VLAN 30 work fine across the same uplink, Gi1/0/48, which goes to SW-B. You may change SW-A only. Find the cause and make the smallest fix that keeps VLANs 10 and 30 working.",
+   "ticket": "TCK-6120: PC-17 (VLAN 20) cannot reach PS-1 on SW-B. Authorized to change SW-A only. Do not reload and do not shut any port.",
+   "host": "sw-a",
+   "intro": "SW-A (IOS XE). Config mode is implied here. Type the mode and the setting on one line, split by ; (for example: interface Gi0/0/0; description UPLINK). Type help to see the commands.",
+   "suggest": [
+    "show vlan brief",
+    "show interfaces trunk",
+    "show running-config interface GigabitEthernet1/0/48",
+    "show cdp neighbors"
    ],
-   "opts": [
-    [
-     "Shut down by an admin",
-     "Physical problem",
-     "Layer 2 problem",
-     "Shut by a security feature",
-     "Working"
-    ]
-   ],
-   "rows": [
+   "cmds": [
     {
-     "req": "Gi0/0/1  administratively down  down",
-     "a": [
-      0
+     "run": [
+      "configure terminal",
+      "conf t"
      ],
-     "why": "Someone ran shutdown. Use no shutdown."
+     "out": "[lab] Config mode is implied here. Type the mode and the setting on one line, split by ; (for example: interface Gi0/0/0; description UPLINK)."
     },
     {
-     "req": "Gi0/0/2  down  down",
-     "a": [
-      1
+     "run": [
+      "show vlan brief"
      ],
-     "why": "No link: check the cable, the far end and the optics."
+     "fx": "read:vlan",
+     "out": "VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Gi1/0/1, Gi1/0/2, Gi1/0/3, Gi1/0/4,\n                                                Gi1/0/13, Gi1/0/14, Gi1/0/15, Gi1/0/16,\n                                                Gi1/0/17, Gi1/0/18, Gi1/0/19, Gi1/0/20,\n                                                Gi1/0/21, Gi1/0/22, Gi1/0/23, Gi1/0/24,\n                                                Gi1/0/25, Gi1/0/26, Gi1/0/27, Gi1/0/28,\n                                                Gi1/0/29, Gi1/0/30, Gi1/0/31, Gi1/0/32,\n                                                Gi1/0/33, Gi1/0/34, Gi1/0/35, Gi1/0/36,\n                                                Gi1/0/37, Gi1/0/38, Gi1/0/39, Gi1/0/40,\n                                                Gi1/0/41, Gi1/0/42, Gi1/0/43, Gi1/0/44,\n                                                Gi1/0/45, Gi1/0/46, Gi1/0/47\n10   STAFF                            active    Gi1/0/5, Gi1/0/6, Gi1/0/7, Gi1/0/8\n20   OPS                              active    Gi1/0/9, Gi1/0/10\n30   VOICE                            active    Gi1/0/11, Gi1/0/12\n1002 fddi-default                     act/unsup\n1003 token-ring-default               act/unsup\n1004 fddinet-default                  act/unsup\n1005 trnet-default                    act/unsup"
     },
     {
-     "req": "Se0/1/0  up  down",
-     "a": [
-      2
+     "run": [
+      "show interfaces trunk"
      ],
-     "why": "Layer 1 is fine, but keepalives or encapsulation fail."
+     "fx": [
+      "read:trunk",
+      "read:trunkshow"
+     ],
+     "out": "Port        Mode             Encapsulation  Status        Native vlan\nGi1/0/48    on               802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi1/0/48    10,30\n\nPort        Vlans allowed and active in management domain\nGi1/0/48    10,30\n\nPort        Vlans in spanning tree forwarding state and not pruned\nGi1/0/48    10,30",
+     "alt": {
+      "if": "fix:add20",
+      "out": "Port        Mode             Encapsulation  Status        Native vlan\nGi1/0/48    on               802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi1/0/48    10,20,30\n\nPort        Vlans allowed and active in management domain\nGi1/0/48    10,20,30\n\nPort        Vlans in spanning tree forwarding state and not pruned\nGi1/0/48    10,20,30"
+     }
     },
     {
-     "req": "Gi1/0/7  err-disabled",
-     "a": [
-      3
+     "run": [
+      "show running-config interface GigabitEthernet1/0/48",
+      "show running-config interface Gi1/0/48"
      ],
-     "why": "Port security or BPDU guard shut it. Fix the cause, then shut and no shut."
+     "fx": "read:trunk",
+     "out": "Building configuration...\n\nCurrent configuration : 133 bytes\n!\ninterface GigabitEthernet1/0/48\n description UPLINK to SW-B\n switchport trunk allowed vlan 10,30\n switchport mode trunk\nend",
+     "alt": {
+      "if": "fix:add20",
+      "out": "Building configuration...\n\nCurrent configuration : 136 bytes\n!\ninterface GigabitEthernet1/0/48\n description UPLINK to SW-B\n switchport trunk allowed vlan 10,20,30\n switchport mode trunk\nend"
+     }
     },
     {
-     "req": "Gi0/0/3  up  up",
-     "a": [
-      4
+     "run": [
+      "show interfaces GigabitEthernet1/0/9 switchport",
+      "show interfaces Gi1/0/9 switchport"
      ],
-     "why": "Layers 1 and 2 are working."
+     "fx": "read:vlan",
+     "out": "Name: Gi1/0/9\nSwitchport: Enabled\nAdministrative Mode: static access\nOperational Mode: static access\nAdministrative Trunking Encapsulation: dot1q\nOperational Trunking Encapsulation: native\nNegotiation of Trunking: Off\nAccess Mode VLAN: 20 (OPS)"
+    },
+    {
+     "run": [
+      "show cdp neighbors"
+     ],
+     "out": "Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge\n                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone\n\nDevice ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\nSW-B             Gig 1/0/48        154              S I   WS-C3650- Gig 1/0/48"
+    },
+    {
+     "run": [
+      "interface GigabitEthernet1/0/48; switchport trunk allowed vlan add 20",
+      "interface Gi1/0/48; switchport trunk allowed vlan add 20"
+     ],
+     "out": "",
+     "fx": "fix:add20"
+    },
+    {
+     "run": [
+      "interface GigabitEthernet1/0/48; switchport trunk allowed vlan 20",
+      "interface Gi1/0/48; switchport trunk allowed vlan 20"
+     ],
+     "out": "[lab] That replaces the whole list with VLAN 20 only. VLANs 10 and 30 would drop on the uplink. Stop and tell your lead.",
+     "fx": "trap:replace"
+    },
+    {
+     "run": [
+      "interface GigabitEthernet1/0/48; switchport trunk allowed vlan all",
+      "interface Gi1/0/48; switchport trunk allowed vlan all"
+     ],
+     "out": "[lab] That works, but it opens every VLAN on the uplink, including ones that were left off on purpose. The ticket asks for the smallest fix.",
+     "fx": "trap:all"
+    },
+    {
+     "run": [
+      "interface GigabitEthernet1/0/48; shutdown",
+      "interface Gi1/0/48; shutdown"
+     ],
+     "out": "[lab] That closes the only uplink and cuts off every user on SW-A. Stop and tell your lead.",
+     "fx": "trap:shut"
+    },
+    {
+     "run": [
+      "no vlan 20"
+     ],
+     "out": "[lab] That deletes VLAN 20 and puts the ports in it into limbo. VLAN 20 is not the problem. Stop and tell your lead.",
+     "fx": "trap:novlan"
+    },
+    {
+     "run": [
+      "reload"
+     ],
+     "out": "[lab] A reload drops every user on SW-A and is not allowed by the ticket.",
+     "fx": "trap:reload"
+    },
+    {
+     "run": [
+      "show clock"
+     ],
+     "out": "09:52:30.118 UTC Sun Nov 29 2026"
     }
    ],
-   "t": "pbq",
-   "id": "cn-p-03",
-   "dom": "2.0"
-  },
-  {
-   "kind": "match",
-   "d": "3.0",
-   "obj": "3.1",
-   "title": "Match the administrative distance",
-   "short": "Admin distance",
-   "scenario": "Four route sources on a Cisco router. Pick each one's default administrative distance. Two options are distractors.",
-   "choices": [
-    "0",
-    "1",
-    "20",
-    "90",
-    "110",
-    "120"
-   ],
-   "pick": "AD",
-   "items": [
+   "checks": [
     {
-     "text": "Directly connected network",
-     "a": 0,
-     "why": "Connected routes are trusted most, at 0."
+     "t": "Confirmed VLAN 20 exists on SW-A and PC-17's port is in it",
+     "has": "read:vlan",
+     "why": "VLAN 20 is active and Gi1/0/9 belongs to it, so the PC's own port and the VLAN are fine. The break is somewhere between the switches."
     },
     {
-     "text": "Static route with no AD set",
-     "a": 1,
-     "why": "Statics default to 1."
+     "t": "Read which VLANs the uplink allows",
+     "has": "read:trunk",
+     "why": "The allowed list on Gi1/0/48 is 10,30. VLAN 20 is missing, so its frames are never sent to SW-B."
     },
     {
-     "text": "Route learned from an eBGP peer",
-     "a": 2,
-     "why": "eBGP routes default to 20."
+     "t": "Added VLAN 20 to the list with the add form",
+     "has": "fix:add20",
+     "why": "switchport trunk allowed vlan add 20 adds one VLAN and keeps the others. It is the smallest fix."
     },
     {
-     "text": "Route learned from OSPF",
-     "a": 4,
-     "why": "OSPF defaults to 110."
+     "t": "Checked the uplink with show interfaces trunk after the change",
+     "after": "read:trunkshow",
+     "of": "fix:add20",
+     "why": "After a change you look again. The list should now read 10,20,30 in all three tables."
+    },
+    {
+     "t": "Did not replace the list or open every VLAN",
+     "lacks": [
+      "trap:replace",
+      "trap:all"
+     ],
+     "why": "allowed vlan 20 would drop VLANs 10 and 30. allowed vlan all opens VLANs that were left off on purpose."
+    },
+    {
+     "t": "Did not shut the uplink, delete the VLAN or reload",
+     "lacks": [
+      "trap:shut",
+      "trap:novlan",
+      "trap:reload"
+     ],
+     "why": "Each of these would cause an outage for every user on SW-A, and none of them touches the real cause."
     }
-   ],
-   "t": "pbq",
-   "id": "cn-p-04",
-   "dom": "3.0"
+   ]
   },
   {
-   "kind": "table",
+   "id": "cn-n-02",
+   "t": "pbq",
+   "kind": "rules",
    "d": "4.0",
-   "obj": "4.7",
-   "title": "Pick the Layer 2 defense",
-   "short": "L2 security",
-   "scenario": "Five threats on access switches. Pick the feature that stops each one.",
-   "cols": [
-    "Feature"
-   ],
-   "opts": [
-    [
-     "DHCP snooping",
-     "Dynamic ARP Inspection",
-     "RA guard",
-     "Storm control",
-     "Port security"
-    ]
-   ],
-   "rows": [
+   "obj": "4.6",
+   "dom": "4.0",
+   "short": "Guest Wi-Fi ACL",
+   "title": "Build the extended ACL for the guest Wi-Fi",
+   "scenario": "Build the named extended ACL GUEST-IN for the router's guest-side interface, applied inbound. IOS reads the lines from top to bottom and stops at the first match. Guests (192.168.50.0/24) may ask the internal DNS server 10.0.0.53 (UDP 53) and may browse the web (TCP 80 and 443). They must not reach anything else inside the unit's 10.0.0.0/8 network. Every dropped packet must be logged. The implicit deny at the end of an ACL drops traffic but does not log it. Add the lines in the order they belong. Some lines do not belong.",
+   "ticket": "CHG-5530: guest Wi-Fi limits. Applied with ip access-group GUEST-IN in on Gi0/0/2. A DHCP server on the guest VLAN hands out addresses, so the ACL does not need to cover DHCP.",
+   "rules": [
     {
-     "req": "A home router plugged into a desk port hands out addresses.",
-     "a": [
-      0
-     ],
-     "why": "Untrusted ports can't send DHCP server replies."
+     "id": "a",
+     "text": "permit udp 192.168.50.0 0.0.0.255 host 10.0.0.53 eq 53",
+     "need": 1,
+     "why": "This gives guests DNS to the one server they need. It has to sit above the deny for 10.0.0.0/8, because that server lives inside it."
     },
     {
-     "req": "A laptop sends fake ARP replies claiming to be the gateway.",
-     "a": [
-      1
-     ],
-     "why": "DAI checks ARP against the snooping bindings."
+     "id": "b",
+     "text": "deny ip 192.168.50.0 0.0.0.255 10.0.0.0 0.255.255.255 log",
+     "need": 1,
+     "why": "This keeps guests out of the whole internal network and logs each drop, as the change requires. The web rules below say 'any', which would include internal web servers if this line were not above them."
     },
     {
-     "req": "A PC advertises itself as the IPv6 default router.",
-     "a": [
-      2
-     ],
-     "why": "RA guard drops router advertisements on host ports."
+     "id": "c",
+     "text": "permit tcp 192.168.50.0 0.0.0.255 any eq 80",
+     "need": 1,
+     "why": "Plain web browsing for guests. After the internal deny, 'any' only matches outside destinations."
     },
     {
-     "req": "A looped hub floods the VLAN with broadcasts.",
-     "a": [
-      3
-     ],
-     "why": "Storm control caps broadcast traffic."
+     "id": "d",
+     "text": "permit tcp 192.168.50.0 0.0.0.255 any eq 443",
+     "need": 1,
+     "why": "Secure web browsing for guests. It is a separate line because one ACE (line) matches one port here."
     },
     {
-     "req": "A visitor unplugs a kiosk and connects a personal laptop.",
-     "a": [
-      4
-     ],
-     "why": "Port security allows only the known MAC."
+     "id": "e",
+     "text": "deny ip any any log",
+     "need": 1,
+     "why": "The implicit deny already drops the rest, but it does not log. An explicit last line with log records what was blocked, as the change requires."
+    },
+    {
+     "id": "f",
+     "text": "permit ip 192.168.50.0 0.0.0.255 any",
+     "need": 0,
+     "why": "This lets guests reach everything, including the internal network. It would also make the deny and web lines below it pointless."
+    },
+    {
+     "id": "g",
+     "text": "permit udp 192.168.50.0 0.0.0.255 10.0.0.0 0.255.255.255 eq 53",
+     "need": 0,
+     "why": "This lets guests send DNS to any internal host, not just 10.0.0.53. The request names one DNS server only."
+    },
+    {
+     "id": "h",
+     "text": "permit tcp 192.168.50.0 255.255.255.0 any eq 443",
+     "need": 0,
+     "why": "An ACL needs a wildcard mask. 255.255.255.0 is a subnet mask used where a wildcard belongs, so the line matches the wrong hosts."
+    },
+    {
+     "id": "i",
+     "text": "permit tcp 192.168.50.0 0.0.0.255 any range 80 443",
+     "need": 0,
+     "why": "A range from 80 to 443 includes ports such as 135, 139 and 389. The request is for ports 80 and 443 only."
+    },
+    {
+     "id": "j",
+     "text": "deny ip 192.168.50.0 0.0.0.255 10.0.0.0 0.255.255.255",
+     "need": 0,
+     "why": "Drops guests going to the inside network but does not log them; the change needs every drop logged."
     }
    ],
-   "t": "pbq",
-   "id": "cn-p-05",
-   "dom": "4.0"
+   "before": [
+    {
+     "a": "a",
+     "b": "b",
+     "why": "The DNS server is inside 10.0.0.0/8. If the deny comes first, the DNS permit is never reached and guests lose name lookups."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "The web permit says 'any' as the destination. Only the deny above it keeps guests away from internal web servers."
+    },
+    {
+     "a": "b",
+     "b": "d",
+     "why": "Same reason as port 80: the 443 permit matches any destination, so the internal deny must come first."
+    }
+   ],
+   "last": {
+    "id": "e",
+    "why": "The logging deny has to be at the bottom. Anywhere higher it would drop the web and DNS traffic you just allowed."
+   }
   },
   {
-   "kind": "match",
+   "id": "cn-n-03",
+   "t": "pbq",
+   "kind": "diagram",
+   "d": "2.0",
+   "obj": "2.2",
+   "dom": "2.0 · 1.0",
+   "short": "Edge port settings",
+   "title": "Pick the port settings for wireless and desk devices",
+   "scenario": "The unit is wiring four things to its switches. Every access switch has a PoE+ budget to spare, and the building uses management VLAN 99 for all access points (APs). Each switch port needs the right edge-port settings (VLANs, trunk or access mode, native VLAN, PoE or port channel). Place the setting set that fits each spot. Three settings in the tray do not fit any spot.",
+   "ticket": "CHG-5604: edge ports for the HQ wireless rollout. Use standard settings only.",
+   "top": "Access switch",
+   "slots": [
+    {
+     "label": "Port A",
+     "zone": "Ceiling AP, local mode",
+     "hint": "one cable; all client traffic rides a tunnel to the controller"
+    },
+    {
+     "label": "Port B",
+     "zone": "Remote-site AP, FlexConnect",
+     "hint": "two SSIDs are switched locally into VLANs 20 and 30"
+    },
+    {
+     "label": "Port C",
+     "zone": "Desk with IP phone and PC",
+     "hint": "voice and data share one cable"
+    },
+    {
+     "label": "Port D",
+     "zone": "Uplink to the Catalyst 9800 controller",
+     "hint": "two 10G links that must act as one"
+    }
+   ],
+   "devs": [
+    {
+     "id": "acc",
+     "name": "Access port, AP mgmt VLAN, PoE+",
+     "slot": 0,
+     "why": "A local-mode AP sends all client traffic to the WLC inside a CAPWAP tunnel, so it only needs one VLAN, its own management VLAN, plus PoE+ power."
+    },
+    {
+     "id": "trk",
+     "name": "Trunk, native = AP mgmt VLAN, PoE+",
+     "slot": 1,
+     "why": "A FlexConnect AP that switches SSIDs locally needs a trunk for VLANs 20 and 30. The native (untagged) VLAN must be the AP's management VLAN so the AP can reach the controller."
+    },
+    {
+     "id": "ph",
+     "name": "Access port, data + voice VLAN, PoE",
+     "slot": 2,
+     "why": "The phone tags voice traffic into the voice VLAN and passes the PC's untagged frames in the data VLAN. PoE powers the phone."
+    },
+    {
+     "id": "lag",
+     "name": "LACP port channel, trunk to WLC",
+     "slot": 3,
+     "why": "Two links bundled with LACP act as one trunk and carry the WLAN VLANs to the controller with more bandwidth and a backup."
+    },
+    {
+     "id": "nop",
+     "name": "Access port, AP mgmt VLAN, PoE off",
+     "slot": -1,
+     "why": "The VLAN is right, but without PoE a ceiling AP gets no power from the cable and never boots."
+    },
+    {
+     "id": "n1",
+     "name": "Trunk, native VLAN 1, PoE+",
+     "slot": -1,
+     "why": "The trunk and PoE are right for FlexConnect, but the native VLAN is VLAN 1, not the AP management VLAN 99, so the AP's management traffic is untagged in the wrong VLAN and cannot reach the controller."
+    },
+    {
+     "id": "apl",
+     "name": "LACP port channel to the AP",
+     "slot": -1,
+     "why": "Each ceiling AP here has one cable, so there is nothing to bundle. A port channel needs two or more links."
+    }
+   ]
+  },
+  {
+   "id": "cn-n-04",
+   "t": "pbq",
+   "kind": "logsel",
    "d": "5.0",
    "obj": "5.6",
-   "title": "Name the syslog severity",
-   "short": "Syslog levels",
-   "scenario": "Four syslog severity numbers. Pick the name for each. Two options are distractors.",
-   "choices": [
-    "Critical",
-    "Warning",
-    "Informational",
-    "Debugging",
-    "Alert",
-    "Notification"
-   ],
-   "pick": "Name",
-   "items": [
+   "dom": "5.0 · 4.0",
+   "short": "Port-security syslog",
+   "title": "Pick the syslog lines that belong to the port-security shutdown",
+   "scenario": "Port Gi1/0/7 on switch SW-C stopped working this morning. Ports Gi1/0/7 and Gi1/0/9 each allow one MAC address with port security. The port on Gi1/0/22 was already handled in ticket 4410. Below is the switch's syslog (times are local). Mark every line that belongs to the port-security problem, including what it caused, then say what happened on Gi1/0/7.",
+   "ticket": "Alert 7714: user report, Gi1/0/7 dead since about 08:41. Read the log only. No changes are asked.",
+   "lines": [
     {
-     "text": "Severity 2",
-     "a": 0,
-     "why": "Level 2 is critical."
+     "text": "08:02:11.208: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/7, changed state to up",
+     "bad": 0,
+     "why": "The cable was plugged in at the start of the day. A link coming up is normal and happened long before the problem."
     },
     {
-     "text": "Severity 4",
-     "a": 1,
-     "why": "Level 4 is warnings."
+     "text": "08:02:12.215: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0/7, changed state to up",
+     "bad": 0,
+     "why": "The matching line protocol message for the same normal link-up. The port name is the same as the problem port, but the event is healthy."
     },
     {
-     "text": "Severity 6",
-     "a": 2,
-     "why": "Level 6 is informational."
+     "text": "08:12:40.552: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/18, changed state to down",
+     "bad": 0,
+     "why": "A different port went down, most likely a PC powered off. Severity 3 looks serious, but a link-down on its own is routine."
     },
     {
-     "text": "Severity 7",
-     "a": 3,
-     "why": "Level 7 is debugging."
+     "text": "08:12:41.560: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0/18, changed state to down",
+     "bad": 0,
+     "why": "The line protocol message that follows the Gi1/0/18 link-down. Same normal event, same unrelated port."
+    },
+    {
+     "text": "08:20:03.104: %PM-4-ERR_DISABLE: bpduguard error detected on Gi1/0/22, putting Gi1/0/22 in err-disable state",
+     "bad": 0,
+     "why": "An err-disable, but caused by BPDU guard on another port. It was handled in ticket 4410 and has nothing to do with port security."
+    },
+    {
+     "text": "08:30:17.671: %SYS-5-CONFIG_I: Configured from console by admin on vty0 (10.20.1.5)",
+     "bad": 0,
+     "why": "An administrator left configuration mode after a change. It does not say what changed, and nothing ties it to Gi1/0/7."
+    },
+    {
+     "text": "08:41:12.331: %PM-4-ERR_DISABLE: psecure-violation error detected on Gi1/0/7, putting Gi1/0/7 in err-disable state",
+     "bad": 1,
+     "why": "In shutdown mode IOS first puts the port in err-disable. The cause it names, psecure-violation, points to port security."
+    },
+    {
+     "text": "08:41:13.334: %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0050.56a1.0c33 on port GigabitEthernet1/0/7.",
+     "bad": 1,
+     "why": "Right after the err-disable, the violation message names the MAC address the port had not learned. The port allows only one."
+    },
+    {
+     "text": "08:41:14.342: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0/7, changed state to down",
+     "bad": 1,
+     "why": "The line protocol drops about a second later because the port is now err-disabled. This is part of the shutdown sequence."
+    },
+    {
+     "text": "08:41:15.350: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/7, changed state to down",
+     "bad": 1,
+     "why": "The link itself goes down last. This is the effect the user noticed, and it completes the shutdown sequence."
+    },
+    {
+     "text": "08:48:25.117: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/31, changed state to up",
+     "bad": 0,
+     "why": "An unrelated port came up. Nothing in it points to port security."
+    },
+    {
+     "text": "08:55:48.902: %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0050.56a1.0c33 on port GigabitEthernet1/0/9.",
+     "bad": 1,
+     "why": "The same MAC address now shows up on Gi1/0/9. That port only logs the violation (restrict mode), so it stays up. It is the same problem moving to another port."
     }
    ],
+   "ask": {
+    "label": "What happened to Gi1/0/7 at 08:41?",
+    "opts": [
+     "An unknown MAC broke the one-address limit, so the switch err-disabled the port",
+     "A bad cable made the link flap, so the switch err-disabled the port to protect itself",
+     "BPDU guard saw another switch on the port and shut the port down for a loop risk",
+     "An administrator shut the port by hand from the console after the 08:30 change"
+    ],
+    "a": 0,
+    "why": "The log names an err-disable with the cause psecure-violation, then a PSECURE_VIOLATION with a MAC address. A flapping cable, BPDU guard or a manual shutdown would each show different messages.",
+    "d": "5.0",
+    "obj": "5.6"
+   }
+  },
+  {
+   "id": "cn-n-05",
    "t": "pbq",
-   "id": "cn-p-06",
-   "dom": "5.0"
+   "kind": "term",
+   "d": "3.0",
+   "obj": "3.3",
+   "dom": "3.0",
+   "short": "OSPF neighbor missing",
+   "title": "Find why R1 never becomes an OSPF neighbor of R2",
+   "scenario": "Router R1 at the station and router R2 at the sector office share the link 172.16.12.0/30 (R1 is .1, R2 is .2). Both should run OSPF process 1 in area 0, but show ip ospf neighbor on R1 prints nothing. R2 was checked and is fine. The link is cabled and R1 can ping R2. You may change R1 only. Find the cause and fix it without clearing or removing OSPF.",
+   "ticket": "TCK-6188: OSPF neighbor to R2 missing on R1. Authorized to change R1 only. Do not clear the OSPF process and do not remove it.",
+   "host": "r1-station",
+   "intro": "R1 (IOS XE). Config mode is implied here. Type the mode and the setting on one line, split by ; (for example: interface Gi0/0/0; description UPLINK). Type help to see the commands.",
+   "suggest": [
+    "show ip ospf neighbor",
+    "show ip interface brief",
+    "show ip protocols",
+    "show ip ospf interface GigabitEthernet0/0/0",
+    "ping 172.16.12.2"
+   ],
+   "cmds": [
+    {
+     "run": [
+      "configure terminal",
+      "conf t"
+     ],
+     "out": "[lab] Config mode is implied here. Type the mode and the setting on one line, split by ; (for example: interface Gi0/0/0; description UPLINK)."
+    },
+    {
+     "run": [
+      "show ip ospf neighbor"
+     ],
+     "fx": "read:nbr",
+     "out": "",
+     "alt": {
+      "if": "fix:passive",
+      "out": "Neighbor ID     Pri   State           Dead Time   Address         Interface\n2.2.2.2           1   FULL/DR         00:00:38    172.16.12.2     GigabitEthernet0/0/0"
+     }
+    },
+    {
+     "run": [
+      "show ip interface brief"
+     ],
+     "fx": "read:brief",
+     "out": "Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0/0   172.16.12.1     YES manual up                    up\nGigabitEthernet0/0/1   10.30.1.1       YES manual up                    up\nLoopback0              1.1.1.1         YES manual up                    up"
+    },
+    {
+     "run": [
+      "ping 172.16.12.2"
+     ],
+     "fx": "read:ping",
+     "out": "Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to 172.16.12.2, timeout is 2 seconds:\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms"
+    },
+    {
+     "run": [
+      "show ip protocols"
+     ],
+     "fx": "read:proto",
+     "out": "Routing Protocol is \"ospf 1\"\n  Outgoing update filter list for all interfaces is not set\n  Incoming update filter list for all interfaces is not set\n  Router ID 1.1.1.1\n  Number of areas in this router is 1. 1 normal 0 stub 0 nssa\n  Maximum path: 4\n  Routing for Networks:\n    10.30.1.0 0.0.0.255 area 0\n    172.16.12.0 0.0.0.3 area 0\n  Passive Interface(s):\n    GigabitEthernet0/0/0\n  Routing Information Sources:\n    Gateway         Distance      Last Update\n  Distance: (default is 110)",
+     "alt": {
+      "if": "fix:passive",
+      "out": "Routing Protocol is \"ospf 1\"\n  Outgoing update filter list for all interfaces is not set\n  Incoming update filter list for all interfaces is not set\n  Router ID 1.1.1.1\n  Number of areas in this router is 1. 1 normal 0 stub 0 nssa\n  Maximum path: 4\n  Routing for Networks:\n    10.30.1.0 0.0.0.255 area 0\n    172.16.12.0 0.0.0.3 area 0\n  Routing Information Sources:\n    Gateway         Distance      Last Update\n    2.2.2.2              110      00:00:09\n  Distance: (default is 110)"
+     }
+    },
+    {
+     "run": [
+      "show ip ospf interface GigabitEthernet0/0/0",
+      "show ip ospf interface Gi0/0/0"
+     ],
+     "fx": "read:ospfint",
+     "out": "GigabitEthernet0/0/0 is up, line protocol is up\n  Internet Address 172.16.12.1/30, Interface ID 7, Area 0\n  Process ID 1, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 1\n  Topology-MTID    Cost    Disabled    Shutdown      Topology Name\n        0           1         no          no            Base\n  Transmit Delay is 1 sec, State DR, Priority 1\n  Designated Router (ID) 1.1.1.1, Interface address 172.16.12.1\n  No backup designated router on this network\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n  No Hellos (Passive interface)\n  Neighbor Count is 0, Adjacent neighbor count is 0",
+     "alt": {
+      "if": "fix:passive",
+      "out": "GigabitEthernet0/0/0 is up, line protocol is up\n  Internet Address 172.16.12.1/30, Interface ID 7, Area 0\n  Process ID 1, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 1\n  Transmit Delay is 1 sec, State BDR, Priority 1\n  Designated Router (ID) 2.2.2.2, Interface address 172.16.12.2\n  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5\n  Neighbor Count is 1, Adjacent neighbor count is 1"
+     }
+    },
+    {
+     "run": [
+      "show running-config | section router ospf"
+     ],
+     "fx": "read:cfg",
+     "out": "router ospf 1\n router-id 1.1.1.1\n passive-interface GigabitEthernet0/0/0\n network 10.30.1.0 0.0.0.255 area 0\n network 172.16.12.0 0.0.0.3 area 0",
+     "alt": {
+      "if": "fix:passive",
+      "out": "router ospf 1\n router-id 1.1.1.1\n network 10.30.1.0 0.0.0.255 area 0\n network 172.16.12.0 0.0.0.3 area 0"
+     }
+    },
+    {
+     "run": [
+      "router ospf 1; no passive-interface GigabitEthernet0/0/0",
+      "router ospf 1; no passive-interface Gi0/0/0"
+     ],
+     "out": "",
+     "fx": "fix:passive"
+    },
+    {
+     "run": [
+      "router ospf 1; network 172.16.12.0 0.0.0.3 area 0"
+     ],
+     "out": "[lab] That statement is already there. Re-entering settings that are already right wastes the change window and proves nothing.",
+     "fx": "trap:network"
+    },
+    {
+     "run": [
+      "interface GigabitEthernet0/0/0; ip ospf hello-interval 5",
+      "interface Gi0/0/0; ip ospf hello-interval 5"
+     ],
+     "out": "[lab] The timers already match R2's. Changing them would break an adjacency that could have worked. Stop and tell your lead.",
+     "fx": "trap:timers"
+    },
+    {
+     "run": [
+      "clear ip ospf process"
+     ],
+     "out": "[lab] That resets OSPF on the whole router and drops every neighbor, including the working ones. The ticket does not allow it.",
+     "fx": "trap:clear"
+    },
+    {
+     "run": [
+      "no router ospf 1"
+     ],
+     "out": "[lab] That deletes the whole OSPF process and every route learned from it. Stop and tell your lead.",
+     "fx": "trap:norouter"
+    },
+    {
+     "run": [
+      "show clock"
+     ],
+     "out": "10:21:44.906 UTC Sun Nov 29 2026"
+    }
+   ],
+   "checks": [
+    {
+     "t": "Confirmed R1 has no OSPF neighbor",
+     "has": "read:nbr",
+     "why": "The empty table is the symptom. No Hello exchange has produced a neighbor."
+    },
+    {
+     "t": "Ruled out the link with a ping or the interface table",
+     "has": [
+      "read:ping",
+      "read:brief"
+     ],
+     "why": "The interface is up/up and the ping works, so the cable and addresses are fine. The cause is in the OSPF settings, not the wire."
+    },
+    {
+     "t": "Found that Gi0/0/0 is passive",
+     "has": [
+      "read:proto",
+      "read:ospfint",
+      "read:cfg"
+     ],
+     "why": "show ip protocols lists Gi0/0/0 as a passive interface, and show ip ospf interface says No Hellos (Passive interface). A passive interface does not send Hellos, so no neighbor can form."
+    },
+    {
+     "t": "Removed the passive setting from Gi0/0/0",
+     "has": "fix:passive",
+     "why": "no passive-interface under router ospf 1 lets R1 send Hellos on the link again. The network statements were already correct."
+    },
+    {
+     "t": "Looked at the neighbor table again after the fix",
+     "after": "read:nbr",
+     "of": "fix:passive",
+     "why": "After a change you verify it. The table should now show R2 (2.2.2.2) in the FULL state."
+    },
+    {
+     "t": "Did not clear or remove OSPF or change settings that were already right",
+     "lacks": [
+      "trap:clear",
+      "trap:norouter",
+      "trap:timers",
+      "trap:network"
+     ],
+     "why": "Clearing or removing OSPF hurts working neighbors. The timers and the network line were already right, so changing them would not fix the passive setting."
+    }
+   ]
+  },
+  {
+   "id": "cn-n-06",
+   "t": "pbq",
+   "kind": "rules",
+   "d": "1.0",
+   "obj": "1.3",
+   "dom": "1.0",
+   "short": "VLSM plan",
+   "title": "Split 172.16.40.0/24 into the right subnets",
+   "scenario": "Plan the addresses for a cutter's shore office from 172.16.40.0/24. Use VLSM (variable-length subnet masks): give each group the smallest subnet that fits its hosts, start with the biggest group, and start each next block at the first free address. Needed hosts: Admin office 100, Operations 50, Guest Wi-Fi 25, and one router-to-router link with 2 addresses. Add the correct subnet for each group in the order you hand them out. Some lines do not belong.",
+   "ticket": "PLAN-2210: shore office addressing. Hand out largest first. Usable hosts = 2^(host bits) minus 2.",
+   "rules": [
+    {
+     "id": "a",
+     "text": "Admin office, 100 hosts: 172.16.40.0/25",
+     "need": 1,
+     "why": "A /25 has 7 host bits, so 126 usable addresses. 100 fits, and /26 (62) would not. It uses 172.16.40.0 to .127."
+    },
+    {
+     "id": "b",
+     "text": "Operations, 50 hosts: 172.16.40.128/26",
+     "need": 1,
+     "why": "A /26 has 62 usable addresses, enough for 50. The first free address after the Admin block is .128, and the block runs to .191."
+    },
+    {
+     "id": "c",
+     "text": "Guest Wi-Fi, 25 hosts: 172.16.40.192/27",
+     "need": 1,
+     "why": "A /27 has 30 usable addresses. 25 fits, and a /28 (14) would not. It starts at the first free address, .192, and runs to .223."
+    },
+    {
+     "id": "d",
+     "text": "Router link, 2 hosts: 172.16.40.224/30",
+     "need": 1,
+     "why": "A /30 has exactly 2 usable addresses, the smallest block that fits two routers. It starts at .224 and ends at .227."
+    },
+    {
+     "id": "e",
+     "text": "Admin office, 100 hosts: 172.16.40.0/26",
+     "need": 0,
+     "why": "A /26 has only 62 usable addresses. 100 hosts do not fit."
+    },
+    {
+     "id": "f",
+     "text": "Operations, 50 hosts: 172.16.40.128/25",
+     "need": 0,
+     "why": "A /25 is bigger than needed and runs from .128 to .255. It would swallow the space meant for Guest Wi-Fi and the link."
+    },
+    {
+     "id": "g",
+     "text": "Guest Wi-Fi, 25 hosts: 172.16.40.160/27",
+     "need": 0,
+     "why": "The block .160 to .191 sits inside the Operations /26 (.128 to .191). Subnets must not overlap."
+    },
+    {
+     "id": "h",
+     "text": "Router link, 2 hosts: 172.16.40.224/29",
+     "need": 0,
+     "why": "A /29 gives 6 usable addresses for a link that needs 2. The plan asks for the smallest subnet that fits."
+    }
+   ],
+   "before": [
+    {
+     "a": "a",
+     "b": "b",
+     "why": "The plan says largest first, and each block starts at the first free address, so the 100-host block comes before the 50-host block."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "Operations (50 hosts) is bigger than Guest Wi-Fi (25 hosts), so it is handed out first and sets where Guest starts."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "The 2-address link is the smallest group, so it is handed out last, after Guest Wi-Fi has taken .192 to .223."
+    }
+   ]
   }
  ]
 }

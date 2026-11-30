@@ -2752,7 +2752,7 @@
     {
      "label": "Spot A",
      "zone": "Management account",
-     "hint": "limits what member accounts can ever do, even their administrators, such as stopping the trail"
+     "hint": "limits what member accounts can do, even their admins, like stopping the trail"
     },
     {
      "label": "Spot B",
@@ -2868,7 +2868,7 @@
     {
      "label": "Spot D",
      "zone": "Origin access",
-     "hint": "signs requests so the bucket accepts only this distribution, including SSE-KMS objects"
+     "hint": "signs requests so the bucket accepts only this distribution, SSE-KMS too"
     },
     {
      "label": "Spot E",

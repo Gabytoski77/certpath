@@ -1,9 +1,9 @@
-"""Recheck of the certs moved to the new PBQ types (v2.112 CompTIA, v2.113 ISC2): every guide and every question of
+"""Recheck of the certs moved to the new PBQ types (v2.112 CompTIA, v2.113 ISC2, v2.114 Cisco): every guide and every question of
 every practice exam of those certs, in the page.
 
 - Each guide opens on a phone and on a Coast Guard laptop screen (1093x520), every section is there, and nothing
   scrolls sideways.
-- Each practice exam (all 13 CompTIA versions and the 5 ISC2 exams) is walked from the first item to the last: every question and PBQ renders,
+- Each practice exam (all 13 CompTIA versions, the 5 ISC2 exams and the 8 Cisco exams) is walked from the first item to the last: every question and PBQ renders,
   PBQs are only new-style ones, and no page error happens (the site fixture fails the test on any)."""
 import json, pathlib, sys
 

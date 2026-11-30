@@ -6,7 +6,7 @@
  "ver": "cur",
  "exam": "100-140",
  "title": "CCST IT Support (100-140) practice exam",
- "rev": "2026-11-23",
+ "rev": "2026-11-29",
  "format": {
   "n": 45,
   "min": 50,
@@ -2946,322 +2946,679 @@
    "a": 2
   },
   {
-   "kind": "table",
+   "id": "it-n-01",
+   "t": "pbq",
+   "kind": "term",
+   "d": "3.0",
+   "obj": "3.3",
+   "dom": "3.0 · 1.0",
+   "title": "Find why a desk PC cannot reach the intranet",
+   "short": "Command prompt check",
+   "scenario": "A Records clerk cannot open the intranet or the shared drive. The network team restarted the DHCP server at 07:00 for patches, and other desks work. You are at the clerk's Command Prompt. Find out why, and fix it without setting an address by hand and without restarting the PC.",
+   "ticket": "Ticket 5127. Wired desk PC, cable plugged in, switch light green. On the Records network the gateway is 192.168.20.1, DNS is 192.168.20.10 and DHCP is 192.168.20.5. The intranet name is intranet.sector.example and its server is 192.168.20.40. A long virus scan is running on this PC, so it must stay on.",
+   "host": "pc-records-14",
+   "intro": "PC-RECORDS-14 (Windows 11), Command Prompt. Type help to see the commands.",
+   "cmds": [
+    {
+     "run": [
+      "ipconfig /all",
+      "ipconfig"
+     ],
+     "out": "Windows IP Configuration\n\n   Host Name . . . . . . . . . . . . : PC-RECORDS-14\n\nEthernet adapter Ethernet:\n\n   DHCP Enabled. . . . . . . . . . . : Yes\n   Autoconfiguration IPv4 Address. . : 169.254.77.31(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :\n   DNS Servers . . . . . . . . . . . :",
+     "fx": "read:cfg",
+     "alt": {
+      "if": "renew",
+      "out": "Windows IP Configuration\n\n   Host Name . . . . . . . . . . . . : PC-RECORDS-14\n\nEthernet adapter Ethernet:\n\n   DHCP Enabled. . . . . . . . . . . : Yes\n   IPv4 Address. . . . . . . . . . . : 192.168.20.57(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Lease Obtained. . . . . . . . . . : Wednesday, November 25, 2026 7:42:10 AM\n   Lease Expires . . . . . . . . . . : Thursday, November 26, 2026 7:42:10 AM\n   Default Gateway . . . . . . . . . : 192.168.20.1\n   DHCP Server . . . . . . . . . . . : 192.168.20.5\n   DNS Servers . . . . . . . . . . . : 192.168.20.10"
+     }
+    },
+    {
+     "run": [
+      "ipconfig /renew"
+     ],
+     "out": "Windows IP Configuration\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix  . : sector.example\n   IPv4 Address. . . . . . . . . . . : 192.168.20.57\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.20.1",
+     "fx": "renew"
+    },
+    {
+     "run": [
+      "ipconfig /release"
+     ],
+     "out": "Windows IP Configuration\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix  . :\n   Default Gateway . . . . . . . . . :",
+     "fx": "release"
+    },
+    {
+     "run": [
+      "ping 127.0.0.1",
+      "ping 127.0.0.1 -n 4"
+     ],
+     "out": "Pinging 127.0.0.1 with 32 bytes of data:\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\n\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)",
+     "fx": "loop"
+    },
+    {
+     "run": [
+      "ping 192.168.20.1",
+      "ping 192.168.20.1 -n 4"
+     ],
+     "out": "Pinging 192.168.20.1 with 32 bytes of data:\nPING: transmit failed. General failure.\nPING: transmit failed. General failure.\nPING: transmit failed. General failure.\nPING: transmit failed. General failure.\n\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss)",
+     "fx": "gw",
+     "alt": {
+      "if": "renew",
+      "out": "Pinging 192.168.20.1 with 32 bytes of data:\nReply from 192.168.20.1: bytes=32 time=1ms TTL=64\nReply from 192.168.20.1: bytes=32 time=1ms TTL=64\nReply from 192.168.20.1: bytes=32 time<1ms TTL=64\nReply from 192.168.20.1: bytes=32 time=1ms TTL=64\n\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)"
+     }
+    },
+    {
+     "run": [
+      "nslookup intranet.sector.example"
+     ],
+     "out": "DNS request timed out.\n    timeout was 2 seconds.\n*** Can't find server name for address 0.0.0.0: Timed out\n*** Default servers are not available\nServer:  UnKnown\nAddress:  0.0.0.0\n\n*** UnKnown can't find intranet.sector.example: Timed out",
+     "fx": "dns",
+     "alt": {
+      "if": "renew",
+      "out": "Server:  dns1.sector.example\nAddress:  192.168.20.10\n\nName:    intranet.sector.example\nAddress:  192.168.20.40"
+     }
+    },
+    {
+     "run": [
+      "net use"
+     ],
+     "out": "New connections will be remembered.\n\nStatus       Local     Remote                    Network\n-------------------------------------------------------------------------------\nUnavailable  Z:        \\\\fs01.sector.example\\records   Microsoft Windows Network\nThe command completed successfully.",
+     "fx": "netuse",
+     "alt": {
+      "if": "renew",
+      "out": "New connections will be remembered.\n\nStatus       Local     Remote                    Network\n-------------------------------------------------------------------------------\nOK           Z:        \\\\fs01.sector.example\\records   Microsoft Windows Network\nThe command completed successfully."
+     }
+    },
+    {
+     "run": [
+      "tracert 192.168.20.40"
+     ],
+     "out": "Tracing route to 192.168.20.40 over a maximum of 30 hops\n\n  1  PC-RECORDS-14 [169.254.77.31]  reports: Destination host unreachable.\n\nTrace complete.",
+     "fx": "trace",
+     "alt": {
+      "if": "renew",
+      "out": "Tracing route to 192.168.20.40 over a maximum of 30 hops\n\n  1    <1 ms    <1 ms    <1 ms  192.168.20.40\n\nTrace complete."
+     }
+    },
+    {
+     "run": [
+      "netsh interface ip set address Ethernet static 192.168.20.99 255.255.255.0 192.168.20.1"
+     ],
+     "out": "Ok.\n(The PC now has a fixed address of 192.168.20.99 that the network team did not assign.)",
+     "fx": "static"
+    },
+    {
+     "run": [
+      "netsh winsock reset"
+     ],
+     "out": "Successfully reset the Winsock Catalog.\nYou must restart the computer in order to complete the reset.",
+     "fx": "winsock"
+    },
+    {
+     "run": [
+      "netsh int ip reset"
+     ],
+     "out": "Resetting Interface, OK!\nResetting Neighbor, OK!\nRestart the computer to complete this action.",
+     "fx": "ipreset"
+    },
+    {
+     "run": [
+      "shutdown /r /t 0",
+      "shutdown /r"
+     ],
+     "out": "The PC is restarting. The running virus scan is lost and must start over.",
+     "fx": "reboot"
+    }
+   ],
+   "suggest": [
+    "ipconfig /all",
+    "ping 192.168.20.1",
+    "nslookup intranet.sector.example"
+   ],
+   "checks": [
+    {
+     "t": "Read the PC's address settings",
+     "has": "read:cfg",
+     "obj": "3.3",
+     "why": "ipconfig /all shows the PC has a 169.254.x.x address with no gateway and no DNS server. That is an APIPA address, which Windows gives itself when no DHCP server answers."
+    },
+    {
+     "t": "Tested whether the gateway answers",
+     "has": "gw",
+     "why": "The ticket gives the gateway address. A failed ping to it shows the PC is not on the Records network, which fits the APIPA address. It points at the PC's lease, not at the whole network."
+    },
+    {
+     "t": "Asked DHCP for a new lease",
+     "has": "renew",
+     "why": "The DHCP server is back up now, so ipconfig /renew lets the PC ask again and receive a real address, gateway and DNS server. This fixes the cause with no change to the PC's setup."
+    },
+    {
+     "t": "Confirmed the new address",
+     "after": "read:cfg",
+     "of": "renew",
+     "why": "Checking ipconfig /all after the renew shows the 192.168.20.x address, gateway and DNS server. A check made before the renew cannot prove the fix."
+    },
+    {
+     "t": "Pinged the gateway after the fix",
+     "after": "gw",
+     "of": "renew",
+     "why": "A reply from 192.168.20.1 shows the PC is now on the local network. Pinging before the renew shows only the old fault."
+    },
+    {
+     "t": "Tested name lookup after the fix",
+     "after": "dns",
+     "of": "renew",
+     "why": "nslookup returning 192.168.20.40 for the intranet name shows DNS also works. Both the address and the name step are needed before the user can open the site."
+    },
+    {
+     "t": "Did not set a fixed address by hand",
+     "lacks": "static",
+     "why": "A hand-set address can clash with another device and is not tracked by the network team. The fault is a missing DHCP lease, so renew it."
+    },
+    {
+     "t": "Did not restart or reset the network software",
+     "lacks": [
+      "reboot",
+      "winsock",
+      "ipreset"
+     ],
+     "why": "The ticket says the PC must stay on. Winsock and IP resets need a restart, and they change settings that were not broken. The renew was enough."
+    }
+   ]
+  },
+  {
+   "id": "it-n-02",
+   "t": "pbq",
+   "kind": "rules",
    "d": "1.0",
    "obj": "1.3",
-   "title": "Match the ticket note to the step",
-   "short": "Problem-solving steps",
-   "scenario": "Six notes from one ticket. Pick the step of the problem-solving process each note shows.",
-   "cols": [
-    "Step"
-   ],
-   "opts": [
-    [
-     "Define the problem",
-     "Gather information",
-     "Find the probable cause",
-     "Make the change",
-     "Watch the result",
-     "Document it"
-    ]
-   ],
-   "rows": [
+   "dom": "1.0 · 4.0",
+   "title": "Work an Outlook ticket in the right order",
+   "short": "Troubleshooting order",
+   "scenario": "A clerk at the station says Outlook shows \"Working Offline\" in the status bar and she cannot send or receive mail. Other staff are fine. Pick only the steps this ticket needs and put them in the order you would do them. Leave out actions that skip a step or change more than the problem needs.",
+   "ticket": "Ticket 5130. The clerk is at her desk and can talk now. You are following the standard troubleshooting method. Writing the ticket notes is already decided to be the last step.",
+   "rules": [
     {
-     "req": "The user says: the Wi-Fi drops in the meeting room.",
-     "a": [
-      0
-     ],
-     "why": "This writes the problem down in the user's own words."
+     "id": "a",
+     "text": "Ask what she sees, when it started and what changed",
+     "need": 1,
+     "obj": "1.3",
+     "why": "Gathering information comes first. Her answers can show the cause, such as a recent change, and they stop you guessing."
     },
     {
-     "req": "Two other people on the third floor have it too, since Monday's update.",
-     "a": [
-      1
-     ],
-     "why": "Asking who else is hit, and since when, is gathering detail."
+     "id": "b",
+     "text": "Form a theory, such as Work Offline being turned on",
+     "need": 1,
+     "why": "A theory from the facts tells you what to test. One user failing while others work points at her own PC or settings."
     },
     {
-     "req": "The new access point firmware is the likely cause.",
-     "a": [
-      2
-     ],
-     "why": "Picking the most likely cause from the facts."
+     "id": "c",
+     "text": "Look at the Send/Receive tab to test that theory",
+     "need": 1,
+     "why": "A quick test confirms or rules out the theory before you change anything. If Work Offline is not highlighted, the theory is wrong and you form a new one."
     },
     {
-     "req": "Rolled the access point back to the older firmware.",
-     "a": [
-      3
-     ],
-     "why": "Carrying out the plan is the change."
+     "id": "d",
+     "text": "Turn Work Offline off and let Outlook reconnect",
+     "need": 1,
+     "why": "Once the test confirms the cause, the fix is the smallest change that removes it."
     },
     {
-     "req": "Watched the room for an hour with no drops.",
-     "a": [
-      4
-     ],
-     "why": "Checking that the fix holds."
+     "id": "e",
+     "text": "Have her send and receive a real test message",
+     "need": 1,
+     "why": "You verify the fix by using the thing that was broken. The status bar can read Connected while mail still fails."
     },
     {
-     "req": "Recorded the cause, the rollback and the result in the ticket.",
-     "a": [
-      5
-     ],
-     "why": "Writing it down closes the loop."
+     "id": "f",
+     "text": "Write the cause and fix in the ticket notes",
+     "need": 1,
+     "why": "Notes help the next technician if it happens again. Documentation closes out the work."
+    },
+    {
+     "id": "g",
+     "text": "Reinstall Office on her PC and set up her profile again",
+     "need": 0,
+     "why": "A reinstall is a big change that skips testing. It takes the user off her work for a long time and may not fix a setting."
+    },
+    {
+     "id": "h",
+     "text": "Ask the mail team to rebuild her mailbox on the server",
+     "need": 0,
+     "why": "Other users' mail works, so the server is not the likely cause. Rebuilding a mailbox risks her stored mail and escalates without a test."
+    },
+    {
+     "id": "i",
+     "text": "Close the ticket as soon as Outlook says Connected",
+     "need": 0,
+     "why": "A status word does not prove she can send mail. Closing before the user confirms leaves a possible repeat call and an unverified fix."
+    },
+    {
+     "id": "j",
+     "text": "Reset her network password and try Outlook again",
+     "need": 0,
+     "why": "Nothing says sign-in failed, and the status bar says Working Offline, not a password prompt. Changing a password breaks her saved sign-ins on other devices."
     }
    ],
-   "t": "pbq",
-   "id": "it-p-01",
-   "dom": "1.0"
+   "before": [
+    {
+     "a": "a",
+     "b": "b",
+     "why": "A theory built before you have the facts is a guess. Ask first, then form the theory."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "You need a theory before you know what to test."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "Test first. If the test fails, a fix based on that theory would waste time or change something that was fine."
+    },
+    {
+     "a": "d",
+     "b": "e",
+     "why": "You can only verify a fix after it has been made."
+    }
+   ],
+   "last": {
+    "id": "f",
+    "why": "Notes come after the fix is verified, so they record what really worked."
+   }
   },
   {
-   "kind": "match",
+   "id": "it-n-03",
+   "t": "pbq",
+   "kind": "diagram",
    "d": "2.0",
    "obj": "2.3",
-   "title": "Pick the port or cable",
-   "short": "Ports and cables",
-   "scenario": "Four needs. Pick the connector for each. Two options are distractors.",
-   "choices": [
-    "HDMI",
-    "USB-C",
-    "VGA",
-    "RJ-45",
-    "DisplayPort",
-    "Serial"
-   ],
-   "pick": "Connector",
-   "items": [
+   "dom": "2.0 · 3.0",
+   "title": "Connect a hot-desk laptop with the right cables",
+   "short": "Hot desk cables",
+   "scenario": "You are setting up a shared hot desk. A laptop with USB-C ports links to a dock. The dock feeds two monitors, a keyboard and the office network, and a projector is used for training. The office uses ordinary unshielded cabling, and the wall jack is not near anything noisy. Drag each cable into the spot where it belongs. Three cables in the tray are not used.",
+   "top": "Laptop and dock",
+   "slots": [
     {
-     "text": "A wired network jack in an office.",
-     "a": 3,
-     "why": "RJ-45 is the Ethernet plug."
+     "label": "Spot A",
+     "zone": "Laptop to dock",
+     "hint": "one cable for video, data and power"
     },
     {
-     "text": "An old projector with a blue 15-pin analog port.",
-     "a": 2,
-     "why": "VGA is the blue analog connector."
+     "label": "Spot B",
+     "zone": "Wall jack",
+     "hint": "wired network, 8-pin plug"
     },
     {
-     "text": "One slim port for data, power and video on a thin laptop.",
-     "a": 1,
-     "why": "USB-C can carry all three."
+     "label": "Spot C",
+     "zone": "Monitor 1",
+     "hint": "its only digital input has one cut corner and a latch"
     },
     {
-     "text": "Digital video and sound to a TV.",
-     "a": 0,
-     "why": "HDMI carries both in one cable."
+     "label": "Spot D",
+     "zone": "Monitor 2",
+     "hint": "its only digital input is the kind TVs use, and carries sound"
+    },
+    {
+     "label": "Spot E",
+     "zone": "Projector",
+     "hint": "old model, analog-only video input"
+    },
+    {
+     "label": "Spot F",
+     "zone": "Keyboard",
+     "hint": "flat, rectangular plug into the dock"
     }
    ],
-   "t": "pbq",
-   "id": "it-p-02",
-   "dom": "2.0"
-  },
-  {
-   "kind": "table",
-   "d": "3.0",
-   "obj": "3.3",
-   "title": "Read the address",
-   "short": "IP addresses",
-   "scenario": "Five addresses from a help desk ticket. Pick what each one is.",
-   "cols": [
-    "What it is"
-   ],
-   "opts": [
-    [
-     "Self-assigned (APIPA)",
-     "Private address",
-     "Public address",
-     "IPv6 link-local"
-    ]
-   ],
-   "rows": [
+   "devs": [
     {
-     "req": "169.254.22.7",
-     "a": [
-      0
-     ],
-     "why": "169.254.x.x means DHCP failed and the PC picked its own address."
+     "id": "tb",
+     "name": "Thunderbolt 4 cable",
+     "slot": 0,
+     "why": "One USB-C-shaped Thunderbolt cable carries video, data and charging power from the laptop to the dock. A plain charging cable would not carry video."
     },
     {
-     "req": "172.20.4.9",
-     "a": [
-      1
-     ],
-     "why": "172.16.0.0 to 172.31.255.255 is private."
+     "id": "utp",
+     "name": "Cat 6 patch cable (RJ-45)",
+     "slot": 1,
+     "why": "Wired Ethernet uses a twisted-pair cable with an 8-pin RJ-45 plug. In an ordinary office with unshielded wiring, a standard unshielded patch cable is the right choice."
     },
     {
-     "req": "203.0.113.50",
-     "a": [
-      2
-     ],
-     "why": "It is outside every private range, so it counts as a public address."
+     "id": "dp",
+     "name": "DisplayPort cable",
+     "slot": 2,
+     "why": "Monitor 1 only has a DisplayPort input, so a DisplayPort cable is the matching digital link. The ports on both ends must match."
     },
     {
-     "req": "fe80::2f4:1a",
-     "a": [
-      3
-     ],
-     "why": "fe80:: is an IPv6 link-local address."
+     "id": "hdmi",
+     "name": "HDMI cable",
+     "slot": 3,
+     "why": "Monitor 2 only has an HDMI input. HDMI carries digital video and sound, so it fits that port directly."
     },
     {
-     "req": "10.0.0.5",
-     "a": [
-      1
-     ],
-     "why": "10.0.0.0/8 is private."
+     "id": "vga",
+     "name": "VGA cable",
+     "slot": 4,
+     "why": "The old projector has the blue 15-pin analog input. VGA is the cable that matches it, and it carries video only, no sound."
+    },
+    {
+     "id": "usba",
+     "name": "USB-A cable",
+     "slot": 5,
+     "why": "The keyboard has a standard flat USB-A plug that goes into a USB-A port on the dock. No adapter is needed."
+    },
+    {
+     "id": "dvi",
+     "name": "DVI-D cable",
+     "slot": -1,
+     "why": "DVI-D is digital video, but no device here has a DVI port. Neither monitor nor the projector can take it."
+    },
+    {
+     "id": "stp",
+     "name": "Cat 6 STP cable (RJ-45)",
+     "slot": -1,
+     "why": "Shielded cable is for places with heavy electrical noise and needs properly grounded jacks. The scenario says the office uses unshielded cabling with no noise nearby, so it adds cost and no benefit."
+    },
+    {
+     "id": "mus",
+     "name": "Micro USB cable",
+     "slot": -1,
+     "why": "Micro USB is a small older plug for phones and gadgets. It cannot carry the video or power the Thunderbolt dock needs."
     }
-   ],
-   "t": "pbq",
-   "id": "it-p-03",
-   "dom": "3.0"
+   ]
   },
   {
-   "kind": "match",
-   "d": "3.0",
-   "obj": "3.3",
-   "title": "Pick the command",
-   "short": "Network commands",
-   "scenario": "Four jobs. Pick the command for each. Two options are distractors.",
-   "choices": [
-    "ipconfig /all",
-    "ping",
-    "tracert",
-    "nslookup",
-    "netstat",
-    "gpupdate /force"
-   ],
-   "pick": "Command",
-   "items": [
-    {
-     "text": "Check whether a name turns into the right IP address.",
-     "a": 3,
-     "why": "nslookup asks DNS for the answer."
-    },
-    {
-     "text": "Find where traffic stops between you and a website.",
-     "a": 2,
-     "why": "tracert lists every hop on the way."
-    },
-    {
-     "text": "See the PC's address, mask, gateway and DNS in one view.",
-     "a": 0,
-     "why": "ipconfig /all shows the full settings."
-    },
-    {
-     "text": "Pull new Group Policy settings right now.",
-     "a": 5,
-     "why": "gpupdate /force refreshes policy at once."
-    }
-   ],
+   "id": "it-n-04",
    "t": "pbq",
-   "id": "it-p-04",
-   "dom": "3.0"
-  },
-  {
-   "kind": "table",
+   "kind": "logsel",
    "d": "4.0",
    "obj": "4.1",
-   "title": "Pick the tool",
-   "short": "Windows and Mac tools",
-   "scenario": "Five problems. Pick the tool that helps the most.",
-   "cols": [
-    "Tool"
-   ],
-   "opts": [
-    [
-     "Task Manager",
-     "Event Viewer",
-     "Device Manager",
-     "Activity Monitor",
-     "Time Machine"
-    ]
-   ],
-   "rows": [
+   "dom": "4.0 · 2.0",
+   "title": "Read Event Viewer on a PC that restarts by itself",
+   "short": "Event Viewer",
+   "scenario": "A desk PC restarted on its own twice today and nobody pressed anything. Read the lines below from the System and Application logs in Event Viewer. Mark every line that is part of the problem, then say what the log shows. Many red errors in Event Viewer are harmless noise.",
+   "ticket": "Ticket 5144. PC-OPS-22 restarted by itself at about 09:41 and again at about 14:03. The room has steady power and a working UPS. The label program labelprint.exe is old and is closed by the user every day.",
+   "lines": [
     {
-     "req": "A Windows app is frozen and will not close.",
-     "a": [
-      0
-     ],
-     "why": "Task Manager can end the task."
+     "text": "08:02:15  Information  Time-Service         35     The time service synchronized with source time.sector.example.",
+     "bad": 0,
+     "why": "A routine time sync. It happens on a schedule and has nothing to do with restarts."
     },
     {
-     "req": "You need last night's crash errors on a Windows PC.",
-     "a": [
-      1
-     ],
-     "why": "Event Viewer keeps the log with timestamps."
+     "text": "08:05:44  Error        DistributedCOM       10016  The application-specific permission settings do not grant Local Activation permission.",
+     "bad": 0,
+     "why": "This DCOM 10016 error is shown on almost every Windows PC. It is well known as harmless noise, even though it is labeled Error."
     },
     {
-     "req": "A Windows driver shows a yellow warning icon.",
-     "a": [
-      2
-     ],
-     "why": "Device Manager shows device and driver status."
+     "text": "09:38:12  Error        disk                 7      The device, \\Device\\Harddisk0\\DR0, has a bad block.",
+     "bad": 1,
+     "why": "A bad block means part of the disk cannot be read reliably. It starts the pattern, three minutes before the first restart."
     },
     {
-     "req": "A Mac is slow and you need to see which app uses the CPU.",
-     "a": [
-      3
-     ],
-     "why": "Activity Monitor is the Mac's live process view."
+     "text": "09:39:40  Warning      disk                 153    The IO operation at logical block address 0x1A2B3C0 for Disk 0 was retried.",
+     "bad": 1,
+     "why": "The disk had to retry a read. Repeated retries are a sign of a failing drive."
     },
     {
-     "req": "A Mac user deleted a file and has a backup disk.",
-     "a": [
-      4
-     ],
-     "why": "Time Machine restores older copies."
+     "text": "09:41:58  Critical     Kernel-Power         41     The system has rebooted without cleanly shutting down first. BugcheckCode: 122",
+     "bad": 1,
+     "why": "Event 41 is logged after the PC comes back from a crash. Bugcheck code 122 (0x7A) is a data read error from the disk, which ties the crash to the disk lines above."
+    },
+    {
+     "text": "09:42:03  Error        EventLog             6008   The previous system shutdown at 9:41:07 AM on 11/25/2026 was unexpected.",
+     "bad": 1,
+     "why": "This records the same sudden stop. It matches the first restart the user reported."
+    },
+    {
+     "text": "09:50:30  Information  WindowsUpdateClient  19     Installation Successful: Windows successfully installed 2026-11 Cumulative Update.",
+     "bad": 0,
+     "why": "An update installed normally after the restart. It says nothing about the cause and did not trigger a reboot."
+    },
+    {
+     "text": "10:15:09  Error        DistributedCOM       10016  The application-specific permission settings do not grant Local Activation permission.",
+     "bad": 0,
+     "why": "The same DCOM noise again. Seeing it twice does not make it a problem."
+    },
+    {
+     "text": "11:20:47  Error        Application Error    1000   Faulting application name: labelprint.exe, version 4.2.0.0",
+     "bad": 0,
+     "why": "One old program crashed. A program crash closes that program only. It does not restart Windows, and the ticket says the user closes it daily."
+    },
+    {
+     "text": "12:30:00  Information  Service Control Manager 7036  The Windows Modules Installer service entered the running state.",
+     "bad": 0,
+     "why": "A service starting normally."
+    },
+    {
+     "text": "14:01:05  Error        disk                 7      The device, \\Device\\Harddisk0\\DR0, has a bad block.",
+     "bad": 1,
+     "why": "The same disk error returns two minutes before the second restart. The fault is getting worse."
+    },
+    {
+     "text": "14:04:10  Critical     Kernel-Power         41     The system has rebooted without cleanly shutting down first. BugcheckCode: 122",
+     "bad": 1,
+     "why": "A second crash with the same disk read error code. Two crashes with the same code point to the same cause."
+    },
+    {
+     "text": "14:04:15  Error        EventLog             6008   The previous system shutdown at 2:03:22 PM on 11/25/2026 was unexpected.",
+     "bad": 1,
+     "why": "This records the second sudden stop, matching the 14:03 restart in the ticket."
+    },
+    {
+     "text": "14:20:00  Information  Time-Service         35     The time service synchronized with source time.sector.example.",
+     "bad": 0,
+     "why": "Another routine time sync."
     }
    ],
-   "t": "pbq",
-   "id": "it-p-05",
-   "dom": "4.0"
+   "ask": {
+    "label": "What does the log most likely show?",
+    "opts": [
+     "Windows Update forcing restarts during the work day",
+     "A failing disk that crashes and restarts Windows",
+     "A weak power supply cutting power to the PC",
+     "A wrong clock confusing the times of events"
+    ],
+    "a": 1,
+    "d": "4.0",
+    "obj": "4.1",
+    "why": "Bad blocks and retries on Disk 0 come right before each crash, and the crash code 122 is a disk read error. Power is ruled out by the ticket, the update installed after the first restart, and the clock syncs normally. Next steps: back up the data, then replace the disk."
+   }
   },
   {
-   "kind": "match",
+   "id": "it-n-05",
+   "t": "pbq",
+   "kind": "logsel",
    "d": "5.0",
    "obj": "5.1",
-   "title": "Name the threat",
-   "short": "Threat types",
-   "scenario": "Five events. Pick the threat each one shows. One option is a distractor.",
-   "choices": [
-    "Phishing",
-    "Malware",
-    "Spam",
-    "Social engineering",
-    "Unauthorized access",
-    "Spoofing"
-   ],
-   "pick": "Threat",
-   "items": [
+   "dom": "5.0 · 3.0",
+   "title": "Triage a phishing email from the mail and sign-in logs",
+   "short": "Phishing triage",
+   "scenario": "Staff report a \"Mailbox full\" email. Read the mail gateway, web proxy and sign-in lines below. Mark every line that is part of this phishing incident: copies that reached staff, what a user did with it, and what the attacker did next. Other normal activity is mixed in.",
+   "ticket": "Alert 7740. The real IT mail domain is sector.example. The scam sender uses sector-helpdesk.test, and the fake sign-in page is mail-verify.test. 10.30.4.22 is the PC of mpierce and 10.30.4.40 is the PC of kdavis and 10.30.4.77 is the PC of lreyes. Staff normally sign in from 10.30.x.x addresses. A message the gateway quarantined never reached a mailbox.",
+   "lines": [
     {
-     "text": "Bulk junk email with adverts and no attack.",
-     "a": 2,
-     "why": "Unwanted bulk email is spam."
+     "text": "08:55:10 MAIL   deliver from=it-support@sector-helpdesk.test to=mpierce@sector.example subj=\"Mailbox full - act now\"",
+     "bad": 1,
+     "why": "A copy from the look-alike domain reached mpierce's mailbox. The real IT sender is sector.example, so this is the start of the incident."
     },
     {
-     "text": "A fake bank email links to a look-alike login page.",
-     "a": 0,
-     "why": "Phishing tricks you into entering your login."
+     "text": "08:55:11 MAIL   deliver from=it-support@sector-helpdesk.test to=kdavis@sector.example subj=\"Mailbox full - act now\"",
+     "bad": 1,
+     "why": "A second copy reached kdavis. Even if kdavis never clicks it, it is part of the incident and must be pulled from the mailbox."
     },
     {
-     "text": "A program encrypts files and demands payment.",
-     "a": 1,
-     "why": "Ransomware is a kind of malware."
+     "text": "08:58:30 MAIL   deliver from=it-support@sector.example to=all-staff@sector.example subj=\"Wi-Fi maintenance Friday\"",
+     "bad": 0,
+     "why": "A real notice from the real IT domain. A mail with a link is not phishing just because it came from IT."
     },
     {
-     "text": "A caller presses the help desk to reset a VP's password with no ID check.",
-     "a": 3,
-     "why": "Pressure and impersonation is social engineering."
+     "text": "09:02:44 MAIL   quarantine from=promo@dealzone.test to=jlee@sector.example subj=\"You won a gift card\"",
+     "bad": 0,
+     "why": "The gateway caught this one. It never reached a mailbox, and it is not part of the Mailbox full campaign."
     },
     {
-     "text": "Many failed sign-ins, then a success from an unknown country.",
-     "a": 4,
-     "why": "Someone got in who shouldn't have."
+     "text": "09:07:19 PROXY  10.30.4.22 GET http://mail-verify.test/login 200",
+     "bad": 1,
+     "why": "mpierce's PC opened the fake sign-in page from the scam message. This is the user action that opens the door."
+    },
+    {
+     "text": "09:08:02 PROXY  10.30.4.22 POST http://mail-verify.test/login 200 412B sent",
+     "bad": 1,
+     "why": "A form was sent to the fake page. The user typed in a name and password, so the attacker now has the credentials."
+    },
+    {
+     "text": "09:10:35 PROXY  10.30.4.40 GET https://portal.sector.example/notices 200",
+     "bad": 0,
+     "why": "kdavis read the real Wi-Fi notice on the agency portal. This is a normal visit to a trusted site."
+    },
+    {
+     "text": "09:14:00 PROXY  10.30.4.31 GET https://updates.vendor.example/avdefs.bin 200",
+     "bad": 0,
+     "why": "A routine antivirus update download from another PC."
+    },
+    {
+     "text": "09:21:48 SIGNIN mpierce OK from 203.0.113.58",
+     "bad": 1,
+     "why": "A successful sign-in to mpierce's mail from an outside address, 13 minutes after the password was sent. Staff sign in from 10.30.x.x, so this is the attacker."
+    },
+    {
+     "text": "09:22:30 MAILRULE mpierce@sector.example created rule \"Forward all to archive@mailbox-hold.test\" from 203.0.113.58",
+     "bad": 1,
+     "why": "The attacker set up automatic forwarding so they keep getting her mail even after the password is changed. The rule must be removed."
+    },
+    {
+     "text": "09:25:10 SIGNIN kdavis OK from 10.30.4.40",
+     "bad": 0,
+     "why": "A normal sign-in from his own PC on the office network."
+    },
+    {
+     "text": "09:30:02 SIGNIN lreyes FAILED from 10.30.4.77",
+     "bad": 0,
+     "why": "One failed sign-in from an office address, followed by a success in the next line. A mistyped password is not an attack."
+    },
+    {
+     "text": "09:30:40 SIGNIN lreyes OK from 10.30.4.77",
+     "bad": 0,
+     "why": "The same user and the same PC succeeded on the second try. Ordinary typing mistake."
+    },
+    {
+     "text": "09:41:15 MAIL   deliver from=it-support@sector-helpdesk.test to=rtran@sector.example subj=\"Mailbox full - act now\"",
+     "bad": 1,
+     "why": "A later copy of the scam mail reached another mailbox. The campaign is still running, so the sender needs to be blocked."
     }
    ],
+   "ask": {
+    "label": "What does the log most likely show?",
+    "opts": [
+     "A malware attachment running on a staff PC",
+     "Staff mistyping passwords during a lockout",
+     "A phished password and a mailbox takeover",
+     "A normal IT notice that staff misread"
+    ],
+    "a": 2,
+    "d": "5.0",
+    "obj": "5.1",
+    "why": "The user opened the fake sign-in page and sent a password. Thirteen minutes later an outside address signed in as her and created a forwarding rule. No attachment ran, the failed sign-in was a typo, and the real IT notice came from sector.example. Next steps: reset her password, remove the rule, block the sender and pull the other copies."
+   }
+  },
+  {
+   "id": "it-n-06",
    "t": "pbq",
-   "id": "it-p-06",
-   "dom": "5.0"
+   "kind": "rules",
+   "d": "6.0",
+   "obj": "6.1",
+   "dom": "6.0 · 5.0",
+   "title": "Start and end a remote support session safely",
+   "short": "Remote session steps",
+   "scenario": "A user on a cutter's office PC cannot open the finance app. You will fix it with a remote support tool the unit has approved. Pick only the steps this session needs and put them in order. Leave out shortcuts that would put the user or the unit at risk.",
+   "ticket": "Ticket 5161. The caller reached the help desk by phone. Checking who the caller is and getting the user's okay both have to happen before the session starts, in either order. Writing the ticket notes is already decided to be last.",
+   "rules": [
+    {
+     "id": "a",
+     "text": "Call back the number listed for her in the staff directory",
+     "need": 1,
+     "obj": "6.1",
+     "why": "A call back to a number you already trust confirms the caller is who she says she is. A voice on a phone can be anyone."
+    },
+    {
+     "id": "b",
+     "text": "Tell her what you will look at and get her okay to connect",
+     "need": 1,
+     "why": "A remote session shows her screen and files. She should know what will happen and agree before you connect."
+    },
+    {
+     "id": "c",
+     "text": "Start the session with the approved remote support tool",
+     "need": 1,
+     "why": "An approved tool is logged, uses protected connections and is supported by the unit. The session code is read out by her over the phone."
+    },
+    {
+     "id": "d",
+     "text": "Fix the finance app while she watches the screen",
+     "need": 1,
+     "why": "Working in view of the user keeps the session open and honest. She can stop you, and she learns what changed."
+    },
+    {
+     "id": "e",
+     "text": "End the session and confirm the tool is closed on her PC",
+     "need": 1,
+     "why": "A session left open is a back door. Closing it, and checking it is closed, removes the access you were given."
+    },
+    {
+     "id": "f",
+     "text": "Record the call, the fix and the session in the ticket",
+     "need": 1,
+     "why": "The notes show who connected, when and why. Auditors and the next technician both need them."
+    },
+    {
+     "id": "g",
+     "text": "Call back on the phone number she reads out to you on this call",
+     "need": 0,
+     "why": "A number from the caller is not verified, so the call back could reach an impostor. Use the number in the staff directory."
+    },
+    {
+     "id": "h",
+     "text": "Use a free remote desktop app you already use at home",
+     "need": 0,
+     "why": "A personal tool is not approved, may not be logged and can route the session through servers the unit does not control."
+    },
+    {
+     "id": "i",
+     "text": "Ask her to step away while you work so it goes faster",
+     "need": 0,
+     "why": "A remote session works best with the user watching. She can stop you if something looks wrong, and she sees what changed."
+    },
+    {
+     "id": "j",
+     "text": "Post the session code in the open help desk chat room",
+     "need": 0,
+     "why": "Anyone in the room could use the code and take over her PC. The code should be passed only to the person who needs it."
+    }
+   ],
+   "before": [
+    {
+     "a": "a",
+     "b": "c",
+     "why": "Verify the caller before you connect. A session started for an impostor gives them control of the PC."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "Her okay comes first. Connecting without it takes control of someone's screen and files unexpectedly."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "You cannot work in the session until it has started."
+    },
+    {
+     "a": "d",
+     "b": "e",
+     "why": "End the session only after the work is done, or you leave the job half finished."
+    }
+   ],
+   "last": {
+    "id": "f",
+    "why": "Notes come last so they hold the whole session, including the closing."
+   }
   }
  ]
 }
