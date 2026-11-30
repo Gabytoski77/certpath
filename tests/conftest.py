@@ -197,3 +197,18 @@ def open_guide(page, name="security+"):
     page.keyboard.press("Enter")
     page.wait_for_selector("#guide #g-obj", state="attached")
     page.wait_for_timeout(800)
+
+
+def take_alert(page, aid, tries=3):
+    """SOC simulator: select an alert and take it by keyboard. The queue redraws itself while the clock runs; on a slow CI
+    runner a redraw can land between focus() and Enter, so the key press is lost. Check that the take worked; retry if not."""
+    take = f"#ss-p-al [data-take={aid}]"
+    for n in range(tries):
+        page.focus(f'.ss-ab[data-id="{aid}"]'); page.keyboard.press("Enter")
+        page.focus(take); page.keyboard.press("Enter")
+        try:
+            page.wait_for_selector(take, state="detached", timeout=5000)
+            return
+        except Exception:
+            if n == tries - 1:
+                raise

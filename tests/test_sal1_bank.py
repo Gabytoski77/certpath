@@ -5,7 +5,7 @@ answered from its own answer key through the real forms (keyboard-reachable cont
 import json, pathlib, time
 
 import pytest
-from conftest import open_guide
+from conftest import open_guide, take_alert
 from test_practice import _submit
 from test_socsim_tools import ask_answers, rep_fields, tool_acts
 
@@ -154,6 +154,9 @@ def test_scenario_is_completable_through_the_forms_and_dynamic_alerts_appear(sit
     open_guide(p, "sal1")
     p.click('#mxp [data-mx="resume"]')
     p.wait_for_selector("#mx-body .ss")
+    # v2.113 CI: the fake clock still runs in real time, so on a slow runner a timed alert could arrive and redraw the
+    # queue between focusing "Take this alert" and pressing Enter. Freeze it: only run_for() below moves time.
+    p.clock.pause_at(p.evaluate("Date.now()") + 1)
     first = [a for a in q["alerts"] if not a.get("after") and not a.get("at")]
     dyn = [a for a in q["alerts"] if a.get("after") or a.get("at")]
     for a in dyn:
@@ -168,8 +171,7 @@ def test_scenario_is_completable_through_the_forms_and_dynamic_alerts_appear(sit
             p.clock.run_for(wait * 1000 + 2000)
             clock += wait + 2
             p.wait_for_selector(f'.ss-ab[data-id="{a["id"]}"]', timeout=8000)
-        p.focus(f'.ss-ab[data-id="{a["id"]}"]'); p.keyboard.press("Enter")
-        p.focus(f"#ss-p-al [data-take={a['id']}]"); p.keyboard.press("Enter")
+        take_alert(p, a["id"])   # retries if a queue redraw ate the key press (CI flake)
         an = a["ans"]
         p.select_option("#ss-c", "tp" if an["tp"] else "fp")
         p.select_option("#ss-e", "y" if an["esc"].get("v", an["tp"]) else "n")
