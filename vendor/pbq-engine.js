@@ -369,9 +369,14 @@
       line(user + "$ " + s, "c"); line(l.out, l.bad ? "e" : ""); inp.value = ""; hi = -1; env.save(); fill();
     }
     host.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); exec(inp.value); });
-    host.querySelector(".px-rgo").addEventListener("click", function () {
-      if (!rsel.value) { env.say("Choose a command first."); rsel.focus(); return; }
-      exec(rsel.value); rsel.value = ""; rsel.focus();
+    /* v2.116: after a tap on a phone, don't put focus back on the list: focusing a <select> from a tap opens its picker again.
+       Mouse and keyboard users still land back on the list for the next command. */
+    var rgo = host.querySelector(".px-rgo"), rpt = "";
+    rgo.addEventListener("pointerdown", function (e) { rpt = e.pointerType || ""; });
+    rgo.addEventListener("click", function () {
+      var tap = rpt === "touch" || rpt === "pen" || !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches); rpt = "";
+      if (!rsel.value) { env.say("Choose a command first."); if (!tap) rsel.focus(); return; }
+      exec(rsel.value); rsel.value = ""; if (!tap) rsel.focus();
     });
     inp.addEventListener("keydown", function (e) {
       if (e.key === "ArrowUp" && p.h.length) { e.preventDefault(); hi = hi < 0 ? p.h.length - 1 : Math.max(0, hi - 1); inp.value = p.h[hi]; }
