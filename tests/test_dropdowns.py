@@ -28,7 +28,7 @@ def _click(p, loc):
 def test_guide_pbq_dropdown_opens_in_page(site, lite):
     w = site(lite=lite)
     p = w.page
-    open_guide(p, "lpic1")   # CompTIA (v2.112), ISC2 (v2.113) and Cisco (v2.114) guides use the new PBQ engine; LPIC-1 still has the dropdown PBQs
+    open_guide(p, "sal1")   # CompTIA, ISC2, Cisco (v2.112-v2.114), LPI, AWS and Azure (v2.117) guides use the new PBQ engine; the TryHackMe guides still have the dropdown PBQs
     assert p.evaluate("document.documentElement.classList.contains('pk')")
     s = p.locator("#g-pbq select").first
     s.scroll_into_view_if_needed()
@@ -58,7 +58,7 @@ def test_guide_pbq_dropdown_opens_in_page(site, lite):
 def test_guide_pbq_dropdown_keyboard_and_escape(site):
     w = site()
     p = w.page
-    open_guide(p, "lpic1")   # CompTIA (v2.112), ISC2 (v2.113) and Cisco (v2.114) guides use the new PBQ engine; LPIC-1 still has the dropdown PBQs
+    open_guide(p, "sal1")   # CompTIA, ISC2, Cisco (v2.112-v2.114), LPI, AWS and Azure (v2.117) guides use the new PBQ engine; the TryHackMe guides still have the dropdown PBQs
     s = p.locator("#g-pbq select").first
     s.scroll_into_view_if_needed()
     s.focus()
