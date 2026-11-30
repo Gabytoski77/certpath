@@ -5,7 +5,7 @@ answered from its own answer key through the real forms (keyboard-reachable cont
 import json, pathlib, time
 
 import pytest
-from conftest import open_guide
+from conftest import open_guide, take_alert
 from test_practice import _submit
 from test_socsim_tools import ask_answers, rep_fields, tool_acts
 
@@ -168,8 +168,7 @@ def test_scenario_is_completable_through_the_forms_and_dynamic_alerts_appear(sit
             p.clock.run_for(wait * 1000 + 2000)
             clock += wait + 2
             p.wait_for_selector(f'.ss-ab[data-id="{a["id"]}"]', timeout=8000)
-        p.focus(f'.ss-ab[data-id="{a["id"]}"]'); p.keyboard.press("Enter")
-        p.focus(f"#ss-p-al [data-take={a['id']}]"); p.keyboard.press("Enter")
+        take_alert(p, a["id"])   # retries if a queue redraw ate the key press (CI flake)
         an = a["ans"]
         p.select_option("#ss-c", "tp" if an["tp"] else "fp")
         p.select_option("#ss-e", "y" if an["esc"].get("v", an["tp"]) else "n")

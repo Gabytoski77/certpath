@@ -6,7 +6,7 @@ completed through the keyboard-reachable forms."""
 import json, pathlib, time
 
 import pytest
-from conftest import open_guide
+from conftest import open_guide, take_alert
 from test_practice import _submit
 from test_sal1_bank import perfect_pick as soc_perfect, mcq_item
 from test_pt1_bank import perfect_pick as lab_perfect, blank_pick as lab_blank, type_in
@@ -148,8 +148,7 @@ def _complete_soc_by_keyboard(site, g, q):
         if a in dyn:
             p.clock.run_for((a.get("at") or 0) * 1000 + 2000)
             p.wait_for_selector(f'.ss-ab[data-id="{a["id"]}"]', timeout=8000)
-        p.focus(f'.ss-ab[data-id="{a["id"]}"]'); p.keyboard.press("Enter")
-        p.focus(f"#ss-p-al [data-take={a['id']}]"); p.keyboard.press("Enter")
+        take_alert(p, a["id"])   # retries if a queue redraw ate the key press (CI flake)
         an = a["ans"]
         p.select_option("#ss-c", "tp" if an["tp"] else "fp")
         p.select_option("#ss-e", "y" if an["esc"].get("v", an["tp"]) else "n")
