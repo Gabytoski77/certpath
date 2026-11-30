@@ -139,6 +139,9 @@ def _complete_soc_by_keyboard(site, g, q):
     open_guide(p, g)
     p.click('#mxp [data-mx="resume"]')
     p.wait_for_selector("#mx-body .ss")
+    # v2.113 CI: the fake clock still runs in real time, so on a slow runner a timed alert could arrive and redraw the
+    # queue between focusing "Take this alert" and pressing Enter. Freeze it: only run_for() below moves time.
+    p.clock.pause_at(p.evaluate("Date.now()") + 1)
     dyn = [a for a in q["alerts"] if a.get("after") or a.get("at")]
     for a in dyn:
         assert p.locator(f'.ss-ab[data-id="{a["id"]}"]').count() == 0, a["id"] + " is in the queue too early"
