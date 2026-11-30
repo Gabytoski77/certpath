@@ -58,6 +58,14 @@ def build():
     body = swap(body, '<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"><\\/script>',
                 '<script src="vendor/lenis.min.js"><\\/script>')
     body = swap(body, 's.src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js";', 's.src="vendor/world.js";')
+    # v2.112: the PBQ engines load as vendor/<name>.js?h=<8 hex of the file's sha256>, like the guides. A changed engine is
+    # a new address, so a phone never runs an old saved engine with a new page (an old socsim-tools.js brought back the
+    # v2.110 home screen glitch after an update, because the service worker served the saved copy first).
+    for eng in ("pbq-engine", "socsim", "socsim-tools", "pentestlab"):
+        h = hashlib.sha256((ROOT / "vendor" / (eng + ".js")).read_bytes()).hexdigest()[:8]
+        n_before = body.count('"vendor/%s.js"' % eng)
+        assert n_before >= 1, "engine load not found in src/app.html: vendor/%s.js" % eng
+        body = body.replace('"vendor/%s.js"' % eng, '"vendor/%s.js?h=%s"' % (eng, h))
 
     page = pre + body.rstrip() + "\n" + reg
     for host in ("cdnjs.cloudflare.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com", "unpkg.com"):

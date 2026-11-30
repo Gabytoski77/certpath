@@ -271,7 +271,7 @@
       "<ul class=\"px-logs\" role=\"group\" aria-label=\"Log lines\">" + q.lines.map(function (l, i) {
         return "<li><button type=\"button\" class=\"px-ln\" role=\"checkbox\" aria-checked=\"" + !!p.m[i] + "\" data-i=\"" + i + "\"><span class=\"ck\" aria-hidden=\"true\">✓</span><span class=\"tx\"><em>" + (i < 9 ? "0" : "") + (i + 1) + "</em> " + esc(l.text) + "</span></button></li>";
       }).join("") + "</ul>" +
-      (q.ask ? "<div class=\"px-pick\"><label class=\"lab\" for=\"px-ask\">" + esc(q.ask.label) + "</label><select id=\"px-ask\"><option value=\"-1\">Choose one…</option>" + q.ask.opts.map(function (o, i) { return "<option value=\"" + i + "\"" + (p.s === i ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></div>" : "");
+      (q.ask ? "<div class=\"px-pick\"><label class=\"lab\" for=\"" + env.idp + "ask\">" + esc(q.ask.label) + "</label><select id=\"" + env.idp + "ask\" class=\"px-ask\"><option value=\"-1\">Choose one…</option>" + q.ask.opts.map(function (o, i) { return "<option value=\"" + i + "\"" + (p.s === i ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></div>" : "");
     host.addEventListener("click", function (e) {
       var b = e.target.closest(".px-ln"); if (!b) return;
       var i = +b.dataset.i; p.m[i] = p.m[i] ? 0 : 1; p.t = 1; b.setAttribute("aria-checked", String(!!p.m[i]));
@@ -282,14 +282,14 @@
       var bs = [].slice.call(host.querySelectorAll(".px-ln")), k = bs.indexOf(document.activeElement);
       if (k < 0) return; e.preventDefault(); (bs[k + (e.key === "ArrowDown" ? 1 : -1)] || bs[k]).focus();
     });
-    host.addEventListener("change", function (e) { if (e.target.id === "px-ask") { p.s = +e.target.value; p.t = 1; env.save(); } });
+    host.addEventListener("change", function (e) { if (e.target.classList.contains("px-ask")) { p.s = +e.target.value; p.t = 1; env.save(); } });
   }
 
   function renderRules(q, it, host, env) {
     var p = it.pick;
     host.innerHTML = ticketHtml(q) + "<p class=\"px-hint\">Add only the rules you need, then put them in order. The rule set runs top to bottom and the first match wins. Use the buttons, or drag the ⠿ handle.</p>" +
-      "<div class=\"px-cols\"><div><h3 class=\"px-h\">Available rules</h3><ul class=\"px-lst\" id=\"px-av\"></ul></div><div><h3 class=\"px-h\">Your rule set (first → last)</h3><ul class=\"px-lst\" id=\"px-set\"></ul></div></div>";
-    var av = host.querySelector("#px-av"), setEl = host.querySelector("#px-set");
+      "<div class=\"px-cols\"><div><h3 class=\"px-h\">Available rules</h3><ul class=\"px-lst px-av\" id=\"" + env.idp + "av\"></ul></div><div><h3 class=\"px-h\">Your rule set (first → last)</h3><ul class=\"px-lst px-set\" id=\"" + env.idp + "set\"></ul></div></div>";
+    var av = host.querySelector(".px-av"), setEl = host.querySelector(".px-set");
     function draw(focus) {
       av.innerHTML = ""; setEl.innerHTML = "";
       var any = false;
@@ -303,7 +303,7 @@
         setEl.insertAdjacentHTML("beforeend", "<li class=\"px-rc\" data-id=\"" + id + "\"><span class=\"n\">" + (i + 1) + "</span><code>" + esc(r.text) + "</code><div class=\"ctl\"><button type=\"button\" class=\"px-sm px-grip\" data-grip=\"" + id + "\" aria-label=\"Drag handle, rule " + (i + 1) + "\">⠿</button><button type=\"button\" class=\"px-sm\" data-up=\"" + id + "\" aria-label=\"Move rule " + (i + 1) + " up\"" + (i ? "" : " disabled") + ">Up</button><button type=\"button\" class=\"px-sm\" data-dn=\"" + id + "\" aria-label=\"Move rule " + (i + 1) + " down\"" + (i < p.set.length - 1 ? "" : " disabled") + ">Down</button><button type=\"button\" class=\"px-sm\" data-rm=\"" + id + "\" aria-label=\"Remove rule " + (i + 1) + "\">Remove</button></div></li>");
       });
       if (!p.set.length) setEl.innerHTML = "<li class=\"px-empty\">Empty. Add rules from the left.</li>";
-      if (focus) { var f = host.querySelector("[data-" + focus[0] + "=\"" + focus[1] + "\"]"); if (!f || f.disabled) f = host.querySelector("#px-set button:not(:disabled)") || host.querySelector("#px-av button"); if (f) f.focus(); }
+      if (focus) { var f = host.querySelector("[data-" + focus[0] + "=\"" + focus[1] + "\"]"); if (!f || f.disabled) f = host.querySelector(".px-set button:not(:disabled)") || host.querySelector(".px-av button"); if (f) f.focus(); }
     }
     function move(id, d) { var i = p.set.indexOf(id), j = i + d; if (j < 0 || j >= p.set.length) return; p.set.splice(i, 1); p.set.splice(j, 0, id); }
     host.addEventListener("click", function (e) {
@@ -440,6 +440,8 @@
 
   function render(q, it, host, env) {
     addCss();
+    /* element ids start with env.idp (default "px-"): a guide PBQ and an exam PBQ can be on the page at once (v2.112) */
+    env.idp = typeof env.idp === "string" && /^[a-z][a-z0-9-]{0,10}$/.test(env.idp) ? env.idp : "px-";
     host.className = "px";
     ({ logsel: renderLogsel, rules: renderRules, term: renderTerm, diagram: renderDiagram })[q.kind](q, it, host, env);
   }

@@ -989,6 +989,49 @@ def check_socsim(q, dset, why, text):
     return out
 
 
+COMPTIA_GUIDES = ("Security+", "A+", "Network+", "Cloud+", "CySA+", "PenTest+", "SecurityX", "Project+", "Linux+", "Server+", "SecAI+")
+GUIDE_PBQ_KINDS = ("logsel", "rules", "term", "diagram")   # the new types a guide can show (not the SOC simulator or pentest lab)
+
+
+def check_guide_pbqs():
+    """v2.112: a guide's PBQ practice can use the new PBQ types (same engine as the exams). Those follow the exam rules
+    (check_new_pbq, against the domains of the guide's own practice-exam bank). The CompTIA guides use only the new
+    types, exactly 2 each, of 2 different kinds (the user retired the old table/match PBQs there)."""
+    with open("index.html", encoding="utf-8") as f:
+        guides = inline_guides(f.read()) or {}
+    for name, idx in guides.items():
+        try:
+            with open(os.path.join("guides", idx["id"] + ".json"), encoding="utf-8") as f:
+                g = json.load(f)
+        except (OSError, ValueError, KeyError):
+            continue   # check_guide_files reports these
+        pbqs = g.get("pbqs") or []
+        tag = f"guide {name}: PBQ practice"
+        dsets = []   # one domain set per practice-exam bank (A+ has two cores, Security+ two versions)
+        for path in (g.get("mock") or {}).values():
+            try:
+                with open(path, encoding="utf-8") as f:
+                    dsets.append({d["n"]: d for d in json.load(f).get("domains", [])})
+            except (OSError, ValueError, KeyError):
+                pass
+        ids = [q.get("id") for q in pbqs]
+        if len(set(ids)) != len(ids):
+            fail(f"{tag}: PBQ ids repeat")
+        for q in pbqs:
+            if q.get("kind") not in GUIDE_PBQ_KINDS:
+                continue
+            if q.get("t") != "pbq" or not all(isinstance(q.get(k), str) and q.get(k).strip() for k in ("id", "short", "dom", "title", "scenario")):
+                fail(f"{tag}: {q.get('id')!r} needs t 'pbq' and id, short, dom, title, scenario")
+            tries = [check_new_pbq(q, ds) for ds in dsets] or [["the guide has no practice-exam bank to check it against"]]
+            if all(tries):   # it must pass against at least one of the guide's banks
+                for msg in min(tries, key=len):
+                    fail(f"{tag} {q.get('id')}: {msg}")
+        if name in COMPTIA_GUIDES:
+            kinds = [q.get("kind") for q in pbqs]
+            if len(pbqs) != 2 or any(k not in GUIDE_PBQ_KINDS for k in kinds) or len(set(kinds)) != 2:
+                fail(f"{tag}: CompTIA guides hold exactly 2 new-type PBQs of 2 different kinds (have {kinds})")
+
+
 def check_qbank(path, ver):
     """One practice-exam bank: structure, explanations, coverage, pool sizes, duplicates, answer-length tells."""
     tag = f"question bank {path}"
@@ -1236,6 +1279,7 @@ def main():
     check_dod8140()
     check_guide_dates()
     check_guide_files()
+    check_guide_pbqs()
     check_share_preview()
     check_whats_new()
     check_qbanks()

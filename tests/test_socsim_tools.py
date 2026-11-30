@@ -90,12 +90,12 @@ def test_decoded_payload_is_inert_text_and_the_tool_file_has_no_eval_or_animatio
 
 def test_old_scenarios_do_not_load_the_tools_file_and_are_unchanged(site):
     w, p, reqs = _start(site)                                                        # test_socsim's own fixture: no panes, no start
-    assert [u for u in reqs if u.endswith("vendor/socsim.js")] and not [u for u in reqs if "socsim-tools" in u]
+    assert [u for u in reqs if u.split("?")[0].endswith("vendor/socsim.js")] and not [u for u in reqs if "socsim-tools" in u]
     assert p.locator(".ss-tab").evaluate_all("els=>els.map(e=>e.id)") == ["ss-t-al", "ss-t-si", "ss-t-vm", "ss-t-rp"]
     assert p.locator(".ss-s, .ss-cx").count() == 0 and p.locator(".ss-pane[hidden]").count() == 0
     assert p.evaluate("()=>!!window.SOCSIM.tools")is False
     w2, p2, reqs2 = begin(site, MAIL)
-    assert [u for u in reqs2 if u.endswith("vendor/socsim-tools.js")], "a scenario with a tool pane must load the tools file"
+    assert [u for u in reqs2 if u.split("?")[0].endswith("vendor/socsim-tools.js")], "a scenario with a tool pane must load the tools file"
     assert p2.evaluate("()=>!!window.SOCSIM.tools")
 
 
