@@ -886,88 +886,103 @@ def check_socsim_panes(q, why, facts):
 def check_socsim(q, dset, why, text):
     out = []
     ints = lambda x, lo, hi: isinstance(x, int) and not isinstance(x, bool) and lo <= x <= hi  # noqa: E731
-    if not ints(q.get("minutes"), 1, 45):
-        out.append("socsim needs 'minutes' (the scenario countdown) from 1 to 45")
-    if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(q.get("day", ""))) or _ss_secs(q.get("now")) < 0:
-        out.append("socsim needs 'day' (YYYY-MM-DD) and 'now' (HH:MM:SS)")
-    alerts = q.get("alerts") or []
-    ids = {}
-    if not 1 <= len(alerts) <= 12:
-        out.append("socsim needs 1-12 alerts")
-    for a in alerts:
-        aid = a.get("id")
-        lab = f"alert {aid!r}"
-        if not re.fullmatch(r"[a-z0-9]{1,6}", str(aid)) or aid in ids:
-            out.append(f"{lab} needs a unique id (a-z, 0-9, up to 6)")
-        if not text(a.get("name"), 120) or a.get("sev") not in SS_SEV or _ss_secs(a.get("t")) < 0 or not text(a.get("host"), 60) or not text(a.get("desc"), 600):
-            out.append(f"{lab} needs a name, sev (low/medium/high/critical), t (HH:MM:SS), host and desc")
-        if "at" in a and not ints(a["at"], 0, 2700):
-            out.append(f"{lab} 'at' must be seconds from 0 to 2700")
-        if "after" in a and a["after"] not in ids:
-            out.append(f"{lab} 'after' must name an alert listed before it")
-        if "sla" in a and not ints(a["sla"], 60, 2700):
-            out.append(f"{lab} 'sla' must be seconds from 60 to 2700")
-        rep = (a.get("ans") or {}).get("rep")
-        if rep is not None:   # v2.107 graded case report
-            why(rep, f"{lab} rep")
-            ev2 = rep.get("ev") or []
-            tp1 = (a.get("ans") or {}).get("tp") == 1
-            if not 3 <= len(ev2) <= 6 or len({e[0] for e in ev2}) != len(ev2) or not any(e[2] == 1 for e in ev2) or not any(e[2] == 0 for e in ev2) or any(not re.fullmatch(r"[a-z0-9]{1,4}", str(e[0])) or not text(e[1], 160) for e in ev2):
-                out.append(f"{lab} rep.ev needs 3-6 [id, statement, 1/0] with at least one true and one false statement")
-            wl = rep.get("when") if isinstance(rep.get("when"), list) else [rep.get("when")]
-            if tp1 != ("when" in rep) or ("when" in rep and (not 1 <= len(wl) <= 3 or any(_ss_secs(t) < 0 for t in wl))):
-                out.append(f"{lab} rep.when (HH:MM:SS, or a list of up to 3) is needed on true positives and only there")
-        if "reopens" in a and (a["reopens"] not in ids or ("at" not in a and "after" not in a)):
-            out.append(f"{lab} 'reopens' must name an alert listed before it, and the twist alert must arrive later (at or after)")
-        ids[aid] = a
-        an = a.get("ans") or {}
-        if an.get("tp") not in (0, 1):
-            out.append(f"{lab} needs ans.tp = 0 or 1")
-            continue
-        if not text(an.get("why"), 700):
-            out.append(f"{lab} ans has no 'why'")
-        why(an.get("cls") or {}, f"{lab} cls")
-        why(an.get("esc") or {}, f"{lab} esc")
-        if "v" in (an.get("esc") or {}) and an["esc"]["v"] not in (0, 1):
-            out.append(f"{lab} esc.v must be 0 or 1")
-        if an["tp"]:
-            for part in ("sev", "tech", "host", "act"):
-                if not an.get(part):
-                    out.append(f"{lab} is a true positive, so ans.{part} is needed")
-            if not an.get("iocs"):
-                out.append(f"{lab} is a true positive, so it needs at least one ioc")
-        if an.get("sev"):
-            why(an["sev"], f"{lab} sev")
-            if an["sev"].get("v") not in SS_SEV:
-                out.append(f"{lab} sev.v is not a severity")
-        if an.get("tech"):
-            why(an["tech"], f"{lab} tech")
-            if not re.fullmatch(r"T\d{4}(\.\d{3})?", str(an["tech"].get("v"))):
-                out.append(f"{lab} tech.v is not an ATT&CK id")
-        if an.get("act"):
-            why(an["act"], f"{lab} act")
-            if an["act"].get("v") not in SS_ACT:
-                out.append(f"{lab} act.v is not one of {', '.join(SS_ACT)}")
-        if an.get("host"):
-            why(an["host"], f"{lab} host")
-            hv = an["host"].get("v")
-            if not (text(hv, 120) or (isinstance(hv, list) and 1 <= len(hv) <= 4 and all(text(x, 120) for x in hv))):
-                out.append(f"{lab} host.v needs text or a short list of text")
-        for c in an.get("iocs") or []:
-            why(c, f"{lab} ioc {str(c.get('v'))[:20]!r}")
-            if c.get("k") not in SS_IOCK or not text(c.get("v"), 200) or c.get("need", 1) not in (0, 1):
-                out.append(f"{lab} has an ioc with a bad k (ip/domain/hash/file), v or need")
-        if len(an.get("iocs") or []) > 8:
-            out.append(f"{lab} has more than 8 iocs")
-    if not any(not a.get("at") and not a.get("after") for a in alerts):
-        out.append("socsim needs at least one alert that is in the queue from the start")
-    hunt = (q.get("start") or {}).get("kind") == "hunt"
-    if (not hunt and not any((a.get("ans") or {}).get("tp") == 1 for a in alerts)) or not any((a.get("ans") or {}).get("tp") == 0 for a in alerts):
-        out.append("socsim needs at least one true positive and one false positive alert (a hunt needs only false positives: its finding is the true positive)")
-    if hunt and "hunt" not in (q.get("panes") or []):
-        out.append("a hunt scenario (start kind hunt) needs the hunt pane")
+    solo = q.get("solo")   # v2.118 single-screen mode: one tool screen, 1-3 graded parts, no alerts / case report / clock
+    if solo is not None:
+        if solo not in SS_TOOL_PANES:
+            out.append("socsim 'solo' must be one tool pane id: " + ", ".join(SS_TOOL_PANES))
+        for k in ("panes", "lead", "alerts", "start", "guided", "cmds", "suggest", "suggestq", "vary"):
+            if k in q:
+                out.append(f"a single-screen socsim (solo) can't have '{k}'")
+        if not isinstance(q.get("tools"), dict) or list(q["tools"]) != [solo]:
+            out.append("a single-screen socsim needs tools with exactly one key: the solo pane")
+        if "minutes" in q and not ints(q["minutes"], 1, 45):
+            out.append("socsim 'minutes' is 1 to 45")
+        if ("day" in q and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(q["day"]))) or ("now" in q and _ss_secs(q["now"]) < 0):
+            out.append("socsim 'day' is YYYY-MM-DD and 'now' is HH:MM:SS")
+        alerts = []
+    else:
+        if not ints(q.get("minutes"), 1, 45):
+            out.append("socsim needs 'minutes' (the scenario countdown) from 1 to 45")
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(q.get("day", ""))) or _ss_secs(q.get("now")) < 0:
+            out.append("socsim needs 'day' (YYYY-MM-DD) and 'now' (HH:MM:SS)")
+        alerts = q.get("alerts") or []
+        ids = {}
+        if not 1 <= len(alerts) <= 12:
+            out.append("socsim needs 1-12 alerts")
+        for a in alerts:
+            aid = a.get("id")
+            lab = f"alert {aid!r}"
+            if not re.fullmatch(r"[a-z0-9]{1,6}", str(aid)) or aid in ids:
+                out.append(f"{lab} needs a unique id (a-z, 0-9, up to 6)")
+            if not text(a.get("name"), 120) or a.get("sev") not in SS_SEV or _ss_secs(a.get("t")) < 0 or not text(a.get("host"), 60) or not text(a.get("desc"), 600):
+                out.append(f"{lab} needs a name, sev (low/medium/high/critical), t (HH:MM:SS), host and desc")
+            if "at" in a and not ints(a["at"], 0, 2700):
+                out.append(f"{lab} 'at' must be seconds from 0 to 2700")
+            if "after" in a and a["after"] not in ids:
+                out.append(f"{lab} 'after' must name an alert listed before it")
+            if "sla" in a and not ints(a["sla"], 60, 2700):
+                out.append(f"{lab} 'sla' must be seconds from 60 to 2700")
+            rep = (a.get("ans") or {}).get("rep")
+            if rep is not None:   # v2.107 graded case report
+                why(rep, f"{lab} rep")
+                ev2 = rep.get("ev") or []
+                tp1 = (a.get("ans") or {}).get("tp") == 1
+                if not 3 <= len(ev2) <= 6 or len({e[0] for e in ev2}) != len(ev2) or not any(e[2] == 1 for e in ev2) or not any(e[2] == 0 for e in ev2) or any(not re.fullmatch(r"[a-z0-9]{1,4}", str(e[0])) or not text(e[1], 160) for e in ev2):
+                    out.append(f"{lab} rep.ev needs 3-6 [id, statement, 1/0] with at least one true and one false statement")
+                wl = rep.get("when") if isinstance(rep.get("when"), list) else [rep.get("when")]
+                if tp1 != ("when" in rep) or ("when" in rep and (not 1 <= len(wl) <= 3 or any(_ss_secs(t) < 0 for t in wl))):
+                    out.append(f"{lab} rep.when (HH:MM:SS, or a list of up to 3) is needed on true positives and only there")
+            if "reopens" in a and (a["reopens"] not in ids or ("at" not in a and "after" not in a)):
+                out.append(f"{lab} 'reopens' must name an alert listed before it, and the twist alert must arrive later (at or after)")
+            ids[aid] = a
+            an = a.get("ans") or {}
+            if an.get("tp") not in (0, 1):
+                out.append(f"{lab} needs ans.tp = 0 or 1")
+                continue
+            if not text(an.get("why"), 700):
+                out.append(f"{lab} ans has no 'why'")
+            why(an.get("cls") or {}, f"{lab} cls")
+            why(an.get("esc") or {}, f"{lab} esc")
+            if "v" in (an.get("esc") or {}) and an["esc"]["v"] not in (0, 1):
+                out.append(f"{lab} esc.v must be 0 or 1")
+            if an["tp"]:
+                for part in ("sev", "tech", "host", "act"):
+                    if not an.get(part):
+                        out.append(f"{lab} is a true positive, so ans.{part} is needed")
+                if not an.get("iocs"):
+                    out.append(f"{lab} is a true positive, so it needs at least one ioc")
+            if an.get("sev"):
+                why(an["sev"], f"{lab} sev")
+                if an["sev"].get("v") not in SS_SEV:
+                    out.append(f"{lab} sev.v is not a severity")
+            if an.get("tech"):
+                why(an["tech"], f"{lab} tech")
+                if not re.fullmatch(r"T\d{4}(\.\d{3})?", str(an["tech"].get("v"))):
+                    out.append(f"{lab} tech.v is not an ATT&CK id")
+            if an.get("act"):
+                why(an["act"], f"{lab} act")
+                if an["act"].get("v") not in SS_ACT:
+                    out.append(f"{lab} act.v is not one of {', '.join(SS_ACT)}")
+            if an.get("host"):
+                why(an["host"], f"{lab} host")
+                hv = an["host"].get("v")
+                if not (text(hv, 120) or (isinstance(hv, list) and 1 <= len(hv) <= 4 and all(text(x, 120) for x in hv))):
+                    out.append(f"{lab} host.v needs text or a short list of text")
+            for c in an.get("iocs") or []:
+                why(c, f"{lab} ioc {str(c.get('v'))[:20]!r}")
+                if c.get("k") not in SS_IOCK or not text(c.get("v"), 200) or c.get("need", 1) not in (0, 1):
+                    out.append(f"{lab} has an ioc with a bad k (ip/domain/hash/file), v or need")
+            if len(an.get("iocs") or []) > 8:
+                out.append(f"{lab} has more than 8 iocs")
+        if not any(not a.get("at") and not a.get("after") for a in alerts):
+            out.append("socsim needs at least one alert that is in the queue from the start")
+        hunt = (q.get("start") or {}).get("kind") == "hunt"
+        if (not hunt and not any((a.get("ans") or {}).get("tp") == 1 for a in alerts)) or not any((a.get("ans") or {}).get("tp") == 0 for a in alerts):
+            out.append("socsim needs at least one true positive and one false positive alert (a hunt needs only false positives: its finding is the true positive)")
+        if hunt and "hunt" not in (q.get("panes") or []):
+            out.append("a hunt scenario (start kind hunt) needs the hunt pane")
     ev = q.get("events") or []
-    if not 3 <= len(ev) <= 400:
+    if not (0 if solo is not None else 3) <= len(ev) <= 400:
         out.append("socsim needs 3-400 events")
     facts = set()
     for i, e in enumerate(ev):
@@ -988,7 +1003,7 @@ def check_socsim(q, dset, why, text):
     if len(q.get("ti") or []) > 30:
         out.append("more than 30 ti entries")
     facts.update(["dec:b64", "dec:url", "dec:defang", "dec:refang"])
-    out.extend(check_socsim_panes(q, why, facts))
+    out.extend(check_socsim_panes(dict(q, panes=["al", "rep", solo]) if solo in SS_TOOL_PANES else q, why, facts))
     cmds = q.get("cmds") or []
     if len(cmds) > 30:
         out.append("more than 30 commands")
@@ -1026,16 +1041,19 @@ CISCO_GUIDES = ("CCST IT Support", "CCST Networking", "CCST Cybersecurity", "CCN
 LPI_CLOUD_GUIDES = ("Linux Essentials", "Security Essentials", "LPIC-1", "LPIC-2", "Cloud Practitioner",
                     "Solutions Architect Associate", "Security Specialty", "Azure Fundamentals", "Azure Administrator",
                     "Cloud and AI Security Engineer")   # v2.117: LPI, AWS and Azure too
-NEW_STYLE_GUIDES = COMPTIA_GUIDES + ISC2_GUIDES + CISCO_GUIDES + LPI_CLOUD_GUIDES
+THM_GUIDES = ("SAL1 · Security Analyst L1", "PT1 · Junior Pentester", "SEC1 · Cyber Security 101", "SAL2 · Security Analyst L2")   # v2.118: single-screen tool PBQs
+NEW_STYLE_GUIDES = COMPTIA_GUIDES + ISC2_GUIDES + CISCO_GUIDES + LPI_CLOUD_GUIDES + THM_GUIDES
 GUIDE_PBQ_COUNT = {"LPIC-1": 4}   # LPIC-1 covers two exams (101 and 102): 2 PBQs each. Every other guide has 2
-GUIDE_PBQ_KINDS = ("logsel", "rules", "term", "diagram")   # the new types a guide can show (not the SOC simulator or pentest lab)
+GUIDE_PBQ_KINDS = ("logsel", "rules", "term", "diagram")   # the new types a guide can show
+GUIDE_SOLO_KINDS = ("socsim", "pentestlab")   # v2.118: and a single-screen (solo) SOC Simulator or Pentest Lab screen
 
 
 def check_guide_pbqs():
     """v2.112: a guide's PBQ practice can use the new PBQ types (same engine as the exams). Those follow the exam rules
     (check_new_pbq, against the domains of the guide's own practice-exam bank). The CompTIA guides use only the new
     types, exactly 2 each (LPIC-1: 4), each of a different kind, and their exam banks hold no old table/match PBQs
-    (v2.112 CompTIA, v2.113 ISC2, v2.114 Cisco, v2.117 LPI/AWS/Azure: the user retired the old types there)."""
+    (v2.112 CompTIA, v2.113 ISC2, v2.114 Cisco, v2.117 LPI/AWS/Azure: the user retired the old types there).
+    v2.118: the TryHackMe guides hold 2 single-screen ("solo") SOC Simulator / Pentest Lab PBQs, each on a different screen."""
     with open("index.html", encoding="utf-8") as f:
         guides = inline_guides(f.read()) or {}
     for name, idx in guides.items():
@@ -1057,7 +1075,9 @@ def check_guide_pbqs():
         if len(set(ids)) != len(ids):
             fail(f"{tag}: PBQ ids repeat")
         for q in pbqs:
-            if q.get("kind") not in GUIDE_PBQ_KINDS:
+            if q.get("kind") not in GUIDE_PBQ_KINDS and not (q.get("kind") in GUIDE_SOLO_KINDS and "solo" in q):
+                if q.get("kind") in GUIDE_SOLO_KINDS:
+                    fail(f"{tag} {q.get('id')}: a guide shows a SOC Simulator / Pentest Lab item only in single-screen mode ('solo')")
                 continue
             if q.get("t") != "pbq" or not all(isinstance(q.get(k), str) and q.get(k).strip() for k in ("id", "short", "dom", "title", "scenario")):
                 fail(f"{tag}: {q.get('id')!r} needs t 'pbq' and id, short, dom, title, scenario")
@@ -1068,7 +1088,11 @@ def check_guide_pbqs():
         if name in NEW_STYLE_GUIDES:
             kinds = [q.get("kind") for q in pbqs]
             n = GUIDE_PBQ_COUNT.get(name, 2)
-            if len(pbqs) != n or any(k not in GUIDE_PBQ_KINDS for k in kinds) or len(set(kinds)) != n:
+            if name in THM_GUIDES:   # v2.118: 2 single-screen tool PBQs, each on a different tool screen
+                screens = [f"{q.get('kind')}:{q.get('solo')}" for q in pbqs]
+                if len(pbqs) != n or any(k not in GUIDE_SOLO_KINDS or "solo" not in q for k, q in zip(kinds, pbqs)) or len(set(screens)) != n:
+                    fail(f"{tag}: this guide holds exactly {n} single-screen SOC Simulator / Pentest Lab PBQs, each on a different screen (have {screens})")
+            elif len(pbqs) != n or any(k not in GUIDE_PBQ_KINDS for k in kinds) or len(set(kinds)) != n:
                 fail(f"{tag}: this guide holds exactly {n} new-type PBQs, each of a different kind (have {kinds})")
             for path in (g.get("mock") or {}).values():   # and their practice exams hold no old table/match PBQs
                 try:
@@ -1351,17 +1375,30 @@ PL_BAD = re.compile(r"msfvenom|shellcode|\\x[0-9a-f]{2}\\x[0-9a-f]{2}|/bin/(ba)?
 def check_pentestlab(q, dset, why, text):
     out = []
     ints = lambda x, lo, hi: isinstance(x, int) and not isinstance(x, bool) and lo <= x <= hi  # noqa: E731
-    if not ints(q.get("minutes"), 1, 45):
+    solo = q.get("solo")   # v2.118 single-screen mode: one screen, 1-3 graded parts; no brief, loot, report or clock
+    if solo is not None:
+        if solo not in ("tm", "wb", "rq", "sb", "sp", "pt", "ad"):
+            out.append("pentestlab 'solo' must be one of tm, wb, rq, sb, sp, pt, ad")
+        for k in ("brief", "loot", "titles", "rems", "evid", "findings", "msf"):
+            if k in q:
+                out.append(f"a single-screen pentestlab (solo) can't have '{k}'")
+        if len(q.get("checks") or []) > 3:
+            out.append("a single-screen pentestlab has at most 3 checks")
+    if solo is None and not ints(q.get("minutes"), 1, 45) or solo is not None and "minutes" in q and not ints(q["minutes"], 1, 45):
         out.append("pentestlab needs 'minutes' (the engagement countdown) from 1 to 45")
     b = q.get("brief") or {}
-    if not text(b.get("client"), 80) or not text(b.get("note"), 400) or not text(b.get("oosWhy"), 500) or not 1 <= len(b.get("rules") or []) <= 8:
+    if solo is not None:
+        pass
+    elif not text(b.get("client"), 80) or not text(b.get("note"), 400) or not text(b.get("oosWhy"), 500) or not 1 <= len(b.get("rules") or []) <= 8:
         out.append("pentestlab needs brief.client, brief.rules (1-8), brief.note and brief.oosWhy")
-    if not re.search(r"legal|lab|written permission|authori[sz]", str(b.get("note", "")), re.I):
+    if solo is None and not re.search(r"legal|lab|written permission|authori[sz]", str(b.get("note", "")), re.I):
         out.append("brief.note must say these skills are for legal labs / written permission only")
+    if solo is not None and not re.search(r"legal|lab|written permission|authori[sz]", str(q.get("ticket", "")) + " " + str(q.get("scenario", "")), re.I):
+        out.append("a single-screen pentestlab's ticket or scenario must say it is a legal lab / written permission")
     hosts = q.get("hosts") or []
-    if not 2 <= len(hosts) <= 6:
+    if not (1 if solo is not None else 2) <= len(hosts) <= 6:
         out.append("pentestlab needs 2-6 hosts")
-    if not any(h.get("scope") == "in" for h in hosts) or not any(h.get("scope") == "out" for h in hosts):
+    if not any(h.get("scope") == "in" for h in hosts) or (solo is None and not any(h.get("scope") == "out" for h in hosts)):
         out.append("pentestlab needs at least one in-scope and one out-of-scope host")
     for h in hosts:
         lab = f"host {h.get('ip')!r}"
@@ -1377,11 +1414,11 @@ def check_pentestlab(q, dset, why, text):
             out.append(f"pentestlab host {ip!r} must be a lab address: 10.10.x.x or 192.0.2.x / 198.51.100.x / 203.0.113.x")
     if len(set(ips)) != len(ips):
         out.append("pentestlab hosts need unique addresses")
-    if not re.fullmatch(r"10\.10\.\d{1,3}\.\d{1,3}", str((q.get("attacker") or {}).get("ip", ""))):
+    if (solo is None or "attacker" in q) and not re.fullmatch(r"10\.10\.\d{1,3}\.\d{1,3}", str((q.get("attacker") or {}).get("ip", ""))):
         out.append("pentestlab needs attacker.ip as a 10.10.x.x address")
     loot = q.get("loot") or []
     flags = [l for l in loot if l.get("k") == "flag"]
-    if not flags or len(loot) > 30:
+    if solo is None and not flags or len(loot) > 30:
         out.append("pentestlab needs 1-30 loot items, with at least one flag")
     for l in loot:
         if not PL_FX.fullmatch(str(l.get("fx", ""))) or l.get("k") not in ("flag", "cred", "hash", "note"):
@@ -1433,10 +1470,12 @@ def check_pentestlab(q, dset, why, text):
             out.append("path needs 3-10 moves, some right (ok 1) and some wrong (ok 0)")
     titles, rems = q.get("titles") or [], q.get("rems") or []
     eids = [e.get("id") for e in q.get("evid") or []]
-    if not 2 <= len(titles) <= 16 or not 2 <= len(rems) <= 16 or not 2 <= len(eids) <= 40 or len(set(eids)) != len(eids):
+    if solo is not None:
+        pass
+    elif not 2 <= len(titles) <= 16 or not 2 <= len(rems) <= 16 or not 2 <= len(eids) <= 40 or len(set(eids)) != len(eids):
         out.append("pentestlab needs 2-16 titles, 2-16 remediations and 2-40 unique evidence lines")
     fs = q.get("findings") or []
-    if not 1 <= len(fs) <= 8:
+    if solo is None and not 1 <= len(fs) <= 8:
         out.append("pentestlab needs 1-8 findings")
     tg = set()
     for h in hosts:
@@ -1449,6 +1488,9 @@ def check_pentestlab(q, dset, why, text):
             out.append(f"{lab} must use a listed title, remediation, severity, host/URL and evidence ids")
     for c in q.get("checks") or []:
         why(c, f"check {str(c.get('t'))[:30]!r}")
+    for c in q.get("cmds") or []:   # v2.118: a lab command may wait for a fact the learner earns first
+        if c.get("need") is not None and not PL_FX.fullmatch(str(c["need"])):
+            out.append(f"command {str((c.get('run') or ['?'])[0])[:30]!r} has a bad 'need' fact name")
     for e in q.get("evid") or []:
         if e.get("fx") is not None and not PL_FX.fullmatch(str(e["fx"])):
             out.append(f"evidence {e.get('id')!r} has a bad fact name")

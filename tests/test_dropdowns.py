@@ -28,13 +28,15 @@ def _click(p, loc):
 def test_guide_pbq_dropdown_opens_in_page(site, lite):
     w = site(lite=lite)
     p = w.page
-    open_guide(p, "sal1")   # CompTIA, ISC2, Cisco (v2.112-v2.114), LPI, AWS and Azure (v2.117) guides use the new PBQ engine; the TryHackMe guides still have the dropdown PBQs
+    open_guide(p, "linuxe")   # v2.118: no guide has the old dropdown PBQs any more; Linux Essentials PBQ 1 is a terminal with a command pick list
     assert p.evaluate("document.documentElement.classList.contains('pk')")
+    p.locator("#g-pbq").scroll_into_view_if_needed()   # the PBQ engine loads when the section comes near the screen
+    p.wait_for_selector("#g-pbq .px select", state="attached", timeout=20000)
     s = p.locator("#g-pbq select").first
     s.scroll_into_view_if_needed()
     p.wait_for_timeout(700)
     # v2.65: the real <select> never receives the mouse (Edge on locked-down PCs started its own broken list)
-    hit = p.evaluate("(() => { const s = document.querySelector('#g-pbq select'), b = s.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [t === s, !!t.closest('.g-sel')]; })()")
+    hit = p.evaluate("(() => { const s = document.querySelector('#g-pbq select'), b = s.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [t === s, !!t.closest('#g-pbq')]; })()")
     assert hit == [False, True], hit
     _click(p, s)
     assert _pk_open(p), "the in-page list should open on click"
@@ -51,14 +53,15 @@ def test_guide_pbq_dropdown_opens_in_page(site, lite):
     p.wait_for_timeout(200)
     assert not _pk_open(p)
     assert p.evaluate("document.querySelector('#g-pbq select').value") == want
-    assert p.evaluate("document.querySelector('#g-pbq select').closest('.g-sel').classList.contains('set')")
     assert p.evaluate("document.activeElement === document.querySelector('#g-pbq select')")
 
 
 def test_guide_pbq_dropdown_keyboard_and_escape(site):
     w = site()
     p = w.page
-    open_guide(p, "sal1")   # CompTIA, ISC2, Cisco (v2.112-v2.114), LPI, AWS and Azure (v2.117) guides use the new PBQ engine; the TryHackMe guides still have the dropdown PBQs
+    open_guide(p, "linuxe")   # v2.118: no guide has the old dropdown PBQs any more; Linux Essentials PBQ 1 is a terminal with a command pick list
+    p.locator("#g-pbq").scroll_into_view_if_needed()   # the PBQ engine loads when the section comes near the screen
+    p.wait_for_selector("#g-pbq .px select", state="attached", timeout=20000)
     s = p.locator("#g-pbq select").first
     s.scroll_into_view_if_needed()
     s.focus()
