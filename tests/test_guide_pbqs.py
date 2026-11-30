@@ -1,7 +1,7 @@
-"""v2.112 (CompTIA), v2.113 (ISC2) and v2.114 (Cisco): the study guides' "PBQ practice" uses the new PBQ types (the same engine as the
-practice exams).
+"""v2.112 (CompTIA), v2.113 (ISC2), v2.114 (Cisco) and v2.117 (LPI, AWS, Azure): the study guides' "PBQ practice" uses the
+new PBQ types (the same engine as the practice exams).
 
-Every CompTIA, ISC2 and Cisco guide holds exactly 2 new-style PBQs (check_site.py enforces the data). Here, in the page: both open,
+Every one of those guides holds exactly 2 new-style PBQs, LPIC-1 4 (one pair per exam; check_site.py enforces the data). Here, in the page: both open,
 Check scores and explains every part, Reset starts over, nothing old-style (table/match) is left, and the section fits a
 phone and a Coast Guard laptop screen without sideways scrolling. One PBQ is finished with the mouse only, as on a CG PC
 where typing is blocked."""
@@ -30,9 +30,10 @@ def open_pbqs(site, gid, device="desktop"):
 
 @pytest.mark.parametrize("name,gid", GUIDES)
 def test_both_guide_pbqs_open_check_and_reset(site, name, gid):
+    n = check_site.GUIDE_PBQ_COUNT.get(name, 2)
     w, p = open_pbqs(site, gid)
-    assert p.locator("#g-ptabs [data-p]").count() == 2, name + ": the guide must offer exactly 2 PBQs"
-    for k in (0, 1):
+    assert p.locator("#g-ptabs [data-p]").count() == n, name + ": the guide must offer exactly %d PBQs" % n
+    for k in range(n):
         p.click('#g-ptabs [data-p="%d"]' % k)
         p.wait_for_selector("#g-pbqv .px")
         assert p.locator("#g-pbqv .g-ftab, #g-pbqv .g-logs").count() == 0, name + ": an old-style PBQ is still there"
@@ -46,10 +47,10 @@ def test_both_guide_pbqs_open_check_and_reset(site, name, gid):
 
 
 @pytest.mark.parametrize("device", ["iphone13", "cglaptop"])
-@pytest.mark.parametrize("name,gid", GUIDES[:4] + GUIDES[-2:])
+@pytest.mark.parametrize("name,gid", GUIDES[:4] + [g for g in GUIDES if g[0] in ("LPIC-1", "Azure Administrator")] + GUIDES[-2:])
 def test_guide_pbqs_fit_phone_and_cg_laptop(site, name, gid, device):
     w, p = open_pbqs(site, gid, device)
-    for k in (0, 1):
+    for k in range(check_site.GUIDE_PBQ_COUNT.get(name, 2)):
         p.click('#g-ptabs [data-p="%d"]' % k)
         p.wait_for_selector("#g-pbqv .px")
         p.wait_for_timeout(300)
