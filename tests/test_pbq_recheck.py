@@ -1,8 +1,9 @@
-"""v2.112 CompTIA recheck: every CompTIA guide and every question of every CompTIA practice exam, in the page.
+"""Recheck of the certs moved to the new PBQ types (v2.112 CompTIA, v2.113 ISC2): every guide and every question of
+every practice exam of those certs, in the page.
 
 - Each guide opens on a phone and on a Coast Guard laptop screen (1093x520), every section is there, and nothing
   scrolls sideways.
-- Each practice exam (all 13 versions) is walked from the first item to the last: every question and PBQ renders,
+- Each practice exam (all 13 CompTIA versions and the 5 ISC2 exams) is walked from the first item to the last: every question and PBQ renders,
   PBQs are only new-style ones, and no page error happens (the site fixture fails the test on any)."""
 import json, pathlib, sys
 
@@ -16,13 +17,13 @@ import check_site  # noqa: E402
 
 DEVICES.setdefault("cglaptop", dict(viewport={"width": 1093, "height": 520}, device_scale_factor=1.25))
 IDX = check_site.inline_guides((ROOT / "index.html").read_text(encoding="utf8"))
-COMPTIA = [(n, IDX[n]["id"]) for n in check_site.COMPTIA_GUIDES]
-EXAMS = [(n, IDX[n]["id"], ver) for n in check_site.COMPTIA_GUIDES for ver in (IDX[n].get("mock") or {})]
+GUIDES = [(n, IDX[n]["id"]) for n in check_site.NEW_STYLE_GUIDES]
+EXAMS = [(n, IDX[n]["id"], ver, path) for n in check_site.NEW_STYLE_GUIDES for ver, path in (IDX[n].get("mock") or {}).items()]
 SECTIONS = ["obj", "plan", "res", "quiz", "pbq", "map", "keep"]
 
 
 @pytest.mark.parametrize("device", ["iphone13", "cglaptop"])
-@pytest.mark.parametrize("name,gid", COMPTIA)
+@pytest.mark.parametrize("name,gid", GUIDES)
 def test_guide_opens_whole_and_fits(site, name, gid, device):
     w = site(device, path="#guide/%s" % gid)
     p = w.page
@@ -40,8 +41,8 @@ def test_guide_opens_whole_and_fits(site, name, gid, device):
     assert not wide, "%s on %s: wider than the screen: %s" % (name, device, wide)
 
 
-@pytest.mark.parametrize("name,gid,ver", EXAMS)
-def test_every_item_of_the_exam_renders(site, name, gid, ver):
+@pytest.mark.parametrize("name,gid,ver,path", EXAMS)
+def test_every_item_of_the_exam_renders(site, name, gid, ver, path):
     w = site(path="#guide/%s" % gid)
     p = w.page
     p.wait_for_selector('#mxp [data-mx="full"][data-ver="%s"]' % ver, state="attached", timeout=20000)
@@ -58,4 +59,5 @@ def test_every_item_of_the_exam_renders(site, name, gid, ver):
             p.evaluate("()=>document.getElementById('mx-next').click()")
             p.wait_for_timeout(60)
     assert "old" not in kinds, "%s %s: an old-style PBQ is still in the exam" % (name, ver)
-    assert kinds.count("new") >= 2, "%s %s: the exam drew %d new-style PBQs" % (name, ver, kinds.count("new"))
+    want = json.loads((ROOT / path).read_text(encoding="utf8"))["format"]["pbq"]   # CC has none on purpose
+    assert kinds.count("new") == want, "%s %s: the exam drew %d new-style PBQs, its format says %d" % (name, ver, kinds.count("new"), want)

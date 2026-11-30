@@ -503,6 +503,16 @@ def check_new_pbq(q, dset):
                 out.append("'last' must name a needed rule")
             why(q["last"] or {}, "'last'")
     elif k == "term":
+        # v2.113: a suggestion chip runs as typed, so it must be "help" or one of this PBQ's own commands
+        # (a chip with a literal {ip}, or a command the lab doesn't define, only ever answered "Not available")
+        def _n(x):
+            return re.sub(r"^sudo ", "", re.sub(r"\s+", " ", re.sub(r"[\"']", "", str(x).lower())).strip())
+        def _re(t):
+            return re.compile("^" + r"((?:\d{1,3}\.){3}\d{1,3})".join(re.escape(p) for p in _n(t).split("{ip}")) + "$")
+        runs = [_re(r) for c in (q.get("cmds") or []) for r in (c.get("run") or []) if isinstance(r, str)]
+        for chip in q.get("suggest") or []:
+            if _n(chip) != "help" and not any(rx.match(_n(chip)) for rx in runs):
+                out.append(f"suggestion {chip!r} is not one of this lab's commands")
         cmds, checks = q.get("cmds") or [], q.get("checks") or []
         if not 2 <= len(cmds) <= 40 or not 2 <= len(checks) <= 8:
             out.append("needs 2-40 commands and 2-8 checks")
@@ -990,13 +1000,16 @@ def check_socsim(q, dset, why, text):
 
 
 COMPTIA_GUIDES = ("Security+", "A+", "Network+", "Cloud+", "CySA+", "PenTest+", "SecurityX", "Project+", "Linux+", "Server+", "SecAI+")
+ISC2_GUIDES = ("CC", "SSCP", "CGRC", "CCSP", "CISSP")   # v2.113: ISC2 moved to the new PBQ types too
+NEW_STYLE_GUIDES = COMPTIA_GUIDES + ISC2_GUIDES
 GUIDE_PBQ_KINDS = ("logsel", "rules", "term", "diagram")   # the new types a guide can show (not the SOC simulator or pentest lab)
 
 
 def check_guide_pbqs():
     """v2.112: a guide's PBQ practice can use the new PBQ types (same engine as the exams). Those follow the exam rules
     (check_new_pbq, against the domains of the guide's own practice-exam bank). The CompTIA guides use only the new
-    types, exactly 2 each, of 2 different kinds (the user retired the old table/match PBQs there)."""
+    types, exactly 2 each, of 2 different kinds, and their exam banks hold no old table/match PBQs (v2.112 CompTIA,
+    v2.113 ISC2: the user retired the old types there)."""
     with open("index.html", encoding="utf-8") as f:
         guides = inline_guides(f.read()) or {}
     for name, idx in guides.items():
@@ -1026,10 +1039,18 @@ def check_guide_pbqs():
             if all(tries):   # it must pass against at least one of the guide's banks
                 for msg in min(tries, key=len):
                     fail(f"{tag} {q.get('id')}: {msg}")
-        if name in COMPTIA_GUIDES:
+        if name in NEW_STYLE_GUIDES:
             kinds = [q.get("kind") for q in pbqs]
             if len(pbqs) != 2 or any(k not in GUIDE_PBQ_KINDS for k in kinds) or len(set(kinds)) != 2:
-                fail(f"{tag}: CompTIA guides hold exactly 2 new-type PBQs of 2 different kinds (have {kinds})")
+                fail(f"{tag}: CompTIA and ISC2 guides hold exactly 2 new-type PBQs of 2 different kinds (have {kinds})")
+            for path in (g.get("mock") or {}).values():   # and their practice exams hold no old table/match PBQs
+                try:
+                    with open(path, encoding="utf-8") as f:
+                        old = [q.get("id") for q in json.load(f).get("q", []) if q.get("t") == "pbq" and q.get("kind") in ("table", "match")]
+                except (OSError, ValueError):
+                    continue
+                if old:
+                    fail(f"{path}: {name} exams use only the new PBQ types; old table/match PBQs left: {', '.join(map(str, old[:6]))}")
 
 
 def check_qbank(path, ver):

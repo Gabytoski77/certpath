@@ -28,7 +28,7 @@ def _click(p, loc):
 def test_guide_pbq_dropdown_opens_in_page(site, lite):
     w = site(lite=lite)
     p = w.page
-    open_guide(p, "cissp")   # v2.112: CompTIA guides use the new PBQ engine; CISSP still has the dropdown PBQs
+    open_guide(p, "ccna")   # CompTIA (v2.112) and ISC2 (v2.113) guides use the new PBQ engine; CCNA still has the dropdown PBQs
     assert p.evaluate("document.documentElement.classList.contains('pk')")
     s = p.locator("#g-pbq select").first
     s.scroll_into_view_if_needed()
@@ -58,7 +58,7 @@ def test_guide_pbq_dropdown_opens_in_page(site, lite):
 def test_guide_pbq_dropdown_keyboard_and_escape(site):
     w = site()
     p = w.page
-    open_guide(p, "cissp")   # v2.112: CompTIA guides use the new PBQ engine; CISSP still has the dropdown PBQs
+    open_guide(p, "ccna")   # CompTIA (v2.112) and ISC2 (v2.113) guides use the new PBQ engine; CCNA still has the dropdown PBQs
     s = p.locator("#g-pbq select").first
     s.scroll_into_view_if_needed()
     s.focus()

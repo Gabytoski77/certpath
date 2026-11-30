@@ -3235,276 +3235,592 @@
    "a": 0
   },
   {
-   "kind": "table",
-   "d": "2.0",
-   "obj": "2.4",
-   "title": "Pick the access control model",
-   "short": "Access models",
-   "scenario": "Five access rules from different systems. Pick the model each one uses.",
-   "cols": [
-    "Model"
-   ],
-   "opts": [
-    [
-     "MAC",
-     "DAC",
-     "RBAC",
-     "Rule-based",
-     "ABAC"
-    ]
-   ],
-   "rows": [
+   "id": "ss-n-01",
+   "t": "pbq",
+   "kind": "diagram",
+   "d": "6.0",
+   "obj": "6.4",
+   "dom": "6.0 · 7.0",
+   "title": "Place the systems in the annex network zones",
+   "short": "Annex zones",
+   "scenario": "The Harbor Annex training center runs a public enrollment website. Staff data and admin tools must stay out of public reach. Drag each system into the zone where it belongs. Two items in the tray are not part of this design.",
+   "top": "Internet",
+   "slots": [
     {
-     "req": "A file's owner shares her folder with two teammates.",
-     "a": [
-      1
-     ],
-     "why": "The owner decides who gets in: discretionary."
+     "label": "Spot A",
+     "zone": "Edge",
+     "hint": "directly on the Internet link"
     },
     {
-     "req": "Users cleared for Secret can read Secret files, and labels can't be changed by users.",
-     "a": [
-      0
-     ],
-     "why": "System-enforced labels and clearances: mandatory."
+     "label": "Spot B",
+     "zone": "DMZ",
+     "hint": "in the zone the Internet can reach"
     },
     {
-     "req": "Everyone added to the Helpdesk group can reset passwords.",
-     "a": [
-      2
-     ],
-     "why": "Access comes from the job role."
+     "label": "Spot C",
+     "zone": "Data zone",
+     "hint": "one step behind the public tier"
     },
     {
-     "req": "No one can log in to the HR app between 10 p.m. and 5 a.m.",
-     "a": [
-      3
-     ],
-     "why": "One system-wide rule for everyone."
+     "label": "Spot D",
+     "zone": "Management",
+     "hint": "between admin desks and the servers"
     },
     {
-     "req": "Access is allowed only for Finance staff on managed laptops in the U.S.",
-     "a": [
-      4
-     ],
-     "why": "Several attributes of user, device and location together."
+     "label": "Spot E",
+     "zone": "Inside LAN",
+     "hint": "on the staff side of the network"
+    },
+    {
+     "label": "Spot F",
+     "zone": "Logging",
+     "hint": "off the path of normal traffic"
     }
    ],
-   "t": "pbq",
-   "id": "ss-p-01",
-   "dom": "2.0"
-  },
-  {
-   "kind": "table",
-   "d": "4.0",
-   "obj": "4.3",
-   "title": "Choose the recovery setup",
-   "short": "Recovery sites",
-   "scenario": "Five systems need a recovery plan. Pick the alternate site type that best fits each one's recovery time and budget.",
-   "cols": [
-    "Site type"
-   ],
-   "opts": [
-    [
-     "Hot site",
-     "Warm site",
-     "Cold site"
-    ]
-   ],
-   "rows": [
+   "devs": [
     {
-     "req": "Online payments. Must be back within 15 minutes; money is no issue.",
-     "a": [
-      0
-     ],
-     "why": "Only a hot site, already running with current data, can take over in minutes."
+     "id": "fw",
+     "name": "Perimeter firewall",
+     "slot": 0,
+     "why": "Every packet from the Internet must cross a filter before it reaches anything else, so the firewall sits at the edge. Placing it deeper would leave the edge open."
     },
     {
-     "req": "Archive of old project files. A few weeks without it is fine.",
-     "a": [
-      2
-     ],
-     "why": "A cold site is cheapest and fine when recovery can take weeks."
+     "id": "web",
+     "name": "Public web server",
+     "slot": 1,
+     "why": "A server that must accept connections from the public goes in the DMZ. If it is broken into, the attacker still faces another barrier before the inside network."
     },
     {
-     "req": "Internal ticketing. Should return within a day or two at moderate cost.",
-     "a": [
-      1
-     ],
-     "why": "A warm site has some equipment ready, so recovery takes hours to days."
+     "id": "db",
+     "name": "Enrollment database",
+     "slot": 2,
+     "why": "The database holds the sensitive records. It sits in its own zone behind the web tier and accepts connections only from the web server. Putting it in the DMZ would expose it to the public."
     },
     {
-     "req": "Call center phone system. Must be back within the hour.",
-     "a": [
-      0
-     ],
-     "why": "An hour is too short for a warm site to be built out."
+     "id": "jump",
+     "name": "Jump server",
+     "slot": 3,
+     "why": "Admins reach servers through one hardened, logged entry point on the management network. Letting admins connect straight from their desks to every server removes that control."
     },
     {
-     "req": "Training lab used twice a year. Cost matters most.",
-     "a": [
-      2
-     ],
-     "why": "Low priority and low budget fit a cold site."
+     "id": "dc",
+     "name": "Domain controller",
+     "slot": 4,
+     "why": "It holds staff accounts and sign-in data, so it stays on the inside LAN, never in the DMZ where the public can touch it."
+    },
+    {
+     "id": "log",
+     "name": "Log server",
+     "slot": 5,
+     "why": "Logs are stored away from the systems that create them. An intruder on the web server then cannot erase the trail. Management is the right zone for it."
+    },
+    {
+     "id": "dns",
+     "name": "Internet-facing DNS server",
+     "slot": -1,
+     "why": "The design has no public DNS server, and putting one in the data zone would open a path from the Internet to the database zone."
+    },
+    {
+     "id": "lap",
+     "name": "Admin laptop on the DMZ switch",
+     "slot": -1,
+     "why": "Plugging an admin machine into the public zone makes it reachable from the web server. Admins use the jump server."
     }
-   ],
-   "t": "pbq",
-   "id": "ss-p-02",
-   "dom": "4.0"
+   ]
   },
   {
-   "kind": "match",
+   "id": "ss-n-02",
+   "t": "pbq",
+   "kind": "rules",
    "d": "4.0",
    "obj": "4.1",
-   "title": "Put each action in its incident response phase",
-   "short": "IR phases",
-   "scenario": "Actions from a recent incident. Pick the NIST incident response phase each one belongs to. Each phase can be used more than once, and one option is a distractor.",
-   "choices": [
-    "Preparation",
-    "Detection & analysis",
-    "Contain & recover",
-    "Post-incident",
-    "Procurement"
-   ],
-   "pick": "Phase",
-   "items": [
+   "dom": "4.0 · 4.2",
+   "title": "Order the response to ransomware on file server FS02",
+   "short": "Ransomware response",
+   "scenario": "Ransom notes appeared on file server FS02 at 10:05 and the alert is confirmed. Pick only the steps the response needs and put them in a safe order. Do not pick actions that destroy evidence or make things worse.",
+   "ticket": "Incident 2291. The plan says contain first. Legal asked us to keep evidence. A backup taken at 08:00, before the first ransom note, is known to be clean. Lessons learned is already decided to be last.",
+   "rules": [
     {
-     "text": "Writing the phishing playbook and testing the call tree.",
-     "a": 0,
-     "why": "Getting ready before an incident is preparation."
+     "id": "a",
+     "text": "Isolate FS02 from the network but keep it powered on",
+     "need": 1,
+     "obj": "4.1",
+     "why": "Containment stops the spread and keeps memory contents alive for the investigation. Cutting the network, not the power, does both."
     },
     {
-     "text": "Confirming that an EDR alert is a real compromise and judging its scope.",
-     "a": 1,
-     "why": "Confirming and sizing an incident is detection and analysis."
+     "id": "b",
+     "text": "Capture memory and a disk image, then hash the image",
+     "need": 1,
+     "obj": "4.2",
+     "why": "Evidence is collected while it still exists, and the hash proves later that it was not changed. Doing this after cleanup would destroy what Legal asked us to keep."
     },
     {
-     "text": "Isolating the infected laptop and blocking the attacker's IP.",
-     "a": 2,
-     "why": "Stopping the spread is containment."
+     "id": "c",
+     "text": "Remove the malware and close the way the attacker got in",
+     "need": 1,
+     "why": "Eradication removes the cause. Restoring first would let the same malware encrypt the restored files again."
     },
     {
-     "text": "Rebuilding the server from a clean image and restoring data.",
-     "a": 2,
-     "why": "Rebuilding and restoring is eradication and recovery."
+     "id": "d",
+     "text": "Restore the files from the 08:00 backup known to be clean",
+     "need": 1,
+     "obj": "4.3",
+     "why": "Recovery brings the service back from data known to be clean. The 08:00 backup is older than the first ransom note, so it holds no encrypted files. Restoring before the system is clean would let the damage return."
     },
     {
-     "text": "Holding a blameless review and updating the playbook.",
-     "a": 3,
-     "why": "Reviewing and improving afterward is post-incident activity."
+     "id": "e",
+     "text": "Hold a lessons-learned review and update the plan",
+     "need": 1,
+     "why": "The review turns the incident into better defenses. It is the last phase of the life cycle."
+    },
+    {
+     "id": "f",
+     "text": "Power FS02 off at once to stop the files being encrypted",
+     "need": 0,
+     "why": "A hard shutdown loses everything in memory, such as running processes and possible keys. Isolating from the network stops the spread without that loss."
+    },
+    {
+     "id": "g",
+     "text": "Pay the ransom to get the decryption key back quickly",
+     "need": 0,
+     "why": "Payment does not guarantee the data returns, funds the attacker, and may break the law or agency policy. The plan relies on clean backups instead."
+    },
+    {
+     "id": "h",
+     "text": "Plug the infected disk into an analyst laptop to browse it",
+     "need": 0,
+     "why": "Connecting a live infected disk can spread the malware to the laptop and changes the disk's data. Analysts work from a hashed image instead."
     }
    ],
-   "t": "pbq",
-   "id": "ss-p-03",
-   "dom": "4.0"
-  },
-  {
-   "kind": "match",
-   "d": "6.0",
-   "obj": "6.5",
-   "title": "Match the tool to the job",
-   "short": "Security appliances",
-   "scenario": "Five network problems. Pick the appliance or service that best solves each one. Two options are distractors.",
-   "choices": [
-    "DLP",
-    "IPS",
-    "Web proxy",
-    "NAC",
-    "Load balancer",
-    "KVM switch",
-    "Network tap"
-   ],
-   "pick": "Tool",
-   "items": [
+   "before": [
     {
-     "text": "Stop spreadsheets with customer SSNs from being emailed outside the company.",
-     "a": 0,
-     "why": "DLP inspects outgoing content for sensitive data."
+     "a": "a",
+     "b": "b",
+     "why": "The ticket says contain first. Evidence is collected from a machine that is already cut off, so the infection cannot spread while you work."
     },
     {
-     "text": "Block exploit traffic aimed at a web server, inline, as it arrives.",
-     "a": 1,
-     "why": "An IPS sits inline and blocks malicious traffic."
+     "a": "b",
+     "b": "c",
+     "why": "Eradication changes or deletes files. Capture the evidence first, or it is lost."
     },
     {
-     "text": "Filter which websites users can visit and log their browsing.",
-     "a": 2,
-     "why": "A forward proxy filters and logs web requests."
-    },
-    {
-     "text": "Keep unpatched laptops off the network until they're compliant.",
-     "a": 3,
-     "why": "NAC checks device health before allowing access."
-    },
-    {
-     "text": "Spread customer traffic across three web servers.",
-     "a": 4,
-     "why": "A load balancer distributes traffic for availability."
+     "a": "c",
+     "b": "d",
+     "why": "Restore only after the system is clean, or the restored files get encrypted again."
     }
    ],
-   "t": "pbq",
-   "id": "ss-p-04",
-   "dom": "6.0"
+   "last": {
+    "id": "e",
+    "why": "Lessons learned comes after recovery, when the facts are complete."
+   }
   },
   {
-   "kind": "table",
+   "id": "ss-n-03",
+   "t": "pbq",
+   "kind": "logsel",
+   "d": "3.0",
+   "obj": "3.5",
+   "dom": "3.0 · 4.0",
+   "title": "Review the overnight web proxy log",
+   "short": "Proxy log",
+   "scenario": "The monitoring tool flagged unusual overnight traffic. Read the proxy log. Mark every line that is part of the problem, then say what the log shows. Large transfers are not always bad.",
+   "ticket": "Alert 6612: workstation 10.20.10.114, a desk PC in the Records office, sent about 800 MB to the Internet between 01:50 and 02:00. The nightly backup job runs from 10.20.10.9. sync-box.test and dropfast.test are not on the agency's approved-sites list. The proxy inspects HTTPS, and the whole conversation with a destination counts.",
+   "lines": [
+    {
+     "text": "01:48:12 10.20.10.31 GET https://updates.vendor.example/avdefs.bin 200 3.1MB rcvd",
+     "bad": 0,
+     "why": "A scheduled antivirus definition download from the vendor. Routine and expected."
+    },
+    {
+     "text": "01:52:40 10.20.10.114 CONNECT files.sync-box.test:443 200 0KB",
+     "bad": 1,
+     "why": "The workstation opens an encrypted tunnel to an outside file-sharing site that is not approved, at an hour when no one is at the desk. It starts the transfer."
+    },
+    {
+     "text": "01:53:02 10.20.10.114 POST https://files.sync-box.test/upload 200 412MB sent",
+     "bad": 1,
+     "why": "A very large upload to the same outside site. Uploads are the direction data leaves the network."
+    },
+    {
+     "text": "01:58:19 10.20.10.114 POST https://dropfast.test/put 200 388MB sent",
+     "bad": 1,
+     "why": "A second large upload from the same workstation, this time to another unapproved site. With the first it adds up to the 800 MB in the alert, so the whole conversation counts, not one site."
+    },
+    {
+     "text": "02:00:00 10.20.10.60 GET https://crl.vendor.example/root.crl 200 2KB rcvd",
+     "bad": 0,
+     "why": "A tiny certificate-list download by another device. Routine."
+    },
+    {
+     "text": "02:05:31 10.20.10.77 POST https://hr-portal.example/timecard 200 6KB sent",
+     "bad": 0,
+     "why": "A small upload to the agency's own HR portal. Size and destination are both ordinary."
+    },
+    {
+     "text": "02:07:15 10.20.10.52 POST https://share.agency.example/upload 200 18MB sent",
+     "bad": 0,
+     "why": "A mid-sized upload, but to the agency's own sharing site from a different desk PC. Destination and sender are both expected."
+    },
+    {
+     "text": "02:10:08 10.20.10.114 GET https://updates.vendor.example/avdefs.bin 200 3.1MB rcvd",
+     "bad": 0,
+     "why": "The same workstation, but this is the normal vendor definition update. A suspect host can still do normal things, so judge each line."
+    },
+    {
+     "text": "02:14:50 10.20.10.9 POST https://backup.agency.example/nightly 200 2.4GB sent",
+     "bad": 0,
+     "why": "This is bigger than the alert, but it comes from the backup server to the agency's own backup site, on schedule. Size alone does not make a line bad."
+    }
+   ],
+   "ask": {
+    "label": "What does the log most likely show?",
+    "opts": [
+     "The nightly backup job running much later than usual",
+     "An antivirus update that failed to complete",
+     "Data being copied out to an unapproved site",
+     "A clock-sync problem between network devices"
+    ],
+    "a": 2,
+    "d": "3.0",
+    "obj": "3.5",
+    "why": "Two uploads of 412 MB and 388 MB from one workstation to an unapproved site match the alert. The backup, update and time lines are expected traffic with known senders and destinations. Next steps: isolate the host and start incident response."
+   }
+  },
+  {
+   "id": "ss-n-04",
+   "t": "pbq",
+   "kind": "term",
+   "d": "2.0",
+   "obj": "2.3",
+   "dom": "2.0 · 1.0",
+   "title": "Offboard a contractor on files01",
+   "short": "Offboard terminal",
+   "scenario": "Contractor Jordan Lopez (account jlopez) left today. Cut off his access on files01 right now. Keep his account and files, because his manager needs them for the handover. Other staff are logged in, so do not disturb them.",
+   "ticket": "Offboarding ticket HR-3380. Check what he has, remove it, and confirm the result.",
+   "host": "files01",
+   "intro": "files01 (Ubuntu 22.04). Type help to see the commands.",
+   "cmds": [
+    {
+     "run": [
+      "id jlopez",
+      "groups jlopez"
+     ],
+     "out": "uid=1004(jlopez) gid=1004(jlopez) groups=1004(jlopez),27(sudo),1010(shared-docs)",
+     "fx": "read:acct"
+    },
+    {
+     "run": [
+      "who",
+      "w"
+     ],
+     "out": "mpark    pts/0   10:41 (10.20.10.52)\njlopez   pts/1   09:58 (10.20.10.77)\nrsilva   pts/2   10:12 (10.20.10.60)",
+     "fx": "read:sessions",
+     "alt": {
+      "if": "kill",
+      "out": "mpark    pts/0   10:41 (10.20.10.52)\nrsilva   pts/2   10:12 (10.20.10.60)"
+     }
+    },
+    {
+     "run": [
+      "grep jlopez /var/log/auth.log",
+      "grep -i jlopez /var/log/auth.log"
+     ],
+     "out": "Nov 30 09:58:03 files01 sshd: Accepted publickey for jlopez from 10.20.10.77\nNov 27 08:12:40 files01 sshd: Accepted publickey for jlopez from 10.20.10.77\nNov 27 08:12:41 files01 sudo: jlopez : COMMAND=/usr/bin/less /var/log/syslog",
+     "fx": "read:auth"
+    },
+    {
+     "run": [
+      "last jlopez",
+      "last -n 5 jlopez"
+     ],
+     "out": "jlopez  pts/1  10.20.10.77  Mon 09:58   still logged in\njlopez  pts/1  10.20.10.77  Fri 08:12 - 16:40  (08:28)"
+    },
+    {
+     "run": [
+      "chage -E 0 jlopez",
+      "chage -E 1970-01-01 jlopez",
+      "usermod -e 1970-01-01 jlopez",
+      "usermod --expiredate 1970-01-01 jlopez"
+     ],
+     "out": "Account expiry set to Jan 01, 1970. The account can no longer sign in, by password or key.",
+     "fx": "expire"
+    },
+    {
+     "run": [
+      "usermod -L jlopez",
+      "passwd -l jlopez"
+     ],
+     "out": "Password locked. (SSH key sign-in is not affected.)",
+     "fx": "pwlock"
+    },
+    {
+     "run": [
+      "pkill -KILL -u jlopez",
+      "pkill -u jlopez",
+      "loginctl terminate-user jlopez"
+     ],
+     "out": "Sessions and processes of jlopez ended.",
+     "fx": "kill"
+    },
+    {
+     "run": [
+      "gpasswd -d jlopez sudo",
+      "deluser jlopez sudo"
+     ],
+     "out": "Removing user jlopez from group sudo",
+     "fx": "unsudo"
+    },
+    {
+     "run": [
+      "userdel -r jlopez",
+      "userdel jlopez"
+     ],
+     "out": "Account jlopez removed. His home directory and mail are gone.",
+     "fx": "delete"
+    },
+    {
+     "run": [
+      "passwd -d jlopez"
+     ],
+     "out": "Password removed for jlopez. (The account now has an empty password.)",
+     "fx": "nopass"
+    },
+    {
+     "run": [
+      "reboot",
+      "shutdown -r now"
+     ],
+     "out": "Rebooting files01. All users are being disconnected...",
+     "fx": "reboot"
+    },
+    {
+     "run": [
+      "chage -l jlopez"
+     ],
+     "out": "Last password change : Oct 02, 2026\nAccount expires      : never",
+     "fx": "status",
+     "alt": {
+      "if": "expire",
+      "out": "Last password change : Oct 02, 2026\nAccount expires      : Jan 01, 1970"
+     }
+    }
+   ],
+   "suggest": [
+    "id jlopez",
+    "who",
+    "grep jlopez /var/log/auth.log"
+   ],
+   "checks": [
+    {
+     "t": "Looked at the groups jlopez belongs to",
+     "has": "read:acct",
+     "obj": "2.3",
+     "why": "You cannot remove access you have not found. The group list shows he has sudo rights, which is the most dangerous access he holds."
+    },
+    {
+     "t": "Checked who is logged in",
+     "has": "read:sessions",
+     "why": "The session list shows jlopez is still connected and that two other people are working. That tells you to end only his session."
+    },
+    {
+     "t": "Made the account unable to sign in, key included",
+     "has": "expire",
+     "why": "The auth log shows he signs in with an SSH key. Setting an expiry date stops every kind of sign-in, including keys. Locking the password does not stop key logins, so the contractor could still return."
+    },
+    {
+     "t": "Ended his open session",
+     "has": "kill",
+     "why": "Disabling an account does not end a session that is already open. He would stay connected until he logs out."
+    },
+    {
+     "t": "Removed his sudo membership",
+     "has": "unsudo",
+     "why": "Admin rights should not stay on an account that is no longer in use. This also keeps the account safe if it is re-enabled by mistake."
+    },
+    {
+     "t": "Kept the account and did not weaken it",
+     "lacks": [
+      "delete",
+      "nopass"
+     ],
+     "why": "Deleting the account or its home folder destroys the files his manager needs and may break a legal hold. Removing his password leaves an empty-password account that anyone could try."
+    },
+    {
+     "t": "Did not reboot the shared server",
+     "lacks": "reboot",
+     "why": "A reboot disconnects mpark and rsilva and risks their unsaved work. One account needs fixing, not the whole system."
+    },
+    {
+     "t": "Confirmed the account is now disabled",
+     "after": "status",
+     "of": "expire",
+     "obj": "2.3",
+     "why": "Always verify a change. The expiry line shows the account is closed. Checking before the change, or after only a password lock, proves nothing."
+    }
+   ]
+  },
+  {
+   "id": "ss-n-05",
+   "t": "pbq",
+   "kind": "rules",
+   "d": "7.0",
+   "obj": "7.3",
+   "dom": "7.0 · 1.0",
+   "title": "Choose the controls for the personal-phone email policy",
+   "short": "Phone policy",
+   "scenario": "Policy BYOD-2 lets staff read work email on their own phones. It has four requirements. 1: Work data is encrypted if the phone is lost. 2: Work data is kept apart from personal apps. 3: Only healthy phones may enroll. 4: The agency may erase only work data. Pick only the controls these requirements need.",
+   "ticket": "No ordering is needed. The agency uses a mobile device management (MDM) tool, which can manage a work area on the phone.",
+   "rules": [
+    {
+     "id": "a",
+     "text": "Require a screen lock and encryption on enrolled phones",
+     "need": 1,
+     "obj": "7.3",
+     "why": "This meets requirement 1. A lost phone is hard to read without the unlock code, and encryption protects stored mail."
+    },
+    {
+     "id": "b",
+     "text": "Keep work mail and files in a separate MDM work profile",
+     "need": 1,
+     "why": "This meets requirement 2. The work profile separates agency data from personal apps and photos."
+    },
+    {
+     "id": "c",
+     "text": "Refuse enrollment to any rooted or jailbroken phone",
+     "need": 1,
+     "why": "This meets requirement 3. Rooting or jailbreaking removes protections the work profile depends on, so that phone is not healthy."
+    },
+    {
+     "id": "d",
+     "text": "Allow remote erase of the work profile only, not the phone",
+     "need": 1,
+     "why": "This meets requirement 4. Only the work area is wiped when a phone is lost or an employee leaves."
+    },
+    {
+     "id": "f",
+     "text": "Wipe the whole phone remotely when it is reported lost",
+     "need": 0,
+     "why": "A full wipe erases personal photos and files. Requirement 4 allows erasing only work data."
+    },
+    {
+     "id": "g",
+     "text": "Track the phone's location at all times, day and night",
+     "need": 0,
+     "why": "No requirement needs location data, and constant tracking of a personal phone invades privacy."
+    },
+    {
+     "id": "h",
+     "text": "Put the agency's full management profile on the whole phone",
+     "need": 0,
+     "why": "Full-device control reaches personal apps. Requirement 2 is met by a separate work area, not by managing everything."
+    },
+    {
+     "id": "i",
+     "text": "Block every personal app from running on the phone",
+     "need": 0,
+     "why": "Separation already protects work data. Blocking personal apps takes away the owner's own phone and is not required."
+    }
+   ]
+  },
+  {
+   "id": "ss-n-06",
+   "t": "pbq",
+   "kind": "diagram",
    "d": "5.0",
-   "obj": "5.2",
-   "title": "Choose the crypto for each need",
-   "short": "Crypto choices",
-   "scenario": "Five security needs. Pick the cryptographic tool that fits each one best.",
-   "cols": [
-    "Tool"
-   ],
-   "opts": [
-    [
-     "Symmetric encryption",
-     "Asymmetric encryption",
-     "Hashing",
-     "Salted hashing",
-     "Digital signature"
-    ]
-   ],
-   "rows": [
+   "obj": "5.4",
+   "dom": "5.0 · 6.0",
+   "title": "Build the annex internal certificate chain",
+   "short": "Certificate chain",
+   "scenario": "The annex is setting up its own public key infrastructure (PKI) so internal web apps use HTTPS. Place each piece where it belongs in the chain. Three items in the tray do not belong in the design.",
+   "top": "Internal PKI",
+   "slots": [
     {
-     "req": "Encrypt a 200 GB backup quickly with a key both sites already share.",
-     "a": [
-      0
-     ],
-     "why": "Symmetric encryption like AES is fast for large data."
+     "label": "Spot A",
+     "zone": "Root of trust",
+     "hint": "first link in the chain"
     },
     {
-     "req": "Safely exchange a session key with a server you've never talked to.",
-     "a": [
-      1
-     ],
-     "why": "Public key cryptography solves key exchange."
+     "label": "Spot B",
+     "zone": "Issuing",
+     "hint": "one link below the first"
     },
     {
-     "req": "Check that a downloaded ISO matches the vendor's published fingerprint.",
-     "a": [
-      2
-     ],
-     "why": "Compare hashes to verify integrity."
+     "label": "Spot C",
+     "zone": "Before issuing",
+     "hint": "on the path between a requester and the issuing CA"
     },
     {
-     "req": "Store user passwords so identical passwords don't look the same.",
-     "a": [
-      3
-     ],
-     "why": "A unique salt per password defeats rainbow tables."
+     "label": "Spot D",
+     "zone": "Live status check",
+     "hint": "a service clients contact when they connect"
     },
     {
-     "req": "Prove a contract came from the CFO and wasn't changed.",
-     "a": [
-      4
-     ],
-     "why": "A signature gives authenticity, integrity and non-repudiation."
+     "label": "Spot E",
+     "zone": "Server",
+     "hint": "the end of the chain"
+    },
+    {
+     "label": "Spot F",
+     "zone": "Laptops",
+     "hint": "on the machines that connect to the server"
     }
    ],
-   "t": "pbq",
-   "id": "ss-p-05",
-   "dom": "5.0"
+   "devs": [
+    {
+     "id": "root",
+     "name": "Offline root CA",
+     "slot": 0,
+     "why": "The root key signs only the issuing CAs and then stays powered off in a safe. If the root key leaks, every certificate below it is worthless."
+    },
+    {
+     "id": "sub",
+     "name": "Issuing CA",
+     "slot": 1,
+     "why": "This online CA signs the certificates for servers and users. If its key leaks, the root must revoke it and issue a new one, and the root itself stays safe."
+    },
+    {
+     "id": "ra",
+     "name": "Registration authority",
+     "slot": 2,
+     "why": "It checks who is asking, and whether they may have the certificate, before the CA signs. The CA itself does not check identity."
+    },
+    {
+     "id": "ocsp",
+     "name": "OCSP responder",
+     "slot": 3,
+     "why": "It answers whether a certificate is still good or has been revoked, so a stolen one can be refused quickly."
+    },
+    {
+     "id": "srv",
+     "name": "Internal web server",
+     "slot": 4,
+     "why": "It holds a certificate signed by the issuing CA, and it sends the chain to browsers to prove its identity. It must not hold the issuing CA's key."
+    },
+    {
+     "id": "ts",
+     "name": "Root certificate in trust store",
+     "slot": 5,
+     "why": "The laptops must hold the root certificate. Trust flows from it down the chain, so a browser accepts the server certificate."
+    },
+    {
+     "id": "onl",
+     "name": "Online root CA on the LAN",
+     "slot": -1,
+     "why": "A root key on a networked machine can be stolen. Keeping the root offline is the standard protection."
+    },
+    {
+     "id": "crl",
+     "name": "CRL distribution point",
+     "slot": -1,
+     "why": "A CRL is a downloaded list that is only as fresh as its last update. It does not answer live per-certificate checks, which is the job of the spot marked live status."
+    },
+    {
+     "id": "inter",
+     "name": "Intermediate certificate in trust store",
+     "slot": -1,
+     "why": "The trust store holds the root as the anchor. Chain certificates are sent by the server, so trusting the intermediate directly is not the design."
+    }
+   ]
   }
  ]
 }
