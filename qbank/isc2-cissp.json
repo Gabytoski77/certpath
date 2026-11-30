@@ -4166,311 +4166,551 @@
    "a": 0
   },
   {
-   "kind": "table",
-   "d": "1.0",
-   "obj": "1.9",
-   "title": "Pick the risk response",
-   "short": "Risk responses",
-   "scenario": "Five risks after an assessment. Pick the response that fits each one best.",
-   "cols": [
-    "Response"
-   ],
-   "opts": [
-    [
-     "Accept",
-     "Avoid",
-     "Mitigate",
-     "Transfer"
-    ]
-   ],
-   "rows": [
-    {
-     "req": "A low-value internal wiki has a minor flaw that would cost more to fix than any likely loss.",
-     "a": [
-      0
-     ],
-     "why": "Low risk and high fix cost suit documented acceptance."
-    },
-    {
-     "req": "A planned feature would store card numbers it doesn't need. The team drops the feature.",
-     "a": [
-      1
-     ],
-     "why": "Removing the risky activity avoids the risk."
-    },
-    {
-     "req": "Admin logins have no MFA. The team adds MFA.",
-     "a": [
-      2
-     ],
-     "why": "Adding a control reduces the risk."
-    },
-    {
-     "req": "The company buys cyber insurance for breach costs.",
-     "a": [
-      3
-     ],
-     "why": "Insurance shifts financial impact to another party."
-    },
-    {
-     "req": "A web server is unpatched. The team patches it.",
-     "a": [
-      2
-     ],
-     "why": "Patching reduces the risk."
-    }
-   ],
+   "id": "ci-n-01",
    "t": "pbq",
-   "id": "ci-p-01",
-   "dom": "1.0"
-  },
-  {
-   "kind": "match",
-   "d": "3.0",
-   "obj": "3.2",
-   "title": "Match the security model",
-   "short": "Security models",
-   "scenario": "Four rules. Pick the security model each one comes from. Two options are distractors.",
-   "choices": [
-    "Bell-LaPadula",
-    "Biba",
-    "Clark-Wilson",
-    "Brewer-Nash",
-    "OSI model",
-    "STRIDE"
-   ],
-   "pick": "Model",
-   "items": [
-    {
-     "text": "A Secret user can't read Top Secret data or write to Unclassified.",
-     "a": 0,
-     "why": "No read up, no write down protects confidentiality."
-    },
-    {
-     "text": "A user can't read lower-integrity data or write to higher-integrity data.",
-     "a": 1,
-     "why": "No read down, no write up protects integrity."
-    },
-    {
-     "text": "Users change data only through approved programs, with duties split.",
-     "a": 2,
-     "why": "Well-formed transactions and separation of duties."
-    },
-    {
-     "text": "Seeing one client's data blocks access to a competitor's data.",
-     "a": 3,
-     "why": "The Chinese Wall model prevents conflicts of interest."
-    }
-   ],
-   "t": "pbq",
-   "id": "ci-p-02",
-   "dom": "3.0"
-  },
-  {
-   "kind": "table",
-   "d": "5.0",
-   "obj": "5.4",
-   "title": "Pick the access control model",
-   "short": "Access models",
-   "scenario": "Five access rules. Pick the model each one uses.",
-   "cols": [
-    "Model"
-   ],
-   "opts": [
-    [
-     "DAC",
-     "MAC",
-     "RBAC",
-     "Rule-based",
-     "ABAC"
-    ]
-   ],
-   "rows": [
-    {
-     "req": "A file's owner decides who can read it.",
-     "a": [
-      0
-     ],
-     "why": "Owner-driven access is discretionary."
-    },
-    {
-     "req": "The system enforces Secret and Top Secret labels that users can't change.",
-     "a": [
-      1
-     ],
-     "why": "Labels and clearances are mandatory access control."
-    },
-    {
-     "req": "Everyone in the Nurse group gets the same chart access.",
-     "a": [
-      2
-     ],
-     "why": "Access comes from the role."
-    },
-    {
-     "req": "The firewall blocks all inbound traffic except HTTPS for everyone.",
-     "a": [
-      3
-     ],
-     "why": "One rule applies to all subjects."
-    },
-    {
-     "req": "Access needs Finance department, a managed device and a U.S. location.",
-     "a": [
-      4
-     ],
-     "why": "Several attributes decide access."
-    }
-   ],
-   "t": "pbq",
-   "id": "ci-p-03",
-   "dom": "5.0"
-  },
-  {
-   "kind": "match",
+   "kind": "rules",
    "d": "7.0",
-   "obj": "7.12",
-   "title": "Match the DR test",
-   "short": "DR tests",
-   "scenario": "Four DR test descriptions. Pick the test type each one describes. Two options are distractors.",
-   "choices": [
-    "Read-through",
-    "Walkthrough",
-    "Parallel",
-    "Full interruption",
-    "Penetration test",
-    "Code review"
-   ],
-   "pick": "Test",
-   "items": [
+   "obj": "7.6",
+   "dom": "7.0 · 1.0",
+   "title": "Respond to ransomware on a file server",
+   "short": "Ransomware response",
+   "scenario": "A ransom note appeared on the shared file server fs-ops01. The incident is declared and the response team is in place. Pick the steps the plan needs and put them in the order the team must follow.",
+   "ticket": "Incident 26-031. Policy: a compromised server is rebuilt from the approved baseline, not cleaned in place. Rebuild is part of recovery. Legal wants the evidence kept for a possible investigation. Backups from before the infection exist.",
+   "rules": [
     {
-     "text": "Team members each review the plan on their own and send comments.",
-     "a": 0,
-     "why": "A read-through (checklist) review is individual and document-based."
+     "id": "a",
+     "text": "Isolate fs-ops01 from the network but leave it powered on",
+     "need": 1,
+     "why": "Containment stops the spread. Pulling the network link keeps the server's memory intact for the evidence step."
     },
     {
-     "text": "The team meets and talks through a scenario step by step.",
-     "a": 1,
-     "why": "A walkthrough (tabletop) is a group discussion."
+     "id": "b",
+     "text": "Capture a memory image and a disk image, and log who took them",
+     "need": 1,
+     "why": "Memory and disk hold proof of how the attack worked. Logging who took them keeps the chain of custody valid for legal use."
     },
     {
-     "text": "The recovery site processes real work while production keeps running.",
-     "a": 2,
-     "why": "A parallel test runs both without stopping production."
+     "id": "c",
+     "text": "Rebuild fs-ops01 from the approved baseline image",
+     "need": 1,
+     "why": "Policy requires a rebuild, and it is part of recovery. A rebuild removes the malware for certain, which cleaning a live system cannot promise. It wipes the old state, so evidence must be captured first."
     },
     {
-     "text": "Production is shut down and operations move to the recovery site.",
-     "a": 3,
-     "why": "A full interruption test really fails over."
+     "id": "d",
+     "text": "Restore the shared data from the last clean backup",
+     "need": 1,
+     "why": "Recovery returns the data to users. It goes onto the rebuilt server, never onto the infected one."
+    },
+    {
+     "id": "e",
+     "text": "Hold a lessons-learned review and update the response plan",
+     "need": 1,
+     "why": "Improvement is the final phase. It uses what the team learned so the next response is better."
+    },
+    {
+     "id": "f",
+     "text": "Power the server off right away to stop the encryption",
+     "need": 0,
+     "why": "Tempting, but a hard power-off destroys memory evidence. Isolating the server from the network already stops the spread without losing it."
+    },
+    {
+     "id": "g",
+     "text": "Run an antivirus cleaner on the live server and return it to service",
+     "need": 0,
+     "why": "Policy says compromised servers are rebuilt, not cleaned in place. Cleaning also changes the evidence and cannot prove every trace is gone."
+    },
+    {
+     "id": "h",
+     "text": "Pay the ransom first to get the key and finish quickly",
+     "need": 0,
+     "why": "Payment does not guarantee the data comes back and it funds the attacker. It is a management and legal risk decision, not a response step the team takes on its own."
     }
    ],
-   "t": "pbq",
-   "id": "ci-p-04",
-   "dom": "7.0"
+   "before": [
+    {
+     "a": "a",
+     "b": "b",
+     "why": "Contain first so the infection cannot spread while evidence is collected."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "A rebuild wipes the server. Evidence has to be captured before it is erased."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "Restoring onto a server that is still infected would simply be encrypted again. Rebuild first, then restore."
+    }
+   ],
+   "last": {
+    "id": "e",
+    "why": "A lessons-learned review happens after systems are restored, so it closes the incident."
+   }
   },
   {
-   "kind": "table",
-   "d": "6.0",
-   "obj": "6.2",
-   "title": "Pick the testing approach",
-   "short": "Testing approaches",
-   "scenario": "Four testing needs. Pick the approach that fits each one best.",
-   "cols": [
-    "Approach"
-   ],
-   "opts": [
-    [
-     "Black-box",
-     "White-box",
-     "Gray-box",
-     "Fuzzing"
-    ]
-   ],
-   "rows": [
+   "id": "ci-n-02",
+   "t": "pbq",
+   "kind": "diagram",
+   "d": "3.0",
+   "obj": "3.9",
+   "dom": "3.0",
+   "title": "Layer the physical controls at the data room",
+   "short": "Physical layers",
+   "scenario": "A small-boat station keeps its servers in one equipment room. Build layers of physical protection from the driveway to the racks. The goals: stop a vehicle ramming the entrance, record every visitor, and let only approved staff reach the racks. Three items in the tray do not belong.",
+   "top": "Driveway",
+   "slots": [
     {
-     "req": "Simulate an outside attacker who knows nothing about the network.",
-     "a": [
-      0
-     ],
-     "why": "Black-box testers start with no inside knowledge."
+     "label": "Spot A",
+     "zone": "Property edge",
+     "hint": "outside, along the driveway"
     },
     {
-     "req": "Review every code path with full access to source and diagrams.",
-     "a": [
-      1
-     ],
-     "why": "White-box testers have full information."
+     "label": "Spot B",
+     "zone": "Building entrance",
+     "hint": "just inside the front doors"
     },
     {
-     "req": "Test as a partner who has a normal user account but no diagrams.",
-     "a": [
-      2
-     ],
-     "why": "Gray-box testers have partial knowledge."
+     "label": "Spot C",
+     "zone": "Equipment room door",
+     "hint": "between the corridor and the racks"
     },
     {
-     "req": "Throw malformed input at a file parser to find crashes.",
-     "a": [
-      3
-     ],
-     "why": "Fuzzing finds input-handling bugs."
+     "label": "Spot D",
+     "zone": "Rack",
+     "hint": "inside the equipment room"
+    },
+    {
+     "label": "Spot E",
+     "zone": "All layers",
+     "hint": "covers the path from drive to racks"
     }
    ],
-   "t": "pbq",
-   "id": "ci-p-05",
-   "dom": "6.0"
+   "devs": [
+    {
+     "id": "bol",
+     "name": "Crash-rated bollards",
+     "slot": 0,
+     "why": "Vehicle-stopping barriers keep a car or truck from ramming the entrance. They are the outer layer."
+    },
+    {
+     "id": "rec",
+     "name": "Reception desk, guard and visitor log",
+     "slot": 1,
+     "why": "Every visitor is seen, checked and written down at the first indoor layer. The lobby is where visitors are identified and escorted."
+    },
+    {
+     "id": "man",
+     "name": "Mantrap, badge plus fingerprint reader",
+     "slot": 2,
+     "why": "Two interlocking doors admit one person at a time, and two factors tie each entry to a named person. The sensitive room needs stronger proof than the lobby."
+    },
+    {
+     "id": "cab",
+     "name": "Locking rack cabinets",
+     "slot": 3,
+     "why": "If someone gets into the room, a locked cabinet still protects the hardware itself. This is the last layer."
+    },
+    {
+     "id": "cctv",
+     "name": "CCTV with retained video",
+     "slot": 4,
+     "why": "Cameras are a detective control. They record every layer so the team can investigate later."
+    },
+    {
+     "id": "key",
+     "name": "Keypad with one shared code",
+     "slot": -1,
+     "why": "A shared code cannot show who entered, and it leaks easily. It fails the goal of letting only approved staff reach the racks."
+    },
+    {
+     "id": "fen",
+     "name": "Chain-link fence, no vehicle rating",
+     "slot": -1,
+     "why": "A plain fence marks the boundary but a truck drives through it. The goal is stopping vehicles, so it fails at the property edge."
+    },
+    {
+     "id": "pat",
+     "name": "Guard patrol with no written log",
+     "slot": -1,
+     "why": "A patrol without a record cannot show who came in or when. The goal is recording every visitor, so it fails at the entrance."
+    }
+   ]
   },
   {
-   "kind": "table",
-   "d": "2.0",
-   "obj": "2.4",
-   "title": "Name the data role",
-   "short": "Data roles",
-   "scenario": "Four people and what they do with data. Pick the role each one holds.",
-   "cols": [
-    "Role"
-   ],
-   "opts": [
-    [
-     "Data owner",
-     "Data custodian",
-     "Data controller",
-     "Data processor"
-    ]
-   ],
-   "rows": [
+   "id": "ci-n-03",
+   "t": "pbq",
+   "kind": "logsel",
+   "d": "5.0",
+   "obj": "5.5",
+   "dom": "5.0 · 1.0",
+   "title": "Quarterly access review of the maintenance tracker",
+   "short": "Access review",
+   "scenario": "You are the reviewer for the Fleet Maintenance Tracker. The export below lists every account with its role, status and HR record. Mark each line that needs action under least privilege and separation of duties.",
+   "ticket": "Review #Q4-07. Policy: access must match the person's current job, and nobody may both request and approve the same work order.",
+   "lines": [
     {
-     "req": "The VP of Sales decides how customer data is classified and who may see it.",
-     "a": [
-      0
-     ],
-     "why": "Owners are accountable and set classification."
+     "text": "jmorales | Maintenance Planner | Active | HR: employed, Engineering | last sign-in 2 days ago",
+     "bad": 0,
+     "why": "The role matches the HR record and the account is in use. Nothing to change."
     },
     {
-     "req": "The database admin runs backups and applies the access rules the owner set.",
-     "a": [
-      1
-     ],
-     "why": "Custodians carry out day-to-day protection."
+     "text": "tkessler | Maintenance Planner | Active | HR: moved to Supply 90 days ago | last sign-in 3 days ago",
+     "bad": 1,
+     "why": "The person changed jobs but still has the old role and uses it. Access was not adjusted at the transfer (privilege creep)."
     },
     {
-     "req": "Under GDPR, the company decides why and how customers' personal data is processed.",
-     "a": [
-      2
-     ],
-     "why": "Controllers decide purposes and means."
+     "text": "bfoster | Requester + Work Order Approver | Active | HR: employed, Engineering | last sign-in 1 day ago",
+     "bad": 1,
+     "why": "One person holds both sides of the same process. That breaks separation of duties and allows self-approval."
     },
     {
-     "req": "A payroll vendor processes employee data only on the company's instructions.",
-     "a": [
-      3
-     ],
-     "why": "Processors act on the controller's instructions."
+     "text": "svc-tracker-sync | Service account | Active | owner: App Team | password changed 21 days ago",
+     "bad": 0,
+     "why": "A named owner and a recent password change show the account is managed. Nothing to change."
+    },
+    {
+     "text": "rlindqvist | Read-only | Active | HR: separated 45 days ago | last sign-in 40 days ago",
+     "bad": 1,
+     "why": "The person left, yet the account is still active and was used after separation. It should have been disabled on the last day."
+    },
+    {
+     "text": "cmbaye | Administrator | Active | HR: employed, IT | approved by ISSM 62 days ago | MFA on",
+     "bad": 0,
+     "why": "Administrator rights here have a documented approval and MFA. A powerful role is fine when it is justified."
+    },
+    {
+     "text": "dpham | Read-only | Disabled | HR: on extended leave | last sign-in 140 days ago",
+     "bad": 0,
+     "why": "The account is disabled while the person is away. This is the correct handling."
+    },
+    {
+     "text": "vendor-tmp | Administrator | Active | HR: no record | sponsor: none | contract ended last quarter",
+     "bad": 1,
+     "why": "No sponsor, no HR record, and the contract is over, yet it holds the strongest role. This orphaned account should be removed."
+    },
+    {
+     "text": "mhall | Shift Lead | Active | HR: promoted 10 days ago | Planner role removed when Lead role was added",
+     "bad": 0,
+     "why": "The old role was removed at the job change. The lifecycle worked as intended."
     }
    ],
+   "ask": {
+    "label": "What process gap explains most of the flagged accounts?",
+    "opts": [
+     "Passwords on the tracker are not long or complex enough",
+     "Single sign-on has not been enabled for the tracker yet",
+     "Role changes and departures are not tied to HR events",
+     "The tracker has too few administrators to manage accounts"
+    ],
+    "a": 2,
+    "why": "Three of the four flagged lines are a transfer, a departure and a finished contract that never triggered a change in access. Linking provisioning and removal to HR events fixes the root cause. The other options are not what the data shows."
+   }
+  },
+  {
+   "id": "ci-n-04",
    "t": "pbq",
-   "id": "ci-p-06",
-   "dom": "2.0"
+   "kind": "rules",
+   "d": "1.0",
+   "obj": "1.11",
+   "dom": "1.0",
+   "title": "Onboard a cloud vendor that will hold duty-roster data",
+   "short": "Vendor onboarding",
+   "scenario": "A station wants to use a vendor's online scheduling service that will store member duty rosters. Pick the supply chain steps the vendor policy requires and put them in order.",
+   "ticket": "Change request VR-12. Already decided: the vendor has been picked and the business owner approved the cost. The data is sensitive personal information about members.",
+   "rules": [
+    {
+     "id": "a",
+     "text": "Review the vendor's independent audit report and security questionnaire",
+     "need": 1,
+     "why": "Due diligence checks the vendor's real controls through evidence from a third party before any commitment."
+    },
+    {
+     "id": "b",
+     "text": "Write breach notice, right-to-audit and minimum-control terms into the contract",
+     "need": 1,
+     "why": "Contract terms make the vendor's duties enforceable. They are based on what the review found."
+    },
+    {
+     "id": "c",
+     "text": "Give the vendor access only to the roster data it needs, through a limited account",
+     "need": 1,
+     "why": "Least privilege limits the damage if the vendor is breached. Access is opened only after the contract is in force."
+    },
+    {
+     "id": "d",
+     "text": "Re-check the vendor's audit results and performance on a set schedule",
+     "need": 1,
+     "why": "A vendor's security can change over time. Ongoing monitoring catches drift that a one-time review cannot."
+    },
+    {
+     "id": "e",
+     "text": "At exit, require proof that the vendor returned and destroyed the data",
+     "need": 1,
+     "why": "Offboarding closes the relationship. Data must not stay with a vendor we no longer use."
+    },
+    {
+     "id": "f",
+     "text": "Accept the vendor's written promise of security in place of an outside report",
+     "need": 0,
+     "why": "A self-claim is not evidence. The policy needs independent assurance."
+    },
+    {
+     "id": "g",
+     "text": "Give the vendor a read-write service account for every roster field",
+     "need": 0,
+     "why": "It sounds convenient, but the vendor only needs the fields the service uses. Broad write access breaks least privilege."
+    },
+    {
+     "id": "h",
+     "text": "Rely on the contract alone and skip checks after signing",
+     "need": 0,
+     "why": "Contract terms do not enforce themselves. Without monitoring, a breach of the terms goes unseen."
+    }
+   ],
+   "before": [
+    {
+     "a": "a",
+     "b": "b",
+     "why": "The review results shape the contract terms. Terms written before the review cannot cover the gaps it finds."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "Access is granted only under a signed contract with security terms in force."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "There is nothing to monitor until the vendor has access and holds data."
+    }
+   ],
+   "last": {
+    "id": "e",
+    "why": "Exit steps happen when the relationship ends, after all other steps."
+   }
+  },
+  {
+   "id": "ci-n-05",
+   "t": "pbq",
+   "kind": "term",
+   "d": "7.0",
+   "obj": "7.1",
+   "dom": "7.0 · 1.0",
+   "title": "Make a defensible copy of a suspect drive",
+   "short": "Forensic image",
+   "scenario": "Legal counsel gave written approval to collect evidence from a drive pulled from workstation ws-014. It is attached to your forensic laptop (/dev/sdb) behind a hardware write blocker. Make a copy that will stand up as evidence, and leave the original untouched.",
+   "ticket": "Case 26-014. Evidence goes to /evidence. The hash method for this case is SHA-256.",
+   "host": "forensic01",
+   "intro": "forensic01 (Linux forensic laptop). Type help to see the commands.",
+   "cmds": [
+    {
+     "run": [
+      "lsblk",
+      "lsblk -f",
+      "fdisk -l"
+     ],
+     "out": "NAME  SIZE   TYPE  NOTE\nsda   238.5G disk  forensic01 system disk\nsdb   476.9G disk  ws-014 drive (behind write blocker)",
+     "fx": "list"
+    },
+    {
+     "run": [
+      "sha256sum /dev/sdb"
+     ],
+     "out": "a41c...09e2  /dev/sdb",
+     "fx": "hash:src"
+    },
+    {
+     "run": [
+      "dd if=/dev/sdb of=/evidence/ws014.dd bs=4M",
+      "dd if=/dev/sdb of=/evidence/ws014.dd bs=1M",
+      "dd if=/dev/sdb of=/evidence/ws014.dd",
+      "dd if=/dev/sdb of=/evidence/ws014.dd bs=4M status=progress",
+      "dc3dd if=/dev/sdb of=/evidence/ws014.dd"
+     ],
+     "out": "Copy finished. Image written to /evidence/ws014.dd",
+     "fx": "image"
+    },
+    {
+     "run": [
+      "sha256sum /evidence/ws014.dd"
+     ],
+     "out": "sha256sum: /evidence/ws014.dd: No such file or directory",
+     "fx": "hash:img",
+     "alt": {
+      "if": "image",
+      "out": "a41c...09e2  /evidence/ws014.dd"
+     }
+    },
+    {
+     "run": [
+      "chmod 444 /evidence/ws014.dd",
+      "chmod a-w /evidence/ws014.dd"
+     ],
+     "out": "(no output: the master image is now read-only)",
+     "fx": "lock"
+    },
+    {
+     "run": [
+      "fsck /dev/sdb1",
+      "fsck -y /dev/sdb1",
+      "e2fsck -f /dev/sdb1"
+     ],
+     "out": "fsck: /dev/sdb1 is read-only behind the write blocker. Nothing was repaired. The attempt is logged.",
+     "fx": "tamper"
+    },
+    {
+     "run": [
+      "mount /dev/sdb1 /mnt",
+      "mount -o ro /dev/sdb1 /mnt"
+     ],
+     "out": "Mounted read-only at /mnt by the write blocker.",
+     "fx": "mnt"
+    },
+    {
+     "run": [
+      "ls -l /evidence",
+      "ls /evidence"
+     ],
+     "out": "(the folder is empty)",
+     "fx": "look",
+     "alt": {
+      "if": "image",
+      "out": "-rw-r--r-- 1 analyst case 476.9G ws014.dd"
+     }
+    }
+   ],
+   "suggest": [
+    "lsblk",
+    "ls -l /evidence"
+   ],
+   "checks": [
+    {
+     "t": "Identified the evidence drive before copying",
+     "after": "image",
+     "of": "list",
+     "why": "Confirm which device is which first. Imaging the wrong disk wastes time and can overwrite the wrong data."
+    },
+    {
+     "t": "Hashed the original drive",
+     "has": "hash:src",
+     "why": "The original's hash is the fingerprint. The hash of the image must match it exactly, which proves the copy is faithful."
+    },
+    {
+     "t": "Made a bit-for-bit image of the drive",
+     "has": "image",
+     "why": "A forensic image copies every sector, including deleted data. Copying files one by one would miss it."
+    },
+    {
+     "t": "Hashed the image after it was made",
+     "after": "hash:img",
+     "of": "image",
+     "why": "A matching hash proves the copy is exact. It must be run after the image exists, then compared with the original's hash."
+    },
+    {
+     "t": "Locked the master image as read-only",
+     "after": "lock",
+     "of": "image",
+     "why": "The master image is the evidence. Making it read-only protects it from accidental change so analysis happens on working copies."
+    },
+    {
+     "t": "Did not run repair tools on the original",
+     "lacks": "tamper",
+     "why": "fsck tries to write fixes to the drive, and any change to the original damages the evidence. Work from the verified copy instead."
+    }
+   ]
+  },
+  {
+   "id": "ci-n-06",
+   "t": "pbq",
+   "kind": "diagram",
+   "d": "4.0",
+   "obj": "4.1",
+   "dom": "4.0",
+   "title": "Segment the sector office network",
+   "short": "Segmented network",
+   "scenario": "A sector office publishes a public notices site and keeps member records on an internal database. Place each component so the design follows defense in depth and least privilege. One item does not belong.",
+   "top": "Internet",
+   "slots": [
+    {
+     "label": "Spot A",
+     "zone": "Edge",
+     "hint": "first stop after the Internet link"
+    },
+    {
+     "label": "Spot B",
+     "zone": "DMZ",
+     "hint": "reachable from the Internet but not trusted"
+    },
+    {
+     "label": "Spot C",
+     "zone": "Staff VLAN",
+     "hint": "where staff laptops connect"
+    },
+    {
+     "label": "Spot D",
+     "zone": "Server VLAN",
+     "hint": "behind the Server VLAN gateway, no Internet path"
+    },
+    {
+     "label": "Spot E",
+     "zone": "Management network",
+     "hint": "separate from user and server traffic"
+    },
+    {
+     "label": "Spot F",
+     "zone": "Core switch",
+     "hint": "tap point on the core, no inline path"
+    }
+   ],
+   "devs": [
+    {
+     "id": "fw",
+     "name": "Perimeter firewall",
+     "slot": 0,
+     "why": "Every connection from the Internet meets a filter first. It also controls what may pass between the zones behind it."
+    },
+    {
+     "id": "web",
+     "name": "Public web server",
+     "slot": 1,
+     "why": "Servers the public must reach sit in the DMZ, so a break-in does not land on the inside network."
+    },
+    {
+     "id": "nac",
+     "name": "802.1X access switch (NAC)",
+     "slot": 2,
+     "why": "Network access control checks the device and user before a laptop gets on the staff network.",
+     "d": "4.0",
+     "obj": "4.2"
+    },
+    {
+     "id": "db",
+     "name": "Member records database",
+     "slot": 3,
+     "why": "Sensitive data lives on an internal server segment, with no direct path from the Internet."
+    },
+    {
+     "id": "jmp",
+     "name": "Jump server (bastion host)",
+     "slot": 4,
+     "why": "Admins reach servers through one hardened, logged entry point on a separate management network instead of from their desks."
+    },
+    {
+     "id": "ids",
+     "name": "Network IDS sensor",
+     "slot": 5,
+     "why": "A passive sensor sees a copy of the traffic and raises alerts without slowing or breaking live traffic.",
+     "d": "4.0",
+     "obj": "4.2"
+    },
+    {
+     "id": "ips",
+     "name": "Inline IPS on the core uplink",
+     "slot": -1,
+     "why": "An IPS must sit in the live path to block traffic, and this design asks only for a listening point on the core. Placing one inline adds a point of failure on the uplink and does not fit the mirror-port spot."
+    }
+   ]
   }
  ]
 }

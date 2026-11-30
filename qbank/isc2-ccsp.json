@@ -3429,306 +3429,544 @@
    "a": 0
   },
   {
-   "kind": "table",
+   "id": "cs-n-01",
+   "t": "pbq",
+   "kind": "diagram",
    "d": "1.0",
-   "obj": "1.2",
-   "title": "Who manages what in each service model",
-   "short": "Shared responsibility",
-   "scenario": "For each layer, pick who is mainly responsible in the named service model.",
-   "cols": [
-    "Responsible"
-   ],
-   "opts": [
-    [
-     "Customer",
-     "Provider",
-     "Shared"
-    ]
-   ],
-   "rows": [
+   "obj": "1.4",
+   "dom": "1.0 · 2.0",
+   "title": "Match controls to the data lifecycle",
+   "short": "Data lifecycle",
+   "scenario": "A regional office keeps case files in a cloud object store. Each file moves through the six phases of the cloud secure data lifecycle. Drag the control that fits best into each phase. Two controls in the tray are not the best fit for any phase.",
+   "ticket": "Review item: every phase needs one control, and no control is used twice.",
+   "top": "Case file",
+   "slots": [
     {
-     "req": "IaaS: patching the guest operating system.",
-     "a": [
-      0
-     ],
-     "why": "In IaaS the customer runs the OS."
+     "label": "Phase 1",
+     "zone": "Create"
     },
     {
-     "req": "PaaS: patching the runtime and OS under the app.",
-     "a": [
-      1
-     ],
-     "why": "In PaaS the provider manages the platform."
+     "label": "Phase 2",
+     "zone": "Store"
     },
     {
-     "req": "SaaS: deciding which users can access the app and its data.",
-     "a": [
-      0
-     ],
-     "why": "Identity and data access always stay with the customer."
+     "label": "Phase 3",
+     "zone": "Use"
     },
     {
-     "req": "Any model: physical security of the data center.",
-     "a": [
-      1
-     ],
-     "why": "The provider runs the facilities."
+     "label": "Phase 4",
+     "zone": "Share"
     },
     {
-     "req": "IaaS: network security, with provider network plus customer firewall rules.",
-     "a": [
-      2
-     ],
-     "why": "The provider secures the underlying network, and the customer configures its own rules."
+     "label": "Phase 5",
+     "zone": "Archive"
+    },
+    {
+     "label": "Phase 6",
+     "zone": "Destroy"
     }
    ],
-   "t": "pbq",
-   "id": "cs-p-01",
-   "dom": "1.0"
+   "devs": [
+    {
+     "id": "cl",
+     "name": "Tag as Restricted at ingest",
+     "slot": 0,
+     "why": "Classification belongs at the moment the file comes into being. Later controls such as encryption rules and sharing limits read the label, so a file with no label gets no protection from them."
+    },
+    {
+     "id": "en",
+     "name": "Encrypt the stored object, own key",
+     "slot": 1,
+     "why": "Encryption at rest is the core control for data sitting in storage. Holding the key yourself also lets you control the data even if the provider is compelled to hand over disks.",
+     "obj": "2.3",
+     "d": "2.0"
+    },
+    {
+     "id": "lg",
+     "name": "Log each open and edit by user",
+     "slot": 2,
+     "why": "While data is being worked on, the control that matters is activity monitoring: who touched it, and when. The record supports investigations and audits."
+    },
+    {
+     "id": "dl",
+     "name": "Block restricted files going outside",
+     "slot": 3,
+     "why": "Data loss prevention checks a file's label at the moment it leaves the team and stops restricted files from going out. That is a sharing-phase control."
+    },
+    {
+     "id": "ar",
+     "name": "Retention-locked immutable tier",
+     "slot": 4,
+     "why": "Long-term data must stay intact for its retention period. A write-once tier with a retention lock stops edits and early deletion."
+    },
+    {
+     "id": "ds",
+     "name": "Delete the key, not the objects",
+     "slot": 5,
+     "why": "Crypto-shredding is the practical way to destroy cloud data. Copies in backups and replicas cannot all be located, but without the key they are unreadable.",
+     "obj": "2.7",
+     "d": "2.0"
+    },
+    {
+     "id": "tl",
+     "name": "Add a second region for failover",
+     "slot": -1,
+     "why": "A second region helps recovery from an outage. It does not classify, protect, monitor or dispose of the data, so it is no phase's control."
+    },
+    {
+     "id": "av",
+     "name": "Rotate the admin passwords monthly",
+     "slot": -1,
+     "why": "This protects administrator access to the platform. It is not a control that acts on the data in any lifecycle phase."
+    }
+   ]
   },
   {
-   "kind": "table",
+   "id": "cs-n-02",
+   "t": "pbq",
+   "kind": "rules",
    "d": "2.0",
-   "obj": "2.3",
-   "title": "Pick the data protection technique",
-   "short": "Data protection",
-   "scenario": "Five needs. Pick the technique that fits each one best.",
-   "cols": [
-    "Technique"
-   ],
-   "opts": [
-    [
-     "Encryption",
-     "Tokenization",
-     "Masking",
-     "Hashing",
-     "Crypto-shredding"
-    ]
-   ],
-   "rows": [
+   "obj": "2.7",
+   "dom": "2.0 · 6.0",
+   "title": "Close out a cloud file-sharing contract",
+   "short": "Contract exit",
+   "scenario": "The contract with a cloud file-sharing provider ends this month. The files are encrypted with a key the agency holds in its own key service. Choose the steps the exit plan needs and put them in the right order.",
+   "ticket": "Exit ticket 2210. The provider removes its own copies after contract end. Do not choose steps that only seem to destroy data.",
+   "rules": [
     {
-     "req": "Replace card numbers in an app with values that only a secure vault can map back.",
-     "a": [
-      1
-     ],
-     "why": "Tokenization swaps data for tokens kept in a vault."
+     "id": "a",
+     "text": "Confirm no legal hold or retention rule still covers the files",
+     "need": 1,
+     "why": "A hold or retention rule can forbid deletion. It must be checked before anything irreversible happens."
     },
     {
-     "req": "Show support agents only the last four digits of an account number.",
-     "a": [
-      2
-     ],
-     "why": "Masking hides part of the value on screen."
+     "id": "b",
+     "text": "Export the files to agency storage and check that they open",
+     "need": 1,
+     "why": "The agency must keep a usable copy of what it is required to keep. Verify it before the key is destroyed, because afterwards the cloud copies cannot be read."
     },
     {
-     "req": "Check that a downloaded file matches the published fingerprint.",
-     "a": [
-      3
-     ],
-     "why": "Comparing hashes verifies integrity."
+     "id": "c",
+     "text": "Destroy the agency-held key so provider copies are unreadable",
+     "need": 1,
+     "why": "Crypto-shredding is the dependable disposal method in a shared cloud, because the agency cannot see or reach every replica and backup."
     },
     {
-     "req": "Make deleted data in a shared cloud unreadable when disks can't be wiped.",
-     "a": [
-      4
-     ],
-     "why": "Destroying the keys makes the encrypted data useless."
+     "id": "d",
+     "text": "Get the provider's written confirmation that its copies are deleted",
+     "need": 1,
+     "why": "The provider holds the copies, so the agency needs its written statement as proof of disposal."
     },
     {
-     "req": "Protect a database at rest so a stolen copy can't be read.",
-     "a": [
-      0
-     ],
-     "why": "Encryption at rest protects stolen copies."
+     "id": "e",
+     "text": "Log the disposal in the data inventory and close the contract file",
+     "need": 1,
+     "why": "The record is the proof for auditors. It is written last, once every earlier step is done."
+    },
+    {
+     "id": "f",
+     "text": "Overwrite every file with zeros from the console before leaving",
+     "need": 0,
+     "why": "In a shared cloud the provider decides where bytes live. Overwriting a file does not reach old versions, replicas or snapshots, so it does not prove the data is gone."
+    },
+    {
+     "id": "g",
+     "text": "Ask the provider to mail the retired disks to the agency for shredding",
+     "need": 0,
+     "why": "Customer data is spread across disks shared with other customers. A provider cannot hand over disks, and physical destruction is not the cloud method."
     }
    ],
-   "t": "pbq",
-   "id": "cs-p-02",
-   "dom": "2.0"
+   "before": [
+    {
+     "a": "a",
+     "b": "c",
+     "why": "If a legal hold applies, destroying the key would destroy evidence the agency must keep. Check first."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "Once the key is gone, the cloud copies cannot be read. The export must be verified first."
+    }
+   ],
+   "last": {
+    "id": "e",
+    "why": "The inventory entry records what actually happened, so it comes after every other step."
+   }
   },
   {
-   "kind": "match",
+   "id": "cs-n-03",
+   "t": "pbq",
+   "kind": "logsel",
+   "d": "3.0",
+   "obj": "3.3",
+   "dom": "3.0 · 5.0",
+   "title": "Find the risky changes in the cloud audit log",
+   "short": "Cloud audit log",
+   "scenario": "Read this ten-minute slice of a cloud audit log. Mark every change that breaks the project rules, then pick the control that would have stopped it.",
+   "ticket": "Project rules: no data store may be reachable from the Internet, no bucket may be public, and audit logging may never be turned off.",
+   "lines": [
+    {
+     "text": "10:02:11Z ConsoleLogin actor=user/ahill mfa=yes src=10.30.4.8 result=ok",
+     "bad": 0,
+     "why": "A normal sign-in with a second factor from an internal address."
+    },
+    {
+     "text": "10:06:20Z AuthorizeSecurityGroupIngress actor=user/ahill group=sg-lb proto=tcp port=443 source=0.0.0.0/0 result=ok",
+     "bad": 0,
+     "why": "This opens HTTPS to the whole Internet, but on the public load balancer, which is meant to be public. The rules ban only data stores, not web front ends."
+    },
+    {
+     "text": "10:09:40Z AuthorizeSecurityGroupIngress actor=user/ahill group=sg-web proto=tcp port=443 source=10.30.0.0/16 result=ok",
+     "bad": 0,
+     "why": "HTTPS opened only to the internal range. It does not break any project rule."
+    },
+    {
+     "text": "10:11:05Z AuthorizeSecurityGroupIngress actor=user/ahill group=sg-db proto=tcp port=5432 source=0.0.0.0/0 result=ok",
+     "bad": 1,
+     "why": "Port 5432 is a database port, and 0.0.0.0/0 means the whole Internet. This makes a data store reachable from outside."
+    },
+    {
+     "text": "10:14:12Z PutBucketPolicy actor=user/ahill bucket=case-exports principal=role/report-job action=GetObject result=ok",
+     "bad": 0,
+     "why": "The policy grants read access to one named internal role only. The bucket stays private."
+    },
+    {
+     "text": "10:15:18Z PutBucketPolicy actor=user/ahill bucket=case-exports principal=* action=GetObject result=ok",
+     "bad": 1,
+     "why": "A principal of * means anyone, so anyone on the Internet can now read the bucket's files."
+    },
+    {
+     "text": "10:16:30Z PutBucketEncryption actor=user/ahill bucket=case-exports algorithm=KMS kms=ops-cmk result=ok",
+     "bad": 0,
+     "why": "Turning encryption on with a customer-managed key is good practice and not a rule breach."
+    },
+    {
+     "text": "10:17:40Z UpdateTrail actor=user/ahill trail=org-trail multiregion=yes result=ok",
+     "bad": 0,
+     "why": "The trail was changed to cover more regions. Logging stays on, so no rule is broken."
+    },
+    {
+     "text": "10:18:02Z StopLogging actor=user/ahill trail=org-trail result=ok",
+     "bad": 1,
+     "why": "This switches off the organization audit trail. After this point changes are no longer recorded."
+    },
+    {
+     "text": "10:19:25Z ModifyDBInstance actor=user/ahill db=cases-db publiclyaccessible=true result=ok",
+     "bad": 1,
+     "why": "The database now accepts connections from the Internet. That makes a data store reachable from outside, which the rules forbid."
+    },
+    {
+     "text": "10:21:47Z GetObject actor=role/report-job bucket=case-exports object=weekly.csv src=10.30.9.31 result=ok",
+     "bad": 0,
+     "why": "An internal job reading a file with its own role. Normal."
+    },
+    {
+     "text": "10:24:09Z RunInstances actor=role/autoscale type=small count=2 subnet=app-b result=ok",
+     "bad": 0,
+     "why": "The scaling role adds two servers inside the app subnet. Normal."
+    }
+   ],
+   "ask": {
+    "label": "Which control would have blocked these changes before they took effect?",
+    "opts": [
+     "Review the audit log every morning and fix any problems it shows",
+     "Encrypt every bucket and database with keys the agency holds itself",
+     "Require MFA again before each change is made in the console",
+     "A deny policy set at the organization level for all accounts"
+    ],
+    "a": 3,
+    "d": "3.0",
+    "obj": "3.4",
+    "why": "A preventive guardrail, such as an organization-level deny policy, blocks the change even when an authorized admin tries it. Daily review is detective and acts after exposure. Encryption does not fix an open port or a public policy. The admin already used MFA, and MFA proves who they are, not that the change is safe."
+   }
+  },
+  {
+   "id": "cs-n-04",
+   "t": "pbq",
+   "kind": "term",
+   "d": "4.0",
+   "obj": "4.5",
+   "dom": "4.0 · 5.0",
+   "title": "Fix a failed release gate on a container image",
+   "short": "Release gate",
+   "scenario": "The pipeline blocked release app:2.4 because of one critical finding. Look at the scan and the package list, fix it at the source, rebuild as app:2.5 and prove the new image passes. Do not release the flagged image.",
+   "ticket": "Release ticket 6120. A fixed version of the library exists. You may change requirements.txt only.",
+   "host": "ci01",
+   "intro": "ci01 (build host). Type help to see the commands.",
+   "cmds": [
+    {
+     "run": [
+      "grype app:2.4",
+      "grype app:2.4 --only-fixed"
+     ],
+     "out": "NAME      INSTALLED  FIXED-IN  VULNERABILITY      SEVERITY\nlibparse  3.1.2      3.1.5     EXAMPLE-2026-0042  Critical",
+     "fx": "scan"
+    },
+    {
+     "run": [
+      "syft app:2.4",
+      "syft packages app:2.4"
+     ],
+     "out": "NAME        VERSION  TYPE\nreportgen   1.8.0    python\nlibparse    3.1.2    python\nwebkit-lite 2.2.0    python",
+     "fx": "sbom"
+    },
+    {
+     "run": [
+      "cat requirements.txt"
+     ],
+     "out": "reportgen==1.8.0\nlibparse==3.1.2\nwebkit-lite==2.2.0",
+     "fx": "readreq"
+    },
+    {
+     "run": [
+      "sed -i s/libparse==3.1.2/libparse==3.1.5/ requirements.txt",
+      "sed -i s/3.1.2/3.1.5/ requirements.txt"
+     ],
+     "out": "(no output: requirements.txt now says libparse==3.1.5)",
+     "fx": "pin"
+    },
+    {
+     "run": [
+      "docker build -t app:2.5 .",
+      "docker build . -t app:2.5"
+     ],
+     "out": "Successfully built and tagged app:2.5",
+     "fx": "build"
+    },
+    {
+     "run": [
+      "grype app:2.5"
+     ],
+     "out": "NAME      INSTALLED  FIXED-IN  VULNERABILITY      SEVERITY\nlibparse  3.1.2      3.1.5     EXAMPLE-2026-0042  Critical",
+     "fx": "rescan",
+     "alt": {
+      "if": "pin",
+      "out": "No vulnerabilities found"
+     }
+    },
+    {
+     "run": [
+      "echo EXAMPLE-2026-0042 >> .grype.yaml",
+      "echo EXAMPLE-2026-0042 >> .grype-ignore"
+     ],
+     "out": "(no output) The gate will no longer report EXAMPLE-2026-0042.",
+     "fx": "suppress"
+    },
+    {
+     "run": [
+      "docker push registry.example/app:2.4"
+     ],
+     "out": "2.4: digest pushed to registry.example",
+     "fx": "push:old"
+    },
+    {
+     "run": [
+      "docker images"
+     ],
+     "out": "REPOSITORY  TAG  SIZE\napp         2.4  212MB"
+    }
+   ],
+   "suggest": [
+    "grype app:2.4",
+    "syft app:2.4",
+    "cat requirements.txt"
+   ],
+   "checks": [
+    {
+     "t": "Read the scan result",
+     "has": "scan",
+     "why": "The scan names the library, the installed version and the version that fixes it. Look before you change anything."
+    },
+    {
+     "t": "Raised libparse to the fixed version in requirements.txt",
+     "has": "pin",
+     "why": "Fixing the input of the build is the real fix: the library stays in the app, now at a version without the flaw."
+    },
+    {
+     "t": "Rebuilt the image after the change",
+     "after": "build",
+     "of": "pin",
+     "why": "Editing the file does nothing until a new image is built from it. The build must come after the edit."
+    },
+    {
+     "t": "Scanned the new image after the rebuild",
+     "after": "rescan",
+     "of": "build",
+     "why": "The scan of the new image is the proof that the fix worked. A scan of the old image proves nothing."
+    },
+    {
+     "t": "Did not hide the finding",
+     "lacks": "suppress",
+     "why": "An ignore entry makes the gate go quiet but leaves the flaw in the product. Suppression needs a documented risk acceptance, not a quiet edit."
+    },
+    {
+     "t": "Did not release the flagged image",
+     "lacks": "push:old",
+     "why": "Pushing app:2.4 sends the known critical flaw to the registry that production pulls from, which is exactly what the gate was blocking."
+    }
+   ]
+  },
+  {
+   "id": "cs-n-05",
+   "t": "pbq",
+   "kind": "rules",
+   "d": "5.0",
+   "obj": "5.4",
+   "dom": "5.0 · 6.0",
+   "title": "Collect evidence from a cloud server",
+   "short": "Cloud forensics",
+   "scenario": "A cloud server may be holding malware. Legal approved evidence collection. The server is already moved into a quarantine network group and must stay powered on. Choose the collection steps and put them in order.",
+   "ticket": "Incident 8841. Evidence must stand up in an investigation. Memory is lost if the server stops.",
+   "rules": [
+    {
+     "id": "a",
+     "text": "Capture the memory of the running server",
+     "need": 1,
+     "why": "Memory holds running processes and network connections, and it disappears when the server stops. Volatile data comes first."
+    },
+    {
+     "id": "b",
+     "text": "Snapshot each attached disk volume",
+     "need": 1,
+     "why": "A snapshot gives a point-in-time copy of the disk without changing the original."
+    },
+    {
+     "id": "c",
+     "text": "Hash the volume copy made from each snapshot and log it in the chain-of-custody record",
+     "need": 1,
+     "why": "The hash of the copy proves the evidence has not changed later, and the log shows who handled it."
+    },
+    {
+     "id": "d",
+     "text": "Copy the volume copies and snapshots into the locked forensic account",
+     "need": 1,
+     "why": "Analysis is done on copies in a separate, access-controlled account, never on the live system."
+    },
+    {
+     "id": "e",
+     "text": "Check that the hashes still match after the copy, before analysis",
+     "need": 1,
+     "why": "Matching hashes show the copy is identical to what was collected. Analysis on a bad copy would taint the findings."
+    },
+    {
+     "id": "f",
+     "text": "Terminate the server so the malware cannot spread",
+     "need": 0,
+     "why": "Termination destroys memory and may delete attached disks. The server is already quarantined, so spreading is contained."
+    },
+    {
+     "id": "g",
+     "text": "Reboot the server so imaging starts from a clean state",
+     "need": 0,
+     "why": "A reboot wipes memory and can change disk contents. It changes the evidence you are trying to preserve."
+    },
+    {
+     "id": "h",
+     "text": "Run an antivirus cleanup on the server before collecting",
+     "need": 0,
+     "why": "A cleanup deletes or alters the files that are evidence. Collect first and analyze later."
+    },
+    {
+     "id": "i",
+     "text": "Run a vulnerability scan on the live server first",
+     "need": 0,
+     "why": "A scan touches files, logs and memory on the live system, which changes the evidence. Scanning is for later, on the copies."
+    }
+   ],
+   "before": [
+    {
+     "a": "a",
+     "b": "b",
+     "why": "The most volatile data is collected first, since memory is lost over time and when anything changes on the server."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "The hash is taken of the snapshot, so the snapshot must exist."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "The hash and custody entry are recorded before the evidence moves, so the handoff itself can be checked."
+    },
+    {
+     "a": "d",
+     "b": "e",
+     "why": "You can only compare the copy's hash with the original after the copy exists."
+    }
+   ]
+  },
+  {
+   "id": "cs-n-06",
+   "t": "pbq",
+   "kind": "logsel",
    "d": "6.0",
    "obj": "6.3",
-   "title": "Choose the audit report",
-   "short": "SOC reports",
-   "scenario": "Four needs. Pick the report or assessment that fits each one. Two options are distractors.",
-   "choices": [
-    "SOC 1",
-    "SOC 2 Type I",
-    "SOC 2 Type II",
-    "SOC 3",
-    "PCI DSS RoC",
-    "ISO 9001"
-   ],
-   "pick": "Report",
-   "items": [
+   "dom": "6.0 · 1.0",
+   "title": "Read a provider's audit report before renewing",
+   "short": "Audit report review",
+   "scenario": "The agency will keep case records that must stay confidential in this provider's cloud. Read these lines from the provider's audit report. Mark every line the agency must follow up before it renews, then pick the best next step.",
+   "ticket": "Renewal review 31. The report is the provider's own independent audit report. Mark items that need action or a question, not items that are simply fine.",
+   "lines": [
     {
-     "text": "Your auditors need assurance about the provider's controls over financial reporting.",
-     "a": 0,
-     "why": "SOC 1 covers controls relevant to financial reporting."
+     "text": "Report type: SOC 2 Type II. Period covered: 1 Jan 2026 to 30 Jun 2026.",
+     "bad": 0,
+     "why": "Type II tests controls over a period of time, which is what a customer wants to see. A six-month period is normal."
     },
     {
-     "text": "You need evidence that security controls worked over the past 12 months.",
-     "a": 2,
-     "why": "Type II tests operating effectiveness over a period."
+     "text": "Auditor opinion: unqualified on the criteria that are in scope.",
+     "bad": 0,
+     "why": "An unqualified opinion means the auditor found the described controls fairly presented. It is a good sign, though only for what is in scope."
     },
     {
-     "text": "Marketing wants a provider report it can post publicly.",
-     "a": 3,
-     "why": "SOC 3 is a general-use summary."
+     "text": "Exception noted: 3 of 25 sampled departed-user accounts remained active at day 30.",
+     "bad": 1,
+     "why": "This is a control that failed in testing. The agency should ask what caused it and how it was fixed, because stale accounts are a way in."
     },
     {
-     "text": "You only need to know if controls were designed properly on one date.",
-     "a": 1,
-     "why": "Type I covers design at a point in time."
+     "text": "In-scope criteria: Security and Availability. Confidentiality and Privacy are not in scope.",
+     "bad": 1,
+     "why": "The agency needs confidentiality, and the audit did not test it. The agency needs other evidence for that criterion."
+    },
+    {
+     "text": "Management's written assertion is signed by the provider's CEO and CISO.",
+     "bad": 0,
+     "why": "A signed assertion is a normal part of every SOC 2 report."
+    },
+    {
+     "text": "Data centers: two U.S. regions. Failover between regions was tested twice in the period.",
+     "bad": 0,
+     "why": "This describes tested availability controls and raises no question."
+    },
+    {
+     "text": "Subservice organization (colocation provider) is carved out. Its controls were not tested in this report.",
+     "bad": 1,
+     "why": "Carved out means the auditor did not test that company. The physical controls the agency relies on are unproven until the agency also gets that company's own report."
+    },
+    {
+     "text": "Report issued 14 Aug 2026 by an independent CPA firm.",
+     "bad": 0,
+     "why": "A recent report from an independent firm is what the agency should want."
+    },
+    {
+     "text": "Complementary user entity control: customers must review their own administrator list every quarter.",
+     "bad": 1,
+     "why": "This control is the customer's job. The provider's controls only work as audited if the agency does this, so the agency must confirm it will."
     }
    ],
-   "t": "pbq",
-   "id": "cs-p-03",
-   "dom": "6.0"
-  },
-  {
-   "kind": "match",
-   "d": "4.0",
-   "obj": "4.4",
-   "title": "Pick the security test",
-   "short": "App security tests",
-   "scenario": "Five testing needs in a cloud app's pipeline. Pick the test that fits each. Two options are distractors.",
-   "choices": [
-    "SAST",
-    "DAST",
-    "SCA / SBOM scan",
-    "Abuse case test",
-    "IaC scan",
-    "Load test",
-    "Tabletop"
-   ],
-   "pick": "Test",
-   "items": [
-    {
-     "text": "Find SQL injection by reading the source code before it runs.",
-     "a": 0,
-     "why": "Static analysis reviews code without running it."
-    },
-    {
-     "text": "Probe the running staging site for XSS from the outside.",
-     "a": 1,
-     "why": "Dynamic testing attacks the running app."
-    },
-    {
-     "text": "Find known-vulnerable open-source libraries in the build.",
-     "a": 2,
-     "why": "Software composition analysis checks dependencies."
-    },
-    {
-     "text": "Check whether a user can change another user's order total.",
-     "a": 3,
-     "why": "Abuse cases test how features can be misused."
-    },
-    {
-     "text": "Catch a storage bucket set to public in a Terraform template.",
-     "a": 4,
-     "why": "IaC scanning finds misconfigurations before deployment."
-    }
-   ],
-   "t": "pbq",
-   "id": "cs-p-04",
-   "dom": "4.0"
-  },
-  {
-   "kind": "table",
-   "d": "3.0",
-   "obj": "3.5",
-   "title": "Choose the DR strategy",
-   "short": "DR strategies",
-   "scenario": "Four cloud workloads. Pick the DR approach that best fits each one's recovery needs and budget.",
-   "cols": [
-    "Strategy"
-   ],
-   "opts": [
-    [
-     "Backup and restore",
-     "Pilot light",
-     "Warm standby",
-     "Active-active"
-    ]
-   ],
-   "rows": [
-    {
-     "req": "Internal wiki. Down for a day is fine; lowest cost wins.",
-     "a": [
-      0
-     ],
-     "why": "Restoring from backups is cheapest and slowest."
-    },
-    {
-     "req": "Order system. Core database must replicate; app servers can start in about an hour.",
-     "a": [
-      1
-     ],
-     "why": "A pilot light keeps the core running and scales the rest up."
-    },
-    {
-     "req": "Customer portal. A scaled-down copy runs all the time and must take over within minutes.",
-     "a": [
-      2
-     ],
-     "why": "Warm standby runs a smaller full copy that scales up fast."
-    },
-    {
-     "req": "Payment API. No noticeable downtime allowed, cost is secondary.",
-     "a": [
-      3
-     ],
-     "why": "Active-active serves from both regions at once."
-    }
-   ],
-   "t": "pbq",
-   "id": "cs-p-05",
-   "dom": "3.0"
-  },
-  {
-   "kind": "match",
-   "d": "6.0",
-   "obj": "6.5",
-   "title": "Match the contract term",
-   "short": "Cloud contracts",
-   "scenario": "Four contract needs. Pick the document or clause that covers each one. Two options are distractors.",
-   "choices": [
-    "SLA",
-    "MSA",
-    "SOW",
-    "Right to audit",
-    "NDA",
-    "EULA"
-   ],
-   "pick": "Term",
-   "items": [
-    {
-     "text": "99.95% uptime target with service credits if it's missed.",
-     "a": 0,
-     "why": "SLAs define measurable service levels and remedies."
-    },
-    {
-     "text": "The overall legal terms that govern every future project with the provider.",
-     "a": 1,
-     "why": "The master service agreement sets the overall terms."
-    },
-    {
-     "text": "The tasks, deliverables and dates for one migration project.",
-     "a": 2,
-     "why": "A statement of work describes one project's work."
-    },
-    {
-     "text": "The customer can review the provider's controls or its audit reports.",
-     "a": 3,
-     "why": "A right-to-audit clause gives the customer that ability."
-    }
-   ],
-   "t": "pbq",
-   "id": "cs-p-06",
-   "dom": "6.0"
+   "ask": {
+    "label": "What is the best next step before renewing?",
+    "opts": [
+     "Renew now, since the unqualified opinion covers all the controls that matter here",
+     "Request the colocation report, the exception fix and proof of confidentiality",
+     "Reject the provider now, since a report with any listed exception is unusable",
+     "Renew, and ask the provider to remove the exception from the issued report"
+    ],
+    "a": 1,
+    "d": "6.0",
+    "obj": "6.3",
+    "why": "The report is useful but incomplete for this use. Follow up on the carve-out, the exception and the missing confidentiality scope. An unqualified opinion covers only what is in scope. One exception does not make a provider unusable, and a report must never be edited to hide findings, since that would destroy its value as independent assurance."
+   }
   }
  ]
 }

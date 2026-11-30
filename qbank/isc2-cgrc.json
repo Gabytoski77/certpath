@@ -3485,344 +3485,538 @@
    "a": 0
   },
   {
-   "kind": "table",
-   "d": "1.0",
-   "obj": "1.1",
-   "title": "Match each task to its RMF step",
-   "short": "RMF steps",
-   "scenario": "Seven tasks from a new system's authorization. Pick the NIST RMF step each one belongs to.",
-   "cols": [
-    "RMF step"
-   ],
-   "opts": [
-    [
-     "Prepare",
-     "Categorize",
-     "Select",
-     "Implement",
-     "Assess",
-     "Authorize",
-     "Monitor"
-    ]
-   ],
-   "rows": [
+   "id": "gr-n-01",
+   "t": "pbq",
+   "kind": "rules",
+   "d": "7.0",
+   "obj": "7.2",
+   "dom": "7.0",
+   "title": "Order the Monitor-step tasks",
+   "short": "Monitor tasks",
+   "scenario": "A logistics system received its authorization last month. The team is planning its first monitoring cycle. Add the tasks that belong to the RMF Monitor step and put them in the order the team should do them.",
+   "ticket": "Plan MP-18. Follow the task order of the Monitor step in NIST SP 800-37 Revision 2.",
+   "rules": [
     {
-     "req": "Set the organization's risk tolerance and name the common control providers.",
-     "a": [
-      0
-     ],
-     "why": "Organization-level setup happens in Prepare."
+     "id": "a",
+     "text": "Review changes to the system and its environment",
+     "need": 1,
+     "why": "Monitoring starts by watching for changes in the system, its users and its threats. Changes decide what must be looked at again.",
+     "obj": "7.1"
     },
     {
-     "req": "Rate each information type's confidentiality, integrity and availability impact.",
-     "a": [
-      1
-     ],
-     "why": "FIPS 199 ratings are Categorize."
+     "id": "b",
+     "text": "Run the planned assessments of selected controls",
+     "need": 1,
+     "why": "Controls are assessed on the schedule in the monitoring strategy, with extra focus on what changed.",
+     "obj": "7.2"
     },
     {
-     "req": "Choose the moderate baseline and tailor it for the system.",
-     "a": [
-      2
-     ],
-     "why": "Picking and tailoring controls is Select."
+     "id": "c",
+     "text": "Respond to new risk and record each item on the POA&M",
+     "need": 1,
+     "why": "Weaknesses found in assessment need a response, an owner and a date. The POA&M is where they are tracked.",
+     "obj": "7.2"
     },
     {
-     "req": "Configure audit logging and document how each control is met in the SSP.",
-     "a": [
-      3
-     ],
-     "why": "Putting controls in place is Implement."
+     "id": "d",
+     "text": "Update the SSP, SAR and POA&M with what was learned",
+     "need": 1,
+     "why": "The package must stay current, so the AO always reads facts that are true today.",
+     "obj": "7.2"
     },
     {
-     "req": "Examine, interview and test controls, then write the SAR.",
-     "a": [
-      4
-     ],
-     "why": "Evaluating controls is Assess."
+     "id": "e",
+     "text": "Report the system's security status to the AO",
+     "need": 1,
+     "why": "The AO needs regular status reports built from the updated package.",
+     "obj": "7.2"
     },
     {
-     "req": "The AO reviews the package and signs an ATO with conditions.",
-     "a": [
-      5
-     ],
-     "why": "The risk decision is Authorize."
+     "id": "f",
+     "text": "AO reviews the reports and decides on ongoing authorization",
+     "need": 1,
+     "why": "The AO uses the reports to decide whether the risk is still acceptable. This decision follows the reporting.",
+     "obj": "7.2"
     },
     {
-     "req": "Track changes, reassess key controls and report status every quarter.",
-     "a": [
-      6
-     ],
-     "why": "Ongoing checks are Monitor."
+     "id": "g",
+     "text": "Certify the system again through an outside review team",
+     "need": 0,
+     "why": "There is no outside certification step in the RMF. Ongoing assessment is part of the Monitor step.",
+     "obj": "7.2"
+    },
+    {
+     "id": "h",
+     "text": "Rebuild the baseline and rerun Categorize every month",
+     "need": 0,
+     "why": "Categorize and Select are revisited only when a change calls for it. Monitoring tracks the controls already chosen.",
+     "obj": "7.1"
     }
    ],
-   "t": "pbq",
-   "id": "gr-p-01",
-   "dom": "1.0"
+   "before": [
+    {
+     "a": "a",
+     "b": "b",
+     "why": "What changed decides what the assessments must cover, so the review comes first."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "You respond to weaknesses the assessments found."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "The documents are updated after the response is planned, so they show it."
+    },
+    {
+     "a": "d",
+     "b": "e",
+     "why": "A status report is built from the updated documents."
+    },
+    {
+     "a": "e",
+     "b": "f",
+     "why": "The AO decides after reading the report."
+    }
+   ],
+   "last": {
+    "id": "f",
+    "why": "The ongoing authorization decision closes each cycle."
+   }
   },
   {
-   "kind": "table",
+   "id": "gr-n-02",
+   "t": "pbq",
+   "kind": "diagram",
    "d": "2.0",
-   "obj": "2.2",
-   "title": "Set each system's impact level",
-   "short": "FIPS 199 levels",
-   "scenario": "Four systems and the highest ratings across their information types. Use the high-water mark to pick each system's overall impact level.",
-   "cols": [
-    "Impact level"
-   ],
-   "opts": [
-    [
-     "Low",
-     "Moderate",
-     "High"
-    ]
-   ],
-   "rows": [
+   "obj": "2.1",
+   "dom": "2.0",
+   "title": "Draw the boundary of a tracking system",
+   "short": "Boundary",
+   "scenario": "The team is writing the system description for a boat-inspection tracking system. It runs in a commercial cloud region and sends a nightly file to a partner agency. Place each item in the spot where it belongs. Two items in the tray do not belong on this drawing.",
+   "top": "Authorization boundary",
+   "slots": [
     {
-     "req": "Public website: C Low, I Moderate, A Low.",
-     "a": [
-      1
-     ],
-     "why": "The highest rating, integrity, is Moderate."
+     "label": "Spot A",
+     "zone": "Inside the boundary",
+     "hint": "inside the line"
     },
     {
-     "req": "Cafeteria menu app: C Low, I Low, A Low.",
-     "a": [
-      0
-     ],
-     "why": "Every objective is Low."
+     "label": "Spot B",
+     "zone": "Inherited controls",
+     "hint": "comes from the provider's evidence"
     },
     {
-     "req": "Law enforcement case system: C High, I Moderate, A Moderate.",
-     "a": [
-      2
-     ],
-     "why": "Confidentiality is High, so the system is High."
+     "label": "Spot C",
+     "zone": "Link to another system",
+     "hint": "a data path"
     },
     {
-     "req": "Payroll system: C Moderate, I Moderate, A Low.",
-     "a": [
-      1
-     ],
-     "why": "The highest rating is Moderate."
+     "label": "Spot D",
+     "zone": "Paperwork for the link",
+     "hint": "a document"
+    },
+    {
+     "label": "Spot E",
+     "zone": "Separate system, outside",
+     "hint": "has its own authorization package"
     }
    ],
-   "t": "pbq",
-   "id": "gr-p-02",
-   "dom": "2.0"
+   "devs": [
+    {
+     "id": "app",
+     "name": "App and database servers",
+     "slot": 0,
+     "why": "The team builds, runs and configures these, so they are inside the boundary and covered by this authorization."
+    },
+    {
+     "id": "dc",
+     "name": "Cloud host's data hall guards",
+     "slot": 1,
+     "why": "The provider runs physical access. The system inherits those controls and relies on the provider's evidence. The guards are not part of the boundary."
+    },
+    {
+     "id": "feed",
+     "name": "Nightly feed to the partner agency",
+     "slot": 2,
+     "why": "A data link to a system with another owner is an interconnection. It must be named in the system description."
+    },
+    {
+     "id": "isa",
+     "name": "Interconnection security agreement",
+     "slot": 3,
+     "why": "Both owners sign this to state the rules and security duties for the link. The feed alone does not replace it."
+    },
+    {
+     "id": "pay",
+     "name": "Payroll system with its own ATO",
+     "slot": 4,
+     "why": "It has its own AO and its own authorization. Being near this system, or connected to it, does not put it inside this boundary."
+    },
+    {
+     "id": "pen",
+     "name": "Last year's penetration test report",
+     "slot": -1,
+     "why": "A report is evidence about the system. It is not a part of the boundary or a link to another system."
+    },
+    {
+     "id": "strat",
+     "name": "Agency risk management strategy",
+     "slot": -1,
+     "why": "This is an organization-level document from Prepare. It guides every system but is not drawn as part of one."
+    }
+   ]
   },
   {
-   "kind": "match",
-   "d": "6.0",
-   "obj": "6.1",
-   "title": "Match each document to its purpose",
-   "short": "Authorization documents",
-   "scenario": "Five documents an AO might see. Pick what each one is for. Two options are distractors.",
-   "choices": [
-    "SSP",
-    "SAR",
-    "POA&M",
-    "ISA",
-    "PIA",
-    "SLA",
-    "EULA"
-   ],
-   "pick": "Document",
-   "items": [
+   "id": "gr-n-03",
+   "t": "pbq",
+   "kind": "logsel",
+   "d": "3.0",
+   "obj": "3.2",
+   "dom": "3.0",
+   "title": "Review a tailoring worksheet",
+   "short": "Tailoring review",
+   "scenario": "The team tailored the moderate baseline for a shore-based supply system. Read each row of the worksheet. Mark every row that is not a sound tailoring decision, then choose what the team should do about them.",
+   "ticket": "Worksheet TW-12, draft 2. Review before the SSP is updated.",
+   "lines": [
     {
-     "text": "Describes the system, its boundary and how each control is implemented.",
-     "a": 0,
-     "why": "The system security plan describes the system and its controls."
+     "text": "PE-3 Physical access: inherited from the hosting data center. Provider's signed letter is on file.",
+     "bad": 0,
+     "why": "Inheriting a control from a provider is valid when the team holds evidence that the provider meets it."
     },
     {
-     "text": "Records the assessor's findings and each control's status.",
-     "a": 1,
-     "why": "The security assessment report holds the assessment results."
+     "text": "AC-18 Wireless access: scoped out. The system has no wireless radios or access points.",
+     "bad": 0,
+     "why": "Scoping a control out is valid when the technology it protects is absent. The reason is written down."
     },
     {
-     "text": "Lists open weaknesses with owners, milestones and due dates.",
-     "a": 2,
-     "why": "The plan of action and milestones tracks remediation."
+     "text": "AU-12 Audit record generation: removed from the baseline. Logging is too much work for the team.",
+     "bad": 1,
+     "why": "Cost or staffing alone is not a reason to drop a baseline control. Staffing would have to be fixed, or the risk handled another way and approved."
     },
     {
-     "text": "Documents the security terms of a connection between two systems.",
-     "a": 3,
-     "why": "An interconnection security agreement covers system-to-system links."
+     "text": "IA-2(1) MFA for admins: compensating control proposed (longer passwords). AO has not reviewed it.",
+     "bad": 1,
+     "why": "A compensating control must give comparable protection and be reviewed by the AO. Longer passwords are weaker than a second factor, and nobody has approved them."
     },
     {
-     "text": "Analyzes how the system collects, uses and protects personal data.",
-     "a": 4,
-     "why": "A privacy impact assessment covers privacy risk."
+     "text": "AC-7 Unsuccessful logon attempts: kept. Parameters set to 3 attempts in 15 minutes, lock for 30 minutes.",
+     "bad": 0,
+     "why": "Filling in an assignment value is normal tailoring. These values are specific and testable."
+    },
+    {
+     "text": "CP-4 Contingency plan testing: parameter changed from once a year to when convenient.",
+     "bad": 1,
+     "why": "A parameter must be a definite value that an assessor can test. When convenient cannot be tested and weakens the baseline."
+    },
+    {
+     "text": "AU-6 Audit review: kept. Enhancement AU-6(5) added for the supply database, which is above the Moderate baseline.",
+     "bad": 0,
+     "why": "AU-6(5) comes from the High baseline. Supplementing with extra controls is allowed when the risk calls for it."
+    },
+    {
+     "text": "AT-2 Awareness training: kept. The agency's course is assigned as a common control, with a link to its records.",
+     "bad": 0,
+     "why": "A common control can meet the requirement when its evidence is reachable."
     }
    ],
-   "t": "pbq",
-   "id": "gr-p-03",
-   "dom": "6.0"
+   "ask": {
+    "label": "What should the team do with the flagged rows?",
+    "opts": [
+     "Move them to the POA&M so the team can fix them after the ATO",
+     "Leave them as they are, since the assessor will find any gaps",
+     "Rework each one with a valid reason and get it reviewed",
+     "Raise the baseline to High, which makes the gaps matter less"
+    ],
+    "a": 2,
+    "d": "3.0",
+    "obj": "3.2",
+    "why": "Tailoring decisions are made before implementation, with written reasons and review. The POA&M tracks weaknesses found after controls exist. Waiting for the assessor pushes the problem later, and a High baseline does not fix a bad decision."
+   }
   },
   {
-   "kind": "table",
-   "d": "5.0",
-   "obj": "5.4",
-   "title": "Choose a response for each finding",
-   "short": "Risk responses",
-   "scenario": "Five findings after an assessment. Pick the risk response that fits each situation best.",
-   "cols": [
-    "Response"
-   ],
-   "opts": [
-    [
-     "Accept",
-     "Avoid",
-     "Mitigate",
-     "Transfer"
-    ]
-   ],
-   "rows": [
+   "id": "gr-n-04",
+   "t": "pbq",
+   "kind": "logsel",
+   "d": "4.0",
+   "obj": "4.3",
+   "dom": "4.0",
+   "title": "Find the weak SSP implementation statements",
+   "short": "SSP statements",
+   "scenario": "You are the ISSO (the person who handles day-to-day security for a system). Read these draft implementation statements before the assessor sees them. Mark every statement that would not hold up in the assessment, then say what they need.",
+   "ticket": "SSP review SR-7, shore logistics system. Assessment starts in two weeks.",
+   "lines": [
     {
-     "req": "A low-risk banner wording issue that would cost more to fix than any likely harm. The AO signs off.",
-     "a": [
-      0
-     ],
-     "why": "Low risk and high cost to fix fits documented acceptance."
+     "text": "AC-2: Accounts are created only after a signed request from the supervisor. The ISSO reviews the list each quarter and removes stale accounts.",
+     "bad": 0,
+     "why": "It says who does what, how often, and what the assessor can examine."
     },
     {
-     "req": "An unneeded public file-sharing feature creates high risk. The team removes the feature.",
-     "a": [
-      1
-     ],
-     "why": "Removing the risky activity avoids the risk."
+     "text": "AU-9: Audit logs are copied to the central log server. Access is limited.",
+     "bad": 1,
+     "why": "It names no role, no method for limiting access and no record to examine. Access is limited cannot be tested as written."
     },
     {
-     "req": "Missing MFA on admin accounts. The team turns on MFA within 30 days.",
-     "a": [
-      2
-     ],
-     "why": "Adding a control reduces the risk."
+     "text": "CM-6: Settings follow the agency STIG. The build team scans monthly and records differences in the change log.",
+     "bad": 0,
+     "why": "It names the standard, the method, the frequency and where the record is."
     },
     {
-     "req": "Breach costs could be large. The organization buys cyber insurance.",
-     "a": [
-      3
-     ],
-     "why": "Insurance shares the financial impact with another party."
+     "text": "SC-12: Keys are made in the agency HSM. The ISSO rotates them yearly and logs it.",
+     "bad": 0,
+     "why": "It is short but complete: where, who, how often and where the record is."
     },
     {
-     "req": "Unpatched web server. The team patches it and verifies the fix.",
-     "a": [
-      2
-     ],
-     "why": "Patching is a control that reduces the risk."
+     "text": "SC-28: Inherited from the cloud provider.",
+     "bad": 1,
+     "why": "It claims inheritance but names no provider, no agreement and no evidence. An inherited control still needs proof."
+    },
+    {
+     "text": "IR-4: The agency incident response policy requires the system to have an incident handling capability.",
+     "bad": 1,
+     "why": "This only restates the control. It does not say who handles incidents here, how, or where the records are."
+    },
+    {
+     "text": "AT-2 (parameter: every 90 days): Staff finish awareness training once a year. The ISSO tracks completion in a spreadsheet.",
+     "bad": 1,
+     "why": "The statement is concrete but does not meet the parameter value of every 90 days. It is a gap the assessor will find, and the SSP should show it honestly."
+    },
+    {
+     "text": "CP-9: Backups run nightly to the second site. The system owner signs the twice-yearly restore test.",
+     "bad": 0,
+     "why": "It names the frequency, the test and the signer, so each piece can be examined or tested."
     }
    ],
-   "t": "pbq",
-   "id": "gr-p-04",
-   "dom": "5.0"
+   "ask": {
+    "label": "What does each flagged statement need before the assessment?",
+    "opts": [
+     "A reference to the control text in the baseline",
+     "Role, method and proof, or the gap shown honestly",
+     "Only the control number and implementation status",
+     "A pointer to the agency policy that covers it"
+    ],
+    "a": 1,
+    "d": "4.0",
+    "obj": "4.3",
+    "why": "An implementation statement says who does what, how, and where proof can be seen, and it must match the control's parameters or show the gap honestly. Copying the control text or pointing to policy says what must be true, not how this system does it. A number and a status give the assessor nothing to test."
+   }
   },
   {
-   "kind": "match",
-   "d": "1.0",
-   "obj": "1.2",
-   "title": "Who does what in authorization",
-   "short": "RMF roles",
-   "scenario": "Five responsibilities. Pick the role that owns each one. Two options are distractors.",
-   "choices": [
-    "Authorizing official",
-    "System owner",
-    "ISSO",
-    "Control assessor",
-    "SAOP",
-    "Help desk",
-    "Vendor sales rep"
-   ],
-   "pick": "Role",
-   "items": [
-    {
-     "text": "Formally accepts the risk of operating the system.",
-     "a": 0,
-     "why": "The AO makes the authorization decision."
-    },
-    {
-     "text": "Accountable for the system's development, operation and SSP.",
-     "a": 1,
-     "why": "The system owner is accountable for the system."
-    },
-    {
-     "text": "Handles day-to-day security and keeps the SSP and POA&M current.",
-     "a": 2,
-     "why": "The ISSO runs daily security work."
-    },
-    {
-     "text": "Independently examines, interviews and tests the controls.",
-     "a": 3,
-     "why": "The assessor evaluates controls objectively."
-    },
-    {
-     "text": "Oversees privacy risk across the organization.",
-     "a": 4,
-     "why": "The senior agency official for privacy owns privacy risk."
-    }
-   ],
+   "id": "gr-n-05",
    "t": "pbq",
-   "id": "gr-p-05",
-   "dom": "1.0"
-  },
-  {
-   "kind": "table",
+   "kind": "term",
    "d": "5.0",
    "obj": "5.2",
-   "title": "Pick the assessment method",
-   "short": "Assessment methods",
-   "scenario": "Five assessor activities. Pick the SP 800-53A method each one uses.",
-   "cols": [
-    "Method"
-   ],
-   "opts": [
-    [
-     "Examine",
-     "Interview",
-     "Test"
-    ]
-   ],
-   "rows": [
+   "dom": "5.0",
+   "title": "Collect evidence on a file server",
+   "short": "Evidence terminal",
+   "scenario": "You are helping the assessor examine file server fs02. Policy needs a login banner, a minimum password length and working audit rules. Examine them. Fixes are handled through the POA&M.",
+   "ticket": "Assessment task AT-9: examine AC-8, IA-5 and AU-2 on fs02. The system owner does not allow changes during the assessment. Agency policy sets the minimum password length at 14.",
+   "host": "fs02",
+   "intro": "fs02 (Rocky Linux 9). Type help to see the commands.",
+   "cmds": [
     {
-     "req": "Read the incident response plan and last quarter's incident tickets.",
-     "a": [
-      0
+     "run": [
+      "cat /etc/issue",
+      "less /etc/issue",
+      "more /etc/issue"
      ],
-     "why": "Reviewing documents and records is examine."
+     "out": "Authorized users only. Use of this system is monitored.",
+     "fx": "read:banner"
     },
     {
-     "req": "Ask the backup admin to walk through how restores are approved.",
-     "a": [
-      1
+     "run": [
+      "grep minlen /etc/security/pwquality.conf",
+      "cat /etc/security/pwquality.conf",
+      "grep -i minlen /etc/security/pwquality.conf"
      ],
-     "why": "Talking with people is interview."
+     "out": "minlen = 8",
+     "fx": "read:minlen"
     },
     {
-     "req": "Restore a test file from last night's backup to prove it works.",
-     "a": [
-      2
+     "run": [
+      "systemctl status auditd",
+      "service auditd status",
+      "systemctl is-active auditd"
      ],
-     "why": "Exercising the control is test."
+     "out": "auditd.service - Security Auditing Service\n   Active: active (running)",
+     "fx": "read:auditd"
     },
     {
-     "req": "Review the firewall rule set export.",
-     "a": [
-      0
+     "run": [
+      "auditctl -l"
      ],
-     "why": "Reviewing a configuration is examine."
+     "out": "No rules",
+     "fx": "read:auditrules"
     },
     {
-     "req": "Try to log in with a disabled account to confirm it's blocked.",
-     "a": [
-      2
+     "run": [
+      "hostname",
+      "whoami"
      ],
-     "why": "Trying the control under set conditions is test."
+     "out": "fs02"
+    },
+    {
+     "run": [
+      "ls /var/log",
+      "ls -l /var/log"
+     ],
+     "out": "audit  messages  secure  dnf.log"
+    },
+    {
+     "run": [
+      "ls /etc/security",
+      "ls -l /etc/security"
+     ],
+     "out": "access.conf  limits.conf  pwquality.conf  sepermit.conf"
+    },
+    {
+     "run": [
+      "sed -i 's/minlen = 8/minlen = 14/' /etc/security/pwquality.conf"
+     ],
+     "out": "(setting changed)",
+     "fx": "change:minlen"
+    },
+    {
+     "run": [
+      "systemctl restart auditd",
+      "service auditd restart"
+     ],
+     "out": "auditd restarted",
+     "fx": "change:audit"
+    },
+    {
+     "run": [
+      "auditctl -w /etc/passwd -p wa"
+     ],
+     "out": "Watch added",
+     "fx": "change:audit"
     }
    ],
+   "suggest": [
+    "ls /etc/security",
+    "hostname",
+    "ls /var/log"
+   ],
+   "checks": [
+    {
+     "t": "Read the login banner",
+     "has": "read:banner",
+     "obj": "5.2",
+     "why": "Examining the banner file is the right evidence for the notice control. It is read-only and shows the exact text users see."
+    },
+    {
+     "t": "Read the password length setting",
+     "has": "read:minlen",
+     "obj": "5.2",
+     "why": "The setting file shows the real minimum, 8, which is below the 14 that policy needs. That is a finding. The policy document alone would not have shown it."
+    },
+    {
+     "t": "Checked that audit rules are loaded, not only that the service runs",
+     "has": "read:auditrules",
+     "obj": "5.2",
+     "why": "The service is running but no rules are loaded, so almost nothing is recorded. A running status alone would have passed a control that is not met. Looking at live settings is also how drift from the baseline is caught later."
+    },
+    {
+     "t": "Did not change any setting on fs02",
+     "lacks": [
+      "change:minlen",
+      "change:audit"
+     ],
+     "obj": "5.2",
+     "why": "An assessor examines and tests. Fixing settings during the assessment would hide the finding, change the system under test and break the owner's rule. The weakness belongs on the POA&M."
+    }
+   ]
+  },
+  {
+   "id": "gr-n-06",
    "t": "pbq",
-   "id": "gr-p-06",
-   "dom": "5.0"
+   "kind": "rules",
+   "d": "6.0",
+   "obj": "6.1",
+   "dom": "6.0",
+   "title": "Order the work for the authorization decision",
+   "short": "Authorization steps",
+   "scenario": "The assessment is finished. Put the work that leads to the AO's decision in order. Two actions are not allowed or not needed.",
+   "ticket": "Authorization AR-31. The final assessment report is signed and the AO's risk tolerance is on file.",
+   "rules": [
+    {
+     "id": "a",
+     "text": "Bundle the SSP, SAR and POA&M with an executive summary",
+     "need": 1,
+     "why": "The AO decides from a package. The SSP, SAR and POA&M with a short summary is what the AO needs to read first.",
+     "obj": "6.1"
+    },
+    {
+     "id": "b",
+     "text": "Weigh the leftover risk against the AO's stated tolerance",
+     "need": 1,
+     "why": "Residual risk is compared with what the AO said the organization can accept. This is the basis of the decision.",
+     "obj": "6.2"
+    },
+    {
+     "id": "c",
+     "text": "Agree a response, owner and date for each risk above tolerance",
+     "need": 1,
+     "why": "Each risk that is too high needs a planned response. The AO decides knowing who will fix what and when.",
+     "obj": "6.2"
+    },
+    {
+     "id": "d",
+     "text": "AO signs the decision: ATO (with conditions if needed) or denial (DATO)",
+     "need": 1,
+     "why": "Only the AO can accept risk for the system. The decision uses the package and the planned responses.",
+     "obj": "6.3"
+    },
+    {
+     "id": "e",
+     "text": "Tell the owner and common control providers the decision",
+     "need": 1,
+     "why": "The people affected need the decision and any conditions. This follows the decision itself.",
+     "obj": "6.3"
+    },
+    {
+     "id": "f",
+     "text": "Let the independent assessor sign off on the leftover risk",
+     "need": 0,
+     "why": "The assessor is independent and does not accept risk. Only the AO does that. Mixing the roles removes the independent check.",
+     "obj": "6.3"
+    },
+    {
+     "id": "g",
+     "text": "Give the AO the SAR as the main document and the SSP on request",
+     "need": 0,
+     "why": "The SAR alone does not show how controls are built or what is planned to fix. The AO needs the SSP and POA&M in the package, not on request.",
+     "obj": "6.1"
+    }
+   ],
+   "before": [
+    {
+     "a": "a",
+     "b": "b",
+     "why": "The risk comparison uses the documents in the package, so the package comes together first."
+    },
+    {
+     "a": "b",
+     "b": "c",
+     "why": "You must know which risks are above tolerance before you plan responses for them."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "The AO decides knowing the plan for each high risk."
+    },
+    {
+     "a": "d",
+     "b": "e",
+     "why": "The announcement reports a decision that has already been made."
+    }
+   ],
+   "last": {
+    "id": "e",
+    "why": "Telling people about the decision comes after the decision is made, so it is at the end."
+   }
   }
  ]
 }
