@@ -120,13 +120,27 @@
   function pw(q, x, ds) { return x && typeof x === "object" && str(x.why, 700) && partOk(q, x, ds); }
   function facts1(x) { return typeof x === "string" ? str(x, 60) : Array.isArray(x) && x.length >= 1 && x.length <= 6 && x.every(function (f) { return str(f, 60); }); }
   function fxList(c) { return c.fx === undefined ? [] : Array.isArray(c.fx) ? c.fx : [c.fx]; }
+  /* v2.118 single-screen mode: q.solo names ONE tool screen from vendor/socsim-tools.js (q.tools holds only its data). There is no
+     alert queue, case report, analyst VM or clock: the learner works that one screen and its 1-3 graded parts (its own graded bits,
+     its "asks" and any q.checks). Made for study-guide PBQs and short exam items. Full scenarios are unchanged. */
+  function soloOk(q, ds) {
+    var x = q.solo, tl = q.tools;
+    if (typeof x !== "string" || !has(PANES, x) || ["panes", "lead", "alerts", "start", "guided", "cmds", "suggest", "suggestq", "vary"].some(function (k) { return q[k] !== undefined; })) return false;
+    if (q.minutes !== undefined && !int(q.minutes, 1, 45)) return false;
+    if ((q.day !== undefined && !/^\d{4}-\d\d-\d\d$/.test(q.day)) || (q.now !== undefined && secs(q.now) < 0)) return false;
+    if (!tl || typeof tl !== "object" || Array.isArray(tl) || Object.keys(tl).length !== 1 || !has(tl, x)) return false;
+    return PANES[x].valid(q, tl[x], ds);
+  }
+  function soloPanes(q) { return q.solo !== undefined ? [q.solo] : q.panes || []; }
   function valid(q, ds) {
     try {
       if (!q || q.t !== "pbq" || q.kind !== "socsim" || !str(q.title, 200) || !str(q.scenario, 900)) return false;
       if (q.ticket !== undefined && !str(q.ticket, 700)) return false;
-      if (!int(q.minutes, 1, 45) || !/^\d{4}-\d\d-\d\d$/.test(q.day || "") || secs(q.now) < 0) return false;
+      var so = q.solo !== undefined;   /* v2.118 single-screen mode: see soloOk() */
+      if (so ? !soloOk(q, ds) : (!int(q.minutes, 1, 45) || !/^\d{4}-\d\d-\d\d$/.test(q.day || "") || secs(q.now) < 0)) return false;
       if (q.host !== undefined && !/^[a-z0-9-]{1,20}$/.test(q.host)) return false;
       var al = q.alerts, aid = {}, i;
+      if (!so) {
       if (!Array.isArray(al) || al.length < 1 || al.length > MAX_ALERTS) return false;
       if (!al.every(function (a) {
         var ok = a && /^[a-z0-9]{1,6}$/.test(a.id) && !aid[a.id] && str(a.name, 120) && SEV.indexOf(a.sev) >= 0 && secs(a.t) >= 0 && str(a.host, 60) && str(a.desc, 600) &&
@@ -141,8 +155,10 @@
       var hunt = q.start && q.start.kind === "hunt";
       if ((!hunt && !al.some(function (a) { return a.ans.tp; })) || !al.some(function (a) { return !a.ans.tp; })) return false;   /* both kinds, or nothing to get wrong (a hunt's true positive is its finding) */
       if (hunt && !(q.panes && q.panes.indexOf("hunt") >= 0)) return false;
+      }
       var ev = q.events;
-      if (!Array.isArray(ev) || ev.length < 3 || ev.length > MAX_EVENTS) return false;
+      if (so && ev === undefined) ev = [];   /* a single screen may need no SIEM events at all */
+      if (!Array.isArray(ev) || ev.length < (so ? 0 : 3) || ev.length > MAX_EVENTS) return false;
       if (!ev.every(function (e) {
         if (!e || secs(e.t) < 0 || !/^[a-z0-9_]{1,16}$/.test(e.i) || !/^[a-z0-9_:]{1,24}$/.test(e.st) || !str(e.raw, 320) || (e.fx !== undefined && !facts1(e.fx))) return false;
         var fk = Object.keys(e.f || {});
@@ -170,6 +186,7 @@
       }
       if (q.start !== undefined && !startOk(q.start)) return false;
       if (q.guided !== undefined && !(q.guided === 1 && (q.checks || []).filter(function (c) { return c.lacks === undefined; }).length >= 2)) return false;   /* v2.109 guided mode: the steps tick as you do them */
+      if (so) { var np = parts(q, newItem(q)).length; return np >= 1 && np <= 3; }
       return panesOk(q, ds);
     } catch (e) { return false; }
   }
@@ -211,23 +228,25 @@
     try {
       var p = it.pick, ai = alertIds(q), cnt = { c: 0, q: 0, t: 0, d: 0, x: 0 };
       if (!p || typeof p !== "object" || !Array.isArray(it.ro) || it.ro.length) return false;
-      if (!int(p.el, 0, q.minutes * 60) || tabsOf(q).map(function (t) { return t[0]; }).indexOf(p.tab) < 0 || (p.sel !== "" && ai.indexOf(p.sel) < 0) || (p.up !== 0 && p.up !== 1)) return false;
+      if (!int(p.el, 0, (q.minutes || 10) * 60) || tabsOf(q).map(function (t) { return t[0]; }).indexOf(p.tab) < 0 || (p.sel !== "" && ai.indexOf(p.sel) < 0) || (p.up !== 0 && p.up !== 1)) return false;
       if (typeof p.lq !== "string" || p.lq.length > MAX_Q || !has(RANGES, p.lr)) return false;
       if (!p.own || !p.sub || !p.r || typeof p.own !== "object" || typeof p.sub !== "object" || typeof p.r !== "object") return false;
       if (!Object.keys(p.own).every(function (k) { return ai.indexOf(k) >= 0 && p.own[k] === 1; })) return false;
-      if (!Object.keys(p.sub).every(function (k) { return ai.indexOf(k) >= 0 && int(p.sub[k], 0, q.minutes * 60); })) return false;
+      if (!Object.keys(p.sub).every(function (k) { return ai.indexOf(k) >= 0 && int(p.sub[k], 0, (q.minutes || 10) * 60); })) return false;
       if (!Object.keys(p.r).every(function (k) { return ai.indexOf(k) >= 0 && rOk(p.r[k], ids(TECH)); })) return false;
       if (p.px !== undefined && !(p.px && typeof p.px === "object" && Object.keys(p.px).every(function (k) { var o = p.px[k]; return has(PANES, k) && o && typeof o === "object" && Object.keys(o).length <= 12 && Object.keys(o).every(function (j) { return j.length <= 24 && typeof o[j] === "string" && o[j].length <= 120; }); }))) return false;
       if (!Array.isArray(p.act) || p.act.length > MAX_CMDS + MAX_QRY + MAX_TI + MAX_DEC + MAX_X) return false;
       return p.act.every(function (a) {
         if (!a || ["c", "q", "t", "d", "x"].indexOf(a.k) < 0 || typeof a.s !== "string" || a.s.length > (a.k === "c" ? MAX_CMD_LEN : a.k === "d" ? 520 : a.k === "x" ? 160 : MAX_Q + 8)) return false;
-        if (a.k === "x" && !(has(PANES, a.s.split("|")[0]) && q.panes && q.panes.indexOf(a.s.split("|")[0]) >= 0)) return false;
+        if (a.k === "x" && !(has(PANES, a.s.split("|")[0]) && soloPanes(q).indexOf(a.s.split("|")[0]) >= 0)) return false;
+        if (q.solo !== undefined && a.k !== "x" && a.k !== "t") return false;
         return ++cnt[a.k] <= { c: MAX_CMDS, q: MAX_QRY, t: MAX_TI, d: MAX_DEC, x: MAX_X }[a.k];
       });
     } catch (e) { return false; }
   }
   function answered(q, it) {   /* 0 nothing yet, 1 started, 2 has an answer */
     var p = it.pick;
+    if (q.solo !== undefined) { var cur2 = JSON.stringify((p.px || {})[q.solo] || {}); return p.act.length || (p.b0 !== undefined ? cur2 !== p.b0 : cur2 !== "{}") ? 2 : 0; }   /* single screen: what the screen saved when it first drew is not an answer */
     if (Object.keys(p.sub).length) return 2;
     return Object.keys(p.own).length || p.act.length || Object.keys(p.px || {}).length ? 1 : 0;
   }
@@ -457,7 +476,7 @@
   function parts(q, it) {
     var p = it.pick, out = [], blank = answered(q, it) === 0;
     function add(x, o, tool) { o.d = x.d || q.d; o.obj = x.obj || q.obj; o.why = x.why; o.tool = o.tool || tool || "Case reports"; if (blank) { o.ok = false; o.you = "not answered"; } out.push(o); }
-    q.alerts.forEach(function (a) {
+    (q.alerts || []).forEach(function (a) {
       var an = a.ans, r = p.r[a.id] || rr({ r: {} }, a.id), nm = short(a.name, 48) + ": ", tp = an.tp, esc1 = an.esc.v !== undefined ? an.esc.v : tp;
       add(an.cls, { ok: r.c === (tp ? "tp" : "fp"), t: nm + "true or false positive", ans: tp ? "true positive" : "false positive", you: r.c === "tp" ? "true positive" : r.c === "fp" ? "false positive" : "not answered" });
       add(an.esc, { ok: r.e === (esc1 ? "y" : "n"), t: nm + "escalate?", ans: esc1 ? "escalate" : "close it, don't escalate", you: r.e === "y" ? "escalated" : r.e === "n" ? "closed" : "not answered" });
@@ -484,7 +503,7 @@
     });
     var fs = facts(q, p.act), nact = p.act.length;
     (q.checks || []).forEach(function (c) { var good = checkOne(c, fs, nact); add(c, { ok: good, t: c.t, ans: "done", you: good ? "done" : nact ? "not done" : "nothing run" }, "Investigation steps"); });
-    (q.panes || []).forEach(function (x) { if (PANES[x]) PANES[x].parts(q, q.tools[x], it).forEach(function (o) { add(o, o, PANES[x].title); }); });
+    soloPanes(q).forEach(function (x) { if (PANES[x]) PANES[x].parts(q, q.tools[x], it).forEach(function (o) { add(o, o, PANES[x].title); }); });
     return out;
   }
   function score(q, it) { var ps = parts(q, it), n = 0; ps.forEach(function (x) { if (x.ok) n++; }); return ps.length ? n / ps.length : 0; }
@@ -501,7 +520,7 @@
     var p = it.pick, h = "<ul class=\"mx-pbr\">" + parts(q, it).map(function (x) {
       return "<li class=\"" + (x.ok ? "ok" : "no") + "\"><b>" + esc(x.t) + "</b><span>Answer: " + esc(x.ans) + (x.ok ? "" : " &middot; <em>You: " + esc(x.you) + "</em>") + "</span><span>" + esc(x.why) + "</span></li>";
     }).join("");
-    q.alerts.forEach(function (a) {
+    (q.alerts || []).forEach(function (a) {
       var r = p.r[a.id];
       h += "<li><b>Model case report: " + esc(a.name) + "</b><span>" + esc(modelLine(a)) + "</span><span>" + esc(a.ans.why) + "</span>" + (r && r.n.trim() ? "<span><em>Your summary (not scored):</em> " + esc(r.n) + "</span>" : "") + "</li>";
     });
@@ -571,8 +590,31 @@
   var cur = { timer: 0, vis: null };
   function stop() { if (cur.timer) clearInterval(cur.timer); cur.timer = 0; if (cur.vis) document.removeEventListener("visibilitychange", cur.vis); cur.vis = null; }
 
+  /* v2.118 single-screen mode: just the one tool screen, its questions and a live region. No tabs, alerts, ticker or clock. */
+  function renderSolo(q, it, host, env) {
+    var p = it.pick, x = q.solo, d = PANES[x], lite = document.documentElement.classList.contains("lite"), reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var n = parts(q, it).length;
+    p.px = p.px || {};
+    host.className = "px ss ss-solo";
+    host.innerHTML = (q.ticket ? "<div class=\"px-ticket\"><p class=\"lab\">Ticket</p><p>" + esc(q.ticket) + "</p></div>" : "") +
+      "<p class=\"px-hint\">One tool, " + n + " graded part" + (n === 1 ? "" : "s") + ". Work the screen below and answer its questions, then check.</p>" +
+      "<section class=\"ss-pane on\" id=\"ss-p-" + x + "\" data-p=\"" + x + "\" aria-labelledby=\"ss-solo-h\"><h3 class=\"ss-h\" id=\"ss-solo-h\">" + esc(d.title) + "</h3><div class=\"ss-body\"></div></section>" +
+      "<div class=\"ss-sr\" id=\"ss-live\" role=\"status\" aria-live=\"polite\"></div>";
+    function say(t) { var l = host.querySelector("#ss-live"); if (l) l.textContent = t; }
+    function cnt(k) { return p.act.filter(function (a) { return a.k === k; }).length; }
+    var ctx = {
+      q: q, p: p, lite: lite, motion: !lite && !reduced, esc: esc, el: el, nrm: nrm, defang: defang, refang: refang, say: say, save: env.save, up: function () { return false; },
+      st: function (id) { return p.px[id] || (p.px[id] = {}); },
+      act: function (id, s) { var k = id + "|" + s; if (cnt("x") >= MAX_X || p.act.some(function (a) { return a.k === "x" && a.s === k; })) return; p.act.push({ k: "x", s: k }); env.save(); },
+      lookup: function (s) { if (cnt("t") < MAX_TI) { p.act.push({ k: "t", s: s }); env.save(); } return tiText(q, s); }
+    };
+    d.render(ctx, q.tools[x], host.querySelector(".ss-body"), x);
+    if (p.b0 === undefined) p.b0 = JSON.stringify(p.px[x] || {});
+  }
+
   function render(q, it, host, env) {
     addCss(); stop();
+    if (q.solo !== undefined) { renderSolo(q, it, host, env); return; }
     var p = it.pick, lim = q.minutes * 60, lite = document.documentElement.classList.contains("lite"), reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     var motion = !lite && !reduced, user = q.host || "analyst", known = {}, unseen = 0, nsave = 0;
     host.className = "px ss" + (motion ? " ss-m" : "");

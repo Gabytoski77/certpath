@@ -1,5 +1,5 @@
-"""v2.112 (CompTIA), v2.113 (ISC2), v2.114 (Cisco) and v2.117 (LPI, AWS, Azure): the study guides' "PBQ practice" uses the
-new PBQ types (the same engine as the practice exams).
+"""v2.112 (CompTIA), v2.113 (ISC2), v2.114 (Cisco), v2.117 (LPI, AWS, Azure) and v2.118 (TryHackMe, single-screen SOC
+Simulator / Pentest Lab items): the study guides' "PBQ practice" uses the new PBQ types (the same engines as the practice exams).
 
 Every one of those guides holds exactly 2 new-style PBQs, LPIC-1 4 (one pair per exam; check_site.py enforces the data). Here, in the page: both open,
 Check scores and explains every part, Reset starts over, nothing old-style (table/match) is left, and the section fits a
