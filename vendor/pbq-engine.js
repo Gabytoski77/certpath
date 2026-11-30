@@ -29,7 +29,8 @@
     if (x.d !== undefined && !(typeof x.d === "string" && ds && ds[x.d])) return false;
     if (x.obj !== undefined) {
       var dom = x.d || q.d;
-      if (!(typeof x.obj === "string" && /^\d+\.\d+$/.test(x.obj) && x.obj.split(".")[0] + ".0" === dom)) return false;
+      /* CompTIA-style domain "1.0" has objectives 1.x; LPI-style topic "104" has 104.x (v2.114: those were rejected) */
+      if (!(typeof x.obj === "string" && /^\d+\.\d+$/.test(x.obj) && typeof dom === "string" && x.obj.split(".")[0] === (dom.slice(-2) === ".0" ? dom.slice(0, -2) : dom))) return false;
     }
     return true;
   }
@@ -67,7 +68,7 @@
       if (k === "term") {
         if (!Array.isArray(q.cmds) || q.cmds.length < 2 || q.cmds.length > 40) return false;
         if (!q.cmds.every(function (c) { return c && Array.isArray(c.run) && c.run.length >= 1 && c.run.length <= 16 && c.run.every(tplOk) && typeof c.out === "string" && c.out.length <= 1500 && fxList(c).every(function (f) { return str(f, 60); }) && (c.alt === undefined || (c.alt && str(c.alt.if, 60) && typeof c.alt.out === "string" && c.alt.out.length <= 1500)); })) return false;
-        if (q.host !== undefined && !/^[a-z0-9-]{1,20}$/.test(q.host)) return false;
+        if (q.host !== undefined && !/^[A-Za-z0-9-]{1,20}$/.test(q.host)) return false;   /* v2.114: Cisco prompts like R1 or SW-A are fine */
         if (q.suggest !== undefined && !(Array.isArray(q.suggest) && q.suggest.length <= 8 && q.suggest.every(function (s) { return str(s, MAX_CMD_LEN); }))) return false;
         if (!Array.isArray(q.checks) || q.checks.length < 2 || q.checks.length > 8) return false;
         return q.checks.every(function (c) {
@@ -129,7 +130,7 @@
 
   /* ---------- the terminal: a few commands, scored by what they did ---------- */
   function fxList(c) { return c.fx === undefined ? [] : Array.isArray(c.fx) ? c.fx : [c.fx]; }
-  function norm(s) { return String(s).toLowerCase().replace(/["']/g, "").replace(/\s+/g, " ").trim().replace(/^sudo /, ""); }
+  function norm(s) { return String(s).toLowerCase().replace(/["']/g, "").replace(/\s+/g, " ").replace(/\s*;\s*/g, "; ").trim().replace(/^sudo /, ""); }   /* v2.114: "a;b" and "a ; b" match "a; b" */
   var RE = {};
   function tplRe(t) {
     if (RE[t]) return RE[t];

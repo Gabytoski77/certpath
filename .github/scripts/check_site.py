@@ -470,6 +470,26 @@ def check_new_pbq(q, dset):
     if "ticket" in q and not text(q["ticket"], 700):
         out.append("bad ticket text")
     k = q["kind"]
+    # v2.114: limits the engine's own valid() enforces. A PBQ that breaks one is silently left out of the exam on the
+    # page (13 live PBQs were: an R1-style host, "{print $1}" in a command, long diagram hints, LPI objectives)
+    if k == "term":
+        if "host" in q and not re.fullmatch(r"[A-Za-z0-9-]{1,20}", str(q["host"])):
+            out.append(f"host {q['host']!r} must be 1-20 letters, digits or dashes")
+        for c in q.get("cmds") or []:
+            for r in c.get("run") or []:
+                if isinstance(r, str) and re.search(r"[{}]", r.replace("{ip}", "", 1)):
+                    out.append(f"command {r[:40]!r} has {{ or }} (only one {{ip}} is allowed)")
+        if len(q.get("suggest") or []) > 8:
+            out.append("at most 8 suggestion chips")
+    elif k == "diagram":
+        if "top" in q and not text(q["top"], 40):
+            out.append("'top' must be 1-40 characters")
+        for s in q.get("slots") or []:
+            if "hint" in s and not text(s["hint"], 80):
+                out.append(f"spot {s.get('label')!r}: hint must be 1-80 characters")
+    elif k == "logsel" and isinstance(q.get("ask"), dict):
+        if any(not text(o, 160) for o in q["ask"].get("opts") or []):
+            out.append("every ask option must be 1-160 characters")
     if k == "logsel":
         lines = q.get("lines") or []
         if not 3 <= len(lines) <= 30 or not any(l.get("bad") for l in lines) or all(l.get("bad") for l in lines):
@@ -506,7 +526,7 @@ def check_new_pbq(q, dset):
         # v2.113: a suggestion chip runs as typed, so it must be "help" or one of this PBQ's own commands
         # (a chip with a literal {ip}, or a command the lab doesn't define, only ever answered "Not available")
         def _n(x):
-            return re.sub(r"^sudo ", "", re.sub(r"\s+", " ", re.sub(r"[\"']", "", str(x).lower())).strip())
+            return re.sub(r"^sudo ", "", re.sub(r"\s*;\s*", "; ", re.sub(r"\s+", " ", re.sub(r"[\"']", "", str(x).lower()))).strip())
         def _re(t):
             return re.compile("^" + r"((?:\d{1,3}\.){3}\d{1,3})".join(re.escape(p) for p in _n(t).split("{ip}")) + "$")
         runs = [_re(r) for c in (q.get("cmds") or []) for r in (c.get("run") or []) if isinstance(r, str)]
@@ -1001,7 +1021,9 @@ def check_socsim(q, dset, why, text):
 
 COMPTIA_GUIDES = ("Security+", "A+", "Network+", "Cloud+", "CySA+", "PenTest+", "SecurityX", "Project+", "Linux+", "Server+", "SecAI+")
 ISC2_GUIDES = ("CC", "SSCP", "CGRC", "CCSP", "CISSP")   # v2.113: ISC2 moved to the new PBQ types too
-NEW_STYLE_GUIDES = COMPTIA_GUIDES + ISC2_GUIDES
+CISCO_GUIDES = ("CCST IT Support", "CCST Networking", "CCST Cybersecurity", "CCNA", "CCNA Cybersecurity",
+                "CCNP Enterprise", "CCNP Security", "CCNP Cybersecurity")   # v2.114: and Cisco
+NEW_STYLE_GUIDES = COMPTIA_GUIDES + ISC2_GUIDES + CISCO_GUIDES
 GUIDE_PBQ_KINDS = ("logsel", "rules", "term", "diagram")   # the new types a guide can show (not the SOC simulator or pentest lab)
 
 
@@ -1009,7 +1031,7 @@ def check_guide_pbqs():
     """v2.112: a guide's PBQ practice can use the new PBQ types (same engine as the exams). Those follow the exam rules
     (check_new_pbq, against the domains of the guide's own practice-exam bank). The CompTIA guides use only the new
     types, exactly 2 each, of 2 different kinds, and their exam banks hold no old table/match PBQs (v2.112 CompTIA,
-    v2.113 ISC2: the user retired the old types there)."""
+    v2.113 ISC2, v2.114 Cisco: the user retired the old types there)."""
     with open("index.html", encoding="utf-8") as f:
         guides = inline_guides(f.read()) or {}
     for name, idx in guides.items():
@@ -1042,7 +1064,7 @@ def check_guide_pbqs():
         if name in NEW_STYLE_GUIDES:
             kinds = [q.get("kind") for q in pbqs]
             if len(pbqs) != 2 or any(k not in GUIDE_PBQ_KINDS for k in kinds) or len(set(kinds)) != 2:
-                fail(f"{tag}: CompTIA and ISC2 guides hold exactly 2 new-type PBQs of 2 different kinds (have {kinds})")
+                fail(f"{tag}: CompTIA, ISC2 and Cisco guides hold exactly 2 new-type PBQs of 2 different kinds (have {kinds})")
             for path in (g.get("mock") or {}).values():   # and their practice exams hold no old table/match PBQs
                 try:
                     with open(path, encoding="utf-8") as f:

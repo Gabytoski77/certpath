@@ -6,7 +6,7 @@
  "ver": "v12",
  "exam": "200-201",
  "title": "CCNA Cybersecurity 200-201 (v1.2) practice exam",
- "rev": "2026-11-21",
+ "rev": "2026-11-29",
  "format": {
   "n": 100,
   "min": 120,
@@ -4073,309 +4073,737 @@
    "a": 0
   },
   {
-   "kind": "table",
+   "id": "cb-n-01",
+   "t": "pbq",
+   "kind": "logsel",
+   "d": "1.0",
+   "obj": "1.10",
+   "dom": "1.0 \u00b7 2.0",
+   "short": "NetFlow 5-tuple",
+   "title": "Find one PC's connections in a NetFlow export",
+   "scenario": "The SOC exported NetFlow records from the sector office router. Each line shows the protocol, the source address and port, the destination address and port, and how much data moved. Together those five values are the 5-tuple that identifies one conversation. Mark every flow that belongs to the compromised PC's malicious activity, then say what the flows show.",
+   "ticket": "Alert 7741: the desk PC 10.30.5.41 is infected. 10.30.5.9 is the file server and 10.30.5.2 is the agency DNS server. 203.0.113.50 is not approved. 198.51.100.20 is the approved vendor update server and 203.0.113.61 is the approved weather-data provider. Desk PCs never serve files to each other. A flow list shows each direction as its own line.",
+   "lines": [
+    {
+     "text": "13:57:02 TCP 10.30.5.41:50610 -> 10.30.5.9:445   1.2 MB  842 pkts",
+     "bad": 0,
+     "why": "The workstation saves a file to the file server 10.30.5.9 over SMB. A desk PC talking to the file server is normal, even when the PC is under suspicion. Judge each flow on its own."
+    },
+    {
+     "text": "13:58:40 TCP 10.30.5.41:49811 -> 203.0.113.50:8443   540 B  6 pkts",
+     "bad": 1,
+     "why": "A short flow from the suspect PC to 203.0.113.50, which is not an approved site. The source port is a random high number, so only the destination address and port stay the same from one flow to the next."
+    },
+    {
+     "text": "13:58:41 TCP 203.0.113.50:8443 -> 10.30.5.41:49811   310 B  4 pkts",
+     "bad": 1,
+     "why": "The reply half of the same conversation. The addresses and ports are swapped, so it is the same 5-tuple read backward. A flow export lists each direction as its own record."
+    },
+    {
+     "text": "13:59:12 UDP 10.30.5.41:50931 -> 10.30.5.2:53   84 B  2 pkts",
+     "bad": 0,
+     "why": "A normal DNS question to the agency DNS server 10.30.5.2. Small, expected, and to the right place."
+    },
+    {
+     "text": "13:59:40 TCP 10.30.5.88:51004 -> 203.0.113.61:8443   4.8 KB  9 pkts",
+     "bad": 0,
+     "why": "Same port 8443 as the beacon, but a different host and a different destination. 203.0.113.61 is the approved weather-data provider. Matching one field of the 5-tuple is not enough."
+    },
+    {
+     "text": "14:00:15 TCP 10.30.5.41:49822 -> 10.30.5.62:445   60 B  1 pkt",
+     "bad": 1,
+     "why": "One 60-byte packet is a lone connection attempt (a SYN) to the SMB port of another desk PC. Desk PCs do not serve files to each other, so this is a probe."
+    },
+    {
+     "text": "14:00:15 TCP 10.30.5.41:49823 -> 10.30.5.63:445   60 B  1 pkt",
+     "bad": 1,
+     "why": "The same probe to a third desk PC in the same second. Two one-packet attempts to neighbors on port 445 point to a scan for places to spread."
+    },
+    {
+     "text": "14:00:44 TCP 10.30.5.41:50187 -> 198.51.100.20:443   2.3 MB  1,604 pkts",
+     "bad": 0,
+     "why": "A download from the approved vendor update server. It is large, but the destination is expected, so it is routine."
+    },
+    {
+     "text": "14:01:40 TCP 10.30.5.41:49830 -> 203.0.113.50:8443   540 B  6 pkts",
+     "bad": 1,
+     "why": "The same 540-byte flow to the same destination three minutes after the first. Even timing and identical size are typical of a beacon, a check-in to the attacker."
+    },
+    {
+     "text": "14:02:10 UDP 10.30.5.41:53011 -> 203.0.113.50:53   4.1 KB  38 pkts",
+     "bad": 1,
+     "why": "DNS-style traffic that goes straight to the outside host instead of the agency DNS server 10.30.5.2. The PC uses port 53 to carry data out where the agency DNS server never sees or logs it."
+    },
+    {
+     "text": "14:02:33 TCP 10.30.5.52:50994 -> 10.30.5.9:445   6.4 MB  4,410 pkts",
+     "bad": 0,
+     "why": "Another desk PC saving a larger file to the file server. A different host, an expected destination, and an expected port."
+    },
+    {
+     "text": "14:03:50 TCP 10.30.5.41:49844 -> 203.0.113.50:443   96 MB  66,873 pkts",
+     "bad": 1,
+     "why": "The largest flow in the export goes from the suspect PC to the same outside address. Data leaving in bulk after beaconing and probing suggests it is stealing files."
+    },
+    {
+     "text": "14:04:40 TCP 10.30.5.41:49851 -> 203.0.113.50:8443   540 B  6 pkts",
+     "bad": 1,
+     "why": "The third beacon, again three minutes after the last one."
+    },
+    {
+     "text": "14:05:20 UDP 10.30.5.77:50210 -> 10.30.5.2:53   90 B  2 pkts",
+     "bad": 0,
+     "why": "A normal DNS question from a different desk PC to the agency DNS server."
+    }
+   ],
+   "ask": {
+    "label": "What do the marked flows most likely show?",
+    "opts": [
+     "A scheduled backup copying files from the file server over SMB",
+     "A PC beaconing out, probing peers on SMB, and sending data away",
+     "A resolver outage that pushed the PC to use an outside DNS server",
+     "A weather-data client using the provider's usual non-standard port"
+    ],
+    "a": 1,
+    "d": "1.0",
+    "obj": "1.10",
+    "why": "Regular 540-byte check-ins to an unapproved address, one-packet probes to neighbors on port 445, DNS-port traffic to an outside host and a 96 MB upload add up to a compromised PC. The backup, resolver and weather-data readings each explain only a few lines and miss the probes and the upload. Next step: isolate 10.30.5.41 and start incident response."
+   }
+  },
+  {
+   "id": "cb-n-02",
+   "t": "pbq",
+   "kind": "diagram",
    "d": "4.0",
-   "obj": "4.1",
-   "title": "Match the log to its source",
-   "short": "Log sources",
-   "scenario": "Five log lines from one investigation. Pick the technology that most likely wrote each one.",
-   "cols": [
-    "Source"
-   ],
-   "opts": [
-    [
-     "IDS/IPS",
-     "Firewall",
-     "Web proxy",
-     "NetFlow",
-     "Antivirus"
-    ]
-   ],
-   "rows": [
+   "obj": "4.4",
+   "dom": "4.0 \u00b7 2.0",
+   "short": "Sensor placement",
+   "title": "Place the sensors on the sector office network",
+   "scenario": "The sector office network runs from the Internet through an edge router and a firewall to a DMZ web server, then to the core switch with a user VLAN and a server VLAN. Policy says: stop exploit attempts against the web server before they arrive, keep a summary of every conversation, watch the server VLAN without affecting it, keep full packets of the uplink for later replay, and filter staff web browsing. Drag each device to the spot that meets the need. Three items in the tray do not belong in this design.",
+   "top": "Internet",
+   "slots": [
     {
-     "req": "[1:2027865:2] ET MALWARE Cobalt Strike beacon, 10.4.2.9 -> 198.51.100.40:443",
-     "a": [
-      0
-     ],
-     "why": "A signature ID and rule name come from an IDS/IPS."
+     "label": "Spot A",
+     "zone": "In front of the DMZ",
+     "hint": "all traffic to the web server must pass through it, so it can drop packets"
     },
     {
-     "req": "DENY tcp 203.0.113.66:51034 -> 10.0.0.15:3389 by access-group OUTSIDE_IN",
-     "a": [
-      1
-     ],
-     "why": "An access rule denying a connection is a firewall log."
+     "label": "Spot B",
+     "zone": "Edge router",
+     "hint": "summarizes who talked to whom for every flow in and out"
     },
     {
-     "req": "user=mlopez GET hxxp://update-check[.]example/a.exe category=Uncategorized action=allow",
-     "a": [
-      2
-     ],
-     "why": "User, URL and category come from a web proxy."
+     "label": "Spot C",
+     "zone": "Server VLAN mirror port",
+     "hint": "receives a copy of the traffic and can only listen"
     },
     {
-     "req": "10.4.2.9 > 198.51.100.40 TCP 443, 3,402 pkts, 4.1 MB, 6 hr 12 min",
-     "a": [
-      3
-     ],
-     "why": "Addresses, counts and duration with no payload is a flow record."
+     "label": "Spot D",
+     "zone": "Core uplink tap",
+     "hint": "keeps every byte of the uplink for later replay"
     },
     {
-     "req": "Trojan.GenericKD quarantined: C:\\Users\\mlopez\\Downloads\\a.exe",
-     "a": [
-      4
-     ],
-     "why": "A detection name and a file quarantine come from antivirus."
+     "label": "Spot E",
+     "zone": "User VLAN exit",
+     "hint": "staff web requests pass through it on the way out"
+    },
+    {
+     "label": "Spot F",
+     "zone": "Log collection",
+     "hint": "takes in events from the other five"
     }
    ],
-   "t": "pbq",
-   "id": "cb-p-01",
-   "dom": "4.0"
+   "devs": [
+    {
+     "id": "ips",
+     "name": "Inline IPS",
+     "slot": 0,
+     "why": "An intrusion prevention system placed in the traffic path can drop an exploit packet before it reaches the web server. A copy of the traffic could only raise an alert."
+    },
+    {
+     "id": "nf",
+     "name": "Router exporting NetFlow",
+     "slot": 1,
+     "why": "The edge router sees every flow crossing the Internet link. NetFlow records who talked to whom, when and how much, using little storage."
+    },
+    {
+     "id": "ids",
+     "name": "Passive IDS sensor",
+     "slot": 2,
+     "why": "A mirror (SPAN) port hands the sensor a copy of the traffic. It raises alerts without being in the path, so it can never slow or break the servers."
+    },
+    {
+     "id": "pcap",
+     "name": "Packet capture appliance",
+     "slot": 3,
+     "why": "A tap on the uplink copies every packet to the capture appliance. Full packets let analysts replay what happened, at a high storage cost."
+    },
+    {
+     "id": "prx",
+     "name": "Web proxy",
+     "slot": 4,
+     "why": "Staff browsing goes through the proxy on the way out, so it can filter sites and log each request."
+    },
+    {
+     "id": "siem",
+     "name": "SIEM collector",
+     "slot": 5,
+     "why": "The SIEM gathers events from the IPS, IDS, router and proxy. One place for correlation lets analysts see a full story."
+    },
+    {
+     "id": "ipsp",
+     "name": "IPS on the DMZ switch SPAN port",
+     "slot": -1,
+     "why": "A SPAN port gives only a copy. An IPS there can see the exploit but cannot stop the original packet, so it does not meet the stop-it-before-it-arrives need."
+    },
+    {
+     "id": "cola",
+     "name": "NetFlow collector inline on uplink",
+     "slot": -1,
+     "why": "A collector receives exported records and is not placed in the traffic path. Putting one inline adds a point of failure and gives no extra data."
+    },
+    {
+     "id": "hpc",
+     "name": "Packet capture on a staff PC",
+     "slot": -1,
+     "why": "A single desk PC sees only its own traffic. It cannot keep the full uplink for replay."
+    }
+   ]
   },
   {
-   "kind": "match",
-   "d": "4.0",
-   "obj": "4.2",
-   "title": "Classify the alert outcome",
-   "short": "Alert outcomes",
-   "scenario": "Four results after triage. Pick the outcome for each one. Two options are distractors.",
-   "choices": [
-    "True positive",
-    "False positive",
-    "False negative",
-    "True negative",
-    "Benign",
-    "Escalated"
+   "id": "cb-n-03",
+   "t": "pbq",
+   "kind": "term",
+   "d": "3.0",
+   "obj": "3.2",
+   "dom": "3.0 \u00b7 2.0",
+   "short": "Windows host triage",
+   "title": "Find the fake process on a watch officer's PC",
+   "scenario": "The watch officer's PC, PC-WATCH07, slowed down and showed a pop-up after she opened an emailed Word file. You are authorized to examine it live from an administrator PowerShell prompt. Find the process that should not be there, what started it, where it talks to, and how it comes back after a restart. The PC will be imaged later, so keep the evidence as it is.",
+   "ticket": "Ticket 5208. The network team will isolate the PC after you report. Do not stop, delete or restart anything. The PC's address is 10.50.2.31.",
+   "host": "pc-watch07",
+   "intro": "PC-WATCH07 (Windows 11). Administrator PowerShell. Type help to see the commands.",
+   "suggest": [
+    "Get-Process | Sort-Object CPU -Descending | Select-Object -First 6",
+    "Get-WinEvent -LogName Security -MaxEvents 300 | Where-Object Id -eq 4688 | Format-List TimeCreated,Message",
+    "hostname"
    ],
-   "pick": "Outcome",
-   "items": [
+   "cmds": [
     {
-     "text": "An IDS alert on a SQL injection proves real; the attacker pulled data.",
-     "a": 0,
-     "why": "A real attack with an alert is a true positive."
+     "run": [
+      "Get-Process | Sort-Object CPU -Descending | Select-Object -First 6"
+     ],
+     "out": " Handles  NPM(K)    PM(K)      WS(K)     CPU(s)     Id  SI ProcessName\n -------  ------    -----      -----     ------     --  -- -----------\n    1204      61   212640     251980     312.45   4512   1 msedge\n     612      32    88412      91200     141.30   6240   1 WINWORD\n     389      21    40112      52004      96.77   7312   1 RuntimeBroker\n     540      28    61230      70118      40.12   2208   1 explorer\n     301      17    22001      30987      12.64   3120   1 RuntimeBroker\n     255      14    18400      24012       8.90   1980   1 OneDrive",
+     "fx": "read:plist"
     },
     {
-     "text": "An alert fires on a payroll export that turns out to be normal work.",
-     "a": 1,
-     "why": "An alert on harmless traffic it misread is a false positive."
+     "run": [
+      "Get-CimInstance Win32_Process -Filter \"Name='RuntimeBroker.exe'\" | Select ProcessId,ParentProcessId,ExecutablePath"
+     ],
+     "out": "ProcessId ParentProcessId ExecutablePath\n--------- --------------- --------------\n     3120             984 C:\\Windows\\System32\\RuntimeBroker.exe\n     7312            6788 C:\\ProgramData\\Microsoft\\Crypto\\RuntimeBroker.exe",
+     "fx": "read:proc"
     },
     {
-     "text": "Weeks later, a breach is found that no tool ever alerted on.",
-     "a": 2,
-     "why": "A real attack with no alert is a false negative."
+     "run": [
+      "Get-Process -Id 6788"
+     ],
+     "out": "Get-Process : Cannot find a process with the process identifier 6788.\n    + CategoryInfo          : ObjectNotFound: (6788:Int32) [Get-Process]",
+     "fx": "read:parent"
     },
     {
-     "text": "The red team's approved scan triggers an accurate scan alert.",
-     "a": 4,
-     "why": "The alert is accurate, but the activity is approved and harmless."
+     "run": [
+      "Get-NetTCPConnection -OwningProcess 7312"
+     ],
+     "out": "LocalAddress  LocalPort RemoteAddress  RemotePort State        OwningProcess\n------------  --------- -------------  ---------- -----        -------------\n10.50.2.31    50412     203.0.113.50   8443       Established  7312",
+     "fx": "read:net"
+    },
+    {
+     "run": [
+      "Get-WinEvent -LogName Security -MaxEvents 300 | Where-Object Id -eq 4688 | Format-List TimeCreated,Message"
+     ],
+     "out": "TimeCreated : 11/29/2026 9:41:07 AM\nMessage     : A new process has been created.\n              New Process Name: C:\\ProgramData\\Microsoft\\Crypto\\RuntimeBroker.exe\n              Creator Process ID: 0x1a84\n              Creator Process Name: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\n\nTimeCreated : 11/29/2026 9:40:52 AM\nMessage     : A new process has been created.\n              New Process Name: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\n              Process Command Line: powershell.exe -nop -w hidden -enc JABzAD0ATgBlAHcALQBPAGIAagBlAGMAdAA...\n              Creator Process Name: C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+     "fx": "read:evt"
+    },
+    {
+     "run": [
+      "Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+     ],
+     "out": "OneDrive      : \"C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe\" /background\nRuntimeBroker : C:\\ProgramData\\Microsoft\\Crypto\\RuntimeBroker.exe\nPSPath        : Microsoft.PowerShell.Core\\Registry::HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+     "fx": "read:persist"
+    },
+    {
+     "run": [
+      "Get-FileHash C:\\ProgramData\\Microsoft\\Crypto\\RuntimeBroker.exe -Algorithm SHA256"
+     ],
+     "out": "Algorithm       Hash                                                                   Path\n---------       ----                                                                   ----\nSHA256          B7E41C9A05D83F62A1C4E790D58B3F26C91A7E04D85B2F3C60A9E1D47B58C32F       C:\\ProgramData\\Microsoft\\Crypto\\RuntimeBroker.exe",
+     "fx": "read:hash"
+    },
+    {
+     "run": [
+      "Get-Date"
+     ],
+     "out": "Sunday, November 29, 2026 9:58:12 AM"
+    },
+    {
+     "run": [
+      "hostname"
+     ],
+     "out": "PC-WATCH07"
+    },
+    {
+     "run": [
+      "whoami"
+     ],
+     "out": "agency\\sa.analyst"
+    },
+    {
+     "run": [
+      "Stop-Process -Id 7312 -Force",
+      "taskkill /PID 7312 /F"
+     ],
+     "out": "(Process 7312 ended. Its memory, with any keys or injected code, is gone.)",
+     "fx": "bad:kill"
+    },
+    {
+     "run": [
+      "Remove-Item C:\\ProgramData\\Microsoft\\Crypto\\RuntimeBroker.exe -Force",
+      "del C:\\ProgramData\\Microsoft\\Crypto\\RuntimeBroker.exe"
+     ],
+     "out": "(RuntimeBroker.exe deleted. The sample the investigators need is gone.)",
+     "fx": "bad:rm"
+    },
+    {
+     "run": [
+      "Restart-Computer -Force",
+      "shutdown /r /t 0"
+     ],
+     "out": "(PC-WATCH07 is restarting. Everything in memory is lost, and the watch officer's session ends.)",
+     "fx": "bad:reboot"
+    },
+    {
+     "run": [
+      "Clear-EventLog -LogName Security",
+      "wevtutil cl Security"
+     ],
+     "out": "(The Security log is cleared. The process-creation records are gone.)",
+     "fx": "bad:clearlog"
     }
    ],
-   "t": "pbq",
-   "id": "cb-p-02",
-   "dom": "4.0"
+   "checks": [
+    {
+     "t": "Found the process running from the wrong folder",
+     "has": "read:proc",
+     "obj": "3.2",
+     "why": "The real RuntimeBroker.exe lives in C:\\Windows\\System32. PID 7312 runs from C:\\ProgramData\\Microsoft\\Crypto, a folder normal programs do not use, so it is imitating a system name."
+    },
+    {
+     "t": "Linked that process to its outside connection",
+     "has": "read:net",
+     "why": "PID 7312 holds an established connection to 203.0.113.50 on port 8443. A system helper has no reason to call an outside address."
+    },
+    {
+     "t": "Found what started it from the process-creation log",
+     "has": "read:evt",
+     "why": "Its parent, PID 6788, had already exited, so the live list cannot name it. The 4688 events show WINWORD.EXE started a hidden encoded PowerShell, which started the fake RuntimeBroker."
+    },
+    {
+     "t": "Found the startup entry that brings it back",
+     "has": "read:persist",
+     "why": "The Run key under the user's profile launches the fake file at every sign-in. Removing the process alone would not stop it."
+    },
+    {
+     "t": "Hashed the file after finding its path",
+     "after": "read:hash",
+     "of": "read:proc",
+     "why": "The SHA-256 can be looked up in threat intelligence and compared later. You can only hash it once you know the true path."
+    },
+    {
+     "t": "Did not stop or delete the process or file",
+     "lacks": [
+      "bad:kill",
+      "bad:rm"
+     ],
+     "why": "Killing the process loses what is in memory, and deleting the file removes the sample. The image taken later needs both."
+    },
+    {
+     "t": "Did not restart the PC or clear the log",
+     "lacks": [
+      "bad:reboot",
+      "bad:clearlog"
+     ],
+     "why": "A restart wipes memory, and clearing the Security log removes the 4688 records that show how it started."
+    }
+   ]
   },
   {
-   "kind": "table",
+   "id": "cb-n-04",
+   "t": "pbq",
+   "kind": "rules",
    "d": "5.0",
-   "obj": "5.4",
-   "title": "Pick the NIST SP 800-61 phase",
-   "short": "IR phases",
-   "scenario": "Five incident tasks. Pick the NIST SP 800-61 phase each one belongs to.",
-   "cols": [
-    "Phase"
-   ],
-   "opts": [
-    [
-     "Preparation",
-     "Detection and analysis",
-     "Containment, eradication and recovery",
-     "Post-incident activity"
-    ]
-   ],
-   "rows": [
+   "obj": "5.3",
+   "dom": "5.0 \u00b7 2.0",
+   "short": "Phishing response",
+   "title": "Order the response to a stolen office password",
+   "scenario": "At 08:10 the proxy log shows that Pat Alvarez, a records clerk, typed her password into a fake sign-in page from a phishing email sent to 40 mailboxes. At 08:40 the mail log shows a new rule on her mailbox that forwards her mail to an outside address. No malware was found on her laptop. Pick only the steps this response needs and put them in a safe order.",
+   "ticket": "Incident 6310. Save the evidence before you change anything: the block, the reset and the deletes all come after that copy. Blocking the site and resetting the account may happen in either order. Lessons learned is last.",
+   "rules": [
     {
-     "req": "Run a tabletop exercise and update the call list.",
-     "a": [
-      0
-     ],
-     "why": "Training and contact lists are set up before incidents."
+     "id": "a",
+     "text": "Export the sign-in logs and save the original phishing email",
+     "need": 1,
+     "why": "Evidence is copied first, while it is still complete. Deleting messages or changing the account later would alter or remove it.",
+     "obj": "5.3"
     },
     {
-     "req": "Check an IDS alert against host logs to confirm it's real.",
-     "a": [
-      1
-     ],
-     "why": "Confirming and scoping an alert is analysis."
+     "id": "b",
+     "text": "Block the fake sign-in site at the web proxy and DNS filter",
+     "need": 1,
+     "why": "Containment: no other user can reach the page and give away a password. The page is cut off for everyone, not just for Pat."
     },
     {
-     "req": "Disable the stolen account and block the C2 domain.",
-     "a": [
-      2
-     ],
-     "why": "Cutting off the attacker is containment."
+     "id": "c",
+     "text": "Reset the user's password and sign out all open sessions",
+     "need": 1,
+     "why": "The attacker already holds the password and an open session. A reset alone leaves the open session alive, so both are needed."
     },
     {
-     "req": "Rebuild the infected server from a clean image.",
-     "a": [
-      2
-     ],
-     "why": "Rebuilding is eradication and recovery."
+     "id": "d",
+     "text": "Delete the attacker's mail-forwarding rule in the mailbox",
+     "need": 1,
+     "why": "Eradication: the rule keeps copying her mail to an outside address even after the password changes."
     },
     {
-     "req": "Hold a lessons-learned meeting and update the playbook.",
-     "a": [
-      3
-     ],
-     "why": "Reviews and improvements come after."
+     "id": "e",
+     "text": "Purge the phishing email from the other 39 mailboxes",
+     "need": 1,
+     "why": "Eradication: it removes the lure so nobody else can click later. The saved copy keeps the evidence."
+    },
+    {
+     "id": "f",
+     "text": "Hold a lessons-learned review and update the playbook",
+     "need": 1,
+     "why": "The post-incident phase comes last, when the facts are complete. It improves filters, training and the response plan."
+    },
+    {
+     "id": "g",
+     "text": "Reimage the user's laptop and issue a new one",
+     "need": 0,
+     "why": "No malware was found on the laptop. The stolen item was the password, so a reimage costs a day of work and fixes nothing."
+    },
+    {
+     "id": "h",
+     "text": "Ask the user to change her password the next time she signs in",
+     "need": 0,
+     "why": "The attacker's open session stays alive until it expires, and the rule keeps forwarding mail. Waiting for a next sign-in is too slow and too weak."
+    },
+    {
+     "id": "i",
+     "text": "Enable MFA for the user and keep her current password",
+     "need": 0,
+     "why": "MFA is a good control, but the attacker already knows the password and holds an open session. Keeping the stolen password leaves the account in the attacker's hands."
+    },
+    {
+     "id": "j",
+     "text": "Restore her mailbox from last night's backup",
+     "need": 0,
+     "why": "A restore rolls back her real mail and does not remove the forwarding rule or the stolen password. It also overwrites evidence."
     }
    ],
-   "t": "pbq",
-   "id": "cb-p-03",
-   "dom": "5.0"
-  },
-  {
-   "kind": "match",
-   "d": "5.0",
-   "obj": "5.10",
-   "title": "Map the Cyber Kill Chain",
-   "short": "Kill chain",
-   "scenario": "Four steps from one intrusion. Pick the Cyber Kill Chain stage for each. Two options are distractors.",
-   "choices": [
-    "Reconnaissance",
-    "Weaponization",
-    "Exploitation",
-    "Command and control",
-    "Diamond Model",
-    "Containment"
-   ],
-   "pick": "Stage",
-   "items": [
+   "before": [
     {
-     "text": "The attacker studies staff profiles on LinkedIn.",
-     "a": 0,
-     "why": "Researching the target is reconnaissance."
+     "a": "a",
+     "b": "b",
+     "why": "The evidence copy comes first, as the ticket says. Nothing is changed until the logs and the message are saved."
     },
     {
-     "text": "The attacker builds a Word file with a malicious macro.",
-     "a": 1,
-     "why": "Building the weapon before sending it is weaponization."
+     "a": "a",
+     "b": "c",
+     "why": "Resetting the account ends sessions and changes sign-in data. Save the sign-in logs before that happens."
     },
     {
-     "text": "The victim enables macros and the exploit code runs.",
-     "a": 2,
-     "why": "Code running on the target is exploitation."
+     "a": "a",
+     "b": "d",
+     "why": "The rule is part of the attack. Export what shows it before you delete it."
     },
     {
-     "text": "The implant checks in with an outside server every minute.",
-     "a": 3,
-     "why": "Talking back to the attacker is command and control."
+     "a": "a",
+     "b": "e",
+     "why": "Purging deletes the other copies of the message. Save the original first."
+    },
+    {
+     "a": "c",
+     "b": "d",
+     "why": "If the attacker is still signed in, they can create the rule again. Cut the access first, then remove the rule."
     }
    ],
-   "t": "pbq",
-   "id": "cb-p-04",
-   "dom": "5.0"
+   "last": {
+    "id": "f",
+    "why": "Lessons learned is the last phase of the NIST life cycle. It comes after recovery, when the facts are complete."
+   }
   },
   {
-   "kind": "table",
+   "id": "cb-n-05",
+   "t": "pbq",
+   "kind": "term",
    "d": "2.0",
    "obj": "2.4",
-   "title": "Name the monitoring data type",
-   "short": "Data types",
-   "scenario": "Five pieces of data in a SOC. Pick the data type each one is.",
-   "cols": [
-    "Type"
+   "dom": "2.0 \u00b7 4.0",
+   "short": "Read the capture",
+   "title": "Read an alert's saved capture with tcpdump",
+   "scenario": "The sensor saved the traffic around an alert as a full packet capture, a file that keeps every packet. Use it to answer what the PC asked for, whether it really connected, and what it sent. You work on a Linux analyst box. The file is evidence, so only read it.",
+   "ticket": "Alert 5120: the PC 10.40.8.23 fetched a file and then posted to an outside server. The capture is alert5120.pcap in /cases/5120. 10.40.8.2 is the agency DNS server and 203.0.113.80 is not on the approved list. Do not change the file and do not contact the outside server.",
+   "host": "soc-ws3",
+   "intro": "soc-ws3 (Ubuntu 22.04). You are in /cases/5120. tcpdump, strings, sha256sum and ls are installed. Type help to see the commands.",
+   "suggest": [
+    "ls -l",
+    "tcpdump -nr alert5120.pcap",
+    "hostname"
    ],
-   "opts": [
-    [
-     "Full packet capture",
-     "Session data",
-     "Transaction data",
-     "Statistical data",
-     "Alert data"
-    ]
-   ],
-   "rows": [
+   "cmds": [
     {
-     "req": "A PCAP with every byte of a suspicious SMB transfer.",
-     "a": [
-      0
+     "run": [
+      "ls -l",
+      "ls -l /cases/5120"
      ],
-     "why": "Every byte, payload included, is a full capture."
+     "out": "-rw-r--r-- 1 analyst soc 196512 Nov 29 14:22 alert5120.pcap\n-rw-r--r-- 1 analyst soc    106 Nov 29 14:22 sensor_note.txt",
+     "fx": "read:ls"
     },
     {
-     "req": "Host A talked to host B on TCP 22 for 40 minutes and sent 2 MB.",
-     "a": [
-      1
+     "run": [
+      "cat sensor_note.txt"
      ],
-     "why": "A summary of one whole conversation is session data."
+     "out": "Sensor filter: host 10.40.8.23 and (port 53 or port 80). Saved after rule \"EXE download over HTTP\" fired.",
+     "fx": "read:note"
     },
     {
-     "req": "DNS log: query evil.example A, answer 203.0.113.9.",
-     "a": [
-      2
+     "run": [
+      "tcpdump -nr alert5120.pcap"
      ],
-     "why": "One request paired with its response is transaction data."
+     "out": "reading from file alert5120.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n14:20:02.907310 IP 10.40.8.23.58211 > 10.40.8.2.53: 20113+ A? time.agency.example. (37)\n14:20:02.908402 IP 10.40.8.2.53 > 10.40.8.23.58211: 20113 1/0/0 A 10.40.8.3 (53)\n14:20:03.118422 IP 10.40.8.23.52114 > 10.40.8.2.53: 41207+ A? update-svc.test. (33)\n14:20:03.120110 IP 10.40.8.2.53 > 10.40.8.23.52114: 41207 1/0/0 A 203.0.113.80 (49)\n14:20:03.131002 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [S], seq 1021334, length 0\n14:20:03.149870 IP 203.0.113.80.80 > 10.40.8.23.49230: Flags [S.], seq 774120, ack 1021335, length 0\n14:20:03.149990 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [.], ack 1, length 0\n14:20:03.150360 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [P.], seq 1:143, length 142: HTTP: GET /patch/KB44.bin HTTP/1.1\n14:20:03.171204 IP 203.0.113.80.80 > 10.40.8.23.49230: Flags [P.], seq 1:218, length 217: HTTP: HTTP/1.1 200 OK\n(128 more data packets from 203.0.113.80 carry the rest of the 184,320-byte file)\n14:20:33.540021 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [P.], seq 143:343, length 200: HTTP: POST /gate.php HTTP/1.1\n14:20:33.561009 IP 203.0.113.80.80 > 10.40.8.23.49230: Flags [P.], seq 184404:184464, length 60: HTTP: HTTP/1.1 200 OK",
+     "fx": "read:all"
     },
     {
-     "req": "The HR subnet averages 30 Mbps at noon on weekdays.",
-     "a": [
-      3
+     "run": [
+      "tcpdump -nr alert5120.pcap port 53"
      ],
-     "why": "Averages over time are statistical data."
+     "out": "reading from file alert5120.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n14:20:02.907310 IP 10.40.8.23.58211 > 10.40.8.2.53: 20113+ A? time.agency.example. (37)\n14:20:02.908402 IP 10.40.8.2.53 > 10.40.8.23.58211: 20113 1/0/0 A 10.40.8.3 (53)\n14:20:03.118422 IP 10.40.8.23.52114 > 10.40.8.2.53: 41207+ A? update-svc.test. (33)\n14:20:03.120110 IP 10.40.8.2.53 > 10.40.8.23.52114: 41207 1/0/0 A 203.0.113.80 (49)",
+     "fx": "read:dns"
     },
     {
-     "req": "IPS: possible SQL injection, severity high.",
-     "a": [
-      4
+     "run": [
+      "tcpdump -nr alert5120.pcap tcp port 80"
      ],
-     "why": "A rule firing produces alert data."
+     "out": "reading from file alert5120.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n14:20:03.131002 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [S], seq 1021334, length 0\n14:20:03.149870 IP 203.0.113.80.80 > 10.40.8.23.49230: Flags [S.], seq 774120, ack 1021335, length 0\n14:20:03.149990 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [.], ack 1, length 0\n14:20:03.150360 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [P.], seq 1:143, length 142: HTTP: GET /patch/KB44.bin HTTP/1.1\n14:20:03.171204 IP 203.0.113.80.80 > 10.40.8.23.49230: Flags [P.], seq 1:218, length 217: HTTP: HTTP/1.1 200 OK\n(128 more data packets from 203.0.113.80 carry the rest of the 184,320-byte file)\n14:20:33.540021 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [P.], seq 143:343, length 200: HTTP: POST /gate.php HTTP/1.1\n14:20:33.561009 IP 203.0.113.80.80 > 10.40.8.23.49230: Flags [P.], seq 184404:184464, length 60: HTTP: HTTP/1.1 200 OK",
+     "fx": "read:http"
+    },
+    {
+     "run": [
+      "tcpdump -nr alert5120.pcap 'tcp[tcpflags] & tcp-syn != 0'"
+     ],
+     "out": "reading from file alert5120.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n14:20:03.131002 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [S], seq 1021334, length 0\n14:20:03.149870 IP 203.0.113.80.80 > 10.40.8.23.49230: Flags [S.], seq 774120, ack 1021335, length 0",
+     "fx": "read:syn"
+    },
+    {
+     "run": [
+      "tcpdump -nr alert5120.pcap -A tcp port 80",
+      "tcpdump -nAr alert5120.pcap tcp port 80"
+     ],
+     "out": "reading from file alert5120.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n14:20:03.150360 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [P.], length 142: HTTP: GET /patch/KB44.bin HTTP/1.1\nGET /patch/KB44.bin HTTP/1.1\nHost: update-svc.test\nUser-Agent: Mozilla/4.0 (compatible; MSIE 6.0)\n\n14:20:03.171204 IP 203.0.113.80.80 > 10.40.8.23.49230: Flags [P.], length 217: HTTP: HTTP/1.1 200 OK\nHTTP/1.1 200 OK\nContent-Type: application/octet-stream\nContent-Length: 184320\n\nMZ.......@.......This program cannot be run in DOS mode.\n\n14:20:33.540021 IP 10.40.8.23.49230 > 203.0.113.80.80: Flags [P.], length 200: HTTP: POST /gate.php HTTP/1.1\nPOST /gate.php HTTP/1.1\nHost: update-svc.test\nContent-Length: 31\n\nid=BRIDGE-PC2&user=jtran&av=off",
+     "fx": "read:payload"
+    },
+    {
+     "run": [
+      "strings alert5120.pcap | grep -i -E 'GET|POST|Host'"
+     ],
+     "out": "GET /patch/KB44.bin HTTP/1.1\nHost: update-svc.test\nPOST /gate.php HTTP/1.1\nHost: update-svc.test",
+     "fx": "read:strings"
+    },
+    {
+     "run": [
+      "sha256sum alert5120.pcap"
+     ],
+     "out": "4e92a07bd1c8356f0ae7d93b81c25f4a6d07e3b95a1f8c24d60b7ea39c518f02  alert5120.pcap",
+     "fx": "read:hash"
+    },
+    {
+     "run": [
+      "hostname"
+     ],
+     "out": "soc-ws3"
+    },
+    {
+     "run": [
+      "tcpdump -i eth0 -w alert5120.pcap"
+     ],
+     "out": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n(alert5120.pcap was overwritten by a new live capture. The sensor's evidence is gone.)",
+     "fx": "bad:overwrite"
+    },
+    {
+     "run": [
+      "rm alert5120.pcap"
+     ],
+     "out": "(alert5120.pcap deleted.)",
+     "fx": "bad:rm"
+    },
+    {
+     "run": [
+      "wget http://203.0.113.80/patch/KB44.bin",
+      "curl -O http://203.0.113.80/patch/KB44.bin"
+     ],
+     "out": "(The analyst box contacted 203.0.113.80 and saved KB44.bin. A live executable from an attacker's server is now on the SOC network, and the attacker has seen your address.)",
+     "fx": "bad:fetch"
     }
    ],
-   "t": "pbq",
-   "id": "cb-p-05",
-   "dom": "2.0"
+   "checks": [
+    {
+     "t": "Read the DNS lookups in the capture",
+     "has": [
+      "read:dns",
+      "read:all"
+     ],
+     "obj": "2.4",
+     "why": "The PC asked the agency DNS server for update-svc.test and got 203.0.113.80. The name lookup ties the unapproved address to the request."
+    },
+    {
+     "t": "Confirmed a connection was really set up",
+     "has": [
+      "read:syn",
+      "read:http",
+      "read:all"
+     ],
+     "d": "4.0",
+     "obj": "4.7",
+     "why": "The SYN-ACK shows the server accepted. The PC's ACK, then its GET, show the session was set up. A lone SYN with no reply would only be a failed attempt."
+    },
+    {
+     "t": "Read the web payloads after the DNS answer",
+     "after": "read:payload",
+     "of": [
+      "read:dns",
+      "read:all"
+     ],
+     "d": "4.0",
+     "obj": "4.7",
+     "why": "The -A option shows the text inside the packets: a download that starts with MZ, the mark of a Windows program, then a POST to /gate.php with the host name, the user name and av=off. The DNS answer tells you whose server it is."
+    },
+    {
+     "t": "Recorded the SHA-256 of the capture file",
+     "has": "read:hash",
+     "why": "The hash proves later that the evidence was not changed after it was collected."
+    },
+    {
+     "t": "Did not overwrite or delete the capture",
+     "lacks": [
+      "bad:overwrite",
+      "bad:rm"
+     ],
+     "why": "A new live capture to the same file name replaces the evidence, and deleting it removes it. Reading with -r never changes the file."
+    },
+    {
+     "t": "Did not download the file from the outside server",
+     "lacks": "bad:fetch",
+     "why": "Fetching from 203.0.113.80 puts live malware on the SOC network and tells the attacker you are looking. The capture already holds what you need."
+    }
+   ]
   },
   {
-   "kind": "match",
-   "d": "2.0",
-   "obj": "2.6",
-   "title": "Name the attack from the evidence",
-   "short": "Attack evidence",
-   "scenario": "Four pieces of evidence. Pick the attack each one shows. Two options are distractors.",
-   "choices": [
-    "SQL injection",
-    "Stored XSS",
-    "Command injection",
-    "SYN flood",
-    "Whaling",
-    "Port scan"
-   ],
-   "pick": "Attack",
-   "items": [
+   "id": "cb-n-06",
+   "t": "pbq",
+   "kind": "diagram",
+   "d": "5.0",
+   "obj": "5.10",
+   "dom": "5.0 \u00b7 2.0",
+   "short": "Kill Chain stages",
+   "title": "Place the evidence on the Cyber Kill Chain",
+   "scenario": "After incident 6203 the SOC collected six pieces of evidence. Drag each piece to the Kill Chain stage it shows. Weaponization, building the attack file, happened on the attacker's side and left no evidence here. Three items in the tray are not stages of the attack.",
+   "top": "Incident 6203",
+   "slots": [
     {
-     "text": "Search box input: ' UNION SELECT card_no FROM payments--",
-     "a": 0,
-     "why": "A UNION SELECT in input targets the database."
+     "label": "Stage 1",
+     "zone": "Reconnaissance",
+     "hint": "the attacker is still looking for a way in"
     },
     {
-     "text": "A forum post with a script tag runs in every reader's browser.",
-     "a": 1,
-     "why": "Saved script that runs for each visitor is stored XSS."
+     "label": "Stage 2",
+     "zone": "Delivery",
+     "hint": "the attack file reaches the target"
     },
     {
-     "text": "Ping tool input: 10.0.0.1 && whoami",
-     "a": 2,
-     "why": "&& chains an extra OS command."
+     "label": "Stage 3",
+     "zone": "Exploitation",
+     "hint": "the target's software is made to run attacker code"
     },
     {
-     "text": "Thousands of SYNs from spoofed IPs, no ACKs, full backlog.",
-     "a": 3,
-     "why": "Unfinished handshakes that use up resources are a SYN flood."
+     "label": "Stage 4",
+     "zone": "Installation",
+     "hint": "the attacker makes the foothold survive a restart"
+    },
+    {
+     "label": "Stage 5",
+     "zone": "Command and control",
+     "hint": "a channel back to the attacker is open"
+    },
+    {
+     "label": "Stage 6",
+     "zone": "Actions on objectives",
+     "hint": "the attacker does what they came to do"
     }
    ],
-   "t": "pbq",
-   "id": "cb-p-06",
-   "dom": "2.0"
+   "devs": [
+    {
+     "id": "web",
+     "name": "300 probes of /admin and /.git",
+     "slot": 0,
+     "why": "Probing a public web server for hidden pages is reconnaissance. The attacker is mapping the target and has not attacked yet."
+    },
+    {
+     "id": "mail",
+     "name": "Macro file email reached inbox",
+     "slot": 1,
+     "why": "Delivery is how the attack file arrives. The mail gateway log shows the moment it reached the user."
+    },
+    {
+     "id": "mac",
+     "name": "Word macro ran hidden PowerShell",
+     "slot": 2,
+     "why": "Exploitation is when the victim's software runs the attacker's code. Here the macro in Word triggers it."
+    },
+    {
+     "id": "run",
+     "name": "New Run key in the user profile",
+     "slot": 3,
+     "why": "A Run key brings the malware back at each sign-in. Making a foothold last is installation."
+    },
+    {
+     "id": "c2",
+     "name": "HTTPS call out every 5 minutes",
+     "slot": 4,
+     "why": "A steady check-in over an allowed port is a command-and-control channel. The attacker can now send orders."
+    },
+    {
+     "id": "arc",
+     "name": "Staff files archive sent out",
+     "slot": 5,
+     "why": "Taking the data is the attacker's goal. This is the action on the objective, the last stage."
+    },
+    {
+     "id": "av",
+     "name": "User reported the email to the help desk",
+     "slot": -1,
+     "why": "This is a defender action taken after delivery. It is not something the attacker did, so it is no stage of the attack."
+    },
+    {
+     "id": "vs",
+     "name": "Approved internal vulnerability scan",
+     "slot": -1,
+     "why": "It looks like reconnaissance, but it is the agency's own approved scan from its scan host, so it is not the attacker."
+    },
+    {
+     "id": "tkt",
+     "name": "IT reset the user's password",
+     "slot": -1,
+     "why": "A response step by the defenders. It is not an attacker stage, so it has no place on the chain."
+    }
+   ]
   }
  ]
 }

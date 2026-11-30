@@ -1,7 +1,7 @@
-"""v2.112 (CompTIA) and v2.113 (ISC2): the study guides' "PBQ practice" uses the new PBQ types (the same engine as the
+"""v2.112 (CompTIA), v2.113 (ISC2) and v2.114 (Cisco): the study guides' "PBQ practice" uses the new PBQ types (the same engine as the
 practice exams).
 
-Every CompTIA and ISC2 guide holds exactly 2 new-style PBQs (check_site.py enforces the data). Here, in the page: both open,
+Every CompTIA, ISC2 and Cisco guide holds exactly 2 new-style PBQs (check_site.py enforces the data). Here, in the page: both open,
 Check scores and explains every part, Reset starts over, nothing old-style (table/match) is left, and the section fits a
 phone and a Coast Guard laptop screen without sideways scrolling. One PBQ is finished with the mouse only, as on a CG PC
 where typing is blocked."""
