@@ -174,7 +174,8 @@ def test_launch_screen_ends_on_a_very_slow_computer(site):
     cdp = ctx.new_cdp_session(p)
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": 12})
     t0 = time.time()
-    p.goto(w.page.url)
+    # v2.113 CI: at 12x throttle a CI runner took 30+ s to fire "load", so don't wait for it; the checks below time the launch screen
+    p.goto(w.page.url, wait_until="commit", timeout=90000)
     p.wait_for_selector("#splash.go", state="attached", timeout=60000)
     t1 = time.time()
     p.wait_for_selector("#splash", state="detached", timeout=25000)
