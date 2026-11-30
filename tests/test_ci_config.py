@@ -16,10 +16,10 @@ def test_gitleaks_git_is_scoped_to_head():
 
 
 def test_browser_tests_are_sharded_and_keep_the_required_check_name():
-    # PR #90 (Nov 28 2026): one runner hit its 40-min limit, so the suite runs as 3 parallel shards. The ruleset
+    # PR #90 (Nov 28 2026): one runner hit its 40-min limit, so the suite runs as parallel shards (4 since Nov 29 2026). The ruleset
     # requires a check named exactly "Browser tests", so a gate job with that name must wait for every shard.
     ci = (WORKFLOWS / "ci.yml").read_text()
-    assert "shard: [1, 2, 3]" in ci and "TEST_SHARD: ${{ matrix.shard }}/3" in ci
+    assert "shard: [1, 2, 3, 4]" in ci and "TEST_SHARD: ${{ matrix.shard }}/4" in ci
     gate = ci.split("  browser-tests:\n", 1)[1].split("\n  lighthouse:", 1)[0]
     assert "name: Browser tests\n" in gate and "needs: browser-shards" in gate and "if: always()" in gate
     assert 'test "$RESULT" = "success"' in gate
