@@ -173,6 +173,22 @@ def test_bad_links_are_ignored_safely(site):
     wait_until(w3.page, "document.getElementById('toast').textContent.includes(\"doesn't open\")", timeout=20000)
 
 
+@pytest.mark.parametrize("path", ["#set/secplus/v7/s7-1-01%E0%A4%A", "#set/secplus/v7/" + "_".join(["s7-1-01"] * 700)])
+def test_broken_set_links_say_so(site, path):
+    """v2.120: a set link with a broken % code or that is far too long used to do nothing and stay in the address bar."""
+    p = site("desktop", path=path).page
+    wait_until(p, "document.getElementById('toast').textContent.includes(\"doesn't open\")", timeout=20000)
+    assert p.evaluate("location.hash") == ""
+    assert p.locator("#mxp-shared").count() == 0
+
+
+def test_unknown_section_opens_the_guide_and_says_so(site):
+    """v2.120: a guide link with a section the guide doesn't have opens the guide at the top, with a message."""
+    p = site("desktop", path="#guide/secplus/not-a-section").page
+    wait_until(p, "document.getElementById('toast').textContent.includes(\"section isn't in this guide\")", timeout=30000)
+    assert p.locator("#guide").count() == 1
+
+
 # ---------- 4. share a set by link ----------
 
 def _bank_ids(n):

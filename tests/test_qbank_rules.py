@@ -31,3 +31,17 @@ def test_top_two_tell_fails_only_when_extreme(tmp_path):
     check_site.failures.clear()
     check_site.check_qbank(_bank(tmp_path, 4), "cur")
     assert not check_site.failures, check_site.failures
+
+
+def test_old_table_match_pbqs_are_refused(tmp_path):
+    """v2.120: the app no longer shows the old table/match PBQ types, so a bank that still has one fails."""
+    import check_site
+    path = _bank(tmp_path, 4)
+    b = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    b["q"].append({"id": "t-1-pb", "t": "pbq", "kind": "table", "d": "1.0", "obj": "1.1", "title": "Old", "scenario": "Old",
+                   "cols": ["Action"], "opts": [["Allow", "Deny"]], "rows": [{"req": "Web", "a": [0], "why": "x"}]})
+    pathlib.Path(path).write_text(json.dumps(b), encoding="utf-8")
+    check_site.failures.clear()
+    check_site.check_qbank(path, "cur")
+    assert any("t-1-pb" in m and "'table'" in m for m in check_site.failures), check_site.failures
+    check_site.failures.clear()

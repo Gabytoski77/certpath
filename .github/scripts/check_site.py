@@ -1051,8 +1051,8 @@ GUIDE_SOLO_KINDS = ("socsim", "pentestlab")   # v2.118: and a single-screen (sol
 def check_guide_pbqs():
     """v2.112: a guide's PBQ practice can use the new PBQ types (same engine as the exams). Those follow the exam rules
     (check_new_pbq, against the domains of the guide's own practice-exam bank). The CompTIA guides use only the new
-    types, exactly 2 each (LPIC-1: 4), each of a different kind, and their exam banks hold no old table/match PBQs
-    (v2.112 CompTIA, v2.113 ISC2, v2.114 Cisco, v2.117 LPI/AWS/Azure: the user retired the old types there).
+    types, exactly 2 each (LPIC-1: 4), each of a different kind (v2.112 CompTIA, v2.113 ISC2, v2.114 Cisco,
+    v2.117 LPI/AWS/Azure). v2.120: the old table/match types are gone from the app, so no guide or bank may use them.
     v2.118: the TryHackMe guides hold 2 single-screen ("solo") SOC Simulator / Pentest Lab PBQs, each on a different screen."""
     with open("index.html", encoding="utf-8") as f:
         guides = inline_guides(f.read()) or {}
@@ -1078,6 +1078,8 @@ def check_guide_pbqs():
             if q.get("kind") not in GUIDE_PBQ_KINDS and not (q.get("kind") in GUIDE_SOLO_KINDS and "solo" in q):
                 if q.get("kind") in GUIDE_SOLO_KINDS:
                     fail(f"{tag} {q.get('id')}: a guide shows a SOC Simulator / Pentest Lab item only in single-screen mode ('solo')")
+                else:   # v2.120: the app no longer shows the old table/match types
+                    fail(f"{tag} {q.get('id')}: kind {q.get('kind')!r} can't be shown; use one of {', '.join(GUIDE_PBQ_KINDS)}")
                 continue
             if q.get("t") != "pbq" or not all(isinstance(q.get(k), str) and q.get(k).strip() for k in ("id", "short", "dom", "title", "scenario")):
                 fail(f"{tag}: {q.get('id')!r} needs t 'pbq' and id, short, dom, title, scenario")
@@ -1094,14 +1096,6 @@ def check_guide_pbqs():
                     fail(f"{tag}: this guide holds exactly {n} single-screen SOC Simulator / Pentest Lab PBQs, each on a different screen (have {screens})")
             elif len(pbqs) != n or any(k not in GUIDE_PBQ_KINDS for k in kinds) or len(set(kinds)) != n:
                 fail(f"{tag}: this guide holds exactly {n} new-type PBQs, each of a different kind (have {kinds})")
-            for path in (g.get("mock") or {}).values():   # and their practice exams hold no old table/match PBQs
-                try:
-                    with open(path, encoding="utf-8") as f:
-                        old = [q.get("id") for q in json.load(f).get("q", []) if q.get("t") == "pbq" and q.get("kind") in ("table", "match")]
-                except (OSError, ValueError):
-                    continue
-                if old:
-                    fail(f"{path}: {name} exams use only the new PBQ types; old table/match PBQs left: {', '.join(map(str, old[:6]))}")
 
 
 def check_qbank(path, ver):
@@ -1140,21 +1134,12 @@ def check_qbank(path, ver):
         m = re.fullmatch(r"(\d+)\.(\d+)", obj)
         if not m or m.group(1) != obj_prefix(q["d"]) or int(m.group(2)) > dset[q["d"]].get("obj", 99):
             fail(f"{tag}: {qid} objective {obj!r} doesn't fit domain {q['d']}")
-        if q.get("t") == "pbq":
-            if q.get("kind") == "table":
-                good = q.get("cols") and len(q.get("opts", [])) == len(q["cols"]) and q.get("rows") and all(
-                    len(r.get("a", [])) == len(q["cols"]) and all(0 <= v < len(q["opts"][ci]) for ci, v in enumerate(r["a"])) and r.get("why") for r in q["rows"])
-            elif q.get("kind") == "match":
-                good = q.get("choices") and q.get("items") and all(0 <= it.get("a", -1) < len(q["choices"]) and it.get("why") and (it.get("log") or it.get("text")) for it in q["items"])
-            elif q.get("kind") in NEW_PBQ_KINDS:
-                problems = check_new_pbq(q, dset)
-                for pr in problems:
-                    fail(f"{tag}: PBQ {qid}: {pr}")
-                good = True
-            else:
-                good = False
-            if not good:
-                fail(f"{tag}: PBQ {qid} is malformed (every row/item needs a valid answer and a why)")
+        if q.get("t") == "pbq":   # v2.120: the old table/match types were retired; the app no longer shows them
+            if q.get("kind") not in NEW_PBQ_KINDS:
+                fail(f"{tag}: PBQ {qid} has kind {q.get('kind')!r}; use one of {', '.join(NEW_PBQ_KINDS)}")
+                continue
+            for pr in check_new_pbq(q, dset):
+                fail(f"{tag}: PBQ {qid}: {pr}")
             continue
         o, a = q.get("o", []), q.get("a")
         if not q.get("q") or not (4 <= len(o) <= 6) or not all(isinstance(x, list) and len(x) == 2 and x[0].strip() and x[1].strip() for x in o):

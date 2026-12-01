@@ -35,6 +35,23 @@ jobs:
             index.html 404.html ${{ runner.temp }}/js/inline-2.js
           fail: true
           jobSummary: true
+      # 403 still counts as fine above (many vendor sites block robots but open in a browser), so this pass lists
+      # only the 403 links, as a warning: a page that moved behind a login shows up here. It never fails the run.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        if: always()
+        with:
+          args: >-
+            --no-progress --max-concurrency 8 --max-retries 1 --timeout 30
+            --accept 100..=402,404..=599
+            --exclude-all-private
+            --exclude "^https?://(www\.)?example\.(com|org|net)"
+            --exclude "^https?://(192\.0\.2|198\.51\.100|203\.0\.113)\."
+            --exclude "^https://www\.cool\.osd\.mil/"
+            --root-dir ${{ github.workspace }}
+            index.html 404.html ${{ runner.temp }}/js/inline-2.js
+          output: lychee/403.md
+          fail: false
+          jobSummary: true
       # The DoD site's certificate isn't trusted by the runner ("SSL certificate not trusted"), so the CG COOL links
       # get their own small check that skips the certificate test. They still have to answer, so a dead page still fails.
       - name: Pull out the CG COOL links

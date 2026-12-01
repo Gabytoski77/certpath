@@ -99,6 +99,8 @@ def test_resume_key_survives_backup_and_restore(site):
     p = site("desktop").page
     rec = json.dumps(_rec())
     p.evaluate("([v]) => localStorage.setItem('cgcp.resume', v)", [rec])
+    # v2.120: the clipboard says no, so the backup text shows in the box, whether or not this browser allows clipboard writes
+    p.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: () => Promise.reject(new Error('no'))}})")
     p.evaluate("document.getElementById('bk-copy').click()")
     wait_until(p, "document.getElementById('bk-out').value.length>0", timeout=8000)
     text = p.evaluate("document.getElementById('bk-out').value")
