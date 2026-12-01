@@ -188,3 +188,16 @@ def test_lite_planets_never_touch_a_home_control(site, w, h):
     assert g["pic"] and g["planets"] >= 4, g
     assert not g["hits"], f"{w}x{h}: a vendor planet sits on a home control: {g['hits']}"
     assert g["gr"] >= 44, g
+
+
+@pytest.mark.parametrize("device", ["iphone13", "small320"])
+@pytest.mark.parametrize("gid", ["az104", "ccstc"])
+def test_guide_title_fits_beside_the_strip_on_a_phone(site, gid, device):
+    """v2.126: the strip narrows a guide on a phone, so a title with one long word ("Administrator.", "Cybersecurity.")
+    must still fit on the screen (PR #116 failed CI on this)."""
+    p = site(device, path="#guide/%s" % gid).page
+    p.wait_for_selector("#guide #p-title .w", state="attached", timeout=20000)
+    p.wait_for_timeout(600)
+    over = p.evaluate("""()=>{const v=document.documentElement.clientWidth;
+      return [...document.querySelectorAll('#guide #p-title .w')].filter(e=>e.getBoundingClientRect().right>v+2).map(e=>e.textContent)}""")
+    assert not over, "%s on %s: title word runs off the screen: %s" % (gid, device, over)
