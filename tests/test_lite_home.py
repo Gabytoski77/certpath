@@ -66,14 +66,16 @@ def test_lite_title_ignores_the_mouse(site):
 
 
 GEOM = """() => { const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return {l: b.left, t: b.top, r: b.right, b: b.bottom}; };
-  return {iw: innerWidth, ih: innerHeight, app: r('#app'), stage: r('#stage'), pic: r('#gpic'), sheet: r('#sheet'), grab: r('#sh-grab'), start: r('#start')}; }"""
+  return {iw: innerWidth, ih: innerHeight, app: r('#app'), stage: r('#stage'), pic: r('#gpic'), rail: r('#dk-rail'), start: r('#start')}; }"""
 
 
 def check_layout(g, where):
-    assert g["sheet"]["r"] <= g["iw"] + 0.5 and g["sheet"]["l"] >= -0.5, f"{where}: the bottom bar sticks out sideways {g['sheet']}"
-    assert g["grab"]["b"] <= g["ih"] + 1.5, f"{where}: the bottom bar is cut off at the bottom {g['grab']}"
-    assert abs((g["sheet"]["l"] + g["sheet"]["r"]) / 2 - g["iw"] / 2) <= 1.5, f"{where}: the bottom bar is off center"
-    assert abs(g["grab"]["t"] - g["app"]["b"]) <= 3, f"{where}: the bottom bar isn't right under the app {g['grab']} {g['app']}"
+    # v2.125: no bottom bar. The home runs to the bottom and right edges; on wide screens the dock strip sits on the left edge
+    assert abs(g["app"]["b"] - g["ih"]) <= 1.5 and abs(g["app"]["r"] - g["iw"]) <= 1.5, f"{where}: the home doesn't fill the window {g['app']}"
+    if g["iw"] >= 900:
+        assert abs(g["rail"]["l"]) <= 0.5 and abs(g["rail"]["r"] - g["app"]["l"]) <= 1 and abs(g["rail"]["b"] - g["ih"]) <= 1.5, f"{where}: the dock strip isn't beside the home {g['rail']} {g['app']}"
+    else:
+        assert abs(g["app"]["l"]) <= 0.5 and g["rail"]["r"] <= 0.5, f"{where}: the home should start at the left edge {g['app']} {g['rail']}"
     sc = (g["stage"]["l"] + g["stage"]["r"]) / 2
     if g["pic"]:
         assert abs((g["pic"]["l"] + g["pic"]["r"]) / 2 - sc) <= 3, f"{where}: the globe isn't centered on its spot {g['pic']} {g['stage']}"

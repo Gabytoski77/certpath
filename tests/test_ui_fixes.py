@@ -93,17 +93,6 @@ def test_search_titles_show_the_exam_version(site):
     assert "A+ practice exam · Core 1" in t and "A+ practice exam · Core 2" in t and "(new)" not in t, t
 
 
-@pytest.mark.parametrize("device,word", [("desktop", "Click"), ("iphone13", "Swipe up"), ("small320", "Swipe up")])
-def test_bottom_bar_hint(site, device, word):
-    p = site(device).page
-    h = p.locator("#sh-hint")
-    assert h.inner_text().startswith(word + ": career paths, 8140 roles, CG funding")
-    r = p.evaluate("""() => { const h = document.getElementById('sh-hint'), g = document.getElementById('sh-grab');
-      const a = h.getBoundingClientRect(), b = g.getBoundingClientRect();
-      return [h.scrollWidth > h.clientWidth, a.height < 14, a.left >= 0, a.right <= innerWidth, a.bottom <= b.bottom + 0.5]; }""")
-    assert all(r[1:]) and not r[0], r
-
-
 @pytest.mark.parametrize("device", ["iphone13", "small320"])
 def test_vendor_row_fades_where_badges_are_hidden(site, device):
     p = site(device).page
