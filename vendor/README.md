@@ -11,3 +11,5 @@ Served from this site so the app works on networks that block outside servers, a
 Fonts are in ../fonts (SIL Open Font License 1.1): Inter Tight and Geist (both trimmed to the characters used), and CP Mono, a trimmed copy of IBM Plex Mono renamed because its license reserves the name "Plex" for unmodified copies.
 
 Our own code, not third-party: `pbq-engine.js` is the practice-exam engine for the logsel / rules / term / diagram PBQ types (MIT-style, same as the rest of the site's code). It is not in the service worker's install list; the page loads it only when a question bank that uses those types opens, and the service worker saves it the first time.
+
+`codelab.js` and `codelab-python.js` are also our own code: the Code Lab player and its Python lessons (v2.129). The page loads them only when the Code Lab page opens. Lessons are pre-written steps; nothing a learner picks or types is run as code.

@@ -8,7 +8,7 @@ address. The saved copy under an old hash is never used, and it is deleted once 
 import hashlib, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ENGINES = ("pbq-engine", "socsim", "socsim-tools", "pentestlab")
+ENGINES = ("pbq-engine", "socsim", "socsim-tools", "pentestlab", "codelab", "codelab-python")
 
 
 def test_page_asks_for_each_engine_by_its_current_hash():

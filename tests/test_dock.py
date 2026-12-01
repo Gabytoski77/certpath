@@ -128,7 +128,7 @@ def test_close_button_fits_beside_every_explore_title_on_a_phone(site, device):
     p.click("#dk-mini [data-dk=explore]")
     p.wait_for_timeout(700)
     iw = p.evaluate("innerWidth")
-    for go in ("home", "mine", "wallet", "paths", "dod", "cool", "compare", "exam", "out", "settings"):
+    for go in ("home", "mine", "wallet", "paths", "dod", "cool", "compare", "exam", "out", "lab", "settings"):
         if go != "home":
             p.click("#dk-rail [data-dk-go=%s]" % go)
             p.wait_for_timeout(500)
