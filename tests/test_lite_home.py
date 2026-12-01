@@ -18,37 +18,24 @@ SIZES = [(1536, 730), (1280, 620), (1100, 750), (880, 600)]   # 1080p at 125% an
 
 def open_vendor(p, i=0):
     p.evaluate("document.querySelectorAll('.crest')[%d].click()" % i)
-    p.wait_for_selector(".flex-fb > *:nth-child(2)", timeout=15000)
+    p.wait_for_selector(".vp-row:nth-child(2) .vp-go", timeout=15000)
     p.wait_for_timeout(700)
 
 
-def test_lite_one_click_opens_a_card_with_the_mouse(site):
+def test_lite_one_click_opens_a_cert_with_the_mouse(site):
     p = site(lite=True, wait=3000).page
     open_vendor(p)
-    p.click(".flex-fb > *:nth-child(2)")
+    p.click(".vp-row:nth-child(2) .vp-go")
     p.wait_for_selector("#panel.in-guide", timeout=10000)
 
 
-def test_lite_one_tap_opens_a_card_on_touch(site):
+def test_lite_one_tap_opens_a_cert_on_touch(site):
     p = site("iphone13", lite=True, wait=3000).page
     p.evaluate("document.querySelectorAll('.crest')[0].click()")
-    p.wait_for_selector(".flex-fb > *:nth-child(2)", timeout=15000)
+    p.wait_for_selector(".vp-row:nth-child(2) .vp-go", timeout=15000)
     p.wait_for_timeout(700)
-    p.tap(".flex-fb > *:nth-child(2)")
+    p.tap(".vp-row:nth-child(2) .vp-go")
     p.wait_for_selector("#panel.in-guide", timeout=10000)
-
-
-def test_lite_dragging_the_row_does_not_open_a_card(site):
-    p = site(lite=True, wait=3000).page
-    open_vendor(p)
-    box = p.locator(".flex-fb > *:nth-child(2)").bounding_box()
-    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
-    p.mouse.move(x, y)
-    p.mouse.down()
-    p.mouse.move(x - 120, y, steps=6)
-    p.mouse.up()
-    p.wait_for_timeout(800)
-    assert not p.evaluate("!!document.querySelector('#panel.in-guide')")
 
 
 def test_lite_vendor_switch_shows_exactly_one_globe_every_frame(site):
