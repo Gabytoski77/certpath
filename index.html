@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-9fw3POTmScQp2Me05KR2K3FKQlqrY05cqPqV4OSlx8g=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-pHVzuAsWP00Qxh75BgQEyO3fgIMb8Gs4gkvGfTog4pA=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -2694,7 +2694,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.122</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.123</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -4087,7 +4087,11 @@ function lateWorld(){
 /* The still globe (v2.58): a picture of the real 3D globe, one per vendor, made by build/make_globe_stills.py.
    Changing vendor swaps the picture; nothing is drawn or animated, so slow work computers stay smooth.
    img/globe/views.json says where the globe sits on each picture and where each badge's tap target goes.
-   If the pictures can't load (offline before they were ever saved), the globe is drawn instead (stillDrawn). */
+   If the pictures can't load (offline before they were ever saved), the globe is drawn instead (stillDrawn).
+   v2.123: Light shows ONE picture (STILL_V, CompTIA's view) and never swaps it, so nothing on the globe moves or
+   reloads when the picked vendor changes. Only the vendor name, text and the lit crest change. The other vendors'
+   pictures are no longer fetched. */
+var STILL_V=0;
 function stillInit(){
   if(still.on) return;
   still.on=true;canvas.style.display="none";
@@ -4096,7 +4100,7 @@ function stillInit(){
   canvas.parentNode.insertBefore(d,canvas.nextSibling);still.pic=d;still.img=im;still.mode="pic";
   fetch("img/globe/views.json").then(function(r){if(!r.ok) throw new Error("views");return r.json();}).then(function(j){
     if(!j||!j.views||!j.span||still.mode!=="pic") throw new Error("views");
-    still.views=j;resize();if(frontIdx>=0) stillPic(frontIdx);stillPreload();
+    still.views=j;resize();stillPic(STILL_V);
   }).catch(stillDrawn);
 }
 function stillDrawn(){
@@ -4123,6 +4127,7 @@ function stillSrc(i){
   return "img/globe/"+id+"-"+pick+".webp";
 }
 function stillPic(i){
+  i=STILL_V;
   var j=still.views;if(!j||!j.views[VENDORS[i].id]) return;   /* no picture for this vendor: keep the last one */
   var src=stillSrc(i), tok=++still.tok;
   if(!src){stillDrawn();return;}
@@ -4158,18 +4163,6 @@ function stillPlace(){
   });
   var want=stillSrc(still.shown);if(want&&still.img.getAttribute("src")!==want) stillPic(still.shown);   /* the window grew: swap in the bigger picture */
 }
-/* fetch the other vendors' pictures once someone starts browsing vendors (hovering or focusing the vendor badges,
-   or the arrow keys), or after 12 s, so switching is instant without making the first visit heavier. Skipped with Data Saver. */
-function stillPreload(){
-  var cn=navigator.connection;if(cn&&cn.saveData) return;
-  var done=false, t=0, go=function(){
-    if(done||!still.views) return;done=true;clearTimeout(t);
-    VENDORS.forEach(function(v,i){if(i===frontIdx||!still.views.views[v.id]) return;var im=new Image();im.decoding="async";try{im.fetchPriority="low";}catch(e){}var u=stillSrc(i);if(u) im.src=u;});
-  };
-  roDots.addEventListener("pointerenter",go,{once:true});roDots.addEventListener("focusin",go,{once:true});
-  document.addEventListener("keydown",function k(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){document.removeEventListener("keydown",k);go();}});
-  t=setTimeout(function(){if(window.requestIdleCallback) requestIdleCallback(go,{timeout:4000});else go();},12000);
-}
 function stillGeo(geo){
   /* decode the ECharts outlines once into flat lon/lat arrays (every 2nd point is plenty at this size) */
   try{
@@ -4192,7 +4185,7 @@ function stillGeo(geo){
 }
 function stillFace(i){
   if(still.mode==="pic"){stillPic(i);return;}
-  var v=VENDORS[i];
+  var v=VENDORS[STILL_V];
   if(v&&v.lat!=null&&v.id!=="colleges"){still.lon=v.lon;still.lat=Math.max(-25,Math.min(35,v.lat*.7));}
   stillDraw();
 }
@@ -6721,6 +6714,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.123",d:"2026-12-01",t:"Lite mode: the globe is now one still picture. It no longer changes or reloads when you pick another vendor, so slow work computers stay smooth."},
   {v:"2.122",d:"2026-11-30",t:"New My certs tab: add the certs you've earned to see when each expires, how to renew it, and log your CE credits. A reminder shows on the home screen 6 months before one expires."},
   {v:"2.121",d:"2026-11-30",t:"New exam-day checklist in Countdown: what to do the week before, the morning of, and after, for test centers and online exams. Online exams don't accept a CAC or military ID."},
   {v:"2.120",d:"2026-11-30",t:"A broken or too-long shared link now says it can't open, and a guide link to a missing section opens the guide at the top with a note. Old unused practice-question code removed."},
@@ -6728,7 +6722,6 @@ var WHATS_NEW=[
   {v:"2.118",d:"2026-11-30",t:"The SAL1, SAL2, SEC1 and PT1 study guides now have hands-on PBQs: one real tool screen each (packet viewer, SIEM, case board, ATT&CK map, decoder, web log, request editor, terminal), 5 to 10 minutes."},
   {v:"2.117",d:"2026-11-30",t:"Linux Essentials, Security Essentials, LPIC-1, LPIC-2, AWS and Azure study guides now have the new hands-on PBQs (2 each, LPIC-1 has 4)."},
   {v:"2.116",d:"2026-11-29",t:"On phones, pressing Run after picking a command from the list no longer opens the list again."},
-  {v:"2.115",d:"2026-11-29",t:"Career paths: 8 new jobs and a Security field. Jobs now show federal and cleared contractor pay, DoD 8140 work roles and a level; ranks link to similar civilian jobs."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;

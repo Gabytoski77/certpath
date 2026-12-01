@@ -38,15 +38,28 @@ def test_light_home_is_a_picture(site):
     assert abs(box["w"] - 2 * views["span"] * c[2] * box["gr"]) < 2, box
 
 
-def test_light_switching_vendors_swaps_the_picture(site):
+def test_light_switching_vendors_keeps_the_one_picture(site):
+    """v2.123: Light shows one fixed picture. Picking another vendor changes the name and text only: the globe
+    never swaps, moves or reloads, and no other vendor's picture is downloaded."""
     w = site(device="desktop", lite=True, wait=3000)
     p = w.page
-    p.keyboard.press("ArrowRight")
-    p.wait_for_function("() => (document.querySelector('#gpic img').getAttribute('src')||'').indexOf('img/globe/isc2-') === 0", timeout=5000)
-    assert "ISC2" in p.inner_text("#ro-name")
-    # the badge tap targets follow the picture: ISC2's own target is live and marked as the front one
+    urls = _requests(w)
+    first = p.get_attribute("#gpic img", "src")
+    assert first.startswith("img/globe/comptia-"), first
+    box = p.evaluate("(() => {const r=document.getElementById('gpic').getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)})()")
+    for name in ("ISC2", "Cisco", "TryHackMe"):
+        p.keyboard.press("ArrowRight")
+        p.wait_for_function("n => document.getElementById('ro-name').textContent.indexOf(n) >= 0", arg=name, timeout=5000)
+        p.wait_for_timeout(400)
+        assert p.get_attribute("#gpic img", "src") == first
+        assert p.locator("#gpic img").count() == 1
+        assert p.evaluate("(() => {const r=document.getElementById('gpic').getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)})()") == box
+    # the badge tap targets stay where the picture shows them: CompTIA's is still the front one
     front = p.evaluate("[...document.querySelectorAll('#labels .bl')].findIndex(el => el.classList.contains('front'))")
-    assert front == 1, front
+    assert front == 0, front
+    p.wait_for_timeout(13000)   # the old code fetched the other vendors' pictures after 12 s
+    other = [u for u in urls if "/img/globe/" in u and u.endswith(".webp") and "/comptia-" not in u]
+    assert not other, other
 
 
 def test_light_badge_tap_opens_the_vendor(site):

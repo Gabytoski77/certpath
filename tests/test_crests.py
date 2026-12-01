@@ -32,7 +32,7 @@ def test_light_mode_keeps_one_decoded_globe_picture(site):
         imgs = p.evaluate("[...document.querySelectorAll('#gpic img')].map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0])")
         assert len(imgs) == 1, imgs
         assert imgs[0][1], imgs
-    assert "cisco" in imgs[0][0], imgs
+    assert "comptia" in imgs[0][0], imgs   # v2.123: Light keeps the one fixed picture
 
 
 @pytest.mark.parametrize("size", [(1366, 657), (1440, 900)])
