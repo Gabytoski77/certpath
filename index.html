@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-dxjYoGro6pBtgM/mn9+9tdEXxFgMj5cD3LKykTJsN1U=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-Q1q6PSMdcMOIrDVscFQk+9/+ldOmw7BkTVPHp6MyPRo=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -1307,6 +1307,23 @@ details[open] .mx-sq{display:block}
 .ex-more{justify-self:start;margin-top:4px}
 .ex-past{margin:6px 0 0;font:500 11px/1.3 var(--f-mono);color:var(--ink-3)}
 .ex-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.exd{border:1px solid var(--hair);border-radius:12px;padding:0 14px}
+.exd>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none}
+.exd>summary::-webkit-details-marker{display:none}
+.exd>summary .lab{margin:0}
+.exd>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .25s var(--ez)}
+.exd[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.exd>summary:focus-visible{outline:2px solid var(--powder);outline-offset:2px;border-radius:8px}
+.exd-n{margin-left:auto;font:500 11px/1 var(--f-mono);color:var(--ink-3)}
+.exd-mode{margin:2px 0 4px;--v-muted:var(--ink-3);--v-fg:var(--ink);--v-accent:var(--powder)}
+.exd-only{margin:0 0 4px;font-size:13px;color:var(--ink-2)}
+.exd-list{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:6px}
+.exd-list li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding:9px 0;border-top:1px solid var(--hair);transition:opacity .3s var(--ez)}
+.exd-list li:first-child{border-top:0}
+.exd-list li.done{opacity:.55}
+.exd-list p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
+.exd-list a{color:var(--powder);white-space:nowrap}
+.exd .pt-src{margin:6px 0 14px}
 .ex-form{display:grid;gap:16px;padding:20px;border:1px solid var(--hair);border-radius:16px;background:rgba(255,255,255,.02)}
 .ex-f{display:grid;gap:8px;min-width:0}
 .ex-f .lab{margin:0}
@@ -2641,7 +2658,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.120</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.121</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -2710,7 +2727,8 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
     <p class="pv-lead" id="rb-lead">Two full practice exams in a row at 85% or better. Here&rsquo;s how to book the real one.</p>
     <ol class="rb-steps">
       <li><p class="lab">Step 1</p><button type="button" class="g-btn" id="rb-cool"><span class="g-btn-l">Request CG COOL funding &rarr;</span></button></li>
-      <li><p class="lab">Step 2</p><a class="g-btn ghost" id="rb-book" href="https://www.pearsonvue.com/" target="_blank" rel="noopener noreferrer"><span class="g-btn-l">Book your exam with Pearson VUE<span class="vh"> (opens in a new tab)</span></span></a></li>
+      <li><p class="lab">Step 2</p><a class="g-btn ghost" id="rb-book" href="https://www.pearsonvue.com/" target="_blank" rel="noopener noreferrer"><span class="g-btn-l"><span id="rb-bookt">Book your exam with Pearson VUE</span><span class="vh"> (opens in a new tab)</span></span></a></li>
+      <li><p class="lab">Step 3</p><button type="button" class="g-btn ghost" id="rb-day"><span class="g-btn-l">Set your date and exam-day checklist &rarr;</span></button></li>
     </ol>
     <button type="button" class="rb-keep" id="rb-keep">Keep studying</button>
   </div>
@@ -5103,13 +5121,92 @@ function exRender(){
     h+=exDayHTML(x,E,false);});
   if(!ex.all&&next.length>show.length) h+='<button type="button" class="g-link ex-more" data-ex="all">Show all '+next.length+' days</button>';
   if(past.length){var miss=past.filter(function(x){return E.done.indexOf(x.iso)<0;}).length;h+='<p class="ex-past">'+past.length+' earlier day'+(past.length===1?'':'s')+(miss?' &middot; '+miss+' not ticked':'')+'</p>';}
-  h+='</div><div class="ex-acts"><button type="button" class="g-btn" data-ex="edit"><span class="g-btn-l">Change exam or date</span></button>'+
+  h+='</div>'+exdHTML(E,P,now)+'<div class="ex-acts"><button type="button" class="g-btn" data-ex="edit"><span class="g-btn-l">Change exam or date</span></button>'+
     (GUIDES[E.c]?'<button type="button" class="g-btn ghost" data-cert="'+gEsc(E.c)+'"><span class="g-btn-l">Open the guide &rarr;</span></button>':'')+
     '<button type="button" class="g-btn ghost" data-ex="ics"><span class="g-btn-l">Add to calendar</span></button>'+
     '<button type="button" class="g-link" data-ex="clear">Clear countdown</button></div>'+
     '<p class="pt-src">The plan splits your study days by the guide\'s domain weights, saves about a fifth for practice, and keeps the last day light. Hours come from the guide\'s study plan. Saved only on this device. Add to calendar saves a file your calendar app opens: each study day left as an all-day event, plus the exam with a reminder the day before. Change the plan? Add it again.</p>';
   box.innerHTML=h;exTick();
+  var sg=box.querySelector(".exd-mode");if(sg){var dt=sg.closest("details");if(dt&&dt.open) requestAnimationFrame(function(){gPlaceSeg(sg);});}
 }
+/* v2.120: exam-day checklist, under the countdown. Tickable; saved as cgcp.exday {k:"<cert>|<date>",m:"center"|"online",t:[ids]}.
+   Ticks reset when the exam or its date changes (the mode is kept). Facts checked 2026-11-30 on official pages:
+   CompTIA candidate ID policy + online-proctored guidelines (two IDs at a center, military ID OK there; OnVUE: no CAC or
+   U.S. military ID, check in 30 min early, 15+ min late = no test, no breaks, personal computer advised), Microsoft
+   "online exams" (work computers often block OnVUE; results within 24 h in Learn), ISC2 Exam Day + After Your Exam
+   (test center only, arrive 30 min early, two IDs, wand + palm vein scans, unofficial result at checkout), AWS After
+   Testing (results within 5 business days), Cisco exams page (score report at the end, email after a pass), LPI and
+   Cisco digital-badge pages (Credly), TryHackMe certification pages (24 h SEC1 / 48 h PT1 window, instant results).
+   CG COOL and MyCG Ed steps reuse the Funding tab's own wording. */
+var EXD_KEY="cgcp.exday", EXD_SEC=[["w","Week before"],["d","Day before and morning of"],["a","After the exam"]];
+var EXD_ITEMS=[
+  {id:"cool",s:"w",t:"If CG COOL is paying: wait until it's authorized before you pay. Then upload the receipt and a signed OF-1164 to MyCG Ed within 30 days of paying."},
+  {id:"conf",s:"w",v:"P",t:"Find your Pearson VUE confirmation email. Check the date, the time and time zone, and the test center address if you're going in."},
+  {id:"name",s:"w",v:"P",t:"The first and last name on your booking match your ID exactly. If not, fix it in your Pearson VUE account now."},
+  {id:"id2",s:"w",v:["comptia"],m:"center",t:"Two original, unexpired IDs: a government photo ID (a military ID counts at a test center) and a second ID with your name and signature."},
+  {id:"idi",s:"w",v:["isc2"],t:"Two acceptable IDs from ISC2's list, with names that match your booking exactly.",u:"https://www.isc2.org/exams/exam-day",ul:"ISC2's ID list"},
+  {id:"idx",s:"w",v:["cisco","lpi","aws","azure"],m:"center",t:"The ID your exam program asks for. It's listed on your Pearson VUE program page.",u:"VUE",ul:"Your Pearson VUE page"},
+  {id:"idol",s:"w",v:"P",m:"online",t:"Online exams don't accept a CAC or any U.S. military ID. Have a driver's license or passport ready."},
+  {id:"pc",s:"w",v:"P",m:"online",t:"Use a personal computer, not a CG laptop. Work computers, VPNs and filtered networks often stop OnVUE from starting."},
+  {id:"sys",s:"w",v:"P",m:"online",t:"Run the OnVUE system test on the same computer, network and room you'll use on exam day.",u:"VUE",ul:"Your Pearson VUE page"},
+  {id:"room",s:"w",v:"P",m:"online",t:"Pick a private room with a door. Nobody else may come in while you test. Clear the desk except for the computer."},
+  {id:"route",s:"w",v:"P",m:"center",t:"Plan the trip and parking. Arriving more than 15 minutes late can cost you the exam and the fee."},
+  {id:"resch",s:"w",v:"P",t:"Can't make it? Reschedule early. The deadline is in your confirmation email, and missing it can cost the fee."},
+  {id:"thwin",s:"w",v:"thm",t:"Block out the time. Once you start, the exam runs on its own clock (SEC1: 24 hours, PT1: 48 hours). Check your exam's page for its window."},
+  {id:"thnet",s:"w",v:"thm",t:"Plan a reliable internet connection for the whole window. The exam runs online on TryHackMe."},
+  {id:"light",s:"d",t:"Light review only: skim your weakest domains from the practice exams, then stop and get some sleep."},
+  {id:"boot",s:"d",v:"P",m:"online",t:"Restart the computer, close other apps and turn off any VPN."},
+  {id:"chk",s:"d",v:"P",m:"online",t:"Start check-in 30 minutes early. More than 15 minutes late and you can't test."},
+  {id:"phone",s:"d",v:"P",m:"online",t:"Your phone takes the check-in photos (ID, face, room). Then put it away where the greeter tells you."},
+  {id:"brk",s:"d",v:["comptia"],m:"online",t:"Use the restroom first. CompTIA online exams have no breaks."},
+  {id:"arr",s:"d",v:["comptia","cisco","lpi","aws","azure"],m:"center",t:"Arrive at least 15 minutes early with your ID."},
+  {id:"arri",s:"d",v:["isc2"],t:"Arrive at least 30 minutes early with both IDs."},
+  {id:"lock",s:"d",v:"P",m:"center",t:"Your phone, watch, bag and food go in a locker. Only your ID comes in with you."},
+  {id:"scan",s:"d",v:["isc2"],t:"Expect a security wand scan at check-in, and a palm vein scan before and after any break."},
+  {id:"thgo",s:"d",v:"thm",t:"Start when you're rested and have the whole window free. Take notes as you go: your report is graded too."},
+  {id:"res",s:"a",t:{comptia:"Your result shows on screen at the end of most exams, then in your CompTIA account.",
+    isc2:"You get an unofficial result when you check out. ISC2 emails the official one. If you passed, follow that email to finish getting certified.",
+    cisco:"You get a score report at the end. If you passed, Cisco emails you the next steps.",
+    aws:"Most AWS exams don't show pass or fail at the end. Your result comes within 5 business days.",
+    azure:"Your result shows within minutes, and in your Microsoft Learn profile within 24 hours. Beta exams are scored later.",
+    lpi:"Your score report is in your Pearson VUE account.",
+    thm:"TryHackMe shows your result in your certification dashboard as soon as it's graded."}},
+  {id:"badge",s:"a",t:{azure:"Your badge shows in your Microsoft Learn profile.",x:"Watch for the Credly email and accept your digital badge."}},
+  {id:"rec",s:"a",t:"Upload your result and certificate to MyCG Ed within 30 days, so ETQC adds it to your record."},
+  {id:"fail",s:"a",t:"Didn't pass? Keep the score report: it shows your weak areas. Check the vendor's retake wait before you book again."}
+];
+function exdVendor(name){var f=findCert(name);return f.c?VENDORS[f.v].id:"";}
+/* "online" or "center": ISC2 tests only at centers, TryHackMe only online on its own site */
+function exdModes(vid){return vid==="isc2"?["center"]:vid==="thm"?["thm"]:RB_BOOK[vid]?["center","online"]:[];}
+function exdLoad(E){
+  var d=gGet(EXD_KEY);if(!d||typeof d!=="object"||Array.isArray(d)) d={};
+  var k=E.c+"|"+E.d, modes=exdModes(exdVendor(E.c)), m=modes.indexOf(d.m)>=0?d.m:modes[0];
+  var t=d.k===k&&Array.isArray(d.t)?d.t.filter(function(x){return typeof x==="string"&&x.length<12;}).slice(0,60):[];
+  return {k:k,m:m,t:t};
+}
+function exdItems(vid,m){
+  return EXD_ITEMS.map(function(x){
+    if(x.v==="P"&&!RB_BOOK[vid]) return null;if(x.v==="thm"&&vid!=="thm") return null;if(Array.isArray(x.v)&&x.v.indexOf(vid)<0) return null;
+    if(x.m&&x.m!==m) return null;
+    var t=typeof x.t==="string"?x.t:(x.t[vid]||x.t.x);if(!t) return null;
+    return {id:x.id,s:x.s,t:t,u:x.u==="VUE"?RB_BOOK[vid]:x.u,ul:x.ul};
+  }).filter(Boolean);
+}
+function exdHTML(E,P,now){
+  var vid=exdVendor(E.c), modes=exdModes(vid);if(!modes.length) return "";
+  var D=exdLoad(E), L=exdItems(vid,D.m), done=L.filter(function(x){return D.t.indexOf(x.id)>=0;}).length;
+  var near=P.target-now<7*86400000;   /* opens by itself in the last week and after the exam */
+  var h='<details class="exd" id="exd"'+(near?' open':'')+'><summary><span class="lab">Exam-day checklist</span><span class="exd-n" id="exd-n">'+done+' of '+L.length+' done</span></summary>';
+  if(modes.length>1) h+='<div class="seg exd-mode" role="group" aria-label="Where you\'re testing">'+[["center","Test center"],["online","Online (OnVUE)"]].map(function(o){
+    return '<button type="button" data-exdm="'+o[0]+'" aria-pressed="'+(o[0]===D.m)+'">'+o[1]+'</button>';}).join("")+'<span class="seg-ind" aria-hidden="true"></span></div>';
+  else h+='<p class="exd-only">'+(vid==="isc2"?"ISC2 exams are taken at a Pearson VUE test center only.":"TryHackMe exams are taken online on TryHackMe.")+'</p>';
+  EXD_SEC.forEach(function(sec){var its=L.filter(function(x){return x.s===sec[0];});if(!its.length) return;
+    h+='<p class="ex-wk">'+sec[1]+'</p><ul class="exd-list">'+its.map(function(x){var on=D.t.indexOf(x.id)>=0;
+      return '<li class="'+(on?'done':'')+'"><button type="button" class="ex-ck" role="checkbox" aria-checked="'+on+'" data-exd="'+x.id+'" aria-label="'+gEsc(x.t)+'"></button><p>'+gEsc(x.t)+
+        (x.u?' <a href="'+gEsc(x.u)+'" target="_blank" rel="noopener noreferrer">'+gEsc(x.ul)+'<span class="vh"> (opens in a new tab)</span></a>':'')+'</p></li>';}).join("")+'</ul>';});
+  return h+'<p class="pt-src">Rules from CompTIA, ISC2, Cisco, LPI, AWS, Microsoft, Pearson VUE and TryHackMe pages, checked 2026-11-30. Your confirmation email has the final word. Ticks are saved on this device and start over when you change the exam or date.</p></details>';
+}
+function exdSave(D){gSet(EXD_KEY,{k:D.k,m:D.m,t:D.t});}
 function exCdHTML(target,now){
   var ms=target-now;
   if(ms<=0) return '<div class="ex-u done"><b>'+(ms>-86400000?'Today':'Done')+'</b><span>'+(ms>-86400000?'good luck':'exam passed')+'</span></div>';
@@ -5166,7 +5263,12 @@ function exPreset(name){ex.pre=exKnown(name)?name:"";var E=exLoad();ex.edit=!E||
 (function(){
   var box=$("#ex");if(!box) return;
   box.addEventListener("click",function(e){
-    var t=e.target.closest("[data-ex],[data-wd],[data-hd],[data-exday]");if(!t) return;
+    var t=e.target.closest("[data-ex],[data-wd],[data-hd],[data-exday],[data-exd],[data-exdm]");if(!t) return;
+    if(t.dataset.exd||t.dataset.exdm){var Ed=exLoad();if(!Ed) return;var D=exdLoad(Ed);
+      if(t.dataset.exdm){if(D.m===t.dataset.exdm) return;D.m=t.dataset.exdm;exdSave(D);exRender();var g=$("#exd");if(g){g.open=true;var b0=g.querySelector('[data-exdm="'+D.m+'"]');if(b0) b0.focus({preventScroll:true});}return;}
+      var i=D.t.indexOf(t.dataset.exd), on2=i<0;if(on2) D.t.push(t.dataset.exd);else D.t.splice(i,1);exdSave(D);
+      t.setAttribute("aria-checked",String(on2));t.closest("li").classList.toggle("done",on2);
+      var L=exdItems(exdVendor(Ed.c),D.m), n=$("#exd-n");if(n) n.textContent=L.filter(function(x){return D.t.indexOf(x.id)>=0;}).length+" of "+L.length+" done";return;}
     if(t.dataset.wd!=null){var F=exFormRead(box), i=+t.dataset.wd, k=F.w.indexOf(i);if(k>=0){if(F.w.length>1) F.w.splice(k,1);}else F.w.push(i);F.w.sort();
       box.querySelectorAll("[data-wd]").forEach(function(b){b.setAttribute("aria-pressed",String(F.w.indexOf(+b.dataset.wd)>=0));});exPreview(box);return;}
     if(t.dataset.hd!=null){var F2=exFormRead(box);F2.h=+t.dataset.hd;box.querySelectorAll("[data-hd]").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.hd===F2.h));});gPlaceSeg(box.querySelector(".ex-hseg"));exPreview(box);return;}
@@ -5187,6 +5289,7 @@ function exPreset(name){ex.pre=exKnown(name)?name:"";var E=exLoad();ex.edit=!E||
     else if(a==="clear"){try{localStorage.removeItem(EX_KEY);}catch(err){}ex.edit=false;ex.form=null;exRender();if(typeof stRender==="function") stRender();toast("Countdown cleared");}
   });
   box.addEventListener("change",function(e){if(e.target.closest("#ex-c,#ex-d,#ex-t")) exPreview(box);});
+  box.addEventListener("toggle",function(e){var sg=e.target.querySelector&&e.target.querySelector(".exd-mode");if(sg&&e.target.open) gPlaceSeg(sg);},true);
   box.addEventListener("input",function(e){if(e.target.closest("#ex-d,#ex-t")) exPreview(box);});
   setTimeout(exRender,0);
 })();
@@ -6419,6 +6522,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.121",d:"2026-11-30",t:"New exam-day checklist in Countdown: what to do the week before, the morning of, and after, for test centers and online exams. Online exams don't accept a CAC or military ID."},
   {v:"2.120",d:"2026-11-30",t:"A broken or too-long shared link now says it can't open, and a guide link to a missing section opens the guide at the top with a note. Old unused practice-question code removed."},
   {v:"2.119",d:"2026-11-30",t:"Fixed: on work networks and Wi-Fi sign-in pages, a blocked file could break a guide on that device until the next update. Blocked files now say so, and work again once the network allows them."},
   {v:"2.118",d:"2026-11-30",t:"The SAL1, SAL2, SEC1 and PT1 study guides now have hands-on PBQs: one real tool screen each (packet viewer, SIEM, case board, ATT&CK map, decoder, web log, request editor, terminal), 5 to 10 minutes."},
@@ -6426,7 +6530,6 @@ var WHATS_NEW=[
   {v:"2.116",d:"2026-11-29",t:"On phones, pressing Run after picking a command from the list no longer opens the list again."},
   {v:"2.115",d:"2026-11-29",t:"Career paths: 8 new jobs and a Security field. Jobs now show federal and cleared contractor pay, DoD 8140 work roles and a level; ranks link to similar civilian jobs."},
   {v:"2.114",d:"2026-11-29",t:"Cisco: the CyberOps, CCNA and CCST IT Support practice exams now use the new hands-on PBQs, and every Cisco study guide has 2 of them."},
-  {v:"2.113",d:"2026-11-29",t:"ISC2: CISSP, CCSP, CGRC and SSCP practice exams now use the new hands-on PBQs, and every ISC2 study guide has 2 of them."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -10072,10 +10175,11 @@ function rsApply(name){
    one-time celebration shows the next steps: CG COOL funding, then booking with Pearson VUE. "cgcp.ready" lists the
    guide ids that earned it, so it shows once per cert; a "Ready to book" tag stays on the cert card and guide header,
    even if a later score drops. Booking pages are Pearson VUE's own pages per vendor (checked 2026-11-28).
-   TODO(PR 3): point Step 2 at the exam-day guide once it ships. */
+   v2.120: Step 3 opens the Countdown tab, which holds the exam-day checklist. TryHackMe sells its own exams (RB_OWN). */
 var RB_KEY="cgcp.ready";
 var RB_BOOK={comptia:"https://www.pearsonvue.com/us/en/comptia",isc2:"https://home.pearsonvue.com/isc2",cisco:"https://home.pearsonvue.com/cisco",
   lpi:"https://www.pearsonvue.com/us/en/lpi.html",aws:"https://home.pearsonvue.com/aws",azure:"https://home.pearsonvue.com/microsoft"};
+var RB_OWN={thm:["https://tryhackme.com/certifications","Buy your exam on TryHackMe"]};
 function rbList(){var d=gGet(RB_KEY);return Array.isArray(d)?d.filter(function(x){return typeof x==="string"&&x.length<40;}):[];}
 function rbIs(id){return rbList().indexOf(id)>=0;}
 function rbEarned(G){var f=mxHist(G).filter(function(r){return r.k==="full";}).slice(0,2);return f.length===2&&f.every(function(r){return r.s/r.n>=.85;});}
@@ -10084,13 +10188,15 @@ function rbCheck(G,name){try{
   var l=rbList();l.push(G.id);gSet(RB_KEY,l.slice(-60));
   setTimeout(function(){rbShow(name);},reduced?0:1200);   /* let the score count up first */
 }catch(err){}}
-var rbBack=null;
+var rbBack=null, rbName="";
 function rbShow(name){
   var d=document.getElementById("rbook");if(!d||!d.showModal||d.open) return;
   var f=findCert(name), v=VENDORS[f.v];
   document.getElementById("rb-name").textContent=name;
   d.style.setProperty("--rb-c",v.beacon||"#bcd6ea");
-  document.getElementById("rb-book").href=RB_BOOK[v.id]||"https://www.pearsonvue.com/";
+  var own=RB_OWN[v.id];rbName=name;
+  document.getElementById("rb-book").href=own?own[0]:RB_BOOK[v.id]||"https://www.pearsonvue.com/";
+  document.getElementById("rb-bookt").textContent=own?own[1]:"Book your exam with Pearson VUE";
   rbBack=document.activeElement;d.classList.remove("go");
   try{d.showModal();}catch(err){return;}
   if(!reduced) requestAnimationFrame(function(){d.classList.add("go");});
@@ -10101,6 +10207,7 @@ function rbShow(name){
   d.addEventListener("close",function(){d.classList.remove("go");var b=rbBack;rbBack=null;if(b&&b.isConnected&&b.focus) b.focus({preventScroll:true});});
   document.getElementById("rb-keep").addEventListener("click",function(){d.close();});
   document.getElementById("rb-cool").addEventListener("click",function(){rbBack=null;d.close();var m=mxEl("mx");if(m&&m.open) mxClose();goFund("cool");});
+  document.getElementById("rb-day").addEventListener("click",function(){rbBack=null;d.close();var m=mxEl("mx");if(m&&m.open) mxClose();if(rbName) exPreset(rbName);goPage("exam");});
 })();
 function stGuide(R){
   var f=findCert(R.n);
