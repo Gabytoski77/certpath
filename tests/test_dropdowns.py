@@ -139,7 +139,7 @@ def test_practice_exam_pbq_dropdown_inside_the_dialog(site):
 
 
 def _open_countdown(p):
-    p.click("#hdr-explore")
+    p.click("[data-dk=explore]:visible")
     p.wait_for_timeout(800)
     p.click('#sheet button[aria-selected][data-go="exam"]')
     p.wait_for_selector("#ex-c", state="visible")

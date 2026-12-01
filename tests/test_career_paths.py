@@ -7,7 +7,7 @@ NEW_JOBS = ["Incident responder", "Threat intel analyst", "Detection engineer", 
 
 
 def _open_paths(p):
-    p.click("#hdr-explore")
+    p.click("[data-dk=explore]:visible")
     p.wait_for_timeout(800)
     p.click('#sheet button[aria-selected][data-go="paths"]')
     p.wait_for_selector("#pt-trail .pt-list", state="visible")

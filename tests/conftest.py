@@ -169,16 +169,16 @@ def pytest_collection_modifyitems(config, items):
 
 def open_search(page, text):
     # Ctrl+K TOGGLES search (it closes it when it is open), so a retry could close a search that opened late.
-    # Instead: wait for the launch splash to go, then open with the header button, which does nothing when search
-    # is already open (Ctrl+K only where the header is inert). Check first before every try, then one last generous wait for the real condition.
+    # Instead: wait for the launch splash to go, then open with the strip's Search button, which does nothing when search
+    # is already open (Ctrl+K only where that button can't be clicked). Check first before every try, then one last generous wait for the real condition.
     page.wait_for_selector("#splash", state="detached", timeout=60000)
     for _ in range(6):
         if page.locator("#srch.on").count():
             break
         try:
-            page.click("#hdr-search", timeout=2000)
+            page.click("[data-dk=search]:visible", timeout=2000)
         except Exception:
-            # the header is inert while a guide covers the app; the keyboard shortcut still works there.
+            # if the button can't be clicked (something covers it), the keyboard shortcut still works.
             # Only press it when search is closed right now, since it would toggle an open search shut.
             if not page.locator("#srch.on").count():
                 page.keyboard.press("Control+k")
