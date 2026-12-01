@@ -206,11 +206,15 @@ def test_exam_long_title_fits_320(site):
     p.locator('#mxp [data-mx="full"][data-ver="v12"]').click()
     p.wait_for_selector("#mx[open]")
     p.wait_for_timeout(600)
-    for _ in range(5):  # the first items are the drag-and-drop style ones
+    # v2.125: walk every item, not just the first 5. Items are shuffled, and long unbroken
+    # strings (a URL with %20s, a registry path, a TLS cipher name) overflowed only when drawn early.
+    n = int(p.inner_text("#mx-count").strip().split("/")[-1])
+    for i in range(n):
         widths = p.evaluate("() => [document.querySelector('#mx-body').scrollWidth, document.querySelector('.mx-top').getBoundingClientRect().width, innerWidth]")
-        assert widths[0] <= widths[2] and widths[1] <= widths[2], widths
-        p.click("#mx-next")
-        p.wait_for_timeout(60)
+        assert widths[0] <= widths[2] and widths[1] <= widths[2], (i, widths, p.inner_text("#mx-body")[:200])
+        if i < n - 1:
+            p.click("#mx-next")
+            p.wait_for_timeout(40)
 
 
 def test_ccna_v20_setup_and_code_blocks(site):
