@@ -174,7 +174,9 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
 .top-ret .st-ret{max-width:480px;margin:0}
 .top-ret .st-rt{background:rgba(20,18,12,.88);pointer-events:auto}
 .st-rt{display:flex;align-items:center;gap:4px;border-radius:12px;background:rgba(255,196,87,.1);border:1px solid rgba(255,196,87,.42)}
-.st-rt a{flex:1;min-width:0;padding:8px 4px 8px 12px;font:400 12px/1.35 var(--f-ui);color:#f3e6c8;text-decoration:none}
+.st-rt a,.st-rt .st-rt-go{flex:1;min-width:0;padding:8px 4px 8px 12px;font:400 12px/1.35 var(--f-ui);color:#f3e6c8;text-decoration:none}
+.st-rt .st-rt-go{width:auto;height:auto;display:block;border-radius:12px}
+.st-rt .st-rt-go b{font-weight:700;color:#fff}
 .st-rt a b{font-weight:700;color:#fff}
 .st-rt a:focus-visible,.st-rt button:focus-visible{outline:2px solid var(--powder);outline-offset:2px}
 .st-rt button{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;font:500 18px/1 var(--f-ui);color:#f3e6c8}
@@ -1274,6 +1276,40 @@ details[open] .mx-sq{display:block}
 .ex-more{justify-self:start;margin-top:4px}
 .ex-past{margin:6px 0 0;font:500 11px/1.3 var(--f-mono);color:var(--ink-3)}
 .ex-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.wal{display:grid;gap:16px}
+.wal-add{display:grid;gap:10px;padding:16px;border:1px solid var(--hair);border-radius:14px;background:rgba(255,255,255,.02)}
+.wal-add .lab{margin:0}
+.wal-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center}
+.wal-list{display:grid;gap:12px}
+.wal-empty{margin:0;color:var(--ink-2);font-size:13.5px}
+.wal-card{display:grid;gap:10px;padding:16px;border:1px solid var(--hair);border-left:3px solid var(--c);border-radius:12px;min-width:0}
+.wal-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.wal-h .lab{margin:0 0 4px}
+.wal-h h3{margin:0;font:700 17px/1.2 var(--f-disp);letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+.wal-st{flex:none;max-width:48%;text-align:right;font:500 11px/1.3 var(--f-mono);color:var(--ink-3)}
+.wal-card.st-ok .wal-st{color:#5fd394}
+.wal-card.st-soon .wal-st{color:#f3cf7a}
+.wal-card.st-exp .wal-st{color:#ff8f8f}
+.wal-when,.wal-how{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.wal-how b{color:var(--ink);font-weight:600}
+.wal-by{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3)}
+.wal-by span{flex-basis:100%}
+.wal-chip{padding:6px 10px;border-radius:999px;border:1px solid var(--hair-2);font:500 12px/1 var(--f-ui);color:var(--ink)}
+.wal-ce{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.wal-ce .lab{margin:0}
+.wal-dt,.wal-log{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wal-dt .g-sel{flex:1 1 110px}
+.wal-log .g-sel{flex:1 1 200px}
+.wal-step{display:inline-flex;align-items:center;border:1px solid var(--hair-2);border-radius:10px}
+.wal-step button{width:40px;height:40px;font:500 18px/1 var(--f-ui);color:var(--ink)}
+.wal-step output{min-width:32px;text-align:center;font:600 14px/1 var(--f-mono);color:var(--ink)}
+.wal-ces{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.wal-ces li{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.wal-ces b{font:600 12px/1 var(--f-mono);color:var(--ink)}
+.wal-ces button{width:36px;height:36px;font:500 16px/1 var(--f-ui);color:var(--ink-3)}
+.wal-acts{display:flex;flex-wrap:wrap;gap:6px 16px}
+.wal-rm{color:var(--ink-3)}
+@media (max-width:620px){.wal-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wal-pick{grid-column:1/-1}.wal-row .g-btn{grid-column:1/-1;justify-self:start}}
 .exd{border:1px solid var(--hair);border-radius:12px;padding:0 14px}
 .exd>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none}
 .exd>summary::-webkit-details-marker{display:none}
@@ -2623,7 +2659,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.121</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.122</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -2639,7 +2675,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
       <button type="button" class="st-cool" id="st-cool"><i aria-hidden="true"></i>The Coast Guard can pay for your certs. <b>See how <span aria-hidden="true">&rarr;</span></b></button>
       </div>
       <div class="st-act" id="st-act"><button type="button" class="st-main" id="st-path">Build my path <small>1 min</small><span class="ar" aria-hidden="true">&rarr;</span></button></div>
-      <div class="st-ret" id="st-ret" role="region" aria-label="Exams retiring soon" hidden></div>
+      <div class="st-ret" id="st-ret" role="region" aria-label="Reminders" hidden></div>
       <div class="st-links" id="st-links"><button type="button" data-st="vendors">Browse vendors</button><button type="button" data-st="search">Search a cert</button></div>
       <p class="st-disc">Not an official U.S. Coast Guard site &middot; <span class="nw">&copy; 2026 Gabriel Rodriguez</span> &middot; <a class="pv-link" href="#privacy">Privacy</a> &middot; <button type="button" class="pv-link wn-btn">What&rsquo;s new<i class="wn-dot" aria-hidden="true"></i><span class="vh wn-vh"></span></button><span class="inst-w" hidden> &middot; <button type="button" class="pv-link inst-btn">Install app</button></span></p>
     </div></div>
@@ -2751,6 +2787,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
       <nav class="tabs rv-s" aria-label="Explore sections">
         <button type="button" data-go="home" aria-selected="true">Overview</button>
         <button type="button" data-go="mine" aria-selected="false">My path</button>
+        <button type="button" data-go="wallet" aria-selected="false">My certs</button>
         <button type="button" data-go="paths" aria-selected="false"><span class="tab-x">Career p</span><span class="tab-s">P</span>aths</button>
         <button type="button" data-go="dod" aria-selected="false">DoD 8140</button>
         <button type="button" data-go="cool" aria-selected="false">Funding</button>
@@ -2864,6 +2901,11 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
           <div class="pt-trail" id="pt-trail" aria-live="polite"></div>
         </div>
         <button type="button" class="mp-cta rv-s ps-cta" data-print><span>For instructors and leadership</span><b>Print the path sheet &rarr;</b></button>
+      </div>
+
+      <div class="sv" id="sv-wallet" hidden>
+        <p class="intro rv-s">The certs you&rsquo;ve earned, when each one expires and how to renew it, with your continuing education credits. It all stays on this device.</p>
+        <div class="wal rv-s" id="wal" aria-live="polite"></div>
       </div>
 
       <div class="sv" id="sv-exam" hidden>
@@ -4908,7 +4950,7 @@ function restoreInert(){
   var pOpen=!panel.hidden, sOpen=sheet.classList.contains("is-open");
   app.inert=pOpen||sOpen;sheet.inert=pOpen;shScroll.inert=!sOpen;
 }
-var sheetP=0, sheetId=0, shView="home", TITLES={home:"Explore.",mine:"My path.",compare:"Compare.",dod:"DoD 8140.",paths:"Paths.",cool:"Funding.",out:"Getting out.",exam:"Countdown.",settings:"Settings."}, ORDER=["home","mine","paths","dod","cool","compare","exam","out","settings"], fundPane="ta";
+var sheetP=0, sheetId=0, shView="home", TITLES={home:"Explore.",mine:"My path.",wallet:"My certs.",compare:"Compare.",dod:"DoD 8140.",paths:"Paths.",cool:"Funding.",out:"Getting out.",exam:"Countdown.",settings:"Settings."}, ORDER=["home","mine","wallet","paths","dod","cool","compare","exam","out","settings"], fundPane="ta";
 var PATHS=[
   {name:"20 year career",tag:"IT rating career",line:"Make rate, stay qualified for any IT billet, and retire with a full résumé.",steps:[["A+","A+"],["Network+","Network+"],["Security+","Security+"],["CySA+","CySA+"],["CISSP","CISSP"]]},
   {name:"Cloud",tag:"Contractor track",line:"Build toward defense-contractor cloud security roles after your enlistment.",steps:[["Security+","Security+"],["Cloud+","Cloud+"],["AWS Solutions Architect","Solutions Architect Associate"],["Azure Cloud and AI Security","Cloud and AI Security Engineer"],["CCSP","CCSP"]]},
@@ -5801,6 +5843,7 @@ async function showView(name){
   if(name==="exam") exEnter();
   if(name==="settings") setEnter();
   if(name==="dod") q8Enter();
+  if(name==="wallet") walRender();
 }
 
 /* ---------- DoD 8140 view: work role finder (v2.29) ---------- */
@@ -5983,7 +6026,8 @@ var INS=(function(){var d={w:"enl",r:"511",h:{}};try{var j=JSON.parse(localStora
 function insSave(){try{localStorage.setItem("cgcp.ins",JSON.stringify(INS));}catch(e){}}
 function insLevel(r){   /* highest DoD 8140 level the held certs and degrees give for role r: "", B, I or A */
   var R=Q8_ROLES[r], best=-1;if(!R) return "";
-  Object.keys(INS.h).forEach(function(k){if(!INS.h[k]) return;
+  var held=walLoad().map(function(e){return e.c;});Object.keys(INS.h).forEach(function(k){if(INS.h[k]) held.push(k);});   /* v2.122: certs from My certs */
+  held.forEach(function(k){
     var dg=INS_DEG.filter(function(d){return d[0]===k;})[0];
     if(dg){best=Math.max(best,Q8_LV.indexOf(dg[2]));return;}
     Q8_LV.forEach(function(l,i){if((R[l]||[]).indexOf(k)>=0) best=Math.max(best,i);});
@@ -6010,7 +6054,7 @@ function insRender(){
     });
     h+='</select></span>';
     h+='<p class="ins-step">3 &middot; What I hold</p><div class="q8-certs" role="group" aria-label="Certs and degrees I hold">'+
-      q8Here8140().map(function(c){var k=c[0];return '<button type="button" data-insh="'+gEsc(k)+'" aria-pressed="'+!!INS.h[k]+'">'+q8Badge(q8Top(k),"s")+gEsc(q8Short(k))+'</button>';}).join("")+
+      q8Here8140().map(function(c){var k=c[0];return '<button type="button" data-insh="'+gEsc(k)+'" aria-pressed="'+walHas(k)+'">'+q8Badge(q8Top(k),"s")+gEsc(q8Short(k))+'</button>';}).join("")+
       INS_DEG.map(function(d){return '<button type="button" class="off" data-insh="'+d[0]+'" aria-pressed="'+!!INS.h[d[0]]+'">'+d[1]+'</button>';}).join("")+'</div>';
   }
   h+='<div class="ins-out" aria-live="polite">';
@@ -6034,10 +6078,165 @@ function insRender(){
   sec.addEventListener("click",function(e){
     var w=e.target.closest("[data-insw]"), hd=e.target.closest("[data-insh]");
     if(w){INS.w=w.dataset.insw;insSave();insRender();return;}
-    if(hd){var k=hd.dataset.insh;INS.h[k]=!INS.h[k];if(!INS.h[k]) delete INS.h[k];insSave();insRender();}
+    if(hd){var k=hd.dataset.insh;
+      if(k.indexOf("deg:")===0){INS.h[k]=!INS.h[k];if(!INS.h[k]) delete INS.h[k];insSave();insRender();return;}
+      var L=walLoad(), j=-1;L.forEach(function(x,n){if(x.c===k) j=n;});   /* v2.122: certs live in My certs */
+      if(j>=0){L.splice(j,1);toast(k+" removed from My certs");}else{L.push({c:k,ce:[]});toast(k+" added to My certs. Add the month you passed there.");}
+      walSave(L);insRender();if(shView==="wallet") walRender();}
   });
   sec.addEventListener("change",function(e){if(e.target.id==="ins-r"){INS.r=e.target.value;insSave();insRender();}});
 })();
+/* v2.122: My certs (the cert wallet). Saved as cgcp.wallet: [{c:"<cert name>",y:2025,m:11,ce:[{a:"course",n:5}]}]
+   (y/m = the month you passed; left out when not known yet). It is the one list of certs you hold: the DoD 8140 tab's
+   "What I hold" reads and writes it (degrees stay in cgcp.ins). WAL_RULES restates each guide's Keep-it renewal facts
+   as data (years valid, CE needed, which guides' certs renew it); check_site.py fails if they drift from the guides.
+   "since": earned before that month, the cert doesn't expire. */
+var WAL_KEY="cgcp.wallet", WAL_MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var WAL_RULES={
+  "aplus":{"y":3,"ce":20,"u":"CEUs","by":["netplus","secplus"],"h":"20 CEUs every 3 years, or earn a higher CompTIA cert."},
+  "netplus":{"y":3,"ce":30,"u":"CEUs","by":["secplus"],"h":"30 CEUs every 3 years, or earn a higher CompTIA cert."},
+  "secplus":{"y":3,"ce":50,"u":"CEUs","by":["cysa","pentest"],"h":"50 CEUs every 3 years, or earn a higher CompTIA cert."},
+  "cysa":{"y":3,"ce":60,"u":"CEUs","by":["securityx"],"h":"60 CEUs every 3 years, or earn a higher CompTIA cert."},
+  "pentest":{"y":3,"ce":60,"u":"CEUs","by":["securityx"],"h":"60 CEUs every 3 years, or earn a higher CompTIA cert."},
+  "securityx":{"y":3,"ce":75,"u":"CEUs","by":[],"h":"75 CEUs every 3 years, or pass the latest SecurityX exam or another qualifying cert."},
+  "cloudplus":{"y":3,"ce":50,"u":"CEUs","by":[],"h":"50 CEUs every 3 years, or earn a qualifying higher-level CompTIA cert."},
+  "linuxplus":{"y":3,"ce":50,"u":"CEUs","by":[],"h":"50 CEUs plus the CE fee every 3 years, or pass the current Linux+ exam again."},
+  "projplus":{"y":3,"ce":30,"u":"CEUs","since":"2025-10","by":[],"h":"Earned on or after Oct 1, 2025: 30 CEUs plus the CE fee every 3 years, or pass the current exam again. Earned before that, it doesn't expire."},
+  "serverplus":{"y":3,"ce":30,"u":"CEUs","since":"2025-10","by":[],"h":"Earned on or after Oct 1, 2025: 30 CEUs plus the CE fee every 3 years, or pass the latest Server+ exam. Earned before that, it doesn't expire."},
+  "secai":{"y":3,"ce":15,"u":"CEUs","by":[],"h":"15 CEUs plus the CE fee every 3 years, or pass the latest SecAI+ exam."},
+  "cc":{"y":3,"ce":45,"u":"CPE credits","by":[],"h":"45 CPE credits every 3 years. ISC2 suggests about 15 a year."},
+  "sscp":{"y":3,"ce":60,"u":"CPE credits","by":[],"h":"60 CPE credits every 3 years. ISC2 suggests about 20 a year."},
+  "cgrc":{"y":3,"ce":60,"u":"CPE credits","by":[],"h":"60 CPE credits every 3 years. ISC2 suggests about 20 a year."},
+  "ccsp":{"y":3,"ce":90,"u":"CPE credits","by":[],"h":"90 CPE credits every 3 years. ISC2 suggests about 30 a year."},
+  "cissp":{"y":3,"ce":120,"u":"CPE credits","by":[],"h":"120 CPE credits every 3 years. ISC2 suggests about 40 a year."},
+  "ccna":{"y":3,"ce":30,"u":"CE credits","by":["ccnacbr","ccnpe","ccnps","ccnpcbr"],"h":"30 Cisco CE credits, or pass any current associate exam, a professional concentration exam or a core exam. You can mix exams and credits."},
+  "ccnacbr":{"y":3,"ce":30,"u":"CE credits","by":["ccna","ccnpe","ccnps","ccnpcbr"],"h":"30 Cisco CE credits, or pass any current associate exam, a professional concentration exam or a core exam."},
+  "ccnpe":{"y":3,"ce":80,"u":"CE credits","by":[],"h":"80 CE credits, or pass one core exam, two concentration exams, or one concentration exam plus 40 CE credits."},
+  "ccnps":{"y":3,"ce":80,"u":"CE credits","by":[],"h":"80 CE credits, or pass one core exam, two concentration exams, or one concentration exam plus 40 CE credits."},
+  "ccnpcbr":{"y":3,"ce":80,"u":"CE credits","by":[],"h":"80 CE credits, or pass one core exam, two concentration exams, or one concentration exam plus 40 CE credits."},
+  "ccstn":{"y":5,"since":"2025-07","by":["ccna","ccnacbr"],"h":"Pass any current CCST, associate, professional or expert Cisco exam. CE credits don't count. Earned before July 15, 2025, it doesn't expire."},
+  "ccstit":{"y":5,"since":"2025-07","by":["ccna","ccnacbr"],"h":"Pass any current CCST, associate, professional or expert Cisco exam. CE credits don't count. Earned before July 15, 2025, it doesn't expire."},
+  "ccstc":{"y":5,"since":"2025-07","by":["ccna","ccnacbr"],"h":"Pass any current CCST, associate, professional or expert Cisco exam. CE credits don't count. Earned before July 15, 2025, it doesn't expire."},
+  "clf":{"y":3,"by":["saa"],"h":"Pass the latest Cloud Practitioner exam or any Associate or Professional AWS exam, or recertify free with AWS Cloud Quest in the last 6 months."},
+  "saa":{"y":3,"by":[],"h":"Pass the latest Solutions Architect Associate exam, or the Solutions Architect Professional exam."},
+  "scs":{"y":3,"by":[],"h":"Pass the latest Security Specialty exam, or add 1 year with AWS Skill Builder's maintenance option (paid subscription)."},
+  "az900":{"y":0,"by":[],"h":"Microsoft Fundamentals certs don't expire."},
+  "az104":{"y":1,"by":[],"h":"Free: pass the short online renewal assessment on Microsoft Learn. It opens 6 months before the cert expires."},
+  "sc500":{"y":1,"by":[],"h":"Free: pass the short online renewal assessment on Microsoft Learn. It opens 6 months before the cert expires."},
+  "linuxe":{"y":0,"by":[],"h":"Linux Essentials doesn't expire."},
+  "secess":{"y":0,"by":[],"h":"Security Essentials doesn't expire."},
+  "lpic1":{"y":5,"by":["lpic2"],"h":"Pass 101 and 102 again, earn LPIC-2, or keep an LPI membership with 20 PDUs a year."},
+  "lpic2":{"y":5,"by":[],"h":"Pass both exams again, earn LPIC-3, or keep an LPI membership with PDUs."},
+  "sec1":{"y":3,"by":[],"h":"Pass the exam again. TryHackMe counts the 3 years from the day you start the exam."},
+  "sal1":{"y":3,"by":[],"h":"Pass the exam again. TryHackMe counts the 3 years from the day you start the exam."},
+  "sal2":{"y":3,"by":[],"h":"Pass the exam again. TryHackMe counts the 3 years from the day you start the exam."},
+  "pt1":{"y":3,"by":[],"h":"Pass the exam again. TryHackMe counts the 3 years from the day you start the exam."}
+};
+var WAL_ACT=[["course","Training or course"],["event","Conference, webinar or meetup"],["exam","Another cert or exam"],["teach","Teaching or presenting"],["work","Work experience"],["college","College course"],["other","Something else"]];
+var walUI={open:"",n:1,a:"course",rm:-1};   /* open: "ce:<i>" or "dt:<i>"; rm: the card waiting for a second Remove tap */
+function walNames(){var out=[];for(var i=0;i<VENDORS.length-1;i++) VENDORS[i].certs.forEach(function(c){if(out.indexOf(c[0])<0) out.push(c[0]);});return out;}
+function walYM(y,m){return y+"-"+(m<10?"0":"")+m;}
+function walDateOk(y,m){return y===Math.floor(y)&&m===Math.floor(m)&&y>=1990&&y<=2100&&m>=1&&m<=12;}
+function walActOk(a){return WAL_ACT.some(function(x){return x[0]===a;});}
+function walLoad(){
+  var d=gGet(WAL_KEY), names=walNames(), out=[], seen={};
+  if(Array.isArray(d)) d.forEach(function(e){
+    if(!e||typeof e.c!=="string"||names.indexOf(e.c)<0||seen[e.c]) return;seen[e.c]=1;
+    var ce=Array.isArray(e.ce)?e.ce.filter(function(x){return x&&walActOk(x.a)&&typeof x.n==="number"&&x.n>=1&&x.n<=200&&x.n===Math.floor(x.n);}).slice(0,200).map(function(x){return {a:x.a,n:x.n};}):[];
+    var y=+e.y, m=+e.m;out.push(walDateOk(y,m)?{c:e.c,y:y,m:m,ce:ce}:{c:e.c,ce:ce});
+  });
+  return out.slice(0,80);
+}
+function walSave(L){gSet(WAL_KEY,L);if(typeof rtRender==="function") rtRender();}
+function walHas(name){return walLoad().some(function(e){return e.c===name;});}
+function walRule(name){var G=GUIDES[name];return G&&Object.prototype.hasOwnProperty.call(WAL_RULES,G.id)?WAL_RULES[G.id]:null;}
+/* expiry: {never:true}, {y,m,left} (months left, negative once expired) or null when the pass month or the rules are unknown */
+function walExp(e){
+  var R=walRule(e.c);if(!R||!e.y) return null;
+  if(!R.y||(R.since&&walYM(e.y,e.m)<R.since)) return {never:true};
+  var now=new Date(), ey=e.y+R.y;return {y:ey,m:e.m,left:(ey*12+e.m)-(now.getFullYear()*12+now.getMonth()+1)};
+}
+function walLeft(n){if(n<0) return "Expired";if(n===0) return "Expires this month";var y=Math.floor(n/12), m=n%12;
+  return (y?y+(y===1?" yr":" yrs"):"")+(y&&m?" ":"")+(m?m+(m===1?" month":" months"):"")+" left";}
+function walCE(e){return e.ce.reduce(function(s,x){return s+x.n;},0);}
+function walDateSel(i,y,m){
+  var now=new Date().getFullYear(), ys=[];for(var k=now;k>=now-25;k--) ys.push(k);
+  return '<span class="g-sel"><select data-walm="'+i+'" aria-label="Month you passed"><option value="">Month</option>'+WAL_MO.map(function(t,k){return '<option value="'+(k+1)+'"'+(m===k+1?' selected':'')+'>'+t+'</option>';}).join("")+'</select></span>'+
+    '<span class="g-sel"><select data-waly="'+i+'" aria-label="Year you passed"><option value="">Year</option>'+ys.map(function(t){return '<option value="'+t+'"'+(y===t?' selected':'')+'>'+t+'</option>';}).join("")+'</select></span>';
+}
+function walCard(e,i){
+  var R=walRule(e.c), X=walExp(e), f=findCert(e.c), V=f.c?VENDORS[f.v]:null, st=X?(X.never?"ok":X.left<0?"exp":X.left<=6?"soon":"ok"):"none";
+  var tag=X?(X.never?"Doesn't expire":walLeft(X.left)):e.y?"Renewal rules not listed":"Add the month you passed";
+  var h='<article class="wal-card st-'+st+'" data-wali="'+i+'" style="--c:'+gEsc(V?V.beacon:"#bcd6ea")+'"><div class="wal-h"><div><p class="lab">'+gEsc(V?V.name:"")+'</p><h3>'+gEsc(e.c)+'</h3></div><span class="wal-st">'+gEsc(tag)+'</span></div>';
+  if(e.y) h+='<p class="wal-when">Passed '+WAL_MO[e.m-1]+' '+e.y+(X&&!X.never?' &middot; expires '+WAL_MO[X.m-1]+' '+X.y:'')+'</p>';
+  if(!e.y||walUI.open==="dt:"+i) h+='<div class="wal-dt" role="group" aria-label="'+gEsc("Month and year you passed "+e.c)+'">'+walDateSel(i,e.y,e.m)+'<button type="button" class="g-btn ghost" data-wal="date" data-i="'+i+'"><span class="g-btn-l">Save</span></button></div>';
+  if(R){
+    h+='<p class="wal-how"><b>To renew:</b> '+gEsc(R.h)+'</p>';
+    var by=(R.by||[]).map(function(id){var n=null;Object.keys(GUIDES).forEach(function(k){if(GUIDES[k].id===id) n=k;});return n;}).filter(Boolean);
+    if(by.length) h+='<p class="wal-by"><span>Earning '+(by.length>1?'one of these':'this')+' also renews it:</span>'+by.map(function(n){return '<button type="button" class="wal-chip" data-cert="'+gEsc(n)+'">'+gEsc(q8Short(n))+(walHas(n)?' &#10003;':'')+'</button>';}).join("")+'</p>';
+    if(R.ce&&!(X&&X.never)){var got=walCE(e), p=Math.min(1,got/R.ce);
+      h+='<div class="wal-ce"><span class="lab">'+gEsc(R.u)+'</span><span class="ex-bar"><i style="transform:scaleX('+p.toFixed(3)+')"></i></span><span class="ex-pn">'+got+' of '+R.ce+'</span></div>';}
+  } else h+='<p class="wal-how">No renewal details for this cert on MyNextCert yet. Check the vendor\'s site.</p>';
+  if(R&&R.ce&&walUI.open==="ce:"+i){
+    h+='<div class="wal-log" role="group" aria-label="'+gEsc("Log "+R.u+" for "+e.c)+'"><span class="g-sel"><select data-wala="'+i+'" aria-label="Activity">'+WAL_ACT.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===walUI.a?' selected':'')+'>'+a[1]+'</option>';}).join("")+'</select></span>'+
+      '<span class="wal-step"><button type="button" data-wal="minus" data-i="'+i+'" aria-label="One less">&minus;</button><output id="wal-n" aria-live="polite">'+walUI.n+'</output><button type="button" data-wal="plus" data-i="'+i+'" aria-label="One more">+</button></span>'+
+      '<button type="button" class="g-btn" data-wal="log" data-i="'+i+'"><span class="g-btn-l">Add '+gEsc(R.u)+'</span></button></div>';
+    if(e.ce.length) h+='<ul class="wal-ces">'+e.ce.map(function(x,k){var A=WAL_ACT.filter(function(a){return a[0]===x.a;})[0];
+      return '<li><span>'+gEsc(A[1])+'</span><b>'+x.n+'</b><button type="button" data-wal="unlog" data-i="'+i+'" data-k="'+k+'" aria-label="'+gEsc("Delete "+x.n+" "+R.u+" for "+A[1])+'">&times;</button></li>';}).join("")+'</ul>';
+  }
+  h+='<div class="wal-acts">'+(R&&R.ce&&!(X&&X.never)?'<button type="button" class="g-link" data-wal="ce" data-i="'+i+'" aria-expanded="'+(walUI.open==="ce:"+i)+'">'+(walUI.open==="ce:"+i?'Done logging':'Log '+gEsc(R.u))+'</button>':'')+
+    (e.y?'<button type="button" class="g-link" data-wal="dt" data-i="'+i+'" aria-expanded="'+(walUI.open==="dt:"+i)+'">Change date</button>':'')+
+    '<button type="button" class="g-link wal-rm" data-wal="rm" data-i="'+i+'">'+(walUI.rm===i?'Tap again to remove':'Remove')+'</button></div></article>';
+  return h;
+}
+function walRender(){
+  var host=$("#wal");if(!host) return;
+  var act=document.activeElement, keep=null;
+  if(act&&host.contains(act)) keep=act.id?"#"+act.id:act.dataset.wal?'[data-wal="'+act.dataset.wal+'"][data-i="'+act.dataset.i+'"]':null;
+  var L=walLoad(), held={};L.forEach(function(e){held[e.c]=1;});
+  var h='<div class="wal-add"><p class="lab">Add a cert you\'ve earned</p><div class="wal-row"><span class="g-sel wal-pick"><select id="wal-c" aria-label="Cert"><option value="">Pick a cert</option>';
+  for(var v=0;v<VENDORS.length-1;v++){var opts=VENDORS[v].certs.filter(function(c){return !held[c[0]];});
+    if(opts.length) h+='<optgroup label="'+gEsc(VENDORS[v].name)+'">'+opts.map(function(c){return '<option value="'+gEsc(c[0])+'">'+gEsc(c[0])+'</option>';}).join("")+'</optgroup>';}
+  h+='</select></span>'+walDateSel("new",null,null)+'<button type="button" class="g-btn" id="wal-add" data-wal="add"><span class="g-btn-l">Add</span></button></div></div>';
+  var order=L.map(function(e,i){var X=walExp(e);return {e:e,i:i,k:!X?(e.y?3e4:-1e4):X.never?2e4:X.left};}).sort(function(a,b){return a.k-b.k||a.i-b.i;});
+  h+=L.length?'<div class="wal-list">'+order.map(function(o){return walCard(o.e,o.i);}).join("")+'</div>':'<p class="wal-empty">No certs yet. Add one above, or tick it under &ldquo;What I hold&rdquo; on the DoD 8140 tab.</p>';
+  h+='<p class="pt-src">Renewal rules come from each guide&rsquo;s Keep it section. Expiry is counted from the month you passed, so check the exact day in your vendor account. Saved only on this device; the DoD 8140 tab&rsquo;s &ldquo;What I hold&rdquo; uses this same list.</p>';
+  host.innerHTML=h;
+  if(keep){var el=host.querySelector(keep);if(el) try{el.focus({preventScroll:true});}catch(err){}}
+}
+function walPick(host,sel){var s=host.querySelector(sel);return s?s.value:"";}
+(function(){
+  var host=$("#wal");if(!host) return;
+  host.addEventListener("change",function(e){var s=e.target;if(s.dataset&&s.dataset.wala) walUI.a=walActOk(s.value)?s.value:"course";});
+  host.addEventListener("click",function(e){
+    var b=e.target.closest("[data-wal]");if(!b||!host.contains(b)) return;
+    var a=b.dataset.wal, i=+b.dataset.i, L=walLoad(), E=L[i];
+    if(a!=="rm") walUI.rm=-1;
+    if(a==="add"){var c=walPick(host,"#wal-c"), m=+walPick(host,'[data-walm="new"]'), y=+walPick(host,'[data-waly="new"]');
+      if(!c||walNames().indexOf(c)<0){toast("Pick the cert first.");return;}
+      if(!walDateOk(y,m)){toast("Pick the month and year you passed.");return;}
+      if(L.some(function(x){return x.c===c;})) return;
+      L.push({c:c,y:y,m:m,ce:[]});walSave(L);walUI.open="";walRender();toast(c+" added to My certs");if(typeof insRender==="function") insRender();return;}
+    if(!E) return;
+    if(a==="date"){var m2=+walPick(host,'[data-walm="'+i+'"]'), y2=+walPick(host,'[data-waly="'+i+'"]');
+      if(!walDateOk(y2,m2)){toast("Pick the month and year you passed.");return;}E.y=y2;E.m=m2;walSave(L);walUI.open="";walRender();return;}
+    if(a==="dt"||a==="ce"){var o=a+":"+i;walUI.open=walUI.open===o?"":o;walUI.n=1;walRender();return;}
+    if(a==="minus"||a==="plus"){walUI.n=Math.max(1,Math.min(100,walUI.n+(a==="plus"?1:-1)));var out=$("#wal-n");if(out) out.textContent=walUI.n;return;}
+    if(a==="log"){var R=walRule(E.c);if(!R||!R.ce) return;var act=walPick(host,'[data-wala="'+i+'"]');E.ce.push({a:walActOk(act)?act:"course",n:walUI.n});walSave(L);
+      toast(walUI.n+" "+R.u+" logged for "+E.c);walUI.n=1;walRender();return;}
+    if(a==="unlog"){E.ce.splice(+b.dataset.k,1);walSave(L);walRender();return;}
+    if(a==="rm"){if(walUI.rm!==i){walUI.rm=i;b.textContent="Tap again to remove";return;}
+      L.splice(i,1);walUI.rm=-1;walUI.open="";walSave(L);walRender();toast(E.c+" removed from My certs");if(typeof insRender==="function") insRender();
+      var f=$("#wal-c");if(f) f.focus({preventScroll:true});}
+  });
+})();
+/* the old "What I hold" cert ticks (cgcp.ins h) move into the wallet once; degrees stay there */
+(function(){try{
+  var L=walLoad(), names=walNames(), moved=false;
+  Object.keys(INS.h).forEach(function(k){if(k.indexOf("deg:")===0) return;
+    if(INS.h[k]&&names.indexOf(k)>=0&&!L.some(function(e){return e.c===k;})) L.push({c:k,ce:[]});delete INS.h[k];moved=true;});
+  if(moved){gSet(WAL_KEY,L);insSave();}
+}catch(err){}})();
 function q8Enter(){
   q8Render();
   var go=Q8S.go;Q8S.go=null;if(!go) return;
@@ -6487,6 +6686,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.122",d:"2026-11-30",t:"New My certs tab: add the certs you've earned to see when each expires, how to renew it, and log your CE credits. A reminder shows on the home screen 6 months before one expires."},
   {v:"2.121",d:"2026-11-30",t:"New exam-day checklist in Countdown: what to do the week before, the morning of, and after, for test centers and online exams. Online exams don't accept a CAC or military ID."},
   {v:"2.120",d:"2026-11-30",t:"A broken or too-long shared link now says it can't open, and a guide link to a missing section opens the guide at the top with a note. Old unused practice-question code removed."},
   {v:"2.119",d:"2026-11-30",t:"Fixed: on work networks and Wi-Fi sign-in pages, a blocked file could break a guide on that device until the next update. Blocked files now say so, and work again once the network allows them."},
@@ -6494,7 +6694,6 @@ var WHATS_NEW=[
   {v:"2.117",d:"2026-11-30",t:"Linux Essentials, Security Essentials, LPIC-1, LPIC-2, AWS and Azure study guides now have the new hands-on PBQs (2 each, LPIC-1 has 4)."},
   {v:"2.116",d:"2026-11-29",t:"On phones, pressing Run after picking a command from the list no longer opens the list again."},
   {v:"2.115",d:"2026-11-29",t:"Career paths: 8 new jobs and a Security field. Jobs now show federal and cleared contractor pay, DoD 8140 work roles and a level; ranks link to similar civilian jobs."},
-  {v:"2.114",d:"2026-11-29",t:"Cisco: the CyberOps, CCNA and CCST IT Support practice exams now use the new hands-on PBQs, and every Cisco study guide has 2 of them."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -15722,6 +15921,7 @@ var SIDX=[];
   SIDX.push({kind:"page",key:"p:fund",page:"cool",fund:"ta",name:"Funding",sub:"Explore · Tuition Assistance for college, CG COOL for certs",fields:[[snorm("funding"),95],[snorm("tuition assistance ta college class classes degree school money pay paid mycg ed eso dodmou mou clep dsst dantes jst"),60]]});
   SIDX.push({kind:"page",key:"p:cool",page:"cool",fund:"cool",name:"CG COOL funding",sub:"Explore · get your certs paid for",fields:[[snorm("cg cool funding"),95],[snorm("cool credentialing assistance ca opportunities online reimbursement of 1164 pay paid money funding exam fee voucher"),58]]});
   SIDX.push({kind:"page",key:"p:compare",page:"compare",name:"Compare certs",sub:"Explore · two certs side by side",fields:[[snorm("compare certs"),95],[snorm("compare versus vs side by side difference which is better which cert harder cheaper"),60]]});
+  SIDX.push({kind:"page",key:"p:wallet",page:"wallet",name:"My certs",sub:"Explore · certs you hold, expiry dates, renewal and CE credits",fields:[[snorm("my certs"),95],[snorm("my certifications wallet expiry expires expiration renew renewal ce ceu cpe continuing education credits certs i hold"),60]]});
   SIDX.push({kind:"page",key:"p:exam",page:"exam",name:"Exam countdown",sub:"Explore · test date, countdown, day-by-day plan",fields:[[snorm("exam countdown"),95],[snorm("exam date test date countdown study plan schedule calendar day by day days left when is my exam"),60]]});
   SIDX.push({kind:"page",key:"p:out",page:"out",name:"Getting out",sub:"Explore · SkillBridge in your last 180 days",fields:[[snorm("getting out"),95],[snorm("skillbridge skill bridge separation separating transition tap leaving civilian job internship employer last 180 days ets eoe retire retirement"),60]]});
   Object.keys(GUIDES).forEach(function(n){var G=GUIDES[n], bl=mxBankList(G), two=bl.length>1, old=function(b){return /retir/i.test(G.versions[b.ver].status||"");}, anyOld=bl.some(old);bl.forEach(function(b){
@@ -15942,6 +16142,7 @@ function setViewNow(name){
   if(name==="exam") exEnter();
   if(name==="settings") setEnter();
   if(name==="dod") q8Enter();
+  if(name==="wallet") walRender();
 }
 async function goExplore(){
   if(state!=="open"||switching||guideBusy) return;
@@ -17523,10 +17724,18 @@ function rtRender(){
         html+='<div class="st-rt"><a href="'+gEsc(x.r.src)+'" target="_blank" rel="noopener noreferrer"><b>'+gEsc(x.r.id+" "+x.r.ver)+'</b> retires '+gEsc(w)+' ('+gEsc(x.r.on)+'). Official page<span class="vh"> (opens in a new tab)</span></a>'+
           '<button type="button" data-rt="'+gEsc(x.r.id+"|"+x.r.ver)+'" aria-label="'+gEsc("Close the "+x.r.id+" "+x.r.ver+" retirement notice")+'">&times;</button></div>';});
   }
+  /* v2.122: a cert from My certs that expires within 6 months (or expired in the last 3) */
+  try{var cl=rtClosed();walLoad().forEach(function(e){var X=walExp(e);if(!X||X.never||X.left>6||X.left<-3) return;
+    var key="wal|"+e.c+"|"+walYM(X.y,X.m);if(cl.indexOf(key)>=0) return;n++;
+    var w=X.left<0?"expired":X.left===0?"expires this month":"expires in "+X.left+(X.left===1?" month":" months");
+    html+='<div class="st-rt wal-rt"><button type="button" class="st-rt-go" data-walhome="1"><b>'+gEsc(q8Short(e.c))+'</b> '+w+' ('+WAL_MO[X.m-1]+' '+X.y+'). How to renew</button>'+
+      '<button type="button" data-rt="'+gEsc(key)+'" aria-label="'+gEsc("Close the "+q8Short(e.c)+" renewal reminder")+'">&times;</button></div>';});}catch(err){}
   el.innerHTML=html;el.hidden=!n;
 }
 rtRender();
-(function(){var el=document.getElementById("st-ret");if(el) el.addEventListener("click",function(e){var b=e.target.closest("[data-rt]");if(!b) return;
+(function(){var el=document.getElementById("st-ret");if(el) el.addEventListener("click",function(e){
+  if(e.target.closest("[data-walhome]")){if(state==="idle") goPage("wallet");return;}
+  var b=e.target.closest("[data-rt]");if(!b) return;
   var c=rtClosed();if(c.indexOf(b.dataset.rt)<0) c.push(b.dataset.rt);gSet("cgcp.retclosed",c.slice(-50));rtRender();var f=el.querySelector("a");if(f) f.focus();else{var m=document.querySelector("#st-act button");if(m) m.focus();}});})();
 /* v2.97: on wide screens the banner sits in the top bar, so it never pushes the exam/resume card up over the
    MyNextCert wordmark on short laptop screens (1280x620). Phones and narrow windows keep it on the home card stack. */
