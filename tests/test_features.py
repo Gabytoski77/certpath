@@ -55,9 +55,9 @@ def test_path_sheet_from_link(site):
 def test_explore_sheet_tabs(site):
     w = site()
     p = w.page
-    p.click("#hdr-explore")
+    p.click("[data-dk=explore]:visible")
     p.wait_for_timeout(800)
-    assert p.locator("#sheet.is-open").count() == 1 and p.locator("#hdr-explore[aria-expanded=true]").count() == 1
+    assert p.locator("#sheet.is-open").count() == 1 and p.locator("[data-dk=explore][aria-expanded=true]").count() == 2
     text = p.inner_text("#sheet")
     for tab in ("Overview", "Career paths", "DoD 8140", "Funding", "Settings"):
         assert tab in text, tab
@@ -87,7 +87,7 @@ def test_notch_safe_areas(site, device):
     p.evaluate("""() => { const s = document.documentElement.style;
         s.setProperty('--sat', '59px'); s.setProperty('--sab', '34px'); dispatchEvent(new Event('resize')); }""")
     p.wait_for_timeout(900)
-    top = p.evaluate("document.querySelector('#hdr-search').getBoundingClientRect().top")
+    top = p.evaluate("document.querySelector('.top .mark').getBoundingClientRect().top")
     low = p.evaluate("Math.max(...[...document.querySelectorAll('#start,.readout,.bottom .foot,.crest')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.bottom))")
     h = p.evaluate("innerHeight")
     assert top >= 59, "header is under the notch (top %s px)" % top

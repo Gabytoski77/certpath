@@ -61,7 +61,7 @@ def test_vendor_change_never_leaves_the_globe_empty(site):
 def test_explore_opens_and_switches_in_one_step_in_light(site):
     w = site(lite=True, wait=3000)
     p = w.page
-    p.click("#hdr-explore")
+    p.click("[data-dk=explore]:visible")
     p.wait_for_timeout(30)
     running = p.evaluate("document.getElementById('sh-scroll').getAnimations().length")
     assert running == 0, "the panel should not fade in Light"

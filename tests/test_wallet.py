@@ -20,7 +20,7 @@ def _seed(p, wallet=None, ins=None):
 
 
 def _open(p, tab="wallet"):
-    p.click("#hdr-explore")
+    p.click("[data-dk=explore]:visible")
     p.wait_for_timeout(800)
     p.click(f'#sheet button[aria-selected][data-go="{tab}"]')
     p.wait_for_timeout(700)

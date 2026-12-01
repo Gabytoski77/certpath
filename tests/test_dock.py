@@ -1,6 +1,8 @@
-"""v2.125: the dock. A strip of icons on the left edge (three on the phone home screen, a full strip on inner pages and
-on wide screens), the full menu behind it, and Explore opening from the left. The bottom Explore tab is gone, so the
-home fills the screen. In Lite the still globe is sized so its vendor planets never sit on a home control."""
+"""v2.125: the dock. A strip of icons on the left edge (two on the phone home screen, a full strip on inner pages and
+on wide screens) and Explore opening from the left. The bottom Explore tab is gone, so the home fills the screen.
+In Lite the still globe is sized so its vendor planets never sit on a home control.
+v2.128: the slide-out drawer menu, the header's search box and four-dot button, and Explore's own search icon are gone;
+the arrows at the bottom of the strip open Explore, and Explore closes with one white Close button."""
 import json
 
 import pytest
@@ -19,9 +21,9 @@ def is_open(p):
     return p.evaluate("document.querySelector('#sheet').classList.contains('is-open')")
 
 
-def test_phone_home_has_three_icons_and_fills_the_screen(site):
+def test_phone_home_has_two_icons_and_fills_the_screen(site):
     p = site("iphone13").page
-    assert p.locator("#dk-mini button").count() == 3
+    assert p.locator("#dk-mini button").count() == 2
     mini, rail, app = rect(p, "#dk-mini"), rect(p, "#dk-rail"), rect(p, "#app")
     assert mini["vis"] and mini["l"] == 0 and mini["w"] <= 40, mini
     assert not rail["vis"], "the full strip shows on the phone home screen"
@@ -68,53 +70,83 @@ def test_explore_opens_from_the_left_beside_the_strip(site, device):
     assert not rect(p, "#sheet")["vis"]
 
 
-def test_the_full_menu_opens_closes_and_reaches_everything(site):
-    p = site("iphone13").page
-    p.click("#dk-mini [data-dk=menu]")
-    p.wait_for_timeout(300)
-    assert p.evaluate("document.querySelector('#dk-menu').open && document.querySelector('#dk-menu').contains(document.activeElement)")
-    assert p.locator("#dk-vx button").count() == 8
-    assert p.locator("#dk-menu .dk-t2").count() == 10 and p.locator("#dk-menu .dk-ac").count() == 4
-    m = rect(p, "#dk-menu")
-    assert m["l"] == 0 and m["r"] < p.evaluate("innerWidth") - 40, m
-    assert p.locator("#dk-menu .dk-build").count() == 1 and p.locator("#dk-menu .dk-cont").count() == 0   # nothing saved yet
-    assert not p.evaluate("document.querySelector('#dk-lite').hidden"), "the Lite tag is missing in Lite mode"
-    p.keyboard.press("Escape")
-    p.wait_for_timeout(300)
-    assert p.evaluate("!document.querySelector('#dk-menu').open")
-    # a page tile
-    p.click("#dk-mini [data-dk=menu]")
-    p.click("#dk-menu [data-dk-go=dod]")
+MORE = "#dk-rail .dk-more"
+GONE = "#dk-menu,[data-dk=menu],#hdr-search,#hdr-explore,.hdr-r,.ed-srch,#sheet [data-search]"
+
+
+def test_drawer_and_extra_buttons_are_gone_and_the_arrows_open_explore(site):
+    p = site("desktop").page
+    assert p.evaluate("!document.querySelector(%r)" % GONE), "a removed menu or search button is back"
+    assert p.get_attribute(MORE, "aria-expanded") == "false"
+    p.click(MORE)
     p.wait_for_timeout(700)
-    assert p.evaluate("!document.querySelector('#dk-menu').open") and is_open(p)
-    assert p.evaluate("!document.querySelector('#sv-dod').hidden")
-    # a vendor chip, from inside Explore
-    p.click("#dk-rail [data-dk=menu]")
-    p.click('#dk-menu [data-dk-v="2"]')
+    assert is_open(p) and p.get_attribute(MORE, "aria-expanded") == "true"
+    # Explore has one way out in its header: a white button that says Close, big enough to tap
+    assert p.locator("#sheet .ed-acts button").count() == 1
+    x = rect(p, "#sheet .ed-x")
+    assert x["vis"] and x["h"] >= 44 and x["w"] >= 80, x
+    assert p.inner_text("#sheet .ed-x").strip() == "Close"
+    assert p.get_attribute("#sheet .ed-x", "aria-label") == "Close Explore"
+    p.click("#sheet .ed-x")
+    p.wait_for_timeout(600)
+    assert not is_open(p) and p.get_attribute(MORE, "aria-expanded") == "false"
+    assert p.evaluate("document.activeElement === document.querySelector(%r)" % MORE), "focus didn't go back to the button that opened Explore"
+    # the same arrows close it again
+    p.click(MORE)
+    p.wait_for_timeout(700)
+    assert is_open(p)
+    p.click(MORE)
+    p.wait_for_timeout(600)
+    assert not is_open(p)
+
+
+def test_arrows_leave_a_vendor_page_for_explore(site):
+    p = site("iphone13").page
+    p.evaluate("document.querySelectorAll('.crest')[0].click()")
     p.wait_for_selector("#vp-list .vp-row", timeout=15000)
-    assert "Cisco" in p.inner_text("#p-title") and not is_open(p)
-    # search, from the menu on a vendor page
-    p.click("#dk-rail [data-dk=menu]")
-    p.click("#dk-menu [data-dk=search]")
+    p.wait_for_timeout(600)
+    p.click(MORE)
+    p.wait_for_timeout(1500)
+    assert is_open(p) and p.evaluate("document.querySelector('#panel').hidden")
+
+
+def test_ctrl_k_still_opens_search_without_the_header_box(site):
+    p = site("desktop").page
+    p.keyboard.press("Control+k")
+    p.wait_for_timeout(500)
+    assert p.locator("#srch.on").count() == 1
+    p.keyboard.press("Escape")
     p.wait_for_timeout(400)
-    assert p.evaluate("document.querySelector('#srch').classList.contains('on') && !document.querySelector('#dk-menu').open")
+    p.click("#dk-rail [data-dk=search]")
+    p.wait_for_timeout(500)
+    assert p.locator("#srch.on").count() == 1
 
 
-def test_menu_shows_the_cert_being_studied(site):
+@pytest.mark.parametrize("device", ["iphone13", "small320"])
+def test_close_button_fits_beside_every_explore_title_on_a_phone(site, device):
+    p = site(device).page
+    p.click("#dk-mini [data-dk=explore]")
+    p.wait_for_timeout(700)
+    iw = p.evaluate("innerWidth")
+    for go in ("home", "mine", "wallet", "paths", "dod", "cool", "compare", "exam", "out", "settings"):
+        if go != "home":
+            p.click("#dk-rail [data-dk-go=%s]" % go)
+            p.wait_for_timeout(500)
+        x, t = rect(p, "#sheet .ed-x"), p.evaluate("""() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#ed-title'));
+            const b = r.getBoundingClientRect(); return {l: b.left, r: b.right}; }""")
+        assert x["vis"] and x["r"] <= iw - 4 and x["h"] >= 44, (go, x)
+        assert t["r"] <= x["l"] + 1, "%s on %s: the title runs under the Close button (%s vs %s)" % (go, device, t, x)
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), go
+
+
+def test_days_badge_shows_on_countdown(site):
     s = site("desktop", wait=500)
     p = s.page
     p.evaluate("localStorage.setItem('cgcp.exam', %r)" % EXAM)
     p.reload()
     p.wait_for_timeout(2500)
+    assert p.locator("[data-dk-days]").count() >= 1
     assert p.evaluate("[...document.querySelectorAll('[data-dk-days]')].every(x => !x.hidden && /^\\d+\\+?d?$/.test(x.textContent))"), "no days badge on Countdown"
-    p.click("#dk-rail [data-dk=menu]")
-    p.wait_for_timeout(300)
-    card = p.inner_text("#dk-menu .dk-cont").lower()
-    assert "continue studying" in card and "security+" in card and "days" in card, card
-    assert p.locator("#dk-menu .dk-build").count() == 0
-    p.click("#dk-menu .dk-cont")
-    p.wait_for_selector("#panel:not([hidden]) .g-nav", timeout=20000)   # its study guide
-    assert "Security+" in p.inner_text("#panel")
 
 
 @pytest.mark.parametrize("device", ["iphone13", "small320"])
@@ -150,12 +182,9 @@ def test_strip_page_button_leaves_the_vendor_page_for_explore(site):
     assert is_open(p) and p.evaluate("document.querySelector('#panel').hidden && !document.querySelector('#sv-exam').hidden")
 
 
-def test_lite_menu_and_explore_show_at_once(site):
+def test_lite_explore_shows_at_once(site):
     p = site("desktop", lite=True).page
-    assert p.evaluate("getComputedStyle(document.querySelector('#dk-menu')).animationName") in ("none", "")
-    p.click("#dk-rail [data-dk=menu]")
-    assert p.evaluate("(() => { const d = document.querySelector('#dk-menu'); return d.open && getComputedStyle(d).animationName === 'none' && d.getBoundingClientRect().left === 0; })()")
-    p.click("#dk-menu [data-dk-go=home]")
+    p.click(MORE)
     # no wait: in Lite the panel is in place in the same step
     assert is_open(p) and abs(rect(p, "#sheet")["l"] - 60) <= 1
 

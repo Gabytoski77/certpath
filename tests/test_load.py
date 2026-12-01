@@ -11,7 +11,7 @@ def test_home_loads(site, device):
     # version label matches the built page
     assert VERSION_LABEL and VERSION_LABEL in p.inner_text("body"), "version label %s not shown" % VERSION_LABEL
     # the parts every visitor needs
-    for sel in ("#hdr-search", "#hdr-explore", "#cta", "#sheet"):
+    for sel in ("#dk-rail [data-dk=search]", "#dk-rail [data-dk=explore]", "#cta", "#sheet"):
         assert p.locator(sel).count() == 1, sel
     assert "Not an official U.S. Coast Guard site" in p.inner_text("body")
     # nothing sticks out sideways (a horizontal scrollbar on a phone = something broke)
