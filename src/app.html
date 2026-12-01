@@ -27,7 +27,7 @@
   --v-fg:#1b1514;--v-muted:#6e6260;--v-line:#e2d8d5;--v-surface:#ffffff;--v-accent:#d71920;--v-on-accent:#ffffff;
   --g-in:#ffffff;--g-mid:#f6f2f0;--g-out:#ead8d3;
   --ez:cubic-bezier(.16,1,.3,1);
-  --peek:58px;
+  --dkw:calc(48px + var(--sal));--dkh:0px;--sabp:max(0px,calc(var(--sab) - 14px));
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
   --f-disp:"Inter Tight","Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
   --ink:#ecebe8;--ink-2:#a9adb4;--ink-3:#6f747c;--hair:rgba(255,255,255,.08);--hair-2:rgba(255,255,255,.16);
@@ -95,7 +95,7 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
   background:linear-gradient(180deg,var(--gl-ink) 28%,color-mix(in srgb,var(--c) var(--ink-tint),var(--gl-ink)) 118%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 
-#app{position:relative;height:calc(100% - var(--peek) - var(--sab));transform-origin:50% 100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:10px;
+#app{position:relative;height:calc(100% - var(--sabp));margin-left:var(--dkh);transform-origin:50% 100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:10px;
   padding-left:max(36px,var(--sal));padding-right:max(36px,var(--sar));padding-block:max(28px,calc(var(--sat) + 14px)) 22px;overflow:hidden}
 .layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #pk-back{z-index:0}
@@ -275,7 +275,7 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
   background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.3px) 0 0/4px 4px,radial-gradient(110% 70% at 50% 0%,var(--g-in) 0%,var(--g-mid) 58%,var(--g-out) 100%);background-color:var(--g-mid)}
 #flood.full .fl-bg{opacity:1}
 #flood.solid .fl-d{visibility:hidden}
-#panel{position:fixed;inset:0;z-index:30;overflow-y:auto;overscroll-behavior:contain;color:var(--v-fg);background:transparent}
+#panel{position:fixed;inset:0 0 0 var(--dkw);z-index:30;overflow-y:auto;overscroll-behavior:contain;color:var(--v-fg);background:transparent}
 .p-inner{max-width:1100px;margin:0 auto;box-sizing:border-box;
   padding-top:calc(var(--sat) + 18px);padding-bottom:calc(var(--sab) + 56px);
   padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}
@@ -427,28 +427,121 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
 #sbar{position:fixed;left:0;right:0;top:0;height:var(--sat);z-index:32;pointer-events:none;background:#0f1319;opacity:0;transition:opacity .35s var(--ez)}
 #sbar.on{opacity:1}
 #veil{position:fixed;inset:0;z-index:16;background:#000;opacity:0;pointer-events:none}
-#sheet{position:fixed;left:0;right:0;bottom:0;margin-inline:auto;width:min(100%,1120px);box-sizing:border-box;top:max(52px,calc(var(--sat) + 40px));z-index:18;--peek-all:calc(var(--peek) + var(--sab));
-  display:flex;flex-direction:column;border-radius:16px 16px 0 0;border:1px solid rgba(255,255,255,.09);border-bottom:0;color:var(--ink);
+#sheet{position:fixed;left:var(--dkw);right:0;top:0;bottom:0;box-sizing:border-box;z-index:18;
+  display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.12);color:var(--ink);
   background:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1.3px) 0 0/4px 4px,linear-gradient(180deg,#1c222c 0%,#151a22 40%,#10141a 100%);background-color:#151a22;
-  box-shadow:0 -30px 80px rgba(0,0,0,.6);will-change:transform;transform:translateY(calc(100% - var(--peek) - var(--sab)));transition:opacity .5s var(--ez)}
+  box-shadow:28px 0 70px rgba(0,0,0,.6);will-change:transform;transform:translateX(calc(-100% - var(--dkw) - 110px));visibility:hidden;transition:opacity .5s var(--ez)}
 #app.is-diving ~ #sheet{opacity:0;pointer-events:none}
-.sh-grab{flex:none;height:var(--peek);box-sizing:border-box;background:var(--grain),radial-gradient(55% 150% at 50% 0%,rgba(188,214,234,.3) 0%,rgba(111,142,168,.12) 45%,rgba(21,26,34,0) 100%);display:grid;justify-items:center;align-content:start;gap:11px;padding-top:9px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-  border-bottom:1px solid transparent;transition:border-color .6s var(--ez)}
-.sh-grab:active{cursor:grabbing}
-#sheet.is-open .sh-grab{border-bottom-color:var(--hair)}
-.sh-handle{width:36px;height:4px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .3s var(--ez),transform .3s var(--ez)}
-@media (hover:hover) and (pointer:fine){.sh-grab:hover .sh-handle{background:rgba(255,255,255,.5);transform:scaleX(1.33)}}
-.sh-peek{display:flex;align-items:center;gap:12px;font:600 10px/1 var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-.sh-hint{margin-top:-5px;font:500 9.5px/1 var(--f-ui);letter-spacing:.03em;color:var(--ink-2);white-space:nowrap;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis}
-#sheet.is-open .sh-hint{display:none}
-.sh-peek em{font-style:normal;font-weight:500;color:var(--ink-3);letter-spacing:.12em}
-.sh-mk{width:13px;height:13px;color:var(--powder)}
-.sh-up{display:inline-block;color:var(--ink-3);animation:nudge 2.6s var(--ez) infinite;transition:transform .5s var(--ez)}
-@keyframes nudge{0%,55%,100%{transform:none}28%{transform:translateY(-4px)}}
-#sheet.is-open .sh-up{animation:none;transform:rotate(180deg)}
+/* ---------- the dock (v2.125): a strip of icons on the left edge, the full menu behind it, and Explore opening from the left.
+   Phones: three icons on the home screen; a full-height strip on inner pages. Wide screens: the strip is always there.
+   Only position and opacity animate; Lite and reduced motion show everything at once. ---------- */
+.dk-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+.dk-logo{width:24px;height:24px;flex:none;color:#e8eef6}
+.dk-rail{position:fixed;left:0;top:0;bottom:0;z-index:31;box-sizing:border-box;width:var(--dkw);padding:max(16px,calc(var(--sat) + 8px)) 0 max(14px,var(--sab)) var(--sal);
+  display:flex;flex-direction:column;align-items:center;gap:2px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;
+  background:#141920;border-right:1px solid #2b3441;color:#c9d3df;
+  transform:translateX(-102%);visibility:hidden;transition:transform .22s var(--ez),visibility 0s .22s}
+.dk-rail::-webkit-scrollbar{display:none}
+html.dk-in .dk-rail{transform:none;visibility:visible;transition:transform .28s var(--ez),visibility 0s}
+.dk-rail .dk-logo{margin-bottom:8px}
+.dk-ri{position:relative;flex:none;width:min(42px,calc(var(--dkw) - var(--sal) - 6px));height:42px;border-radius:13px;display:grid;place-items:center;color:#c9d3df}
+.dk-ri[aria-current="page"]{background:#f2f4f7;color:#0d1117}
+@media (hover:hover) and (pointer:fine){.dk-ri:hover{background:rgba(255,255,255,.08);color:#fff}.dk-ri[aria-current="page"]:hover{background:#fff;color:#0d1117}}
+.dk-more{border:1px solid #3a4556}
+.dk-sep{flex:none;width:26px;height:1px;background:#2b3441;margin:5px 0}
+.dk-grow{flex:1 0 6px}
+.dk-bd{position:absolute;right:-3px;top:-3px;min-width:20px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:8px;background:#c62f25;color:#fff;font:500 9.5px/16px var(--f-mono);text-align:center;pointer-events:none}
+@media (max-height:719px){.dk-ri{height:36px}.dk-rail .dk-logo{margin-bottom:4px}}
+@media (max-height:679px){.dk-ri{height:33px}}
+@media (max-height:599px){.dk-ri{height:30px;border-radius:10px}.dk-sep{margin:2px 0}.dk-rail{gap:1px;padding-top:max(8px,calc(var(--sat) + 4px));padding-bottom:max(8px,var(--sab))}}
+@media (max-width:379px){:root{--dkw:calc(44px + var(--sal))}}
+@media (max-width:349px){:root{--dkw:calc(36px + var(--sal))}}
+/* v2.126: on a phone the strip narrows an inner page, so a big guide title scales with the screen and one long word ("Administrator.", "Cybersecurity.") stays on it */
+@media (max-width:720px){html.dk-in .p-hero h2:not(.long){font-size:clamp(34px,11.5vw,52px)}}
+.dk-mini{position:absolute;left:0;top:calc(var(--gy,46%) + 10px);z-index:6;display:flex;flex-direction:column;align-items:center;padding:6px 0 6px var(--sal);
+  background:#1b222c;border:1px solid #3d4959;border-left:0;border-radius:0 16px 16px 0;box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);pointer-events:auto;transition:opacity .3s var(--ez)}
+.dk-mini button{width:34px;height:40px;display:grid;place-items:center;color:#e8eef6}
+.dk-mini button+button{border-top:1px solid #2b3441}
+.dk-mini .dk-ic{width:18px;height:18px}
+#app.is-diving .dk-mini{opacity:0;pointer-events:none}
+@media (max-width:349px){.dk-mini button{width:28px;height:36px}}
+/* wide but short (a phone on its side, a laptop zoomed to 200%): the three icons lie in a row under the top bar, clear of the globe and the wordmark */
+@media (orientation:landscape) and (max-height:500px){
+  .dk-mini{top:calc(max(14px,calc(var(--sat) + 10px)) + 40px);flex-direction:row;padding:0 4px 0 var(--sal);border-radius:0 14px 14px 0}
+  .dk-mini button{width:36px;height:34px}
+  .dk-mini button+button{border-top:0;border-left:1px solid #2b3441}
+}
+@media (min-width:900px){
+  :root{--dkw:calc(60px + var(--sal));--dkh:var(--dkw)}
+  .dk-rail{transform:none;visibility:visible;transition:none}
+  .dk-mini{display:none}
+}
+/* roomy screens: Explore is a 1000 px panel and the globe still shows beside it; narrower ones give it the whole width */
+@media (min-width:1180px){#sheet{right:auto;width:1000px}}
+.dk-edge{position:absolute;left:100%;top:50%;margin-top:-32px;width:22px;height:64px;border-radius:0 12px 12px 0;background:#f2f4f7;color:#0d1117;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.dk-edge .dk-ic{width:15px;height:15px;stroke-width:2.6}
+#sheet .dk-edge{display:none}
+@media (min-width:1180px){#sheet.is-open .dk-edge{display:grid}}
+.dk-menu{position:fixed;inset:0 auto 0 0;margin:0;padding:0;border:0;border-right:1px solid #3a4556;box-sizing:border-box;width:min(336px,calc(100vw - 56px));height:100%;max-width:none;max-height:none;overflow:visible;color:#e8eef6;
+  background:linear-gradient(180deg,#171d26 0%,#12161d 100%);box-shadow:28px 0 70px rgba(0,0,0,.6)}
+.dk-menu::backdrop{background:rgba(6,8,12,.62)}
+.dk-menu[open]{animation:dk-in .28s var(--ez)}
+.dk-menu[open]::backdrop{animation:dk-fade .2s ease-out}
+.dk-menu.out{animation:dk-out .22s cubic-bezier(.5,0,.75,0) forwards}
+.dk-menu.out::backdrop{animation:dk-fade-out .22s ease-in forwards}
+@keyframes dk-in{from{transform:translateX(-108%)}}
+@keyframes dk-out{to{transform:translateX(-108%)}}
+@keyframes dk-fade{from{opacity:0}}
+@keyframes dk-fade-out{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.dk-menu,.dk-menu::backdrop{animation:none!important}}
+html.lite .dk-menu,html.lite .dk-menu::backdrop{animation:none!important}
+html.lite .dk-rail{transition:none!important}
+.dk-m-in{box-sizing:border-box;height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:12px;padding:max(16px,calc(var(--sat) + 8px)) 16px max(14px,var(--sab)) calc(16px + var(--sal))}
+.dk-m-top{display:flex;align-items:center;gap:10px;min-height:42px;flex:none}
+.dk-m-top b{flex:1;font:700 19px/1 var(--f-disp)}
+.dk-m-top .dk-logo{width:26px;height:26px}
+.dk-m-top .dk-ri{width:38px;height:38px}
+.dk-sf{flex:none;box-sizing:border-box;width:100%;height:48px;padding:0 14px;border-radius:16px;background:#0d1117;border:1px solid #4a5568;display:flex;align-items:center;gap:10px;font:400 15px var(--f-ui);color:#a9b4c2;text-align:left}
+.dk-sf span{flex:1;white-space:nowrap}
+.dk-lab{margin:0;font:500 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#a9b4c2;white-space:nowrap}
+.dk-sec{display:flex;flex-direction:column;gap:8px;flex:none}
+.dk-vx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dk-vx button{display:flex;align-items:center;justify-content:center;gap:5px;height:38px;padding:0 2px;border-radius:12px;background:#1a2029;border:1px solid #283140;min-width:0;font:500 11.5px var(--f-ui);color:#e8eef6;white-space:nowrap}
+.dk-vx svg{width:14px;height:14px;flex:none;stroke:var(--c);stroke-width:1.8;stroke-linejoin:round;fill:color-mix(in oklab,var(--c) 22%,transparent)}
+.dk-t2s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dk-t2{box-sizing:border-box;height:46px;padding:0 10px 0 8px;border-radius:14px;background:#1a2029;border:1px solid #283140;font:500 14px var(--f-ui);color:#e8eef6;display:flex;align-items:center;gap:9px;white-space:nowrap;min-width:0;text-align:left}
+.dk-t2 i{position:relative;width:30px;height:30px;border-radius:10px;background:#232b37;display:grid;place-items:center;flex:none;color:#c9d3df}
+.dk-t2 .dk-ic{width:17px;height:17px}
+.dk-t2 .dk-bd{right:-7px;top:-6px}
+.dk-t2[aria-current="page"]{background:#f2f4f7;border-color:#f2f4f7;color:#0d1117;font-weight:600}
+.dk-t2[aria-current="page"] i{background:#0d1117;color:#f2f4f7}
+@media (hover:hover) and (pointer:fine){.dk-t2:not([aria-current]):hover,.dk-vx button:hover,.dk-ac:hover{border-color:#4a5568;background:#202733}.dk-sf:hover{border-color:#7d8a9b}}
+.dk-acts{display:flex;gap:8px;margin-top:auto;padding-top:4px;flex:none}
+.dk-ac{flex:1;min-width:0;height:54px;border-radius:14px;background:#1a2029;border:1px solid #283140;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:500 11px var(--f-ui);color:#c9d3df;white-space:nowrap}
+.dk-ac .dk-ic{width:17px;height:17px}
+.dk-m-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:400 12px var(--f-ui);color:#a9b4c2;flex:none}
+.dk-m-foot .pv-link{color:#c9d3df}
+.dk-lite{font:500 10.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border-radius:10px;border:1px solid #f2f4f7;color:#f2f4f7;white-space:nowrap}
+.dk-cont{position:relative;overflow:hidden;flex:none;box-sizing:border-box;width:100%;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;text-align:left;color:#fff;
+  background:#1f2530;border:1px solid #3a4556;
+  background:radial-gradient(110% 95% at 0% 0%,color-mix(in oklab,var(--c) 30%,transparent) 0%,transparent 58%),linear-gradient(170deg,color-mix(in oklab,var(--c) 20%,#12161d) 0%,color-mix(in oklab,var(--c) 8%,#0d1117) 100%);
+  border-color:color-mix(in oklab,var(--c) 55%,#3a4556);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.dk-cont .r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dk-cont .t{font:700 17px/1.15 var(--f-disp);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-cont .dk-lab{color:#e9eef5;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dk-tag{flex:none;font:500 10px/1 var(--f-mono);letter-spacing:.08em;padding:4px 6px;border-radius:6px;background:#0d1117;color:#fff;white-space:nowrap}
+.dk-bar{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.dk-bar span{display:block;height:100%;background:#f2f4f7}
+.dk-build{flex:none;height:48px;border-radius:24px;background:linear-gradient(180deg,#fff 0%,#e6eaef 100%);color:#0d1117;font:600 15px var(--f-ui);display:flex;align-items:center;justify-content:center;gap:8px}
+@media (max-width:379px){   /* narrow phones: a slightly wider menu, chips that wrap, smaller tiles */
+  .dk-menu{width:calc(100vw - 44px)}
+  .dk-vx{display:flex;flex-wrap:wrap}.dk-vx button{flex:1 1 auto;padding:0 9px}
+  .dk-t2{font-size:13px;gap:7px;padding:0 6px}.dk-t2 i{width:26px;height:26px}
+}
+@media (max-width:349px){.dk-t2{font-size:12.5px;gap:6px;padding:0 5px}}
 /* up and down only: nothing inside may push the sheet sideways */
 .sh-scroll{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;
-  padding-left:max(18px,var(--sal));padding-right:max(18px,var(--sar));padding-block:0 calc(var(--sab) + 48px)}
+  padding-left:18px;padding-right:max(18px,var(--sar));padding-block:var(--sat) calc(var(--sab) + 48px)}
 .sh-in{max-width:1040px;margin:0 auto;position:relative;isolation:isolate}
 /* sheet parallax (shFx): the glow drifts at about half speed, the big title sinks into its own line */
 .sh-glow{position:absolute;z-index:-1;left:0;right:0;top:-140px;height:620px;pointer-events:none;
@@ -1612,7 +1705,6 @@ button.ptt-c:active{opacity:.7;transition-duration:.1s}
   .coolart{gap:16px}
   .gauge{width:124px;height:124px}
   .vstack{width:112px}
-  .sh-peek em{display:none}
   .mini-title{font-size:24px}
 }
 
@@ -1625,6 +1717,7 @@ button.ptt-c:active{opacity:.7;transition-duration:.1s}
 .vp-hex{flex:none;width:40px;height:40px;color:var(--v-accent)}
 .vp-hd .lab{color:rgba(255,255,255,.78)}
 .vp-hd h2{margin:5px 0 0;font:700 30px/1 var(--f-disp);letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
+@media (max-width:349px){.vp-hd h2{font-size:24px}}   /* v2.125: the dock strip takes 36 px on the narrowest phones */
 .vp-blurb{margin:0;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.86);max-width:70ch}
 .vp-prog{display:grid;gap:7px}
 .vp-tk{display:flex;gap:3px}
@@ -1795,9 +1888,7 @@ button.ptt-c:active{opacity:.7;transition-duration:.1s}
 @media (hover:hover) and (pointer:fine){.srch-btn:hover .sb-l{color:#eef0f3}}
 .kbd-k::after{content:attr(data-k)}
 .sb-k,.sr-foot kbd{font:500 9.5px/1 var(--f-mono);color:#8d97a5;border:1px solid rgba(255,255,255,.13);border-radius:5px;padding:4px 5px;letter-spacing:.02em;background:rgba(255,255,255,.03)}
-.p-srch{width:auto;padding:0 15px 0 13px;gap:8px;display:inline-flex;align-items:center;border-radius:999px;font:600 9.5px/1 var(--f-ui);letter-spacing:.16em;text-transform:uppercase}
-.p-srch svg,.ed-srch svg{width:13px;height:13px}
-.p-exp svg{width:11px;height:11px}
+.ed-srch svg{width:13px;height:13px}
 @media (max-width:380px){.p-top .p-mock{display:none}}
 .ed-acts{display:flex;gap:8px}
 @media (hover:hover) and (pointer:fine){.ed-srch:hover{transform:translateY(-2px)}}
@@ -1881,8 +1972,6 @@ html.kbd .touch-only{display:none}
   .p-mark{display:none}
   .p-arrows{gap:6px}
   .p-arr{width:32px;height:32px}
-  .p-srch{width:32px;padding:0;justify-content:center}
-  .p-srch .ps-l{display:none}
   #srch{padding-top:calc(var(--sat) + 12px);padding-bottom:12px}
   .sr-card{border-radius:16px;transform:translateY(-8px)}   /* v2.45: slide only, no scale: scaling a blurred panel re-blurs it every frame on phones */
   .sr-head{padding:14px 14px 12px 16px;gap:10px}
@@ -2265,7 +2354,7 @@ html.kbd .touch-only{display:none}
 /* guide entry points on the vendor page */
 .c-guide{font:600 9px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--v-accent);border:1px solid color-mix(in srgb,var(--v-accent) 45%,transparent);border-radius:999px;padding:4px 7px;align-self:center}
 .c-pad .g-btn{justify-self:start}
-#panel.in-guide .p-arrows .p-arr:not(.p-srch){display:none}
+#panel.in-guide .p-arrows .p-arr{display:none}
 #panel.in-guide #p-back{display:none}
 .sr-gd{color:var(--ink-2)}
 
@@ -2333,7 +2422,6 @@ html.kbd .touch-only{display:none}
 @media (max-height:700px) and (max-width:720px){ .st-lead{font-size:15.5px} .start{gap:9px} .st-main{padding:13px 22px 13px 24px} .mid{row-gap:8px} }
 /* ---------- phone in landscape: wide but short ---------- */
 @media (orientation:landscape) and (max-height:500px){
-  :root{--peek:44px}
   #app{padding-left:max(24px,calc(var(--sal) + 8px));padding-right:max(24px,calc(var(--sar) + 8px));padding-block:max(14px,calc(var(--sat) + 10px)) 13px;row-gap:2px}
   .frame{inset:max(6px,var(--sat)) max(6px,calc(var(--sar) - 12px)) 6px max(6px,calc(var(--sal) - 12px));border-radius:24px}
   .mark b{font-size:16px}
@@ -2372,7 +2460,6 @@ html.kbd .touch-only{display:none}
   .cta{padding:10px 22px}
   .cta-row{justify-self:start;justify-content:flex-start}
   .cta2{padding:10px 16px}
-  .sh-grab{gap:7px;padding-top:7px}
   .p-crumb{display:none}
   .ed-title{font-size:clamp(40px,6.6vw,64px)}
   .p-hero h2{font-size:clamp(40px,6.6vw,72px)}
@@ -2443,7 +2530,7 @@ html.lite #app *,html.lite #app *::before,html.lite #app *::after{transition:non
 @media (prefers-reduced-motion:reduce){.sr-hit{animation:none;background:rgba(188,214,234,.12);box-shadow:0 0 0 1px rgba(188,214,234,.45)}}
 html.lite .sr-hit{animation:none;background:rgba(188,214,234,.12);box-shadow:0 0 0 1px rgba(188,214,234,.45)}
 /* Graphics quality for the full version (v2.40). Balanced: no looping decorations or glass sheen. Light: also no blur and no particles. */
-html.gfx-bal .sh-up,html.gfx-bal .pl-flow,html.gfx-bal .pn,html.gfx-bal .orbit .rg{animation:none!important}
+html.gfx-bal .pl-flow,html.gfx-bal .pn,html.gfx-bal .orbit .rg{animation:none!important}
 html.gfx-bal .pt-f{animation:none!important;opacity:0!important}
 html.gfx-bal .glass::after{display:none}
 html.gfx-light *,html.gfx-light *::before,html.gfx-light *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -2464,11 +2551,11 @@ html.gfx-light .gshadow{filter:none}
 
 /* press feedback for touch: snaps in on press, eases back out on release */
 .hdr-btn:active{transform:scale(.94)}
-.srch-btn:active,.p-srch:active,.ed-srch:active,.ed-close:active,.sr-x:active,.sr-chip:active,.copy:active,.flex-open:active,button.g-node:active{transform:scale(.97)}
+.srch-btn:active,.ed-srch:active,.ed-close:active,.sr-x:active,.sr-chip:active,.copy:active,.flex-open:active,button.g-node:active{transform:scale(.97)}
 .g-qo:not(:disabled):active{transform:scale(.985)}
 .plist button:active,.c-row:active,.g-dh:active,a.g-r:active{background:rgba(255,255,255,.05)}
 .g-nav button:active,.seg button:active,.tabs button:active{opacity:.72}
-:is(.st-main,.st-card,.hdr-btn,.srch-btn,.p-srch,.ed-srch,.ed-close,.sr-x,.sr-chip,.copy,.flex-open,.g-node,.g-qo,.g-btn,.cta,.crest,.p-arr,.g-ck,.plist button,.c-row,.g-dh,a.g-r,.g-nav button,.seg button,.tabs button):active{transition-duration:.1s}
+:is(.st-main,.st-card,.hdr-btn,.srch-btn,.ed-srch,.ed-close,.sr-x,.sr-chip,.copy,.flex-open,.g-node,.g-qo,.g-btn,.cta,.crest,.p-arr,.g-ck,.plist button,.c-row,.g-dh,a.g-r,.g-nav button,.seg button,.tabs button):active{transition-duration:.1s}
 /* ---------- DoD 8140 levels (v2.29; colors v2.35: steel Basic, powder Intermediate, ice-core Advanced) ---------- */
 :root{--l8B:#8ca5ba;--l8I:#c9dbea;--l8A:#8fd2ff;--l8ink:#0b1824}
 .l8{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 9px 0 7px;border-radius:999px;background:var(--l8c,#888);color:var(--l8ink);
@@ -2730,7 +2817,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.125</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.126</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -2766,8 +2853,11 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <footer class="bottom ui">
     <div class="foot" data-rv="4"><span class="m-disc">Not an official U.S. Coast Guard site &middot; <span class="nw">&copy; 2026 Gabriel Rodriguez</span> &middot; <a class="pv-link" href="#privacy">Privacy</a> &middot; <button type="button" class="pv-link wn-btn">What&rsquo;s new<i class="wn-dot" aria-hidden="true"></i><span class="vh wn-vh"></span></button><span class="inst-w" hidden> &middot; <button type="button" class="pv-link inst-btn">Install app</button></span></span><span id="status"></span></div>
   </footer>
+  <nav id="dk-mini" class="dk-mini" aria-label="Quick menu"><button type="button" data-dk="search" aria-label="Search"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" data-dk="explore" aria-label="Explore: paths, DoD 8140 and funding"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button><button type="button" data-dk="menu" aria-label="Open the full menu" aria-haspopup="dialog"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button></nav>
 </div>
 
+<nav id="dk-rail" class="dk-rail" aria-label="Menu strip"><svg class="dk-logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="dk-ri" data-dk="search" aria-label="Search" title="Search"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><span class="dk-sep" aria-hidden="true"></span><button type="button" class="dk-ri" data-dk="home" aria-label="Home" title="Home"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg></button><button type="button" class="dk-ri" data-dk-go="home" aria-label="Overview" title="Overview"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" class="dk-ri" data-dk-go="mine" aria-label="My path" title="My path"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></svg></button><button type="button" class="dk-ri" data-dk-go="wallet" aria-label="My certs" title="My certs"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.500 21 15 13.5"/></svg></button><button type="button" class="dk-ri" data-dk-go="paths" aria-label="Paths" title="Paths"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 8.2v7.6M18 10.2c0 4-6 3-12 5.6"/></svg></button><button type="button" class="dk-ri" data-dk-go="dod" aria-label="DoD 8140" title="DoD 8140"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/></svg></button><button type="button" class="dk-ri" data-dk-go="cool" aria-label="Funding" title="Funding"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.500-1.500-2.800-1.500-1.600 0-2.800.8-2.800 2.100 0 3 5.800 1.400 5.800 4.400 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.6-3-1.600M12 6v12"/></svg></button><button type="button" class="dk-ri" data-dk-go="compare" aria-label="Compare" title="Compare"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg></button><button type="button" class="dk-ri" data-dk-go="exam" aria-label="Countdown" title="Countdown"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg><span class="dk-bd" data-dk-days hidden></span></button><button type="button" class="dk-ri" data-dk-go="out" aria-label="Getting out" title="Getting out"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9"/></svg></button><span class="dk-grow" aria-hidden="true"></span><button type="button" class="dk-ri" data-dk-go="settings" aria-label="Settings" title="Settings"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button><button type="button" class="dk-ri dk-more" data-dk="menu" aria-haspopup="dialog" aria-label="Open the full menu" title="Open the full menu"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button></nav>
+<dialog id="dk-menu" class="dk-menu" aria-label="Menu"><div class="dk-m-in"><div class="dk-m-top"><svg class="dk-logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b>MyNextCert</b><button type="button" class="dk-ri dk-more" data-dk="close" aria-label="Close the menu" title="Close the menu"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M18 6l-6 6 6 6"/></svg></button></div><button type="button" class="dk-sf" data-dk="search"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search everything</span></button><div id="dk-cont" class="dk-sec"></div><div class="dk-sec"><p class="dk-lab">Vendors</p><div class="dk-vx" id="dk-vx"></div></div><div class="dk-sec"><p class="dk-lab">Explore</p><div class="dk-t2s"><button type="button" class="dk-t2" data-dk-go="home"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></i><span>Overview</span></button><button type="button" class="dk-t2" data-dk-go="paths"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 8.2v7.6M18 10.2c0 4-6 3-12 5.6"/></svg></i><span>Paths</span></button><button type="button" class="dk-t2" data-dk-go="dod"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/></svg></i><span>DoD 8140</span></button><button type="button" class="dk-t2" data-dk-go="cool"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.500-1.500-2.800-1.500-1.600 0-2.800.8-2.800 2.100 0 3 5.800 1.400 5.800 4.400 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.6-3-1.600M12 6v12"/></svg></i><span>Funding</span></button><button type="button" class="dk-t2" data-dk-go="out"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9"/></svg></i><span>Getting out</span></button><button type="button" class="dk-t2" data-dk-go="compare"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg></i><span>Compare</span></button></div></div><div class="dk-sec"><p class="dk-lab">Mine</p><div class="dk-t2s"><button type="button" class="dk-t2" data-dk-go="mine"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></svg></i><span>My path</span></button><button type="button" class="dk-t2" data-dk-go="wallet"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.500 21 15 13.5"/></svg></i><span>My certs</span></button><button type="button" class="dk-t2" data-dk-go="exam"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg><span class="dk-bd" data-dk-days hidden></span></i><span>Countdown</span></button><button type="button" class="dk-t2" data-dk-go="settings"><i aria-hidden="true"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></i><span>Settings</span></button></div></div><div class="dk-acts"><button type="button" class="dk-ac" data-dk-go="mine"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Build path</button><button type="button" class="dk-ac" data-dk-go="exam"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg>Exam date</button><button type="button" class="dk-ac" data-dk="backup"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>Backup</button><button type="button" class="dk-ac" data-dk="print"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Print</button></div><div class="dk-m-foot"><span class="dk-lite" id="dk-lite" hidden>Lite mode on</span><button type="button" class="pv-link wn-btn">What&rsquo;s new<i class="wn-dot" aria-hidden="true"></i><span class="vh wn-vh"></span></button><a class="pv-link" href="#privacy">Privacy</a></div></div><button type="button" class="dk-edge" data-dk="close" aria-label="Close the menu"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button></dialog>
 <div id="veil" aria-hidden="true"></div>
 <div id="sbar" aria-hidden="true"></div>
 <dialog id="privacy" class="pv" aria-labelledby="pv-h">
@@ -2843,17 +2933,13 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <span class="vh" id="mx-live" aria-live="polite"></span>
 </dialog>
 <section id="sheet" aria-label="Explore">
-  <div class="sh-grab" id="sh-grab" role="button" tabindex="0" aria-expanded="false" aria-controls="sh-scroll" aria-label="Paths, 8140, Funding: open the sheet">
-    <span class="sh-handle"></span>
-    <span class="sh-peek"><svg class="mk sh-mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>Paths &middot; 8140 &middot; Funding<span class="sh-up" aria-hidden="true">&uarr;</span></span>
-    <span class="sh-hint" id="sh-hint" aria-hidden="true"></span>
-  </div>
+  <button type="button" class="dk-edge" data-close aria-label="Close Explore"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
   <div class="sh-scroll" id="sh-scroll">
     <div class="sh-in">
       <div class="sh-glow" id="sh-glow" aria-hidden="true"></div>
       <header class="ed-head rv-s">
         <div class="ed-tw"><h2 class="ed-title" id="ed-title">Explore.</h2></div>
-        <div class="ed-acts"><button type="button" class="ed-close ed-srch" data-search aria-label="Search certifications"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg></button><button type="button" class="ed-close" data-close aria-label="Close explore panel">&darr;</button></div>
+        <div class="ed-acts"><button type="button" class="ed-close ed-srch" data-search aria-label="Search certifications"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg></button><button type="button" class="ed-close" data-close aria-label="Close Explore">&times;</button></div>
       </header>
       <nav class="tabs rv-s" aria-label="Explore sections">
         <button type="button" data-go="home" aria-selected="true">Overview</button>
@@ -3238,7 +3324,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
 </section>
 
 <div id="flood" aria-hidden="true"><div class="fl-d"></div><div class="fl-bg"></div></div>
-<section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="p-title"></section>
+<section id="panel" hidden role="dialog" aria-labelledby="p-title"></section>
 <div id="toast" role="status"></div>
 <div id="lite-tip" role="dialog" aria-label="Lite mode suggestion" hidden><p style="margin:0"><b>Running slow?</b> Lite mode turns off the 3D effects. You can change it anytime in Settings.</p><button type="button" class="mp-btn" id="lt-on">Use Lite</button><button type="button" class="lt-x" id="lt-x" aria-label="Dismiss">&times;</button></div>
 <div id="upd-tip" role="status" hidden><p style="margin:0"><b>New version ready.</b> Refresh to get the latest MyNextCert.</p><button type="button" class="mp-btn" id="upd-go">Refresh</button><button type="button" class="lt-x" id="upd-x" aria-label="Dismiss">&times;</button></div>
@@ -4183,6 +4269,32 @@ function stillPic(i){
       still.bad[src.replace(/^img\/globe\/|\.webp$/g,"")]=1;   /* v2.92: try another saved size before drawing the globe */
       stillPic(i);});
 }
+/* v2.125: the biggest globe radius, up to R0, at which no vendor planet of the fixed picture touches a home button, link,
+   text block, vendor hex, the dock strip or the frame. A planet is a circle of 0.14 radii plus a 6 px margin around its
+   spot in views.json. Never smaller than 55% of R0 (and 44 px), so the globe stays a globe on cramped screens. */
+var STILL_KEEP=".top .mark,.top .lite-pill,.top .hdr-btn,.top .st-rt,#start .st-lead,#start .st-cool,#start .st-act,#start .st-ret,#start .st-links,#start .st-disc,.readout .ro-head,.readout .ro-pick,.crest,#cta,.bottom .foot";
+function stillFit(R0,ar){
+  var j=still.views, vw=j.views[VENDORS[STILL_V].id];if(!vw||!vw.labels) return R0;
+  var c=vw.c||[0,0,1], obs=[], fr=null, mini=null, floor=Math.max(44,R0*.55), step=Math.max(1,R0*.02);
+  function box(el){var r=el.getBoundingClientRect();return r.width>0&&r.height>0?[r.left-ar.left,r.top-ar.top,r.right-ar.left,r.bottom-ar.top]:null;}
+  app.querySelectorAll(STILL_KEEP).forEach(function(el){var b=box(el);if(b) obs.push(b);});
+  var f=app.querySelector(".frame");if(f) fr=box(f);
+  var m=document.getElementById("dk-mini");if(m) mini=box(m);
+  function hit(b,x,y,r){var dx=x-Math.max(b[0],Math.min(x,b[2])), dy=y-Math.max(b[1],Math.min(y,b[3]));return dx*dx+dy*dy<r*r;}
+  function clear(R){
+    var Rr=R*c[2], cx=gcx+c[0]*R, cy=gcy+c[1]*R, pr=Rr*.14+6;
+    for(var i=0;i<vw.labels.length;i++){
+      var L=vw.labels[i];if(L.front) continue;   /* the lit vendor sits on the globe itself */
+      var x=cx+L.x*Rr, y=cy+L.y*Rr;
+      if(fr&&(x-pr<fr[0]||x+pr>fr[2]||y-pr<fr[1]||y+pr>fr[3])) return false;
+      if(mini&&hit(mini,x,y,pr)) return false;
+      for(var k=0;k<obs.length;k++) if(hit(obs[k],x,y,pr)) return false;
+    }
+    return true;
+  }
+  for(var R=R0;R>floor;R-=step) if(clear(R)) return R;
+  return floor;
+}
 /* put the picture and the badge tap targets where the layout's globe is */
 function stillPlace(){
   if(still.mode!=="pic"||!still.views||still.shown<0) return;
@@ -4279,6 +4391,7 @@ function stillDraw(){
 }
 
 /* ---------- sizing ---------- */
+var homeRefit=function(){};   /* set below: measure the home again on the next frame (a reminder appeared or left, so the still globe may need a new size) */
 function resize(){
   var ar=app.getBoundingClientRect(), sr=stageEl.getBoundingClientRect();
   W=Math.max(1,ar.width);H=Math.max(1,ar.height);
@@ -4287,9 +4400,23 @@ function resize(){
   (function(){var sh=isShort(),mb=W<720&&!sh,r=Math.max(70,mb?Math.min(W*.46,sr.height*.38):sh?Math.min(sr.width*.4,sr.height*.47):Math.min(W*.28,sr.height*.52));
     app.style.setProperty("--gx",gcx.toFixed(1)+"px");app.style.setProperty("--gy",gcy.toFixed(1)+"px");app.style.setProperty("--gr",r.toFixed(1)+"px");})();
   if(!LITE.on){fieldBack.resize(W,H);fieldFront.resize(W,H);}
+  (function(){   /* v2.125: the phone's three-icon strip sits just under the globe's middle line (no planet reaches that part of the left edge), and never over the first line of text */
+    var m=document.getElementById("dk-mini"), st=document.getElementById("start");if(!m) return;
+    if(!m.offsetParent||isShort()||!st){m.style.top="";return;}
+    m.style.top=Math.round(Math.max(safeTop()+52,Math.min(gcy+10,st.getBoundingClientRect().top-ar.top-8-m.offsetHeight)))+"px";
+  })();
   if(!has3D){
     var sh0=isShort(), mb0=W<720&&!sh0, R0=Math.max(70,mb0?Math.min(W*.46,sr.height*.38):sh0?Math.min(sr.width*.4,sr.height*.47):Math.min(W*.28,sr.height*.52));
     if(still.on){
+      if(still.mode==="pic"&&still.views){
+        /* v2.125: the vendor planets around the still globe must never sit on a home control, so the globe gets as big as it
+           can while they all stay clear. The home's text is put in its final place first (wide screens move the vendor text
+           around the wordmark); the wordmark's cut and the shadow below then follow the fitted size. */
+        if(tt) tt.resize(W,H,mb0?gcy-R0*1.1:sh0?gcy+R0*.42:gcy-H*.04,sh0?{cx:gcx,w:sr.width}:null);
+        placeReadout();
+        var Rf=stillFit(R0,ar);
+        if(Rf<R0){R0=Rf;app.style.setProperty("--gr",R0.toFixed(1)+"px");}
+      }
       still.R0=R0;
       if(still.mode==="draw"){still.R=R0;stillDraw();}else{if(still.shown<0) still.R=R0;stillPlace();}
       var sw0=R0*1.7, shh=R0*.3;gshadow.style.transform="translate("+(gcx-sw0/2).toFixed(1)+"px,"+(gcy+R0*1.06-shh/2).toFixed(1)+"px) scale("+(sw0/200).toFixed(4)+","+(shh/40).toFixed(4)+")";
@@ -4655,7 +4782,7 @@ async function back(o){
   destroyLenis();
   var inner=panel.querySelector(".p-inner");
   if(!o.swiped) await done(anim(inner,[{opacity:1,transform:"none",filter:"blur(0px)"},{opacity:0,transform:"translateY(12px)",filter:"blur(6px)"}],{duration:280,easing:"cubic-bezier(.5,0,.75,0)",fill:"forwards"}));
-  panel.hidden=true;panel.innerHTML="";guideName=null;switching=false;guideBusy=false;if(typeof syncSbar==="function") syncSbar();panel.classList.remove("in-guide");if(gIO){gIO.disconnect();gIO=null;}
+  panel.hidden=true;panel.innerHTML="";guideName=null;switching=false;guideBusy=false;dkSync();if(typeof syncSbar==="function") syncSbar();panel.classList.remove("in-guide");if(gIO){gIO.disconnect();gIO=null;}
   restoreInert();
   if(!o.quick){var crs=document.querySelectorAll(".crest"), cr=crs[current];if(cr) try{cr.focus({preventScroll:true});}catch(e){}}
   var ar=app.getBoundingClientRect();
@@ -4706,20 +4833,18 @@ function openPanel(i,certName){
    '<div class="p-inner"><div class="p-frame">'+
     '<header class="p-top"><button type="button" class="p-mark" id="p-mark" aria-label="MyNextCert home"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="p-back" id="p-back"><span class="ar">&larr;</span><span class="pb-l">Globe</span></button>'+
     
-    '<div class="p-arrows"><button type="button" class="p-arr p-srch p-exp" id="p-exp" aria-label="Paths, 8140, Funding: go to the Explore sheet"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.7"/><circle cx="12" cy="4" r="1.7"/><circle cx="4" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/></svg><span class="ps-l">Paths &middot; 8140 &middot; Funding</span></button><button type="button" class="p-arr p-srch" id="p-srch" aria-label="Search certifications"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="ps-l">Search</span></button><button type="button" class="p-arr" id="p-prev" aria-label="Previous vendor">&larr;</button><button type="button" class="p-arr" id="p-next" aria-label="Next vendor">&rarr;</button></div></header>'+
+    '<div class="p-arrows"><button type="button" class="p-arr" id="p-prev" aria-label="Previous vendor">&larr;</button><button type="button" class="p-arr" id="p-next" aria-label="Next vendor">&rarr;</button></div></header>'+
     '<div class="p-body" id="p-body"></div></div>'+
     '<p class="p-foot">Not an official U.S. Coast Guard or DoD site &middot; Not affiliated with or endorsed by the Coast Guard, any cert vendor or any school &middot; Names are trademarks of their owners &middot; <span class="nw">&copy; 2026 Gabriel Rodriguez</span></p>'+
    '</div>';
   panel.querySelector("#p-back").addEventListener("click",function(){if(guideName) closeGuide();else back();});
   panel.querySelector("#p-mark").addEventListener("click",function(){if(guideName) closeGuide();else back();});
-  panel.querySelector("#p-srch").addEventListener("click",function(){srchShow(this);});
-  panel.querySelector("#p-exp").addEventListener("click",function(){goExplore();});
   panel.querySelector("#p-prev").addEventListener("click",function(){switchVendor(-1);});
   panel.querySelector("#p-next").addEventListener("click",function(){switchVendor(1);});
   var toGuide=!!(certName&&GUIDES[certName]);
   if(toGuide) renderGuide(i,certName);else renderBody(i);
   specScan(panel);
-  panel.hidden=false;panel.scrollTop=0;
+  panel.hidden=false;panel.scrollTop=0;dkSync();
   restoreInert();
   /* keyboard users land inside the page they opened (programmatic focus shows no ring for mouse users) */
   var pf=panel.querySelector("#p-back");if(pf) try{pf.focus({preventScroll:true});}catch(e){}
@@ -5038,10 +5163,8 @@ function placeSeg(seg){
   if(!b||!ind) return;ind.style.transform="translateX("+b.offsetLeft+"px) scaleX("+(b.offsetWidth/100)+")";
 }
 
-/* ---------- explore sheet (pull up from the bottom) ---------- */
-var SH_HINT=(matchMedia("(pointer:coarse)").matches?"Swipe up":"Click")+": career paths, 8140 roles, CG funding";
-(function(){var h=document.getElementById("sh-hint"),g=document.getElementById("sh-grab");if(h) h.textContent=" "+SH_HINT;if(g) g.setAttribute("aria-label","Paths, 8140, Funding. "+SH_HINT+". Opens the sheet");})();
-var sheet=$("#sheet"), veil=$("#veil"), grab=$("#sh-grab"), shScroll=$("#sh-scroll");
+/* ---------- Explore (v2.125: a panel that opens from the left, beside the dock; it used to pull up from the bottom) ---------- */
+var sheet=$("#sheet"), veil=$("#veil"), shScroll=$("#sh-scroll");
 /* keyboard: while the sheet is closed its content is out of the Tab order; while it is open, the home behind it is */
 shScroll.inert=true;
 function restoreInert(){
@@ -5201,7 +5324,7 @@ function exSaveFile(name,text){
   setTimeout(function(){a.remove();URL.revokeObjectURL(url);},4000);
 }
 function exFmtDate(d){return EX_WD[d.getDay()]+", "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]+" "+d.getDate();}
-function exRender(){
+function exRender(){dkDays();
   var box=$("#ex");if(!box) return;
   var E=exLoad();
   if(!E||ex.edit){box.innerHTML=exFormHTML(E);exFormWire(box,E);return;}
@@ -5783,7 +5906,6 @@ function gLeads(G,name){
 setTimeout(ptInit,0);
 
 var safeProbe=document.createElement("div");safeProbe.style.cssText="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:var(--sat);padding-bottom:var(--sab)";document.body.appendChild(safeProbe);
-function safeBottom(){return parseFloat(getComputedStyle(safeProbe).paddingBottom)||0;}
 function safeTop(){return parseFloat(getComputedStyle(safeProbe).paddingTop)||0;}
 (function(){
   /* some installed iPhone web apps report no safe-area insets; fill them in for the current orientation, and again after every rotation */
@@ -5803,44 +5925,48 @@ function safeTop(){return parseFloat(getComputedStyle(safeProbe).paddingTop)||0;
   window.addEventListener("orientationchange",function(){setTimeout(apply,60);});
   window.addEventListener("resize",apply);
 })();
-function sheetTravel(){return Math.max(1,sheet.offsetHeight-grab.offsetHeight-safeBottom());}
+function sheetTravel(){return Math.max(1,sheet.offsetLeft+sheet.offsetWidth+110);}   /* fully off the left edge, shadow included */
 /* v2.28: open/close taps run on the compositor (Web Animations), so a busy main thread (globe render, count-ups,
    reveals) can't make the sheet stutter. Dragging still sets styles directly, one write per frame. */
 var shAnims=null, SH_EASE="cubic-bezier(.25,1,.5,1)";   /* = E.outQuart */
-function shLook(p,tr){return {s:"translateY("+((1-p)*tr).toFixed(1)+"px)",v:(p*.66).toFixed(3),a:"translateY("+(-16*p).toFixed(1)+"px) scale("+(1-.05*p).toFixed(4)+")",o:Math.min(1,p/.08)};}
+function shLook(p,tr){return {s:"translateX("+((p-1)*tr).toFixed(1)+"px)",v:(p*.6).toFixed(3),o:Math.min(1,p/.08)};}
 function shStopAnims(){if(shAnims){shAnims.forEach(function(a){a.cancel();});shAnims=null;}}
 function setSheet(p){
   shStopAnims();
   shState(p);
   if(typeof specWake==="function") specWake();
   var L=shLook(sheetP,sheetTravel());
-  /* closed: let the CSS rule place the peek (it follows --sab live). In-app browsers like the Google app
-     change the bottom inset after load without a resize, and a pinned px value left the Explore tab behind their toolbar (v2.44) */
-  sheet.style.transform=sheetP<=0?"":L.s;
+  sheet.style.transform=sheetP<=0?"":L.s;   /* closed: the CSS rule keeps it off screen */
   shScroll.style.opacity=sheetP>=.08?"":L.o.toFixed(3);
   veil.style.opacity=L.v;
-  app.style.transform=sheetP>.001?L.a:"";
-  app.style.willChange=sheetP>.001?"transform":"";   /* no re-raster of the home scene at every scale step */
 }
 /* progress, classes and pointer events only: no styles that move anything */
 function shState(p){
   sheetP=clamp(p,0,1);
   veil.style.pointerEvents=sheetP>.02?"auto":"none";
+  var vis=sheetP>0;if(vis!==shVis){shVis=vis;sheet.style.visibility=vis?"visible":"";}
   var open=sheetP>.5;
   if(open!==sheet.classList.contains("is-open")){
-    sheet.classList.toggle("is-open",open);grab.setAttribute("aria-expanded",String(open));
-    var lost=!open&&shScroll.contains(document.activeElement);
+    sheet.classList.toggle("is-open",open);
+    var ae=document.activeElement, lost=!open&&(sheet.contains(ae)||(dkRail.contains(ae)&&!matchMedia("(min-width:900px)").matches));   /* on phones the strip tucks away with the panel */
     if(!srchOpen) restoreInert();
-    if(lost) try{grab.focus({preventScroll:true});}catch(e){}
-    grab.setAttribute("aria-label",open?"Paths, 8140, Funding: close the sheet":"Paths, 8140, Funding. "+SH_HINT+". Opens the sheet");
+    if(lost) try{shBack().focus({preventScroll:true});}catch(e){}
     if(!open&&typeof stRender==="function") stRender();
   }
+  dkSync();
+}
+var shVis=false, shOpener=null;
+/* where focus goes when Explore closes: back to what opened it, unless that was the strip on a phone (it tucks away with the panel) */
+function shBack(){
+  var wide=matchMedia("(min-width:900px)").matches, o=shOpener;
+  if(o&&o.isConnected&&o.offsetParent&&(wide||!dkRail.contains(o))) return o;
+  return wide?$("#hdr-explore"):dkMini.querySelector("[data-dk=explore]");
 }
 function placeTab(){
   var t=sheet.querySelector('.tabs [aria-selected="true"]'), ind=sheet.querySelector(".tab-ind");
   if(!ind) return;ind.style.opacity=t?"":"0";if(!t) return;ind.style.transform="translateX("+t.offsetLeft+"px) scaleX("+(t.offsetWidth/100)+")";
 }
-function setTabs(name){var cur=null;sheet.querySelectorAll(".tabs [data-go]").forEach(function(b){var on=b.dataset.go===name;b.setAttribute("aria-selected",String(on));if(on) cur=b;});placeTab();
+function setTabs(name){dkSync();var cur=null;sheet.querySelectorAll(".tabs [data-go]").forEach(function(b){var on=b.dataset.go===name;b.setAttribute("aria-selected",String(on));if(on) cur=b;});placeTab();
   var bar=sheet.querySelector(".tabs");if(cur&&bar&&bar.scrollWidth>bar.clientWidth+2){
     /* keep the picked tab and its neighbors in view, so the next tab (like CG COOL after Paths) shows without a swipe */
     var all=[].slice.call(bar.querySelectorAll("[data-go]")), k=all.indexOf(cur), pv=all[k-1], nx=all[k+1], m=48;
@@ -5900,12 +6026,11 @@ function animSheet(to,dur){
   var tr=sheetTravel(), A=shLook(from,tr), B=shLook(to,tr), T={duration:dur,easing:SH_EASE,fill:"both"};
   var cut=(.08-from)/(to-from), fade=[{opacity:A.o},{opacity:B.o}];
   if(cut>0&&cut<1) fade=to>from?[{opacity:A.o,offset:0},{opacity:1,offset:cut},{opacity:1,offset:1}]:[{opacity:A.o,offset:0},{opacity:1,offset:cut},{opacity:B.o,offset:1}];
-  app.style.willChange="transform";
   if(typeof specWake==="function") specWake();
+  sheet.style.visibility="visible";shVis=true;
   shAnims=[
     sheet.animate([{transform:A.s},{transform:B.s}],T),
     veil.animate([{opacity:A.v},{opacity:B.v}],T),
-    app.animate([{transform:A.a},{transform:B.a}],T),
     shScroll.animate(fade,T)
   ];
   return tween(dur,function(k){if(id===sheetId) shState(from+(to-from)*k);},E.outQuart).then(function(){
@@ -5914,8 +6039,9 @@ function animSheet(to,dur){
     if(to===0) resetSheet();
   });
 }
-function openSheet(){if(state!=="idle") return Promise.resolve();return animSheet(1,760);}
-function closeSheet(){return animSheet(0,580);}
+/* v2.125: Explore slides in from the left in 320 ms and leaves in 220 ms (position and opacity only); Lite and reduced motion: at once */
+function openSheet(){if(state!=="idle") return Promise.resolve();if(sheetP<.5){var ae=document.activeElement;shOpener=ae&&ae!==document.body&&!sheet.contains(ae)?ae:null;}return animSheet(1,320);}
+function closeSheet(){return animSheet(0,220);}
 function resetSheet(){
   sheet.classList.remove("live");fundPane="ta";
   if(shView!=="home"){$("#sv-"+shView).hidden=true;$("#sv-"+shView).classList.remove("drawn");$("#sv-home").hidden=false;shView="home";$("#ed-title").textContent=TITLES.home;fitTitle();setTabs("home");}
@@ -5923,13 +6049,13 @@ function resetSheet(){
 }
 async function showView(name){
   if(name===shView) return;
-  var cur=$("#sv-"+shView), nx=$("#sv-"+name), dir=ORDER.indexOf(name)>ORDER.indexOf(shView)?1:-1;
+  var cur=$("#sv-"+shView), nx=$("#sv-"+name);
   shView=name;setTabs(name);swapTitle(TITLES[name]);
-  await done(anim(cur,[{opacity:1,transform:"none"},{opacity:0,transform:"translateX("+(-dir*36)+"px)"}],{duration:260,easing:"cubic-bezier(.5,0,.75,0)",fill:"forwards"}));
+  await done(anim(cur,[{opacity:1},{opacity:0}],{duration:90,easing:"ease-in",fill:"forwards"}));
   cur.hidden=true;cur.classList.remove("drawn");if(cur.getAnimations) cur.getAnimations().forEach(function(a){a.cancel();});
   nx.hidden=false;
   if(shScroll.scrollTop>40){if(reduced) shScroll.scrollTop=0; else shScroll.scrollTo({top:0,behavior:"smooth"});}
-  anim(nx,[{opacity:0,transform:"translateX("+(dir*36)+"px)"},{opacity:1,transform:"none"}],{duration:800,easing:EZ});
+  anim(nx,[{opacity:0},{opacity:1}],{duration:180,easing:"ease-out"});
   revealIn(nx,60);
   requestAnimationFrame(function(){nx.classList.add("drawn");});
   if(name==="cool") fundShow(fundPane,true);
@@ -5943,6 +6069,86 @@ async function showView(name){
   if(name==="dod") q8Enter();
   if(name==="wallet") walRender();
 }
+
+/* ---------- the dock (v2.125) ----------
+   #dk-mini: three icons on the phone home screen. #dk-rail: the full strip (inner pages on phones, always on wide screens).
+   #dk-menu: the full menu, a modal <dialog> (focus stays inside, Esc closes). Every button says what it does with a data- attribute:
+   data-dk="search|explore|home|menu|close|backup|print|cont", data-dk-go="<Explore page>", data-dk-v="<vendor number>". */
+var dkRail=$("#dk-rail"), dkMini=$("#dk-mini"), dkMenu=$("#dk-menu"), dkIn=null, dkCur=null, dkT=0;
+var DK_V={comptia:"CompTIA",isc2:"ISC2",cisco:"Cisco",thm:"THM",lpi:"LPI",aws:"AWS",azure:"Azure",colleges:"Schools"};
+function dkSync(){
+  var inner=!panel.hidden||sheetP>.02, open=sheetP>.5, cur=!panel.hidden?"":open?shView:"@";
+  if(inner!==dkIn){dkIn=inner;document.documentElement.classList.toggle("dk-in",inner);}
+  if(cur!==dkCur){
+    dkCur=cur;
+    document.querySelectorAll("#dk-rail [data-dk-go],#dk-rail [data-dk=home],#dk-menu .dk-t2").forEach(function(b){
+      var on=b.dataset.dk==="home"?cur==="@":b.dataset.dkGo===cur;
+      if(on) b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+    document.querySelectorAll("#hdr-explore,#dk-mini [data-dk=explore]").forEach(function(b){b.setAttribute("aria-expanded",String(open));});
+  }
+}
+function dkDays(){
+  var m=vpMine(), t=m.days===null?"":(m.days>999?"999+":m.days+"d");
+  document.querySelectorAll("[data-dk-days]").forEach(function(x){x.hidden=!t;x.textContent=t;
+    var b=x.closest("button");if(b&&b.classList.contains("dk-ri")){var l="Countdown"+(t?": "+m.days+" days to your exam":"");b.setAttribute("aria-label",l);b.title=l;}});
+  return m;
+}
+/* the menu's top card: the cert being studied (exam date first, else the next open step of the path), or Build my path */
+function dkFill(){
+  var m=dkDays(), box=$("#dk-cont"), h="";
+  if(m.study){
+    var f=findCert(m.study), E=exLoad(), pct=-1, done=0, all=0;
+    if(E&&E.c===m.study){var left=exPlan(E).days.filter(function(d){return E.done.indexOf(d.iso)<0;}).length;done=E.done.length;all=done+left;if(all) pct=Math.round(done/all*100);}
+    h='<button type="button" class="dk-cont" data-dk="cont" data-name="'+gEsc(m.study)+'" data-v="'+f.v+'" style="--c:'+gEsc(VENDORS[f.v].beacon)+'">'+
+      '<span class="r"><span class="dk-lab">Continue studying</span>'+(m.days!==null&&E&&E.c===m.study?'<span class="dk-tag">'+m.days+(m.days===1?" DAY":" DAYS")+'</span>':'')+'</span>'+
+      '<span class="r"><span class="t">'+gEsc(q8Short(m.study))+'</span>'+DK_GO+'</span>'+
+      (pct>=0?'<span class="dk-bar" role="img" aria-label="'+done+' of '+all+' study days done"><span style="width:'+pct+'%"></span></span>':'')+'</button>';
+  } else h='<button type="button" class="dk-build" data-dk-go="mine">Build my path'+DK_GO+'</button>';
+  box.innerHTML=h;
+  $("#dk-lite").hidden=!document.documentElement.classList.contains("lite");
+}
+var DK_GO='<svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+$("#dk-vx").innerHTML=VENDORS.map(function(v,i){
+  return '<button type="button" data-dk-v="'+i+'" style="--c:'+gEsc(v.beacon)+'" aria-label="'+gEsc((DK_V[v.id]||v.short)+": open "+v.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/></svg>'+gEsc(DK_V[v.id]||v.short)+'</button>';
+}).join("");
+function dkOpen(){
+  if(dkMenu.open||srchOpen||document.getElementById("splash")||(state!=="idle"&&state!=="open")) return;
+  clearTimeout(dkT);dkMenu.classList.remove("out");dkFill();
+  try{dkMenu.showModal();}catch(e){dkMenu.setAttribute("open","");}
+  dkMenu.querySelector(".dk-m-in").scrollTop=0;
+}
+/* now = no closing motion (a pick from the menu: the next screen should show at once) */
+function dkClose(now){
+  if(!dkMenu.open) return;
+  clearTimeout(dkT);
+  var fin=function(){dkMenu.classList.remove("out");if(dkMenu.open){try{dkMenu.close();}catch(e){dkMenu.removeAttribute("open");}}};
+  if(now||reduced){fin();return;}
+  dkMenu.classList.add("out");dkT=setTimeout(fin,220);
+}
+function dkHome(){if(state==="open") back();else if(sheetP>0) closeSheet();}
+function dkAct(b){
+  var a=b.dataset.dk, go=b.dataset.dkGo;
+  if(a==="menu"){dkOpen();return;}
+  if(a==="close"){dkClose();return;}
+  dkClose(true);
+  if(a==="search") srchShow(b.closest("dialog")?null:b);
+  else if(a==="explore"){if(sheetP>.5) closeSheet();else openSheet();}
+  else if(a==="home") dkHome();
+  else if(a==="backup") bkSave();
+  else if(a==="print"){if(window.openPathSheet) window.openPathSheet();}
+  else if(a==="cont") openCertFrom({kind:"cert",v:+b.dataset.v,name:b.dataset.name});
+  else if(b.dataset.dkV) openCertFrom({kind:"vendor",v:+b.dataset.dkV});
+  else if(go) goPage(go);
+}
+[dkRail,dkMini].forEach(function(el){el.addEventListener("click",function(e){var b=e.target.closest("button");if(b) dkAct(b);});});
+dkMenu.addEventListener("click",function(e){
+  if(e.target===dkMenu){dkClose();return;}   /* a click on the dim area */
+  var b=e.target.closest("[data-dk],[data-dk-go],[data-dk-v]");
+  if(b){dkAct(b);return;}
+  if(e.target.closest(".pv-link")) dkClose(true);   /* What's new and Privacy open their own windows */
+});
+dkMenu.addEventListener("cancel",function(e){e.preventDefault();dkClose();});
+dkSync();setTimeout(dkDays,0);   /* after the rest of the page script has set up My path and Countdown */
 
 /* ---------- DoD 8140 view: work role finder (v2.29) ---------- */
 var Q8S={m:"role",el:"cs",r:"511",c:"Security+",more:{},go:null};
@@ -6401,33 +6607,6 @@ function q8GuideBlock(name){
   return h;
 }
 
-/* drag the bar */
-var gdrag=null;
-function velOf(sm){var a=sm[0],b=sm[sm.length-1];return (a&&b&&b[0]>a[0])?(b[1]-a[1])/((b[0]-a[0])/1000):0;}
-grab.addEventListener("pointerdown",function(e){
-  if(state!=="idle") return;
-  sheetId++;if(shAnims) setSheet(sheetP);   /* catch the sheet where it is */
-  gdrag={y0:e.clientY,p0:sheetP,moved:0,sm:[[performance.now(),sheetP]]};
-  if(sheetP<.05&&!sheet.classList.contains("live")) onSheetOpen();
-  grab.setPointerCapture&&grab.setPointerCapture(e.pointerId);
-});
-grab.addEventListener("pointermove",function(e){
-  if(!gdrag) return;
-  var dy=e.clientY-gdrag.y0;gdrag.moved=Math.max(gdrag.moved,Math.abs(dy));
-  var raw=gdrag.p0-dy/sheetTravel();
-  setSheet(raw>1?1+(raw-1)*.15:raw);
-  var now=performance.now();gdrag.sm.push([now,sheetP]);while(gdrag.sm.length>2&&now-gdrag.sm[0][0]>100) gdrag.sm.shift();
-});
-function endGrab(){
-  if(!gdrag) return;var d=gdrag;gdrag=null;
-  if(d.moved<6){(d.p0>.5?closeSheet:openSheet)();return;}
-  var v=velOf(d.sm);(v>.5?true:v<-.5?false:sheetP>.45)?openSheet():closeSheet();
-}
-grab.addEventListener("pointerup",endGrab);grab.addEventListener("pointercancel",endGrab);
-grab.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();(sheetP>.5?closeSheet:openSheet)();}});
-
-/* pull down from the top of the content to close (touch) */
-var tdrag=null;
 /* Explore sheet parallax: glow at about half speed, the big title sinks into its line */
 var shGlow=$("#sh-glow"), shTitle=$("#ed-title"), shFxRaf=0;
 function shFx(){
@@ -6437,19 +6616,6 @@ function shFx(){
   shTitle.style.setProperty("--tsink",(p*.45*soft).toFixed(4)+"em");shTitle.style.opacity=(1-p*.5).toFixed(3);
 }
 shScroll.addEventListener("scroll",function(){if(!shFxRaf) shFxRaf=requestAnimationFrame(shFx);},{passive:true});
-shScroll.addEventListener("touchstart",function(e){if(sheetP<.98) return;tdrag={y0:e.touches[0].clientY,on:false,sm:[]};},{passive:true});
-shScroll.addEventListener("touchmove",function(e){
-  if(!tdrag) return;
-  var y=e.touches[0].clientY;
-  if(!tdrag.on){if(shScroll.scrollTop<=0&&y-tdrag.y0>8){tdrag.on=true;tdrag.y0=y;sheetId++;if(shAnims) setSheet(sheetP);}else return;}
-  e.preventDefault();
-  setSheet(1-Math.max(0,y-tdrag.y0)/sheetTravel());
-  var now=performance.now();tdrag.sm.push([now,sheetP]);while(tdrag.sm.length>2&&now-tdrag.sm[0][0]>100) tdrag.sm.shift();
-},{passive:false});
-shScroll.addEventListener("touchend",function(){
-  if(!tdrag) return;var t=tdrag;tdrag=null;if(!t.on) return;
-  (velOf(t.sm)<-.5||sheetP<.72)?closeSheet():openSheet();
-});
 veil.addEventListener("click",function(){closeSheet();});
 
 /* ---------- My path: five questions -> one personal roadmap (plain rules, no AI) ---------- */
@@ -6784,6 +6950,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.126",d:"2026-12-01",t:"New menu on the left edge: search, every page and every vendor are one tap away. Explore opens from the left, and the home fills the screen. Lite: the vendor planets no longer cover any button."},
   {v:"2.125",d:"2026-12-01",t:"Monthly fact check: fixed DoD 8140 roles for CC, CCNA and CCNA Cybersecurity, AWS Support plans, SC-500 time, ISC2 experience rules, CISSP 2027 outline and more."},
   {v:"2.124",d:"2026-12-01",t:"New vendor page: every cert in one list grouped by level, with a Guide button on each row. Tap a cert for its facts and DoD 8140 roles. Filter by 8140 or your certs."},
   {v:"2.123",d:"2026-12-01",t:"Lite mode: the globe is now one still picture. It no longer changes or reloads when you pick another vendor, so slow work computers stay smooth."},
@@ -6791,7 +6958,6 @@ var WHATS_NEW=[
   {v:"2.121",d:"2026-11-30",t:"New exam-day checklist in Countdown: what to do the week before, the morning of, and after, for test centers and online exams. Online exams don't accept a CAC or military ID."},
   {v:"2.120",d:"2026-11-30",t:"A broken or too-long shared link now says it can't open, and a guide link to a missing section opens the guide at the top with a note. Old unused practice-question code removed."},
   {v:"2.119",d:"2026-11-30",t:"Fixed: on work networks and Wi-Fi sign-in pages, a blocked file could break a guide on that device until the next update. Blocked files now say so, and work again once the network allows them."},
-  {v:"2.118",d:"2026-11-30",t:"The SAL1, SAL2, SEC1 and PT1 study guides now have hands-on PBQs: one real tool screen each (packet viewer, SIEM, case board, ATT&CK map, decoder, web log, request editor, terminal), 5 to 10 minutes."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -16194,13 +16360,14 @@ srchChipsEl.addEventListener("click",function(e){
 });
 function srchShow(from,kbd){
   if(srchOpen||(state!=="idle"&&state!=="open")||document.getElementById("splash")) return;
+  dkClose(true);
   srch.classList.toggle("snap",!!kbd);
   srchOpen=true;srchOpener=from||document.activeElement;
   clearTimeout(srchT);
   srchIn.value="";srchFilter="all";setChips();
   srchIn.placeholder=window.innerWidth<520?"Search certs, codes, acronyms":"Search certs, exam codes, acronyms, topics";
   srch.inert=false;srch.setAttribute("aria-hidden","false");
-  [app,sheet,panel].forEach(function(el){el.inert=true;});
+  [app,sheet,panel,dkRail].forEach(function(el){el.inert=true;});
   srch.classList.add("on");
   srchIn.focus({preventScroll:true});
   srchFit();
@@ -16215,7 +16382,7 @@ function srchClose(picked,kbd){
   srchOpen=false;srchFull=false;clearTimeout(srchT);
   if(srchRaf){cancelAnimationFrame(srchRaf);srchRaf=0;}
   srch.classList.remove("on");srch.setAttribute("aria-hidden","true");
-  [app,sheet,panel].forEach(function(el){el.inert=false;});
+  [app,sheet,panel,dkRail].forEach(function(el){el.inert=false;});
   restoreInert();
   if(srchIn===document.activeElement) srchIn.blur();
   if(!picked&&srchOpener&&srchOpener.isConnected&&srchOpener.focus) srchOpener.focus({preventScroll:true});
@@ -16241,11 +16408,6 @@ function setViewNow(name){
   if(name==="settings") setEnter();
   if(name==="dod") q8Enter();
   if(name==="wallet") walRender();
-}
-async function goExplore(){
-  if(state!=="open"||switching||guideBusy) return;
-  await back({quick:true});
-  if(state==="idle") openSheet();
 }
 async function goPage(name){
   if(state==="open") await back();
@@ -17250,6 +17412,7 @@ if(window.ResizeObserver) new ResizeObserver(resize).observe(stageEl);
    left the globe off to one side and the bottom bar in the wrong place in a Windows desktop app window. */
 (function(){
   var raf=0;function again(){if(raf) return;raf=requestAnimationFrame(function(){raf=0;resize();if(typeof setSheet==="function"&&!shAnims) setSheet(sheetP);frameWake();});}
+  homeRefit=again;
   if(window.ResizeObserver){var ro2=new ResizeObserver(again);ro2.observe(app);ro2.observe(document.documentElement);}
   if(window.visualViewport) visualViewport.addEventListener("resize",again);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(again);
@@ -17373,7 +17536,7 @@ function stRender(){
   links+='<button type="button" data-st="vendors">Browse vendors</button><button type="button" data-st="search">Search a cert</button>';
   if(h+links===stHTML) return;
   var first=!stHTML;stHTML=h+links;stAct.innerHTML=h;stLinks.innerHTML=links;
-  placeStart();
+  placeStart();homeRefit();
   if(!first&&!reduced) anim(stAct,[{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:500,easing:EZ});
 }
 if(stEl){
@@ -17417,7 +17580,7 @@ function rtRender(){
     var w=X.left<0?"expired":X.left===0?"expires this month":"expires in "+X.left+(X.left===1?" month":" months");
     html+='<div class="st-rt wal-rt"><button type="button" class="st-rt-go" data-walhome="1"><b>'+gEsc(q8Short(e.c))+'</b> '+w+' ('+WAL_MO[X.m-1]+' '+X.y+'). How to renew</button>'+
       '<button type="button" data-rt="'+gEsc(key)+'" aria-label="'+gEsc("Close the "+q8Short(e.c)+" renewal reminder")+'">&times;</button></div>';});}catch(err){}
-  el.innerHTML=html;el.hidden=!n;
+  el.innerHTML=html;el.hidden=!n;homeRefit();
 }
 rtRender();
 (function(){var el=document.getElementById("st-ret");if(el) el.addEventListener("click",function(e){

@@ -57,7 +57,7 @@ def test_explore_sheet_tabs(site):
     p = w.page
     p.click("#hdr-explore")
     p.wait_for_timeout(800)
-    assert p.locator("#sh-grab[aria-expanded=true]").count() == 1
+    assert p.locator("#sheet.is-open").count() == 1 and p.locator("#hdr-explore[aria-expanded=true]").count() == 1
     text = p.inner_text("#sheet")
     for tab in ("Overview", "Career paths", "DoD 8140", "Funding", "Settings"):
         assert tab in text, tab
@@ -81,16 +81,22 @@ def test_guide_quiz_to_the_end(site):
 
 @pytest.mark.parametrize("device", ["iphone13", "small320"])
 def test_notch_safe_areas(site, device):
-    """iPhone notch and home bar: the header stays below the top inset and the sheet's pull tab above the bottom one."""
+    """iPhone notch and home bar: the header stays below the top inset, and the home's last line and the dock strip's
+    last button stay above the bottom one (v2.125: the bottom pull tab is gone, the home runs to the bottom)."""
     p = site(device=device).page
     p.evaluate("""() => { const s = document.documentElement.style;
         s.setProperty('--sat', '59px'); s.setProperty('--sab', '34px'); dispatchEvent(new Event('resize')); }""")
     p.wait_for_timeout(900)
     top = p.evaluate("document.querySelector('#hdr-search').getBoundingClientRect().top")
-    grab = p.evaluate("document.querySelector('#sh-grab').getBoundingClientRect().bottom")
+    low = p.evaluate("Math.max(...[...document.querySelectorAll('#start,.readout,.bottom .foot,.crest')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0).map(r => r.bottom))")
     h = p.evaluate("innerHeight")
     assert top >= 59, "header is under the notch (top %s px)" % top
-    assert grab <= h - 34 + 1, "pull tab is under the home bar (bottom %s of %s px)" % (grab, h)
+    assert low <= h - 34 + 1, "the home's last line is under the home bar (bottom %s of %s px)" % (low, h)
+    p.click("#dk-mini [data-dk=explore]")
+    p.wait_for_timeout(600)
+    strip = p.evaluate("(() => { const b = [...document.querySelectorAll('#dk-rail button')]; return [b[0].getBoundingClientRect().top, b[b.length - 1].getBoundingClientRect().bottom, document.querySelector('#ed-title').getBoundingClientRect().top]; })()")
+    assert strip[0] >= 59 and strip[2] >= 59, "the strip or the Explore title is under the notch %s" % strip
+    assert strip[1] <= h - 34 + 1, "the strip's last button is under the home bar %s" % strip
 
 
 def test_security_plus_v8_official_objectives(site):

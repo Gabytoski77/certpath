@@ -74,7 +74,8 @@ def test_explore_opens_and_switches_in_one_step_in_light(site):
     assert p.evaluate("getComputedStyle(document.getElementById('veil')).transitionDuration").startswith("0s")
 
 
-@pytest.mark.parametrize("vp,dpr,size", [((1536, 730), 1.25, 1300), ((1280, 620), 1.5, 1300), ((1366, 657), 1, 1000)])
+# v2.125: the still globe is fitted so its planets clear the home controls, so at 1280x620 it is smaller and the 1000 px picture is enough
+@pytest.mark.parametrize("vp,dpr,size", [((1536, 730), 1.25, 1300), ((1280, 620), 1.5, 1000), ((1366, 657), 1, 1000)])
 def test_globe_picture_size_for_work_laptops(site, vp, dpr, size):
     w = site(lite=True, wait=3000, viewport={"width": vp[0], "height": vp[1]}, device_scale_factor=dpr)
     p = w.page
