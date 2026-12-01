@@ -1,6 +1,6 @@
 /* MyNextCert service worker: makes the site installable and usable offline.
    Change VERSION whenever you upload a new index.html so phones pick it up quickly. */
-var VERSION = "certpath-v129";
+var VERSION = "certpath-v130";
 /* everything the app needs lives on this site (no outside servers). The page, icons and fonts are cached on install;
    three.js, Lenis and the 3D map file (world.js) are saved the first time they're used. Lite mode never loads them,
    so it never downloads them either. */
@@ -9,9 +9,34 @@ var SHELL = [ "manifest.webmanifest", "icon-192.png", "icon-512.png",
              "fonts/fonts.css", "fonts/inter-tight.woff2", "fonts/geist.woff2",
              "fonts/cp-mono-regular.woff2", "fonts/cp-mono-medium.woff2"];
 
+/* v2.119: a file is saved only if it really is the kind of file that was asked for. A network filter (like the CG web
+   filter) or a Wi-Fi sign-in page often answers ANY address with its own HTML page and status 200. Saving that would
+   break the file on this device: a guide or engine (saved under its hash) would stay broken until the next release. */
+var APP_MARK = 'name="apple-mobile-web-app-title" content="MyNextCert"';   /* only the app's own page has this line */
+function typeOk(path, res) {
+  if (!res || !res.ok || res.redirected || res.type === "opaqueredirect") return false;   /* a sign-in page often redirects */
+  var ct = (res.headers.get("content-type") || "").toLowerCase();
+  if (/\.json$/.test(path)) return ct.indexOf("json") >= 0;
+  if (/\.js$/.test(path)) return ct.indexOf("javascript") >= 0;
+  if (/\.(webp|png|jpe?g|gif|svg|ico)$/.test(path)) return ct.indexOf("image/") === 0;
+  if (/\.css$/.test(path)) return ct.indexOf("text/css") === 0;
+  if (/\.webmanifest$/.test(path)) return ct.indexOf("json") >= 0;
+  if (/(\.html|\/)$/.test(path)) return ct.indexOf("text/html") === 0;
+  return ct.indexOf("text/html") < 0;   /* fonts and anything else: never an HTML page in its place */
+}
+function appOk(res) {   /* the app's own page, not a block page that came back with status 200 */
+  if (!res || !res.ok || res.redirected || !/text\/html/i.test(res.headers.get("content-type") || "")) return Promise.resolve(false);
+  return res.clone().text().then(function (t) { return t.indexOf(APP_MARK) >= 0; }, function () { return false; });
+}
+
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) {
-    return Promise.all([c.addAll(SHELL), fetch("index.html", { cache: "no-store" }).then(function (r) { return c.put("index.html", r); })]);
+    /* each file is checked before it is saved (no addAll): a blocked file is simply fetched again later, when it's used */
+    var saves = SHELL.map(function (u) {
+      return fetch(u).then(function (r) { if (typeOk(new URL(u, location.href).pathname, r)) return c.put(u, r); }).catch(function () {});
+    });
+    saves.push(fetch("index.html", { cache: "no-store" }).then(function (r) { return appOk(r).then(function (ok) { if (ok) return c.put("index.html", r); }); }).catch(function () {}));
+    return Promise.all(saves);
   }).then(function () { return self.skipWaiting(); }));
 });
 
@@ -34,7 +59,8 @@ self.addEventListener("activate", function (e) {
                 if (carried[path]) return null;
                 carried[path] = 1;
               }
-              return cur.match(r).then(function (have) { return have ? null : c.match(r).then(function (res) { return res ? cur.put(r, res) : null; }); });
+              /* v2.119: a bad copy saved by an older version (a block page) is not carried over */
+              return cur.match(r).then(function (have) { return have ? null : c.match(r).then(function (res) { return res && typeOk(path, res) ? cur.put(r, res) : null; }); });
             }));
           });
         });
@@ -62,17 +88,17 @@ self.addEventListener("fetch", function (e) {
     var home = url.pathname === new URL("./", location.href).pathname || url.pathname === new URL("index.html", location.href).pathname;
     var fromNet = function (res) {
       if (res.type === "opaqueredirect") return res;
-      /* an error page never replaces the saved app. A wrong address (404 anywhere but the home page) shows the
-         site's own "page not found" page (v2.46); a server error, or a 404 for the home page itself, shows the saved app */
-      if (!res.ok) {
-        if (res.status === 404 && !home) return res;
-        return caches.match("index.html").then(function (m) { return m || res; });
-      }
-      /* only the app itself is saved as the offline copy (v2.46: opening /robots.txt or /404.html used to replace it) */
-      if (home && /text\/html/i.test(res.headers.get("content-type") || "")) {
-        var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put("index.html", copy); });
-      }
-      return res;
+      /* v2.119: any address other than the home page shows what the network really answered: the site's own
+         "page not found" page (v2.46), or a network's block message, instead of hiding it behind the saved app */
+      if (!home) return res;
+      /* an error page never replaces the saved app: a server error, or a 404 for the home page itself, shows the saved app */
+      if (!res.ok) return caches.match("index.html").then(function (m) { return m || res; });
+      /* only the app itself is saved as the offline copy (v2.46: opening /robots.txt or /404.html used to replace it;
+         v2.119: neither does a block page or Wi-Fi sign-in page that answers with status 200) */
+      return appOk(res).then(function (ok) {
+        if (ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put("index.html", copy); }); }
+        return res;
+      });
     };
     var net = fetch(req.url, { cache: "no-cache", credentials: "same-origin", redirect: "manual" });
     if (home) {
@@ -99,9 +125,10 @@ self.addEventListener("fetch", function (e) {
     var guide = /\/(guides\/[a-z0-9_]+\.json|vendor\/(?:pbq-engine|socsim|socsim-tools|pentestlab)\.js)$/.test(url.pathname) && url.search.indexOf("h=") >= 0;
     e.respondWith(caches.open(VERSION).then(function (c) {
       return c.match(req).then(function (hit) {
+        if (hit && !typeOk(url.pathname, hit)) { c.delete(req); hit = undefined; }   /* v2.119: a bad saved copy is dropped and fetched again */
         if (hit && guide) return hit;
         var net = fetch(req).then(function (res) {
-          if (res && res.ok) {
+          if (typeOk(url.pathname, res)) {   /* v2.119: never save a block page in a file's place */
             c.put(req, res.clone());
             if (guide) c.keys().then(function (ks) {
               ks.forEach(function (k) { var u = new URL(k.url); if (u.pathname === url.pathname && u.search !== url.search) c.delete(k); });
@@ -120,8 +147,8 @@ self.addEventListener("fetch", function (e) {
 function pageRefresh(res) {
   /* the site moved (a redirect): forget the saved copy, so the next open follows the move instead of staying on it (v2.43) */
   if (res.type === "opaqueredirect") return caches.open(VERSION).then(function (c) { return c.delete("index.html"); }).then(tellPages);
-  if (!res.ok || !/text\/html/i.test(res.headers.get("content-type") || "")) return null;
-  return caches.match("index.html").then(function (old) {
+  /* v2.119: only the app's own page may replace the saved copy; a block page or Wi-Fi sign-in page never does */
+  return appOk(res).then(function (ok) { if (ok) return caches.match("index.html").then(function (old) {
     if (!old) return caches.open(VERSION).then(function (c) { return c.put("index.html", res); });
     var tag = res.headers.get("etag");
     if (tag && tag === old.headers.get("etag")) return null;   /* same file: nothing to do */
@@ -129,7 +156,7 @@ function pageRefresh(res) {
       if (t[0] === t[1]) return null;
       return caches.open(VERSION).then(function (c) { return c.put("index.html", res); }).then(tellPages);
     });
-  });
+  }); });
 }
 /* the window that is opening may not be listed yet, so look again a few times before giving up. v2.98: the window
    listed first can still be the old page that is closing (a reload), so the message is sent twice more, 1 s and 3 s

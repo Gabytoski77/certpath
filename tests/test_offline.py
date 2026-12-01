@@ -94,7 +94,8 @@ def _tiny_site(tmp_path):
     return srv, "http://localhost:%d/" % srv.server_address[1]
 
 
-_PAGE = ('<!doctype html><title>t</title><p id="v">%s</p><script>'
+# v2.119: the service worker saves a page as "the app" only if it carries the app's own marker line (a block page doesn't)
+_PAGE = ('<!doctype html><title>t</title><meta name="apple-mobile-web-app-title" content="MyNextCert"><p id="v">%s</p><script>'
          'navigator.serviceWorker.addEventListener("message",function(e){document.body.dataset.msg=e.data&&e.data.type;});'
          'navigator.serviceWorker.startMessages();navigator.serviceWorker.register("sw.js")</script>')
 

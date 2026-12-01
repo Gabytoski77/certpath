@@ -2647,7 +2647,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.118</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.119</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -6425,6 +6425,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.119",d:"2026-11-30",t:"Fixed: on work networks and Wi-Fi sign-in pages, a blocked file could break a guide on that device until the next update. Blocked files now say so, and work again once the network allows them."},
   {v:"2.118",d:"2026-11-30",t:"The SAL1, SAL2, SEC1 and PT1 study guides now have hands-on PBQs: one real tool screen each (packet viewer, SIEM, case board, ATT&CK map, decoder, web log, request editor, terminal), 5 to 10 minutes."},
   {v:"2.117",d:"2026-11-30",t:"Linux Essentials, Security Essentials, LPIC-1, LPIC-2, AWS and Azure study guides now have the new hands-on PBQs (2 each, LPIC-1 has 4)."},
   {v:"2.116",d:"2026-11-29",t:"On phones, pressing Run after picking a command from the list no longer opens the list again."},
@@ -6432,7 +6433,6 @@ var WHATS_NEW=[
   {v:"2.114",d:"2026-11-29",t:"Cisco: the CyberOps, CCNA and CCST IT Support practice exams now use the new hands-on PBQs, and every Cisco study guide has 2 of them."},
   {v:"2.113",d:"2026-11-29",t:"ISC2: CISSP, CCSP, CGRC and SSCP practice exams now use the new hands-on PBQs, and every ISC2 study guide has 2 of them."},
   {v:"2.112",d:"2026-11-29",t:"Every CompTIA study guide has 2 new hands-on PBQs, the same kind as the practice exams. Fixed the home screen glitch after a TryHackMe PBQ on phones."},
-  {v:"2.111",d:"2026-11-29",t:"New loading screen. On work PCs, PBQ dropdowns now open, and every command, search and report field can be picked from a list (no typing). Old-style Security+ PBQs removed."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -13975,10 +13975,15 @@ function gNeedsLoad(G){return !!(G&&G.lz&&!G.full);}
 /* the guide files are ours, but never let a key like __proto__ reach an assignment */
 function gSafeKey(k){return k!=="__proto__"&&k!=="constructor"&&k!=="prototype";}
 function gQN(G){return G.quiz?G.quiz.length:(G.quizN||0);}
+/* v2.119: a network filter or Wi-Fi sign-in page can answer a site file with its own web page (status 200).
+   That answer is marked "blocked", so the message can say so instead of "check your connection". */
+function gBlocked(r){if(/text\/html/i.test(r.headers.get("content-type")||"")){var e=new Error("blocked by the network");e.blocked=true;throw e;}return r;}
+var NET_BLOCKED="Your network blocked this file. Some work networks do. Try another network, like your phone's data, or ask your IT team to allow mynextcert.com.";
+function gNetMsg(e,dflt){return e&&e.blocked?NET_BLOCKED:dflt;}
 function gFetchJSON(url,ms){
   return new Promise(function(ok,no){
     var ctl=window.AbortController?new AbortController():null, t=setTimeout(function(){if(ctl) ctl.abort();no(new Error("timeout"));},ms||15000);
-    fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok) throw new Error("http "+r.status);return r.json();})
+    fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok) throw new Error("http "+r.status);return gBlocked(r).json();})
       .then(function(j){clearTimeout(t);ok(j);},function(e){clearTimeout(t);no(e);});
   });
 }
@@ -14002,14 +14007,14 @@ function gLoadSearch(){
   },function(){gSrch="failed";});
 }
 /* what shows while a guide downloads, and when it can't */
-function guideLoadView(i,name,failed){
+function guideLoadView(i,name,failed,err){
   var body=panel.querySelector("#p-body");if(!body) return;
   guideName=name;panel.classList.add("in-guide");gJumpDrop();
   var box=document.createElement("div"), s=document.createElement("div"), h=document.createElement("p");
   box.className="g";box.id="guide";s.className="g-load";s.setAttribute("role","status");h.className="g-load-t";
   if(!failed){h.textContent="Loading the "+q8Short(name)+" guide…";s.appendChild(h);}
   else{
-    h.textContent=navigator.onLine===false?"You're offline, and this guide hasn't been downloaded yet. Connect once to download it. After that it works offline.":"Couldn't load this guide. Check your connection and try again.";
+    h.textContent=navigator.onLine===false?"You're offline, and this guide hasn't been downloaded yet. Connect once to download it. After that it works offline.":gNetMsg(err,"Couldn't load this guide. Check your connection and try again.");
     var b=document.createElement("button");b.type="button";b.className="g-btn g-load-retry";b.textContent="Try again";
     b.addEventListener("click",function(){renderGuide(i,name);});
     s.appendChild(h);s.appendChild(b);
@@ -14040,7 +14045,7 @@ function renderGuide(i,name){
   if(gNeedsLoad(GUIDES[name])){
     guideLoadView(i,name,false);
     needGuide(name).then(function(){if(guideName===name&&panel.querySelector("#guide .g-load")) renderGuide(i,name);},
-      function(){if(guideName===name&&panel.querySelector("#guide .g-load")) guideLoadView(i,name,true);});
+      function(e){if(guideName===name&&panel.querySelector("#guide .g-load")) guideLoadView(i,name,true,e);});
     return;
   }
   var G=GUIDES[name], v=VENDORS[i], body=panel.querySelector("#p-body");
@@ -14517,7 +14522,7 @@ async function mxLoad(G,ver){
   var bk=mxBankList(G).filter(function(x){return x.ver===ver;})[0];if(!bk) return null;
   if(MX_BANKS[bk.path]) return MX_BANKS[bk.path];
   var res=await fetch(bk.path,{credentials:"same-origin"});if(!res.ok) throw new Error("http "+res.status);
-  var raw=await res.json();
+  var raw=await gBlocked(res).json();
   if(raw&&Array.isArray(raw.q)){   /* if an engine can't load, its questions are left out */
     if(raw.q.some(function(x){return pbqxNew(x)&&x.kind!=="socsim"&&x.kind!=="pentestlab";})) await pbqxLoad();
     if(raw.q.some(function(x){return x&&x.kind==="socsim"&&pbqxNew(x);})) await socLoad(raw.q.some(function(x){return socNeedsTools(x)&&pbqxNew(x);}));
@@ -14758,7 +14763,7 @@ async function mxStart(G,kind,opt){
   opt=opt||{};
   var B=null;
   if(kind==="full"||kind==="half"||opt.ver){
-    try{B=await mxLoad(G,opt.ver);}catch(e){toast("Couldn't load the question bank. Check your connection and try again.");return;}
+    try{B=await mxLoad(G,opt.ver);}catch(e){toast(gNetMsg(e,"Couldn't load the question bank. Check your connection and try again."));return;}
     if(!B){toast("That practice exam isn't available yet.");return;}
   }
   opt.bank=B;opt.cert=mxCertName(G);
@@ -14768,8 +14773,8 @@ async function mxStart(G,kind,opt){
 }
 async function mxResume(){
   var r=mxSaved();if(!r) return;var G=mxGuideOf(r.gid);if(!G){gSet("cgcp.mx.run",null);return;}
-  if(gNeedsLoad(G)){try{await needGuide(mxCertName(G));}catch(e){toast("Couldn't load that guide. Check your connection and try again.");return;}}
-  if(r.src==="bank"){try{await mxLoad(G,r.ver);}catch(e){toast("Couldn't load the question bank. Check your connection and try again.");return;}}
+  if(gNeedsLoad(G)){try{await needGuide(mxCertName(G));}catch(e){toast(gNetMsg(e,"Couldn't load that guide. Check your connection and try again."));return;}}
+  if(r.src==="bank"){try{await mxLoad(G,r.ver);}catch(e){toast(gNetMsg(e,"Couldn't load the question bank. Check your connection and try again."));return;}}
   /* drop items whose question no longer exists (a bank update) */
   r.items=r.items.filter(function(it){return mxItemOk(mxQ(r,G,it),it);});if(!r.items.length){gSet("cgcp.mx.run",null);toast("That saved exam can't be resumed.");return;}
   if(r.i>=r.items.length) r.i=r.items.length-1;
@@ -15143,7 +15148,7 @@ function gPbqX(G,k,anim1){
     gPbqLoad(p).then(function(ok){
       if(box.dataset.tok!==tok||!host.isConnected) return;
       E=pbqxE(p);
-      if(!ok||!E||!E.valid(p,gPbqDs(p))){host.innerHTML='<p class="g-qhint">This PBQ could not load. Check your connection and open it again.</p>';return;}
+      if(!ok||!E||!E.valid(p,gPbqDs(p))){host.innerHTML='<p class="g-qhint">This PBQ could not load. Check your connection and open it again. If it keeps failing, your network may be blocking the site\'s files: try another network.</p>';return;}
       it=E.newItem(p);
       /* ids start with "pxg-" so an exam PBQ opened over the guide can't clash with this one */
       host.textContent="";E.render(p,it,host,{idp:"pxg-",say:function(t){msg.textContent=t;},save:function(){rev.hidden=true;}});
@@ -15368,8 +15373,8 @@ async function lkGo(){
     var G=GUIDES[L.name];
     if(L.k==="set"){
       var ids=L.ids, label="Guide questions", min=0;
-      if(L.ver!=="quiz"){var B=null;try{B=await mxLoad(G,L.ver);}catch(e){B=null;}
-        if(!B){toast("Couldn't load that question bank. Check your connection and try again.");return;}
+      if(L.ver!=="quiz"){var B=null, bErr=null;try{B=await mxLoad(G,L.ver);}catch(e){B=null;bErr=e;}
+        if(!B){toast(gNetMsg(bErr,"Couldn't load that question bank. Check your connection and try again."));return;}
         ids=ids.filter(function(id){return !!B.byId[id];});label=G.versions[L.ver].label+" · "+G.versions[L.ver].code;min=Math.max(1,Math.ceil(ids.length*B.format.min/B.format.n));}
       else{var have={};(G.quiz||[]).forEach(function(q){have[mxQid(q)]=1;});ids=ids.filter(function(id){return !!have[id];});min=Math.max(1,Math.ceil(ids.length*mxPace(G)));}
       if(!ids.length){toast("Those shared questions aren't in this version of the site anymore.");return;}
