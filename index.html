@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-8Y27xzHvrd605SVgNQrrKIHfJoaTGvGARUBwsaidnsg=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-Lp5SNotadOHQzNXQdeFmTDZUKNfNfyeucZWHG41q5MA=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -381,28 +381,7 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
 .tag{font:600 9.5px/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--v-line);border-radius:2px;padding:6px 8px;color:var(--v-fg)}
 .tag.plan{border-style:dashed;color:var(--v-muted)}
 .p-note{margin:24px 0 0;font:400 11.5px/1.65 var(--f-ui);color:var(--v-muted);max-width:72ch}
-/* Colleges page (v2.23) */
-.col-ta{display:flex;justify-content:space-between;align-items:center;gap:18px 28px;flex-wrap:wrap;margin:6px 0 4px;padding:20px 22px;border-radius:10px;border:1px solid color-mix(in srgb,var(--v-accent) 35%,var(--v-line));
-  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--v-accent) 12%,transparent),transparent 60%)}
-.col-ta-n{display:flex;flex-wrap:wrap;gap:14px 34px}
-.col-ta-n div{display:grid;gap:4px;min-width:120px}
-.col-ta-n b{font:700 22px/1 var(--f-disp);letter-spacing:-.02em;color:var(--v-fg);font-variant-numeric:tabular-nums}
-.col-ta-n span{font:400 11.5px/1.4 var(--f-ui);color:var(--v-muted);max-width:22ch}
-.col-tools{align-items:flex-end}
-.col-flt{display:flex;flex-wrap:wrap;gap:8px}
-.col-flt button{font:600 10px/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;padding:9px 12px;border-radius:999px;border:1px solid var(--v-line);color:var(--v-muted);transition:color .3s var(--ez),border-color .3s var(--ez),background .3s var(--ez)}
-.col-flt button[aria-pressed="true"]{color:var(--v-fg);border-color:color-mix(in srgb,var(--v-accent) 70%,transparent);background:color-mix(in srgb,var(--v-accent) 14%,transparent)}
-@media (hover:hover) and (pointer:fine){.col-flt button:hover{color:var(--v-fg)}}
-.col-flt button:active{transform:scale(.97);transition-duration:.1s}
-.col-sort{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.col-sort .lab{color:var(--v-muted)}
-@media (min-width:721px){.col-head,.cert.col .c-row{grid-template-columns:4ch minmax(0,1fr) 128px 112px 40px 18px}}
-.col-rate{white-space:nowrap}
-.col-pay{display:grid;gap:3px}
-.col-pay b{font:600 15px/1 var(--f-disp);color:var(--v-fg);font-variant-numeric:tabular-nums}
-.col-pay.z b{color:var(--ok)}
-.col-pay small{font:500 9px/1.2 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--v-muted)}
-.cert.col[hidden]{display:none}
+/* Colleges page (v2.23; the list itself is the vendor page's since v2.127) */
 .c-pad .col-lead{font-size:14.5px;line-height:1.55;color:var(--v-fg);max-width:70ch}
 .col-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 26px;margin:2px 0 4px}
 .col-facts div{display:grid;gap:5px;align-content:start;padding-top:12px;border-top:1px solid var(--v-line)}
@@ -431,16 +410,6 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
 .c-pad .cw-note{font-size:12px;line-height:1.5}
 .col-empty{margin:18px 4px 0;font:400 13px var(--f-ui);color:var(--v-muted)}
 .col-srcs a{color:var(--v-muted)}
-@media (max-width:720px){
-  .col-ta{padding:16px;gap:14px}
-  .col-ta-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
-  .col-ta-n div{min-width:0}
-  .col-ta-n b{font-size:17px}
-  .col-ta-n span{font-size:10.5px}
-  .col-tools{align-items:flex-start}
-  .cert.col .c-meta-m{gap:12px}
-  .col-pay{grid-auto-flow:column;align-items:baseline;gap:6px}
-}
 .fund-col{display:flex;justify-content:space-between;align-items:center;gap:14px 20px;flex-wrap:wrap;margin:0 0 26px;padding:16px 18px;border:1px solid var(--hair-2);border-radius:10px}
 .fund-col p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink-2);max-width:46ch}
 .p-foot{margin:22px 0 0;font:600 9.5px/1.4 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--v-muted)}
@@ -1997,6 +1966,48 @@ html.kbd .touch-only{display:none}
 .sr-foot kbd{margin-right:3px;padding:3px 5px}
 .sr-n{margin-left:auto;font:500 10.5px var(--f-mono)}
 .cert.hit .c-row{animation:certHit 2.2s var(--ez) .35s both}
+/* v2.127 motion: press feedback on the vendor page, "Your next cert" in the vendor color, hex burst, facts that grow out of the row */
+.vp-go,.vp-chip,.vp-next,.vp-seg button{transition:transform .28s var(--ez),border-color .2s,background-color .2s}
+.vp-go:active,.vp-chip:not(:disabled):active,.vp-next:active,.vp-seg button:active{transform:scale(.96);transition-duration:.08s}
+.vp-r{transition:background-color .2s}
+.vp-r:active{background:rgba(255,255,255,.05)}
+.vp-next{background:linear-gradient(170deg,color-mix(in srgb,var(--v-accent) 28%,var(--v-surface)) 0%,color-mix(in srgb,var(--v-accent) 9%,var(--v-surface)) 100%);
+  border-color:color-mix(in srgb,var(--v-accent) 62%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 28px -20px var(--v-accent)}
+.vp-next .lab{color:color-mix(in srgb,var(--v-accent) 50%,#fff)}
+.vp-next .vp-dot{box-shadow:inset 0 0 0 3px #171c25,inset 0 0 0 8px #f2f4f7}
+.hx-burst{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none}
+.hx-burst i{position:absolute;left:-7px;top:-8px;width:14px;height:16px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c);opacity:0;will-change:transform,opacity}
+.hx-burst b{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:2px solid var(--c);opacity:0}
+/* v2.127: Colleges uses the vendor page's list (grouped by what you pay), with a school's facts opening in place */
+.cl-ta{display:grid;gap:10px}
+.cl-ta .vp-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cl-ta .vp-tl{background:var(--v-surface)}
+.cl-ta .g-btn{justify-self:start}
+.cl-pay{display:grid;justify-items:end;gap:4px;margin-right:14px;text-align:right;cursor:pointer}
+.cl-pay b{font:700 19px/1 var(--f-disp);color:#fff;font-variant-numeric:tabular-nums}
+.cl-pay.z b{color:var(--v-accent)}
+.cl-pay small{font:500 9.5px/1.25 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--v-muted);white-space:nowrap}
+.cl-row .vp-n{font-size:16px}
+.cl-det .col-lead{margin:0;font-size:14px;line-height:1.55;color:var(--v-fg)}
+.cl-det .col-facts{grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+.cl-det .col-facts dd{font-size:13px}
+.cl-det .col-lab{color:var(--v-muted);margin:0 0 8px;font:600 9.5px/1.3 var(--f-ui);letter-spacing:.14em}
+.cl-det .cw-note,.cl-det .col-chk{margin:0;font-size:12px;line-height:1.5;color:var(--v-muted)}
+.cl-det .col-wgu{padding:14px 0 0}
+.cl-held{margin:0;font-size:13.5px;line-height:1.45;color:var(--v-fg)}
+.cl-held b{color:#fff}
+.col-cert.held{background:#f2f4f7;border-color:#f2f4f7;color:#0d1117}
+@media (min-width:1100px){
+  .cl .vp-main{grid-template-columns:minmax(0,1fr) 380px}
+  .cl .vp-list{grid-template-columns:minmax(0,1fr)}
+  .cl .vp-list .vp-card{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cl .vp-r{min-height:104px}
+  .cl .vp-sub{padding-right:0;padding-bottom:26px}
+  .cl-pay{position:absolute;left:52px;bottom:12px;margin:0;grid-auto-flow:column;align-items:baseline;justify-items:start;gap:7px}
+  .cl-pay b{font-size:17px}
+  .cl-ta{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+  .cl .vp-side{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain}
+}
 @keyframes certHit{0%{background:color-mix(in srgb,var(--v-accent) 0%,transparent)}18%{background:color-mix(in srgb,var(--v-accent) 16%,transparent)}100%{background:color-mix(in srgb,var(--v-accent) 0%,transparent)}}
 @media (max-width:720px){
   .srch-btn{min-width:0;width:32px;padding:0;justify-content:center}
@@ -2852,7 +2863,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.126</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.127</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
     <div class="hdr-r" data-rv="1">
     <button type="button" class="hdr-btn srch-btn" id="hdr-search" aria-label="Search certs" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg><span class="sb-l">Search certs</span><kbd class="sb-k kbd-k" data-k="Ctrl K" aria-hidden="true"></kbd></button>
@@ -3800,6 +3811,58 @@ function anim(el,frames,opts){
   try{return el.animate(frames,opts);}catch(e){return null;}
 }
 function done(a){return a&&a.finished?a.finished.catch(function(){}):Promise.resolve();}
+/* v2.127 motion helpers. All of them do nothing in Lite / reduced motion (anim() returns null there). */
+/* rows and group headers come in one after another (the old ranked list did this; the v2.124 list lost it) */
+function rowsIn(root,base,slow){
+  if(reduced||!root) return;
+  Array.prototype.forEach.call(root.querySelectorAll(".vp-gh,.vp-row"),function(el,n){
+    anim(el,[{opacity:0,transform:"translateY("+(slow?16:10)+"px)"},{opacity:1,transform:"none"}],{duration:slow?560:340,delay:(base||0)+Math.min(n,14)*(slow?34:24),easing:EZ,fill:"backwards"});
+  });
+}
+/* a row's facts grow out of the row you tapped and fold back into it; a second tap mid-way just takes over */
+function detStop(d){if(d.dataset.closing){delete d.dataset.closing;d.style.overflow="";if(d.getAnimations) d.getAnimations().forEach(function(a){a.cancel();});}}
+function detOpen(d){
+  if(reduced||!d.animate) return;
+  var h=d.offsetHeight;if(!h) return;
+  d.style.overflow="hidden";
+  var a=anim(d,[{height:"0px",opacity:0},{height:h+"px",opacity:1}],{duration:300,easing:EZ}), fin=function(){d.style.overflow="";};
+  if(a){a.onfinish=fin;a.oncancel=fin;}else fin();
+  tilesIn(d,90);
+}
+function tilesIn(root,base){
+  Array.prototype.forEach.call(root.querySelectorAll(".vp-tl"),function(t,n){anim(t,[{opacity:0,transform:"translateY(8px) scale(.96)"},{opacity:1,transform:"none"}],{duration:380,delay:base+n*35,easing:EZ,fill:"backwards"});});
+}
+function detClose(d){
+  var a=null, end=function(){d.style.overflow="";if(d.dataset.closing){delete d.dataset.closing;d.hidden=true;d.innerHTML="";if(a) try{a.cancel();}catch(e){}}};
+  d.dataset.closing="1";
+  if(reduced||!d.animate||!d.offsetHeight){end();return;}
+  d.style.overflow="hidden";
+  a=anim(d,[{height:d.offsetHeight+"px",opacity:1},{height:"0px",opacity:0}],{duration:200,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
+  if(a){a.onfinish=end;a.oncancel=end;}else end();
+}
+/* the wide screen's side card slides in from the list's side when you pick another row */
+function sideIn(side){var c=side&&side.firstElementChild;if(!c) return;anim(c,[{opacity:0,transform:"translateX(-14px)"},{opacity:1,transform:"none"}],{duration:280,easing:EZ});tilesIn(side,60);}
+/* a short burst of hexagons in the cert's vendor color, for the moments worth ending on */
+function hexBurst(el,color,host){
+  if(reduced||!el||!el.getBoundingClientRect||!el.animate) return;
+  var r=el.getBoundingClientRect();if(!r.width) return;
+  var c=/^#[0-9a-f]{3,8}$/i.test(color||"")?color:"#bcd6ea", w=document.createElement("div"), N=24, R=Math.max(r.width,r.height)/2;
+  w.className="hx-burst";w.setAttribute("aria-hidden","true");
+  w.style.transform="translate("+(r.left+r.width/2).toFixed(1)+"px,"+(r.top+r.height/2).toFixed(1)+"px)";
+  var ring=document.createElement("b");ring.style.setProperty("--c",c);w.appendChild(ring);
+  for(var k=0;k<N;k++){var p=document.createElement("i");p.style.setProperty("--c",k%3===1?"#f2f4f7":c);w.appendChild(p);}
+  (host||document.body).appendChild(w);
+  anim(ring,[{opacity:.75,transform:"scale("+(R/60*.8).toFixed(2)+")"},{opacity:0,transform:"scale("+(R/60*2.2).toFixed(2)+")"}],{duration:750,easing:EZ});
+  Array.prototype.forEach.call(w.querySelectorAll("i"),function(p,k){
+    var a=(k/N)*Math.PI*2+(Math.random()-.5)*.5, d=R+46+Math.random()*96, sc=.5+Math.random()*.9, rot=Math.round(Math.random()*260-130);
+    anim(p,[{opacity:0,transform:"translate("+(Math.cos(a)*R*.55).toFixed(1)+"px,"+(Math.sin(a)*R*.55).toFixed(1)+"px) scale(.2)"},
+      {opacity:1,offset:.2},
+      {opacity:0,transform:"translate("+(Math.cos(a)*d).toFixed(1)+"px,"+(Math.sin(a)*d+36).toFixed(1)+"px) rotate("+rot+"deg) scale("+sc.toFixed(2)+")"}],
+      {duration:950+Math.round(Math.random()*350),delay:Math.round(Math.random()*90),easing:"cubic-bezier(.12,.8,.3,1)",fill:"both"});
+  });
+  setTimeout(function(){if(w.parentNode) w.parentNode.removeChild(w);},1700);
+}
+
 
 var E={
   inOutCubic:function(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;},
@@ -4898,7 +4961,7 @@ var VP_LV=["Entry","Core","Associate","Intermediate","Specialty","Professional",
 var VP_NOTE={Entry:"Start here",Core:"Most billets ask for it",Associate:"The working level",Intermediate:"After the core",Specialty:"One focus area",Professional:"Senior level",Advanced:"Senior level",Expert:"Top level"};
 var VP_SORT=[["path","By level","Path order"],["easy","Easiest first","Easiest first"],["hard","Hardest first","Hardest first"]];
 var VP_ARROW='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
-var vp={sort:"path",flt:"all",open:"",pref:"",i:0};
+var vp={sort:"path",flt:"all",open:"",pref:"",i:0,shown:""};
 var vpWide=window.matchMedia?matchMedia("(min-width:1100px)"):{matches:false};
 /* what this person holds (My certs), is studying (exam date, else the first open step of their path) and has in their path */
 function vpMine(){
@@ -4962,15 +5025,17 @@ function vpShow(){
     r.classList.toggle("open",on&&!wide);r.classList.toggle("sel",on&&wide);
     if(wide){b.removeAttribute("aria-expanded");b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-controls","vp-side");}
     else{b.removeAttribute("aria-pressed");b.setAttribute("aria-expanded",String(on));b.setAttribute("aria-controls",d.id);}
-    if(on&&!wide){if(d.hidden){d.innerHTML=vpDetail(vpFind(v,name),M);d.hidden=false;}}
-    else if(!d.hidden){d.hidden=true;d.innerHTML="";}
+    if(on&&!wide){detStop(d);if(d.hidden){d.innerHTML=vpDetail(vpFind(v,name),M);d.hidden=false;detOpen(d);}}
+    else if(!d.hidden&&!d.dataset.closing){if(wide){d.hidden=true;d.innerHTML="";}else detClose(d);}
   });
   var c=wide&&name?vpFind(v,name):null;
   side.innerHTML=c?vpDetail(c,M):"";
   if(c) side.setAttribute("aria-label",name+" facts");
+  if(c&&vp.shown&&vp.shown!==name) sideIn(side);
+  vp.shown=c?name:"";
   specScan(panel);
 }
-function vpList(){
+function vpList(quick){
   var v=VENDORS[vp.i], M=vpMine(), cs=vpCerts(v), list=panel.querySelector("#vp-list");if(!list) return;
   var groups=[];
   if(vp.sort==="path") cs.forEach(function(x){var g=groups[groups.length-1];if(!g||g.l!==x.c[1]){g={l:x.c[1],note:VP_NOTE[x.c[1]]||"",it:[]};groups.push(g);}g.it.push(x);});
@@ -4983,7 +5048,8 @@ function vpList(){
   panel.querySelectorAll("[data-vpf]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.vpf===vp.flt));});
   panel.querySelectorAll("[data-vps]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.vps===vp.sort));});
   var cy=panel.querySelector("#vp-cyc");if(cy){var s=VP_SORT.filter(function(x){return x[0]===vp.sort;})[0];cy.querySelector("span").textContent=s[2];cy.setAttribute("aria-label","Sort order: "+s[2]+". Tap to change");}
-  vpShow();
+  vp.shown="";vpShow();
+  if(quick) rowsIn(list,0);
 }
 function vpCompare(n){
   var s=gGet(CMP_KEY), o=(s&&cmpHas(s.a)&&s.a!==n)?s.a:(s&&cmpHas(s.b)&&s.b!==n)?s.b:(n==="Security+"?"Network+":"Security+");
@@ -4995,13 +5061,13 @@ function vpClick(e){
   if((b=t.closest("[data-ptf]"))){ptTarget(+b.dataset.ptf,b.dataset.ptj!=null?+b.dataset.ptj:-1);goPage("paths");return;}
   if((b=t.closest("[data-vpcmp]"))){vpCompare(b.dataset.vpcmp);return;}
   if((b=t.closest(".g-open"))){openGuide(b.dataset.guide);return;}
-  if((b=t.closest("[data-vpf]"))){if(b.dataset.vpf!==vp.flt){vp.flt=b.dataset.vpf;vpList();}return;}
-  if((b=t.closest("[data-vps]"))){if(b.dataset.vps!==vp.sort){vp.sort=b.dataset.vps;vpList();}return;}
-  if(t.closest("#vp-cyc")){var k=0;VP_SORT.forEach(function(x,n){if(x[0]===vp.sort) k=n;});vp.sort=VP_SORT[(k+1)%VP_SORT.length][0];vpList();return;}
+  if((b=t.closest("[data-vpf]"))){if(b.dataset.vpf!==vp.flt){vp.flt=b.dataset.vpf;vpList(true);}return;}
+  if((b=t.closest("[data-vps]"))){if(b.dataset.vps!==vp.sort){vp.sort=b.dataset.vps;vpList(true);}return;}
+  if(t.closest("#vp-cyc")){var k=0;VP_SORT.forEach(function(x,n){if(x[0]===vp.sort) k=n;});vp.sort=VP_SORT[(k+1)%VP_SORT.length][0];vpList(true);return;}
   if((b=t.closest("#vp-next"))){var n=b.dataset.cert;if(GUIDES[n]) openGuide(n);else revealCert(n);return;}
   if((b=t.closest(".vp-r"))){var nm=b.parentNode.dataset.cert;vp.open=(vp.open===nm&&!vpWide.matches)?"":nm;vpShow();}
 }
-if(vpWide.addEventListener) vpWide.addEventListener("change",function(){if(!panel.hidden&&!guideName&&panel.querySelector("#vp-list")) vpShow();});
+if(vpWide.addEventListener) vpWide.addEventListener("change",function(){if(panel.hidden||guideName) return;if(panel.querySelector("#vp-list")) vpShow();else if(panel.querySelector("#cl-list")) clShow();});
 function renderBody(i){
   var v=VENDORS[i];
   guideName=null;panel.classList.remove("in-guide");setBackLabel("Globe");gJumpDrop();if(gIO){gIO.disconnect();gIO=null;}
@@ -5027,7 +5093,7 @@ function renderBody(i){
       '<span class="vp-sp"></span>'+
       '<span class="vp-seg">'+VP_SORT.map(function(s){return '<button type="button" data-vps="'+s[0]+'" aria-pressed="false">'+s[1]+'</button>';}).join("")+'</span>'+
       '<button type="button" class="vp-chip vp-cyc" id="vp-cyc" aria-label="Sort order"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11M2 11l2.5 2.5L7 11M11.5 13.5v-11M9 5l2.5-2.5L14 5"/></svg><span>Path order</span></button></div>'+
-    '<div class="vp-main"><div class="vp-list pr" id="vp-list"></div><aside class="vp-side pr" id="vp-side"></aside></div>'+
+    '<div class="vp-main"><div class="vp-list" id="vp-list"></div><aside class="vp-side pr" id="vp-side"></aside></div>'+
     '<p class="p-note pr">Study hours are rough estimates. The ring shows difficulty (a longer arc is harder). The 8140 level is the highest DoD 8140 level a cert meets on the official matrix (V3.0). Open a cert to see its work roles. Whether one counts for you depends on your billet\'s work role and level.</p>'+
     '</div>';
   body.querySelector("#vp").addEventListener("click",vpClick);
@@ -5035,111 +5101,151 @@ function renderBody(i){
 }
 function vpCertsPath(v){return v.certs.map(function(c,k){return {c:c,k:k};}).sort(function(a,b){return (vpLvIdx(a.c[1])-vpLvIdx(b.c[1]))||(a.k-b.k);}).map(function(x){return x.c[0];});}
 /* ---------- Colleges page: a filterable list of schools in place of the cert carousel ---------- */
-var colSort="az", colFlt="all";
-var COL_FLT=[["all","All"],["zero","$0 tuition after TA"],["cg","Coast Guard ties"],["certs","Certs built in"]];
-function colPass(c){return colFlt==="all"||(colFlt==="zero"&&c.pay<=0)||(colFlt==="cg"&&!!c.cg)||(colFlt==="certs"&&!!c.certs);}
+var cl={sort:"cost",flt:"all",open:"",shown:""}, clHeld={};
+var CL_FLT=[["all","All"],["zero","$0"],["cg","CG ties"],["certs","Certs built in"]];
+var CL_SORT=[["cost","By cost"],["az","A to Z"]];
+function clPass(c,f){return f==="all"||(f==="zero"&&c.pay<=0)||(f==="cg"&&!!c.cg)||(f==="certs"&&!!c.certs);}
 function colLinks(list){return '<div class="col-links">'+list.map(function(l){return '<a href="'+gEsc(l[1])+'" target="_blank" rel="noopener noreferrer">'+gEsc(l[0])+G_ICON_EXT+'</a>';}).join("")+'</div>';}
 function colChip(n){
-  if(findCert(n).c) return '<button type="button" class="col-cert'+(GUIDES[n]?' g':'')+'" data-colcert="'+gEsc(n)+'" aria-label="Open '+gEsc(n)+(GUIDES[n]?', full guide':'')+'">'+gEsc(n.split(" · ")[0])+'</button>';
+  if(findCert(n).c){var h=!!clHeld[n];return '<button type="button" class="col-cert'+(GUIDES[n]?' g':'')+(h?' held':'')+'" data-colcert="'+gEsc(n)+'" aria-label="Open '+gEsc(n)+(GUIDES[n]?', full guide':'')+(h?', you hold it':'')+'">'+(h?'&#10003; ':'')+gEsc(n.split(" · ")[0])+'</button>';}
   return '<span class="tag plan">'+gEsc(n)+'</span>';
 }
 function colWgu(){
-  return '<div class="col-wgu"><p class="lab col-lab">Certs built into WGU IT degrees</p>'+WGU_DEG.map(function(d){
+  var nH=Object.keys(WGU_IN).filter(function(n){return clHeld[n];}).length;
+  return '<div class="col-wgu"><p class="lab col-lab">Certs built into WGU IT degrees</p>'+
+    (nH?'<p class="cl-held">You already hold <b>'+nH+'</b> of these (the white chips). Ask a WGU enrollment counselor what they count for.</p>':'')+
+    WGU_DEG.map(function(d){
     return '<div class="cw-deg"><a class="cw-n" href="'+gEsc(d.url)+'" target="_blank" rel="noopener noreferrer">'+gEsc(d.n)+' <small>'+gEsc(d.k)+'</small>'+G_ICON_EXT+'</a>'+
-      d.tracks.map(function(t){return '<div class="cw-tr">'+(t[0]?'<span class="cw-tl">'+gEsc(t[0])+' track</span>':'')+'<div class="tags">'+t[1].map(colChip).join("")+t[2].map(function(x){return '<span class="tag plan">'+gEsc(x)+'</span>';}).join("")+'</div></div>';}).join("")+
+      d.tracks.map(function(t){return '<div class="cw-tr">'+(t[0]?'<span class="cw-tl">'+gEsc(t[0])+' track</span>':'')+'<div class="tags">'+t[1].map(function(x){return colChip(x);}).join("")+t[2].map(function(x){return '<span class="tag plan">'+gEsc(x)+'</span>';}).join("")+'</div></div>';}).join("")+
       (d.note?'<p class="cw-note">'+gEsc(d.note)+'</p>':'')+'</div>';}).join("")+
     '<p class="cw-note">Solid chips open the cert on MyNextCert (a dot means its full guide is ready). Dashed ones aren\'t on the site yet. Lists come from WGU\'s program pages, which sometimes disagree with each other, so confirm with a WGU enrollment counselor.</p></div>';
 }
-function colRow(c,k){
-  var id="cd-col-"+c.id;
-  return '<li class="cert col" data-col="'+c.id+'" data-k="'+k+'">'+
-    '<button type="button" class="c-row" aria-expanded="false" aria-controls="'+id+'">'+
-      '<span class="c-rank">00</span>'+
-      '<span class="c-main"><span class="c-name">'+gEsc(c.name)+'</span><span class="c-level">'+(c.name.indexOf(c.short)<0?gEsc(c.short):'')+'</span>'+(c.certs?'<span class="c-guide">Certs built in</span>':'')+(c.free?'<span class="c-guide">No cost</span>':'')+'</span>'+
-      '<span class="c-meta-m"><span class="c-hrs col-rate">'+gEsc(c.rate)+'</span>'+
-        '<span class="col-pay'+(c.pay<=0?' z':'')+'"><b>'+gEsc(c.payTxt)+'</b><small>'+(c.pay<0?'no TA needed':c.id==="wgu"?'TA covers part':'after TA')+'</small></span>'+
-        '<span class="c-iat'+(c.cg?'':' none')+'" title="'+(c.cg?'Has a Coast Guard program, partnership or page':'No Coast Guard-specific program')+'">'+(c.cg?'CG':'—')+'</span></span>'+
-      '<span class="c-chev" aria-hidden="true">+</span>'+
-    '</button>'+
-    '<div class="c-detail" id="'+id+'" aria-hidden="true" inert><div class="c-in"><div class="c-pad">'+
-      '<p class="col-lead">'+gEsc(c.lead)+'</p>'+
-      '<dl class="col-facts">'+c.facts.map(function(f){return '<div><dt>'+gEsc(f[0])+'</dt><dd>'+gEsc(f[1])+'</dd></div>';}).join("")+'</dl>'+
-      (c.id==="wgu"?colWgu():'')+
-      (c.programs.length?'<div><p class="lab col-lab">IT and cyber degrees</p>'+colLinks(c.programs)+'</div>':'')+
-      '<div><p class="lab col-lab">Official links</p>'+colLinks(c.links)+'</div>'+
-      '<p class="col-chk">Checked '+COL_CHECKED+'. Rates change every year, so confirm with the school and your ESO.</p>'+
-    '</div></div></div></li>';
+/* how much of a credit's tuition TA covers: 1 = all of it, -1 = can't be shown per credit (WGU's flat rate per term) */
+function clFrac(c){if(c.pay<=0) return 1;if(c.id==="wgu") return -1;var r=parseInt(c.rate.replace(/[^\d]/g,""),10)||0;return r?Math.min(1,250/r):0;}
+function clDial(c,s){
+  s=s||40;var f=clFrac(c), arc=f<0?'stroke-dasharray="2.5 5.35" opacity=".85"':'stroke-dasharray="'+(94.25*f).toFixed(1)+' 94.25"';
+  return '<svg class="vp-dial" width="'+s+'" height="'+s+'" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="rgba(255,255,255,.14)"/><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.14)"/><path d="M20 1v38M1 20h38" stroke="rgba(255,255,255,.08)"/>'+
+    '<circle cx="20" cy="20" r="15" fill="none" stroke="var(--v-accent)" stroke-width="2.6" stroke-linecap="round" '+arc+' transform="rotate(-90 20 20)"/><circle cx="20" cy="20" r="2.6" fill="var(--v-accent)"/></svg>';
 }
-function colOrder(items){
-  return items.slice().sort(function(a,b){
-    var A=COLLEGES[+a.dataset.k], B=COLLEGES[+b.dataset.k];
-    if(colSort==="cost") return (A.pay-B.pay)||(parseInt(A.rate.replace(/\D/g,""),10)||0)-(parseInt(B.rate.replace(/\D/g,""),10)||0)||A.name.localeCompare(B.name);
-    return A.name.localeCompare(B.name);
-  });
+function clPin(){var a=null;try{a=mpLoad();}catch(e){}return a&&a.wgu==="wgu"?"wgu":"";}
+function clTags(c,pin){return (pin===c.id?'<span class="vp-tag now">YOUR SCHOOL</span>':'')+(c.certs?'<span class="vp-tag">CERTS BUILT IN</span>':'')+(c.free?'<span class="vp-tag">NO COST</span>':'');}
+function clPayNote(c){return c.pay<0?'no TA needed':c.id==="wgu"?'by the term':'after TA';}
+function clRow(c,pin){
+  var cid=gEsc(c.id), id="cl-d-"+cid, sub=[];
+  if(c.name.indexOf(c.short)<0) sub.push('<b>'+gEsc(c.short)+'</b>');
+  sub.push(gEsc(c.rate));if(c.cg) sub.push('Coast Guard ties');
+  return '<div class="vp-row cl-row" data-col="'+cid+'">'+
+    '<button type="button" class="vp-r" aria-expanded="false" aria-controls="'+id+'">'+clDial(c)+
+      '<span class="vp-rm"><span class="vp-n"><span class="vp-nm">'+gEsc(c.name)+'</span>'+clTags(c,pin)+'</span>'+
+      '<span class="vp-sub">'+sub.map(function(x){return '<span>'+x+'</span>';}).join('<span class="vp-sep"> &middot; </span>')+'<span class="vh"> &middot; You pay '+gEsc(c.payTxt)+', '+clPayNote(c)+'</span></span></span></button>'+
+    '<span class="cl-pay'+(c.pay<=0?' z':'')+'" aria-hidden="true"><b>'+gEsc(c.payTxt)+'</b><small>'+clPayNote(c)+'</small></span>'+
+    '<div class="vp-det" id="'+id+'" hidden></div></div>';
 }
-function colApply(animate){
-  var ol=panel.querySelector("#cols");if(!ol) return;
-  var items=Array.from(ol.children), first=animate&&!reduced?new Map(items.map(function(li){return [li,li.hidden?null:li.getBoundingClientRect().top];})):null;
-  var order=colOrder(items), n=0;
-  order.forEach(function(li){
-    ol.appendChild(li);
-    var c=COLLEGES[+li.dataset.k], show=colPass(c);
-    if(!show&&li.classList.contains("open")) setOpen(li,false);
-    li.hidden=!show;if(show) li.querySelector(".c-rank").textContent=pad2(++n);
-  });
-  var em=panel.querySelector("#col-empty");if(em) em.hidden=n>0;
-  panel.querySelectorAll(".col-flt button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.cf===colFlt));});
-  var ct=panel.querySelector("#col-n");if(ct) ct.textContent=n===COLLEGES.length?"All "+n+" schools":n+(n===1?" school":" schools");
-  if(!first) return;
-  order.forEach(function(li){
-    if(li.hidden) return;
-    var was=first.get(li);
-    if(was==null){anim(li,[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:420,easing:EZ});return;}
-    var dy=was-li.getBoundingClientRect().top;
-    if(Math.abs(dy)>.5) anim(li,[{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:650,easing:EZ});
-  });
+function clDetail(c,pin){
+  var np=c.id==="wgu"?WGU_DEG.length:c.programs.length;
+  return '<div class="vp-dc cl-det"><div class="vp-dh">'+clDial(c,48)+'<div><p class="lab"><span>'+gEsc(c.short)+'</span>'+clTags(c,pin)+'</p><h3>'+gEsc(c.name)+'</h3></div></div>'+
+    '<p class="col-lead">'+gEsc(c.lead)+'</p>'+
+    '<div class="vp-tiles"><span class="vp-tl"><b>'+gEsc(c.rate)+'</b><span>military rate</span></span>'+
+      '<span class="vp-tl"><b>'+gEsc(c.payTxt)+'</b><span>'+(c.pay<0?'no TA needed':c.id==="wgu"?'TA covers part of a term':'you pay per credit after TA')+'</span></span>'+
+      '<span class="vp-tl"><b>'+(c.cg?'Yes':'Not named')+'</b><span>Coast Guard ties</span></span>'+
+      '<span class="vp-tl"><b>'+np+'</b><span>'+(np===1?'IT or cyber degree linked':'IT and cyber degrees linked')+'</span></span></div>'+
+    '<dl class="col-facts">'+c.facts.map(function(f){return '<div><dt>'+gEsc(f[0])+'</dt><dd>'+gEsc(f[1])+'</dd></div>';}).join("")+'</dl>'+
+    (c.id==="wgu"?colWgu():'')+
+    (np?'<div><p class="lab col-lab">IT and cyber degrees</p>'+colLinks(c.programs)+'</div>':'')+
+    '<div><p class="lab col-lab">Official links</p>'+colLinks(c.links)+'</div>'+
+    '<p class="col-chk">Checked '+gEsc(COL_CHECKED)+'. Rates change every year, so confirm with the school and your ESO.</p></div>';
 }
-function colSetSort(s){
-  if(s===colSort) return;colSort=s;
-  panel.querySelector("#s-az").setAttribute("aria-pressed",String(s==="az"));
-  panel.querySelector("#s-cost").setAttribute("aria-pressed",String(s==="cost"));
-  placeSeg(panel.querySelector("#seg"));colApply(true);
+function clFind(k){return COLLEGES.filter(function(c){return c.id===k||c.name===k;})[0]||null;}
+function clRows(){return Array.from(panel.querySelectorAll(".cl-row"));}
+/* show one school's facts: inside its row on a phone, in the side card on a wide screen */
+function clShow(){
+  var wide=vpWide.matches, side=panel.querySelector("#cl-side");if(!side) return;
+  var rows=clRows(), pin=clPin(), id=cl.open;
+  var has=function(x){return rows.some(function(r){return r.dataset.col===x;});};
+  if(wide&&!has(id)) id=has(pin)?pin:rows.length?rows[0].dataset.col:"";
+  rows.forEach(function(r){
+    var on=r.dataset.col===id, d=r.querySelector(".vp-det"), b=r.querySelector(".vp-r");
+    r.classList.toggle("open",on&&!wide);r.classList.toggle("sel",on&&wide);
+    if(wide){b.removeAttribute("aria-expanded");b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-controls","cl-side");}
+    else{b.removeAttribute("aria-pressed");b.setAttribute("aria-expanded",String(on));b.setAttribute("aria-controls",d.id);}
+    if(on&&!wide){detStop(d);if(d.hidden){d.innerHTML=clDetail(clFind(id),pin);d.hidden=false;detOpen(d);}}
+    else if(!d.hidden&&!d.dataset.closing){if(wide){d.hidden=true;d.innerHTML="";}else detClose(d);}
+  });
+  var c=wide&&id?clFind(id):null;
+  side.innerHTML=c?clDetail(c,pin):"";
+  if(c) side.setAttribute("aria-label",c.name+" facts");
+  if(c&&cl.shown&&cl.shown!==id){sideIn(side);side.scrollTop=0;}
+  cl.shown=c?id:"";
+  specScan(panel);
+}
+function clList(quick){
+  var list=panel.querySelector("#cl-list");if(!list) return;
+  var pin=clPin(), cs=COLLEGES.filter(function(c){return clPass(c,cl.flt);}), groups=[];
+  var az=function(a,b){return a.name.localeCompare(b.name);};
+  if(cl.sort==="cost"){
+    var z=cs.filter(function(c){return c.pay<=0;}).sort(az), p=cs.filter(function(c){return c.pay>0;}).sort(function(a,b){return (a.pay-b.pay)||az(a,b);});
+    if(z.length) groups.push({l:"$0 tuition",note:"TA covers the tuition, or the school is free",it:z});
+    if(p.length) groups.push({l:"You pay some",note:"TA covers part of it",it:p});
+  } else if(cs.length) groups.push({l:"A to Z",note:"",it:cs.slice().sort(az)});
+  list.innerHTML=groups.map(function(g){
+    return '<div class="vp-g"><div class="vp-gh"><p class="lab">'+gEsc(g.l)+' &middot; '+g.it.length+'</p>'+(g.note?'<span>'+gEsc(g.note)+'</span>':'')+'</div>'+
+      '<div class="vp-card">'+g.it.map(function(c){return clRow(c,pin);}).join("")+'</div></div>';}).join("")+(cs.length?'':'<p class="col-empty">No school matches that filter.</p>');
+  panel.querySelectorAll("[data-clf]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.clf===cl.flt));});
+  panel.querySelectorAll("[data-cls]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.cls===cl.sort));});
+  var cy=panel.querySelector("#cl-cyc");if(cy){var s=CL_SORT.filter(function(x){return x[0]===cl.sort;})[0];cy.querySelector("span").textContent=s[1];cy.setAttribute("aria-label","Sort order: "+s[1]+". Tap to change");}
+  cl.shown="";clShow();
+  if(quick) rowsIn(list,0);
+}
+function clReveal(k){
+  var c=clFind(k);if(!c||!panel.querySelector("#cl-list")) return;
+  var find=function(){return clRows().filter(function(r){return r.dataset.col===c.id;})[0];};
+  if(!find()){cl.flt="all";clList();}
+  var row=find();if(!row) return;
+  cl.open=c.id;clShow();
+  row.classList.remove("hit");void row.offsetWidth;row.classList.add("hit");
+  scrollPanelTo(row,-Math.round(window.innerHeight*.3));
+}
+function clClick(e){
+  var t=e.target, b;
+  if((b=t.closest("[data-colcert]"))){var en=sByName(b.dataset.colcert);if(en) openCertFrom(en);return;}
+  if((b=t.closest("[data-colfund]"))){goFund(b.dataset.colfund);return;}
+  if((b=t.closest("[data-clf]"))){if(b.dataset.clf!==cl.flt){cl.flt=b.dataset.clf;clList(true);}return;}
+  if((b=t.closest("[data-cls]"))){if(b.dataset.cls!==cl.sort){cl.sort=b.dataset.cls;clList(true);}return;}
+  if(t.closest("#cl-cyc")){cl.sort=cl.sort==="cost"?"az":"cost";clList(true);return;}
+  if((b=t.closest("#cl-pin"))){clReveal(b.dataset.col);return;}
+  if(t.closest("a")) return;
+  if((b=t.closest(".vp-r,.cl-pay"))){var id=b.parentNode.dataset.col;cl.open=(cl.open===id&&!vpWide.matches)?"":id;clShow();}
 }
 function renderColleges(i){
-  var v=VENDORS[i], body=panel.querySelector("#p-body");
-  colFlt="all";
+  var v=VENDORS[i], body=panel.querySelector("#p-body"), pin=clPin(), P=pin?clFind(pin):null;
+  clHeld={};try{walLoad().forEach(function(e){clHeld[e.c]=1;});}catch(err){}
+  cl.flt="all";cl.open="";cl.shown="";
+  var n={all:COLLEGES.length,zero:0,cg:0,certs:0};
+  COLLEGES.forEach(function(c){if(c.pay<=0) n.zero++;if(c.cg) n.cg++;if(c.certs) n.certs++;});
   body.innerHTML=
-    '<div class="p-hero"><div class="p-hero-main"><p class="p-eyebrow pr"><span>'+pad2(i+1)+'</span> / '+pad2(VENDORS.length)+' &nbsp;&middot;&nbsp; Degrees &nbsp;&middot;&nbsp; '+COLLEGES.length+' schools</p>'+
-    '<h2 id="p-title" aria-label="Colleges"><span aria-hidden="true">'+splitTitle("Colleges.")+'</span></h2></div>'+
-    '<aside class="p-aside pr"><div class="pa-stack"><div class="pa-v on"><p class="lab">How to use it</p><p class="p-blurb">'+gEsc(v.blurb)+'</p></div></div></aside></div>'+
-    '<div class="col-ta pr"><div class="col-ta-n"><div><b>$250</b><span>most TA pays per semester credit</span></div><div><b>$4,500</b><span>a fiscal year (Oct 1 to Sep 30)</span></div><div><b>Tuition</b><span>only. No fees or books</span></div></div>'+
+    '<div class="vp cl" id="cl">'+
+    '<section class="vp-hd pr"><div class="vp-hd-t"><svg class="vp-hex" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34.7 11.5v17L20 37 5.3 28.5v-17Z" fill="color-mix(in srgb,currentColor 22%,transparent)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'+
+      '<div><p class="lab">Degrees &middot; '+COLLEGES.length+' schools</p><h2 id="p-title">Colleges</h2></div></div>'+
+      '<p class="vp-blurb">'+gEsc(v.blurb)+'</p>'+
+      '<div class="vp-prog"><p class="vp-cnt"><span><b>'+n.zero+'</b> cost $0 after TA &middot; <b>'+n.cg+'</b> with Coast Guard ties</span><span>Checked '+gEsc(COL_CHECKED)+'</span></p></div></section>'+
+    '<div class="cl-ta pr"><div class="vp-tiles"><span class="vp-tl"><b>$250</b><span>most TA pays per semester credit</span></span><span class="vp-tl"><b>$4,500</b><span>a fiscal year (Oct 1 to Sep 30)</span></span><span class="vp-tl"><b>Tuition</b><span>only. No fees or books</span></span></div>'+
       '<button type="button" class="g-btn ghost" data-colfund="ta"><span class="g-btn-l">How to apply for TA &rarr;</span></button></div>'+
-    '<div class="p-tools pr col-tools"><div class="col-flt" role="group" aria-label="Filter schools">'+COL_FLT.map(function(f){return '<button type="button" data-cf="'+f[0]+'" aria-pressed="'+(f[0]===colFlt)+'">'+gEsc(f[1])+'</button>';}).join("")+'</div>'+
-      '<div class="col-sort"><span class="lab" id="col-n" aria-live="polite"></span><div class="seg" id="seg" role="group" aria-label="Sort order">'+
-      '<button type="button" id="s-az" aria-pressed="'+(colSort==="az")+'">A to Z</button>'+
-      '<button type="button" id="s-cost" aria-pressed="'+(colSort==="cost")+'">Lowest cost</button><span class="seg-ind" aria-hidden="true"></span></div></div></div>'+
-    '<div class="c-head col-head pr" aria-hidden="true"><span>#</span><span>School</span><span>Military rate</span><span>You pay</span><span>CG</span><span></span></div>'+
-    '<ol class="certs" id="cols">'+COLLEGES.map(colRow).join("")+'</ol>'+
-    '<p class="col-empty" id="col-empty" hidden>No school matches that filter.</p>'+
-    '<p class="p-note pr">There\'s no short "approved" list: TA works at any school that has signed the DoD MOU. "You pay" is tuition per credit after TA at the school\'s military rate. Fees, books and anything past $4,500 a year are extra. CG marks a Coast Guard program, partnership or page. MyNextCert isn\'t paid by or tied to any school, and the list isn\'t a ranking. Talk to your ESO before you enroll.</p>'+
+    (P?'<button type="button" class="vp-next pr" id="cl-pin" data-col="'+gEsc(P.id)+'"><span class="vp-dot" aria-hidden="true"></span><span class="vp-nx"><span class="lab">Your school, from My path</span><b>'+gEsc(P.name)+'</b></span><span class="vp-nc">Show &rarr;</span></button>':'')+
+    '<div class="vp-bar pr" role="group" aria-label="Filter and sort">'+
+      CL_FLT.map(function(f){return '<button type="button" class="vp-chip" data-clf="'+gEsc(f[0])+'" aria-pressed="false">'+gEsc(f[1])+(f[0]==="all"?' ':' &middot; ')+n[f[0]]+'</button>';}).join("")+
+      '<span class="vp-sp"></span>'+
+      '<span class="vp-seg">'+CL_SORT.map(function(x){return '<button type="button" data-cls="'+gEsc(x[0])+'" aria-pressed="false">'+gEsc(x[1])+'</button>';}).join("")+'</span>'+
+      '<button type="button" class="vp-chip vp-cyc" id="cl-cyc" aria-label="Sort order"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11M2 11l2.5 2.5L7 11M11.5 13.5v-11M9 5l2.5-2.5L14 5"/></svg><span>By cost</span></button></div>'+
+    '<div class="vp-main"><div class="vp-list" id="cl-list"></div><aside class="vp-side pr" id="cl-side"></aside></div>'+
+    '<p class="p-note pr">The ring shows how much of a credit\'s tuition TA covers (a full ring is all of it; a dotted ring means the school charges by the term). There\'s no short "approved" list: TA works at any school that has signed the DoD MOU. "You pay" is tuition per credit after TA at the school\'s military rate. Fees, books and anything past $4,500 a year are extra. Coast Guard ties means a Coast Guard program, partnership or page. MyNextCert isn\'t paid by or tied to any school, and the list isn\'t a ranking. Talk to your ESO before you enroll.</p>'+
     '<div class="srcs col-srcs pr">'+
       '<a href="https://www.dodmou.com/" target="_blank" rel="noopener">DoD MOU school list &nearr;</a>'+
       '<a href="https://www.forcecom.uscg.mil/Our-Organization/FORCECOM-UNITS/ETQC/Voluntary-Education/Tuition-Assistance/" target="_blank" rel="noopener">Tuition Assistance (FORCECOM) &nearr;</a>'+
       '<a href="https://jst.doded.mil/" target="_blank" rel="noopener">Joint Services Transcript &nearr;</a>'+
-      '<a href="https://nces.ed.gov/collegenavigator/" target="_blank" rel="noopener">College Navigator (Dept. of Education) &nearr;</a></div>';
-  var ol=body.querySelector("#cols");
-  colApply(false);
-  ol.querySelectorAll(".cert").forEach(function(li){li.querySelector(".c-row").addEventListener("click",function(){setOpen(li,!li.classList.contains("open"));});});
-  requestAnimationFrame(function(){var sg=panel.querySelector("#seg");if(sg) placeSeg(sg);});
-  if(!body.dataset.cwired) body.dataset.cwired="1", body.addEventListener("click",function(e){
-    if(guideName||!VENDORS[current]||VENDORS[current].id!=="colleges") return;
-    var t=e.target.closest("[data-colcert],[data-colfund],[data-cf],#s-az,#s-cost");if(!t||!body.contains(t)) return;
-    if(t.dataset.colcert){var en=sByName(t.dataset.colcert);if(en) openCertFrom(en);return;}
-    if(t.dataset.colfund){goFund(t.dataset.colfund);return;}
-    if(t.dataset.cf){if(t.dataset.cf!==colFlt){colFlt=t.dataset.cf;colApply(true);}return;}
-    colSetSort(t.id==="s-cost"?"cost":"az");
-  });
-  specScan(panel);
+      '<a href="https://nces.ed.gov/collegenavigator/" target="_blank" rel="noopener">College Navigator (Dept. of Education) &nearr;</a></div>'+
+    '</div>';
+  body.querySelector("#cl").addEventListener("click",clClick);
+  clList();
 }
 /* Chromium can keep stale hit-testing after the blur/fade swap of #p-body (seen after opening one guide from another):
    the page looks right but the mouse can't reach anything in it. Briefly isolating #p-body rebuilds it (no visual change, focus and scroll stay). */
@@ -5163,6 +5269,7 @@ function revealBody(dir,base){
   body.querySelectorAll(".cert").forEach(function(li,n){
     anim(li,[{opacity:0,transform:"translateY(22px)"},{opacity:1,transform:"none"}],{duration:900,delay:base+320+n*55,easing:EZ,fill:"backwards"});
   });
+  rowsIn(body,base+380,true);
 }
 async function switchVendor(dir,to,g){
   if(state!=="open"||switching) return;
@@ -5180,6 +5287,7 @@ async function switchVendor(dir,to,g){
   switching=false;
 }
 function revealCert(name){
+  if(VENDORS[current]&&VENDORS[current].id==="colleges"){clReveal(name);return;}
   var v=VENDORS[current];if(!panel.querySelector("#vp-list")||!vpFind(v,name)) return;
   var find=function(){return vpRows().filter(function(r){return r.dataset.cert===name;})[0];};
   if(!find()){vp.flt="all";vpList();}
@@ -6555,7 +6663,9 @@ function walPick(host,sel){var s=host.querySelector(sel);return s?s.value:"";}
       if(!c||walNames().indexOf(c)<0){toast("Pick the cert first.");return;}
       if(!walDateOk(y,m)){toast("Pick the month and year you passed.");return;}
       if(L.some(function(x){return x.c===c;})) return;
-      L.push({c:c,y:y,m:m,ce:[]});walSave(L);walUI.open="";walRender();toast(c+" added to My certs");if(typeof insRender==="function") insRender();return;}
+      L.push({c:c,y:y,m:m,ce:[]});walSave(L);walUI.open="";walRender();toast(c+" added to My certs");
+      (function(){var cards=host.querySelectorAll(".wal-card"), card=null;Array.prototype.forEach.call(cards,function(x){var h3=x.querySelector("h3");if(h3&&h3.textContent===c) card=x;});
+        if(card){anim(card,[{transform:"scale(.94)",opacity:.4},{transform:"none",opacity:1}],{duration:520,easing:EZ});hexBurst(card.querySelector("h3"),card.style.getPropertyValue("--c").trim());}})();if(typeof insRender==="function") insRender();return;}
     if(!E) return;
     if(a==="date"){var m2=+walPick(host,'[data-walm="'+i+'"]'), y2=+walPick(host,'[data-waly="'+i+'"]');
       if(!walDateOk(y2,m2)){toast("Pick the month and year you passed.");return;}E.y=y2;E.m=m2;walSave(L);walUI.open="";walRender();return;}
@@ -6985,6 +7095,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.127",d:"2026-12-01",t:"New Colleges page: schools grouped by what you pay after TA, with each school's facts opening in place. Smoother vendor pages, and a burst of hexagons when you hit 85% on a practice exam."},
   {v:"2.126",d:"2026-12-01",t:"New menu on the left edge: search, every page and every vendor are one tap away. Explore opens from the left, and the home fills the screen. Lite: the vendor planets no longer cover any button."},
   {v:"2.125",d:"2026-12-01",t:"Monthly fact check: fixed DoD 8140 roles for CC, CCNA and CCNA Cybersecurity, AWS Support plans, SC-500 time, ISC2 experience rules, CISSP 2027 outline and more."},
   {v:"2.124",d:"2026-12-01",t:"New vendor page: every cert in one list grouped by level, with a Guide button on each row. Tap a cert for its facts and DoD 8140 roles. Filter by 8140 or your certs."},
@@ -6992,7 +7103,6 @@ var WHATS_NEW=[
   {v:"2.122",d:"2026-11-30",t:"New My certs tab: add the certs you've earned to see when each expires, how to renew it, and log your CE credits. A reminder shows on the home screen 6 months before one expires."},
   {v:"2.121",d:"2026-11-30",t:"New exam-day checklist in Countdown: what to do the week before, the morning of, and after, for test centers and online exams. Online exams don't accept a CAC or military ID."},
   {v:"2.120",d:"2026-11-30",t:"A broken or too-long shared link now says it can't open, and a guide link to a missing section opens the guide at the top with a note. Old unused practice-question code removed."},
-  {v:"2.119",d:"2026-11-30",t:"Fixed: on work networks and Wi-Fi sign-in pages, a blocked file could break a guide on that device until the next update. Blocked files now say so, and work again once the network allows them."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -8205,6 +8315,7 @@ function mxResults(){
   mxCountUp(body.querySelector(".g-qscore b"),Math.round(pct*100));
   if(!reduced) body.querySelectorAll(".g-qdom i b").forEach(function(b,i){try{b.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:900,delay:260+i*70,easing:MX_EZ,fill:"backwards"});}catch(e){}});
   requestAnimationFrame(function(){var s=body.querySelector(".g-qscore");if(s) s.classList.add("go");});
+  if(pct>=.85) setTimeout(function(){var sc=body.querySelector(".g-qscore");var rbd=document.getElementById("rbook");if(sc&&d.open&&d.classList.contains("done")&&!(rbd&&rbd.open)) hexBurst(sc,(getComputedStyle(d).getPropertyValue("--v-accent")||"").trim(),d);},1500);   /* v2.127: 85% or better ends on a win */
   mxEl("mx-live").textContent="Exam submitted. Score "+Math.round(pct*100)+" percent.";
   var hq=body.querySelector(".g-qmsg");if(hq){hq.tabIndex=-1;hq.focus({preventScroll:true});}
 }
@@ -10249,6 +10360,7 @@ function rbShow(name){
   rbBack=document.activeElement;d.classList.remove("go");
   try{d.showModal();}catch(err){return;}
   if(!reduced) requestAnimationFrame(function(){d.classList.add("go");});
+  setTimeout(function(){if(d.open) hexBurst(d.querySelector(".rb-mark"),v.beacon,d);},420);
   document.getElementById("rb-cool").focus();
 }
 (function(){
