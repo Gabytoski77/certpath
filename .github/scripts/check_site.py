@@ -1098,6 +1098,53 @@ def check_guide_pbqs():
                 fail(f"{tag}: this guide holds exactly {n} new-type PBQs, each of a different kind (have {kinds})")
 
 
+def check_wallet_rules():
+    """v2.122: My certs restates each guide's renewal facts as data (var WAL_RULES={...}). Every guide needs a rule,
+    its years must match the guide's "Valid" fact, its CE number must appear in the guide's Keep-it renewal text, and
+    every "renewed by" id must be a guide."""
+    sys.path.insert(0, os.path.join("build"))
+    import split_guides
+    with open("index.html", encoding="utf-8") as f:
+        html = f.read()
+    guides = inline_guides(html) or {}
+    a = html.find("var WAL_RULES=")
+    if a < 0:
+        fail("index.html has no var WAL_RULES={...} (My certs renewal rules)")
+        return
+    try:
+        rules, _ = split_guides.parse(html, a + len("var WAL_RULES="))
+    except Exception as e:  # noqa: BLE001
+        fail(f"WAL_RULES isn't plain data: {e}")
+        return
+    ids, before = {g["id"] for g in guides.values()}, len(failures)
+    for name, idx in guides.items():
+        gid, R = idx["id"], rules.get(idx["id"])
+        if not R:
+            fail(f"My certs: guide {name} has no WAL_RULES entry")
+            continue
+        try:
+            with open(os.path.join("guides", gid + ".json"), encoding="utf-8") as f:
+                g = json.load(f)
+        except (OSError, ValueError):
+            continue
+        valid = [x for x in g.get("facts", []) if x[0] == "Valid"]
+        want = int(valid[0][1]) if valid and str(valid[0][1]).isdigit() else 0
+        if R.get("y") != want:
+            fail(f"My certs: {name} lasts {want or 'forever'} per the guide, but WAL_RULES says {R.get('y')}")
+        keep = " ".join(k.get("text", "") + " " + k.get("after", "") for k in g.get("keep", []) if str(k.get("lab", "")).lower().startswith("renew"))
+        if R.get("ce") and not re.search(r"\b%d\b" % R["ce"], keep):
+            fail(f"My certs: {name} needs {R['ce']} {R.get('u')} per WAL_RULES, but the guide's renewal text doesn't say {R['ce']}")
+        if not R.get("h"):
+            fail(f"My certs: {name} has no renewal text (h)")
+        for b in R.get("by", []):
+            if b not in ids:
+                fail(f"My certs: {name} says {b!r} renews it, but no guide has that id")
+    for extra in sorted(set(rules) - ids):
+        fail(f"My certs: WAL_RULES has {extra!r}, which isn't a guide")
+    if len(failures) == before:
+        ok(f"My certs: renewal rules for all {len(guides)} guides match their Keep-it facts")
+
+
 def check_qbank(path, ver):
     """One practice-exam bank: structure, explanations, coverage, pool sizes, duplicates, answer-length tells."""
     tag = f"question bank {path}"
@@ -1337,6 +1384,7 @@ def main():
     check_guide_dates()
     check_guide_files()
     check_guide_pbqs()
+    check_wallet_rules()
     check_share_preview()
     check_whats_new()
     check_qbanks()
