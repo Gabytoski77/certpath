@@ -85,7 +85,8 @@ def test_blocked_bank_says_so_and_is_not_saved(site):
     btn = p.locator("#mxp button").first
     btn.scroll_into_view_if_needed()
     btn.click()
-    p.wait_for_function("document.getElementById('toast') && /network blocked this file/.test(document.getElementById('toast').textContent)", timeout=15000)
+    # a function, not a bare expression: Playwright evals a bare expression on every poll, and the site's CSP blocks eval
+    p.wait_for_function("()=>!!document.getElementById('toast') && /network blocked this file/.test(document.getElementById('toast').textContent)", timeout=15000)
     assert all("html" not in (ct or "") for _, _, ct in _cached(p, "qbank/"))
     w.errors.clear()
 
