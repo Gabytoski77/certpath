@@ -1,4 +1,4 @@
-/* MyNextCert Code Lab engine v5 (our own code, not a third-party library).
+/* MyNextCert Code Lab engine v6 (our own code, not a third-party library).
    Loaded only when the Code Lab page opens. The service worker saves it the first time it is used.
 
    A lab is pre-written: nothing a learner picks or types is ever run as code. "Watch it run" replays the steps written
@@ -15,6 +15,9 @@
    v5 (Git): a lab can hold a Git repo (lab.repo: how it starts; a step's git: what changed, see gitApply). It shows
    as the files changed and staged, and the commits as a chain of dots with their branch labels, HEAD and origin/...;
    when the lab has a GitHub copy, GitHub's own commits show as a second chain.
+   v6 (PowerShell): a language can set what counts as one word when the code is colored (word: Get-Content is one
+   word) and show an object's property names without quotes (pk). A pipe can carry objects: a part with cols (the
+   property names shown) and rows (each object's values) shows them as a small table instead of lines of text.
 
    The page builds every screen with createElement / textContent only (no innerHTML), so text from the language file
    can never turn into markup. */
@@ -29,9 +32,11 @@
   };
   var KW = /^(?:for|in|if|elif|else|while|def|return|import|from|not|and|or|True|False|None|print|len|range|input|int|str|float|break|continue|is|with|as|open)$/;
   /* the language in use: its keywords, how values show, whether ' and " are the same answer, its words for a test's result */
-  var KWX = KW, PLAIN = false, TF = ["True", "False"];
+  var KWX = KW, PLAIN = false, TF = ["True", "False"], WORD = "[A-Za-z_]\\w*", PK = false;
   function useLang(L) {
     KWX = L && L.kw ? new RegExp("^(?:" + L.kw + ")$") : KW;
+    WORD = L && L.word ? L.word : "[A-Za-z_]\\w*";
+    PK = !!(L && L.pk);
     PLAIN = !!(L && L.plain);
     TF = L && Array.isArray(L.tf) && L.tf.length === 2 ? L.tf : ["True", "False"];
   }
@@ -73,7 +78,7 @@
     if (!keys.length) g.appendChild(el("span", "lb-vbox", list ? "[ ]" : "{ }"));
     keys.forEach(function (k) {
       var fresh = !many(old) || Array.isArray(old) !== list || !(k in old) || show(old[k]) !== show(val[k]);
-      var box = el("span", "lb-vbox" + (fresh ? " new" : ""), show(val[k])), ix = el("span", "lb-ix", list ? String(k) : show(k));
+      var box = el("span", "lb-vbox" + (fresh ? " new" : ""), show(val[k])), ix = el("span", "lb-ix", list ? String(k) : PK ? k : show(k));
       g.appendChild(add(el("span", "lb-cell" + (k === at ? " at" : "")), list ? box : ix, list ? ix : box));
     });
     return g;
@@ -205,7 +210,7 @@
     var bits = String(text).split(/§(\d+)§/), i;
     for (i = 0; i < bits.length; i++) {
       if (i % 2) { line.appendChild(part(+bits[i])); continue; }
-      var re = /("[^"]*"|'[^']*')|(#.*$)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g, s = bits[i], last = 0, m;
+      var re = new RegExp("(\"[^\"]*\"|'[^']*')|(#.*$)|(\\b\\d+(?:\\.\\d+)?\\b)|(" + WORD + ")", "g"), s = bits[i], last = 0, m;
       while ((m = re.exec(s))) {
         if (m.index > last) line.appendChild(document.createTextNode(s.slice(last, m.index)));
         var c = m[1] ? "s" : m[2] ? "c" : m[3] ? "n" : KWX.test(m[4]) ? "k" : "";
@@ -260,6 +265,16 @@
     (lab.steps || []).forEach(function (s) { k++; if (s.git) { R = gitApply(R, s.git).r; test(R, "step " + k); } });
   }
 
+  /* v6: a pipe part that carries objects: 1 to 4 property names (cols) and at most 6 objects (rows), one text value
+     per name; laid out as a table with 2 spaces between columns, it must fit 30 characters (a phone, no wrapping) */
+  function objRows(p) {
+    var c = p.cols, r = p.rows;
+    if (!Array.isArray(c) || !c.length || c.length > 4 || !Array.isArray(r) || r.length > 6 || p.out != null) return false;
+    if (c.some(function (t) { return typeof t !== "string" || !t; }) || r.some(function (x) { return !Array.isArray(x) || x.length !== c.length || x.some(function (t) { return typeof t !== "string"; }); })) return false;
+    var wide = c.reduce(function (n, t, k) { return n + Math.max.apply(null, [t.length].concat(r.map(function (x) { return x[k].length; }))); }, 0) + 2 * (c.length - 1);
+    return wide <= 30;
+  }
+
   /* problems in a language file (used by the tests; an empty list means it is fine) */
   function check(L) {
     var bad = [], ids = {}, strict = !!L && !!L.strict;
@@ -285,8 +300,8 @@
           if (!s.cap || !s.why || s.cap.length > 90 || s.why.length > 150) no(w, "step " + (k + 1) + " needs cap (90) and why (150)");
           if (!s.set && s.out == null && s.is == null && !s.obj && !s.fn && !s.put && !s.pipe && !s.git) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
           if (s.put) Object.keys(s.put).forEach(function (f) { if (!shortLines(s.put[f], 6, 30)) no(w, "step " + (k + 1) + ": file " + f + " can hold at most 6 lines of at most 30 characters"); });
-          if (s.pipe && (!Array.isArray(s.pipe) || s.pipe.length < 2 || s.pipe.length > 5 || s.pipe.some(function (p) { return !p || typeof p.cmd !== "string" || !p.cmd || p.cmd.length > 33 || !shortLines(p.out, 6, 30); })))
-            no(w, "step " + (k + 1) + ": a pipe is 2 to 5 commands (cmd, at most 33 characters) each with out (at most 6 lines of 30)");
+          if (s.pipe && (!Array.isArray(s.pipe) || s.pipe.length < 2 || s.pipe.length > 5 || s.pipe.some(function (p) { return !p || typeof p.cmd !== "string" || !p.cmd || p.cmd.length > 33 || (p.cols ? !objRows(p) : !shortLines(p.out, 6, 30)); })))
+            no(w, "step " + (k + 1) + ": a pipe is 2 to 5 commands (cmd, at most 33 characters) each with out (at most 6 lines of 30) or cols and rows (at most 6 objects, a table at most 30 wide)");
           if ((s.loc || "ret" in s) && !s.fn) no(w, "step " + (k + 1) + ": loc and ret need fn (the call they belong to)");
           if (s.read) Object.keys(s.read).forEach(function (f) { if (!files[f] || !(s.read[f] >= 1 && s.read[f] <= files[f].length)) no(w, "step " + (k + 1) + " reads a line that isn't in " + f); });
           if ((s.is != null) !== (s.ask != null) || (s.is != null && typeof s.is !== "boolean")) no(w, "step " + (k + 1) + ": a test needs ask (the test with its values) and is (true or false)");
@@ -473,15 +488,29 @@
         pipe.hidden = !(st.step && st.step.pipe);
         if (!pipe.hidden) {
           var stg = el("ol", "lb-stages"), sp = st.step, to = sp.out != null ? "Screen" : sp.put ? "File " + Object.keys(sp.put)[0] : sp.set ? "Stored in " + Object.keys(sp.set)[0] : "";
+          var objs = sp.pipe.some(function (g) { return g.cols; });
           sp.pipe.forEach(function (g, k) {
-            var li = el("li", "lb-stage"), sl = el("ol", "lb-sl");
-            g.out.forEach(function (t) { sl.appendChild(el("li", null, t)); });
-            if (!g.out.length) sl.appendChild(el("li", "lb-fx", "no lines"));
+            var li = el("li", "lb-stage"), sl, n = g.cols ? g.rows.length : g.out.length;
+            if (g.cols) {
+              /* v6: objects, as a small table: one row per object, one column per property shown */
+              sl = el("table", "lb-sl lb-st");
+              var hr = el("tr");
+              g.cols.forEach(function (c) { var th = el("th", null, c); th.scope = "col"; hr.appendChild(th); });
+              add(sl, add(el("thead"), hr));
+              var tb = el("tbody");
+              g.rows.forEach(function (r) { var tr = el("tr"); r.forEach(function (v) { tr.appendChild(el("td", null, v)); }); tb.appendChild(tr); });
+              if (!g.rows.length) { var td = el("td", "lb-fx", "no objects"); td.colSpan = g.cols.length; tb.appendChild(add(el("tr"), td)); }
+              sl.appendChild(tb);
+            } else {
+              sl = el("ol", "lb-sl");
+              g.out.forEach(function (t) { sl.appendChild(el("li", null, t)); });
+              if (!g.out.length) sl.appendChild(el("li", "lb-fx", "no lines"));
+            }
             li.style.setProperty("--k", String(k));
             add(stg, add(li, add(el("div", "lb-sh"), el("span", "lb-sn", String(k + 1)), el("code", "lb-scmd", g.cmd),
-              el("span", "lb-mono", g.out.length + (g.out.length === 1 ? " line" : " lines"))), sl));
+              el("span", "lb-mono", n + (g.cols ? (n === 1 ? " object" : " objects") : (n === 1 ? " line" : " lines")))), sl));
           });
-          add(pipe, el("p", "lb-plab", "Pipe · lines flow down"), stg, to ? add(el("p", "lb-pend"), icon("fwd"), document.createTextNode(to)) : null);
+          add(pipe, el("p", "lb-plab", objs ? "Pipe · objects flow down" : "Pipe · lines flow down"), stg, to ? add(el("p", "lb-pend"), icon("fwd"), document.createTextNode(to)) : null);
         }
         /* v4: a lab that never stores anything (only prints, pipes or writes files) shows no Stored box at all */
         if (stores) vars.appendChild(el("p", "lb-plab", "Stored"));
@@ -663,5 +692,5 @@
     return { stop: stop };
   }
 
-  window.CODELAB = { v: 5, mount: mount, check: check, stateAt: stateAt };
+  window.CODELAB = { v: 6, mount: mount, check: check, stateAt: stateAt };
 })();
