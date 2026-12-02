@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-KhYxsus5tPPDAhmbhi2ZWXUvRfjV+GYMjcUoXnfLtFI=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-Ituv3879bqEvEl94mYQejMuYxYRduMlSdBYtU2JFuRE=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -461,15 +461,26 @@ html.dk-in .dk-rail{transform:none;visibility:visible;transition:transform .28s 
 @media (max-width:349px){:root{--dkw:calc(36px + var(--sal))}}
 /* v2.126: on a phone the strip narrows an inner page, so a big guide title scales with the screen and one long word ("Administrator.", "Cybersecurity.") stays on it */
 @media (max-width:720px){html.dk-in .p-hero h2:not(.long){font-size:clamp(34px,11.5vw,52px)}}
-.dk-mini{position:absolute;left:0;top:calc(var(--gy,46%) + 10px);z-index:6;display:flex;flex-direction:column;align-items:center;padding:6px 0 6px var(--sal);
+.dk-mini{position:absolute;left:0;top:calc(var(--gy,46%) + 10px);z-index:6;display:flex;flex-direction:column;align-items:center;padding:6px 7px 6px var(--sal);touch-action:pan-y;
   background:#1b222c;border:1px solid #3d4959;border-left:0;border-radius:0 16px 16px 0;box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);pointer-events:auto;transition:opacity .3s var(--ez)}
 .dk-mini button{width:34px;height:40px;display:grid;place-items:center;color:#e8eef6}
 .dk-mini button+button{border-top:1px solid #2b3441}
 .dk-mini .dk-ic{width:18px;height:18px}
 #app.is-diving .dk-mini{opacity:0;pointer-events:none}
+/* v2.130: a grip line on the tab; drag the tab and the full strip comes out over the home (html.dk-out) until it is pushed back.
+   A tap still does what it did, so nothing needs a drag. */
+.dk-mini::after{content:"";position:absolute;right:3px;top:50%;width:3px;height:26px;margin-top:-13px;border-radius:2px;background:#8b97a8}
+html.dk-out .dk-rail{transform:none;visibility:visible;transition:transform .28s var(--ez),visibility 0s}
+html.dk-out:not(.dk-in) .dk-rail,html.dk-drag .dk-rail{box-shadow:18px 0 40px rgba(0,0,0,.55)}
+html.dk-drag .dk-rail{visibility:visible;transition:none}
+html.dk-drag .dk-mini,html.dk-drag .dk-push{transition:none}
+html.dk-out:not(.dk-in) .dk-mini{opacity:0;pointer-events:none}
+.dk-edge.dk-push{position:fixed;left:var(--dkw);top:50%;margin:0;z-index:32;touch-action:pan-y}
+.dk-edge.dk-push[hidden],html.dk-in .dk-edge.dk-push{display:none}
 @media (max-width:349px){.dk-mini button{width:28px;height:36px}}
 /* wide but short (a phone on its side, a laptop zoomed to 200%): the two icons lie in a row under the top bar, clear of the globe and the wordmark */
 @media (orientation:landscape) and (max-height:500px){
+  .dk-mini::after{display:none}
   .dk-mini{top:calc(max(14px,calc(var(--sat) + 10px)) + 40px);flex-direction:row;padding:0 4px 0 var(--sal);border-radius:0 14px 14px 0}
   .dk-mini button{width:36px;height:34px}
   .dk-mini button+button{border-top:0;border-left:1px solid #2b3441}
@@ -477,7 +488,7 @@ html.dk-in .dk-rail{transform:none;visibility:visible;transition:transform .28s 
 @media (min-width:900px){
   :root{--dkw:calc(60px + var(--sal));--dkh:var(--dkw)}
   .dk-rail{transform:none;visibility:visible;transition:none}
-  .dk-mini{display:none}
+  .dk-mini,.dk-edge.dk-push{display:none}
 }
 /* roomy screens: Explore is a 1000 px panel and the globe still shows beside it; narrower ones give it the whole width */
 @media (min-width:1180px){#sheet{right:auto;width:1000px}}
@@ -632,15 +643,7 @@ html.lite .dk-rail{transition:none!important}
 .ed-title{margin:14px 0 0;font:700 clamp(52px,8.4vw,92px)/.9 var(--f-disp);letter-spacing:-.055em;color:var(--ink)}
 .ed-close{width:38px;height:38px;border-radius:50%;border:1px solid var(--hair-2);display:grid;place-items:center;color:var(--ink-2);transition:border-color .3s var(--ez),color .3s var(--ez),transform .3s var(--ez)}
 @media (hover:hover) and (pointer:fine){.ed-close:hover{border-color:rgba(255,255,255,.4);color:var(--ink);transform:translateY(2px)}}
-.tabs{position:relative;display:flex;gap:28px;margin-top:28px;border-bottom:1px solid var(--hair);overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
-.tabs.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
-.tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
-.tabs button{flex:none;padding:0 0 14px;font:500 13px var(--f-ui);color:var(--ink-3);white-space:nowrap;transition:color .18s var(--ez)}
-.tabs button[aria-selected="true"]{color:var(--ink)}
-@media (hover:hover) and (pointer:fine){.tabs button:hover{color:var(--ink)}}
-.tab-ind{position:absolute;left:0;bottom:0;height:1px;width:100px;background:var(--ink);pointer-events:none;transform:scaleX(0);transform-origin:0 0;transition:transform .3s var(--ez)}
+
 
 .sv{display:grid;padding-top:30px}
 .sv[hidden]{display:none}
@@ -850,7 +853,6 @@ html.lite .dk-rail{transition:none!important}
   .cm-list{max-height:min(320px,46vh)}
 }
 @media (pointer:coarse){.cm-pick input{font-size:16px}}
-.tab-s{display:none}
 .mp-nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .mp-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:var(--ink);color:#101317;font:600 12px/1 var(--f-disp);transition:opacity .25s var(--ez),transform .25s var(--ez),background .25s var(--ez)}
 .mp-btn.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--hair-2)}
@@ -880,9 +882,6 @@ html.lite .dk-rail{transition:none!important}
   .mp-sum>div:nth-child(3){padding-left:0;border-top:1px solid var(--hair)}
   .mp-sum>div:nth-child(4){border-top:1px solid var(--hair)}
   .mp-cta{flex-direction:column;align-items:flex-start;gap:6px}
-  .tabs{gap:22px}
-  .tab-x{display:none}
-  .tab-s{display:inline}
 }
 .ps-cta{margin:26px 0 0}
 .fine{margin:22px 0 0;font:400 11.5px/1.65 var(--f-ui);color:#5c6169;max-width:80ch}
@@ -1451,6 +1450,11 @@ details[open] .mx-sq{display:block}
 .wal-list{display:grid;gap:12px}
 .wal-empty{margin:0;color:var(--ink-2);font-size:13.5px}
 .wal-card{display:grid;gap:10px;padding:16px;border:1px solid var(--hair);border-left:3px solid var(--c);border-radius:12px;min-width:0}
+/* v2.130: the band that says you passed it (only once the month is known) */
+.wal-card.passed{padding-top:0;overflow:hidden}
+.wal-pass{margin:0 -16px 4px;padding:10px 16px;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,#12161d),color-mix(in srgb,var(--c) 8%,#12161d));border-bottom:1px solid color-mix(in srgb,var(--c) 45%,transparent);font:600 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.wal-pass svg{flex:none;width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wal-pass span{margin-left:auto;font-weight:500;letter-spacing:.06em;color:#e8eef6}
 .wal-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .wal-h .lab{margin:0 0 4px}
 .wal-h h3{margin:0;font:700 17px/1.2 var(--f-disp);letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
@@ -2154,9 +2158,14 @@ html.kbd .touch-only{display:none}
 @media (hover:hover) and (pointer:fine){.g-slink:hover{color:var(--v-accent);border-color:color-mix(in srgb,var(--v-accent) 55%,transparent)}}
 .g-slink:active{transform:scale(.96);transition-duration:.1s}
 @media (pointer:coarse){.g-slink{position:relative}.g-slink::after{content:"";position:absolute;inset:-10px -6px}}
-/* v2.87: phones get a floating "Jump to" button in thumb reach; the top bar's section row scrolls sideways and was easy to miss */
-.g-jump{display:none}
+/* v2.87: phones get a floating "Jump to" button in thumb reach; the top bar's section row scrolls sideways and was easy to miss.
+   v2.130: so on phones that row is gone: the bar shows Back and the name of the section you are in, and Jump to has the list */
+.g-jump,.g-nav-cur{display:none}
 @media (max-width:720px){
+  .g-nav .g-nav-in{display:none}
+  .g-nav-cur{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:flex-end;gap:8px;font:500 15px/1.2 var(--f-ui);color:#fff;white-space:nowrap;overflow:hidden}
+  .g-nav-cur b{flex:none;font:500 11px/1 var(--f-mono);color:var(--v-accent)}
+  .g-nav-cur span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .g-jump{display:block;position:fixed;z-index:8;right:max(14px,var(--sar));bottom:calc(var(--sab) + 16px)}
   .gj-btn{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 16px 0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--v-accent) 45%,var(--v-line));
     background:#0f1319;color:var(--v-fg);font:600 10px/1 var(--f-ui);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
@@ -2665,8 +2674,8 @@ html.gfx-light .gshadow{filter:none}
 .ed-close:active,.ed-x:active,.sr-x:active,.sr-chip:active,.copy:active,.flex-open:active,button.g-node:active{transform:scale(.97)}
 .g-qo:not(:disabled):active{transform:scale(.985)}
 .plist button:active,.c-row:active,.g-dh:active,a.g-r:active{background:rgba(255,255,255,.05)}
-.g-nav button:active,.seg button:active,.tabs button:active{opacity:.72}
-:is(.st-main,.st-card,.hdr-btn,.ed-close,.ed-x,.sr-x,.sr-chip,.copy,.flex-open,.g-node,.g-qo,.g-btn,.cta,.crest,.p-arr,.g-ck,.plist button,.c-row,.g-dh,a.g-r,.g-nav button,.seg button,.tabs button):active{transition-duration:.1s}
+.g-nav button:active,.seg button:active{opacity:.72}
+:is(.st-main,.st-card,.hdr-btn,.ed-close,.ed-x,.sr-x,.sr-chip,.copy,.flex-open,.g-node,.g-qo,.g-btn,.cta,.crest,.p-arr,.g-ck,.plist button,.c-row,.g-dh,a.g-r,.g-nav button,.seg button):active{transition-duration:.1s}
 /* ---------- DoD 8140 levels (v2.29; colors v2.35: steel Basic, powder Intermediate, ice-core Advanced) ---------- */
 :root{--l8B:#8ca5ba;--l8I:#c9dbea;--l8A:#8fd2ff;--l8ink:#0b1824}
 .l8{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 9px 0 7px;border-radius:999px;background:var(--l8c,#888);color:var(--l8ink);
@@ -2930,7 +2939,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.129</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.130</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -2965,6 +2974,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <nav id="dk-mini" class="dk-mini" aria-label="Quick menu"><button type="button" data-dk="search" aria-label="Search"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" data-dk="explore" aria-label="Explore: paths, DoD 8140 and funding"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button></nav>
 </div>
 
+<button type="button" id="dk-push" class="dk-edge dk-push" aria-label="Hide the menu strip" hidden><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
 <nav id="dk-rail" class="dk-rail" aria-label="Menu strip"><svg class="dk-logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="dk-ri" data-dk="search" aria-label="Search" title="Search" aria-keyshortcuts="Control+K Meta+K /"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><span class="dk-sep" aria-hidden="true"></span><button type="button" class="dk-ri" data-dk="home" aria-label="Home" title="Home"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg></button><button type="button" class="dk-ri" data-dk-go="home" aria-label="Overview" title="Overview"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" class="dk-ri" data-dk-go="mine" aria-label="My path" title="My path"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></svg></button><button type="button" class="dk-ri" data-dk-go="wallet" aria-label="My certs" title="My certs"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.500 21 15 13.5"/></svg></button><button type="button" class="dk-ri" data-dk-go="paths" aria-label="Paths" title="Paths"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 8.2v7.6M18 10.2c0 4-6 3-12 5.6"/></svg></button><button type="button" class="dk-ri" data-dk-go="dod" aria-label="DoD 8140" title="DoD 8140"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/></svg></button><button type="button" class="dk-ri" data-dk-go="cool" aria-label="Funding" title="Funding"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.500-1.500-2.800-1.500-1.600 0-2.800.8-2.800 2.100 0 3 5.800 1.400 5.800 4.400 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.6-3-1.600M12 6v12"/></svg></button><button type="button" class="dk-ri" data-dk-go="compare" aria-label="Compare" title="Compare"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg></button><button type="button" class="dk-ri" data-dk-go="exam" aria-label="Countdown" title="Countdown"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg><span class="dk-bd" data-dk-days hidden></span></button><button type="button" class="dk-ri" data-dk-go="out" aria-label="Getting out" title="Getting out"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9"/></svg></button><button type="button" class="dk-ri" data-dk-go="lab" aria-label="Code Lab" title="Code Lab"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5l-3 14"/></svg></button><span class="dk-grow" aria-hidden="true"></span><button type="button" class="dk-ri" data-dk-go="settings" aria-label="Settings" title="Settings"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button><button type="button" class="dk-ri dk-more" data-dk="explore" aria-expanded="false" aria-label="Explore: paths, DoD 8140 and funding" title="Explore"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button></nav>
 <div id="veil" aria-hidden="true"></div>
 <div id="sbar" aria-hidden="true"></div>
@@ -3049,21 +3059,6 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
         <div class="ed-tw"><h2 class="ed-title" id="ed-title">Explore.</h2></div>
         <div class="ed-acts"><button type="button" class="ed-x" data-close aria-label="Close Explore">Close<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div>
       </header>
-      <nav class="tabs rv-s" aria-label="Explore sections">
-        <button type="button" data-go="home" aria-selected="true">Overview</button>
-        <button type="button" data-go="mine" aria-selected="false">My path</button>
-        <button type="button" data-go="wallet" aria-selected="false">My certs</button>
-        <button type="button" data-go="paths" aria-selected="false"><span class="tab-x">Career p</span><span class="tab-s">P</span>aths</button>
-        <button type="button" data-go="dod" aria-selected="false">DoD 8140</button>
-        <button type="button" data-go="cool" aria-selected="false">Funding</button>
-        <button type="button" data-go="compare" aria-selected="false">Compare</button>
-        <button type="button" data-go="exam" aria-selected="false">Countdown</button>
-        <button type="button" data-go="out" aria-selected="false">Getting out</button>
-        <button type="button" data-go="lab" aria-selected="false">Code Lab</button>
-        <button type="button" data-go="settings" aria-selected="false">Settings</button>
-        <span class="tab-ind" aria-hidden="true"></span>
-      </nav>
-
       <div class="sv" id="sv-home">
         <div class="feats">
           <button type="button" class="pcard rv-s" data-go="paths">
@@ -3863,7 +3858,7 @@ var finePointer=!!(window.matchMedia&&matchMedia("(pointer: fine)").matches);
 var EZ="cubic-bezier(.16,1,.3,1)";
 /* mouse wheel over a sideways strip (guide "Jump to" bar, Explore tabs) moves the strip until its end, then the page scrolls as usual */
 document.addEventListener("wheel",function(e){
-  if(e.ctrlKey||!e.target.closest) return;var el=e.target.closest(".g-nav-in,.tabs");if(!el||el.scrollWidth<=el.clientWidth+2) return;
+  if(e.ctrlKey||!e.target.closest) return;var el=e.target.closest(".g-nav-in");if(!el||el.scrollWidth<=el.clientWidth+2) return;
   if(Math.abs(e.deltaX)>=Math.abs(e.deltaY)) return;
   var d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?el.clientWidth:1), max=el.scrollWidth-el.clientWidth;
   if((d<0&&el.scrollLeft<=0)||(d>0&&el.scrollLeft>=max-1)) return;
@@ -6169,17 +6164,8 @@ function shBack(){
   if(o&&o.isConnected&&o.offsetParent&&(wide||!dkRail.contains(o))) return o;
   return (wide?dkRail:dkMini).querySelector("[data-dk=explore]");
 }
-function placeTab(){
-  var t=sheet.querySelector('.tabs [aria-selected="true"]'), ind=sheet.querySelector(".tab-ind");
-  if(!ind) return;ind.style.opacity=t?"":"0";if(!t) return;ind.style.transform="translateX("+t.offsetLeft+"px) scaleX("+(t.offsetWidth/100)+")";
-}
-function setTabs(name){dkSync();var cur=null;sheet.querySelectorAll(".tabs [data-go]").forEach(function(b){var on=b.dataset.go===name;b.setAttribute("aria-selected",String(on));if(on) cur=b;});placeTab();
-  var bar=sheet.querySelector(".tabs");if(cur&&bar&&bar.scrollWidth>bar.clientWidth+2){
-    /* keep the picked tab and its neighbors in view, so the next tab (like CG COOL after Paths) shows without a swipe */
-    var all=[].slice.call(bar.querySelectorAll("[data-go]")), k=all.indexOf(cur), pv=all[k-1], nx=all[k+1], m=48;
-    var l=(pv?pv.offsetLeft:cur.offsetLeft)-m, r=(nx?nx.offsetLeft+nx.offsetWidth:cur.offsetLeft+cur.offsetWidth)+m-bar.clientWidth;
-    var t=bar.scrollLeft;if(t>l) t=l;if(t<r) t=Math.min(r,cur.offsetLeft-16);t=Math.max(0,Math.min(t,bar.scrollWidth-bar.clientWidth));
-    if(Math.abs(t-bar.scrollLeft)>1) bar.scrollTo({left:t,behavior:reduced?"auto":"smooth"});}}
+/* v2.130: Explore has no row of tabs any more; the strip marks the open page (the name stays because many places call it) */
+function setTabs(){dkSync();}
 function fitTitle(){
   var h=$("#ed-title");if(!h) return;h.style.fontSize="";
   var cw=h.clientWidth, sw=h.scrollWidth;
@@ -6209,9 +6195,9 @@ function fundShow(p,count){
 function goFund(p){var live=shView==="cool"&&sheet.classList.contains("live");fundShow(p,live);goPage("cool");}
 function outCount(){var n=$("#out-n");if(!n) return;if(reduced){n.textContent="180";return;}n.textContent="0";countUp(n,180,"",1400);}
 function onSheetOpen(){
-  sheet.querySelectorAll(".ed-head,.tabs").forEach(function(x,n){anim(x,[{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:900,delay:40+n*60,easing:EZ,fill:"backwards"});});
+  sheet.querySelectorAll(".ed-head").forEach(function(x,n){anim(x,[{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:900,delay:40+n*60,easing:EZ,fill:"backwards"});});
   revealIn($("#sv-"+shView),160);
-  requestAnimationFrame(function(){placeTab();sheet.classList.add("live");if(shView!=="home") $("#sv-"+shView).classList.add("drawn");});
+  requestAnimationFrame(function(){sheet.classList.add("live");if(shView!=="home") $("#sv-"+shView).classList.add("drawn");});
   if(shView==="home"){var c=$("#sb-count");countUp(c,+c.dataset.n,"",1500);}
   else if(shView==="cool") fundShow(fundPane,true);
   else if(shView==="out") outCount();
@@ -6279,12 +6265,12 @@ async function showView(name){
 }
 
 /* ---------- the dock (v2.125; v2.128 removed the drawer menu) ----------
-   #dk-mini: two icons on the phone home screen. #dk-rail: the full strip (inner pages on phones, always on wide screens).
+   #dk-mini: two icons on the phone home screen (v2.130: drag it to pull the strip out). #dk-rail: the full strip (inner pages on phones, always on wide screens).
    Every button says what it does with a data- attribute: data-dk="search|explore|home", data-dk-go="<Explore page>". */
 var dkRail=$("#dk-rail"), dkMini=$("#dk-mini"), dkIn=null, dkCur=null;
 function dkSync(){
   var inner=!panel.hidden||sheetP>.02, open=sheetP>.5, cur=!panel.hidden?"":open?shView:"@";
-  if(inner!==dkIn){dkIn=inner;document.documentElement.classList.toggle("dk-in",inner);}
+  if(inner!==dkIn){dkIn=inner;document.documentElement.classList.toggle("dk-in",inner);if(inner) dkOut(false);}
   if(cur!==dkCur){
     dkCur=cur;
     document.querySelectorAll("#dk-rail [data-dk-go],#dk-rail [data-dk=home]").forEach(function(b){
@@ -6303,12 +6289,52 @@ function dkHome(){if(state==="open") back();else if(sheetP>0) closeSheet();}
 /* Explore from the strip: closes it when it is open; from a vendor page or a guide it leaves that page first */
 function dkAct(b){
   var a=b.dataset.dk, go=b.dataset.dkGo;
-  if(a==="search") srchShow(b);
+  if(a==="search"){dkOut(false);srchShow(b);}
   else if(a==="explore"){if(sheetP>.5) closeSheet();else if(state==="open") goPage(shView);else openSheet();}
   else if(a==="home") dkHome();
   else if(go) goPage(go);
 }
-[dkRail,dkMini].forEach(function(el){el.addEventListener("click",function(e){var b=e.target.closest("button");if(b) dkAct(b);});});
+[dkRail,dkMini].forEach(function(el){el.addEventListener("click",function(e){if(Date.now()-dkDragT<400) return;var b=e.target.closest("button");if(b) dkAct(b);});});
+/* v2.130: pull the strip out on a phone's home screen. Dragging the tab moves the strip with the finger; let go past halfway and it
+   stays out (html.dk-out) until the white tab is pressed or dragged back, the home is tapped, or Esc is pressed. Opening a page keeps
+   the strip where it is (dk-in takes over). A press that never moves 8 px is a normal tap. */
+var dkPush=$("#dk-push"), dkOutOn=false, dkDrag=null, dkDragT=0;
+function dkOut(on){
+  on=!!on;if(on===!!dkOutOn) return;dkOutOn=on;   /* !!: dkSync can run before this line of the script has */
+  document.documentElement.classList.toggle("dk-out",on);dkPush.hidden=!on;
+  if(on){var r=dkMini.getBoundingClientRect();dkPush.style.top=Math.round(r.top+(r.height-64)/2)+"px";}
+}
+function dkDragOn(e){
+  if(e.button||dkIn||!dkMini.offsetParent||(state!=="idle")) return;
+  dkDrag={id:e.pointerId,x0:e.clientX,y0:e.clientY,open:dkOutOn,on:false,w:dkRail.offsetWidth,el:e.currentTarget,x:0};
+}
+function dkDragMove(e){
+  var d=dkDrag;if(!d||e.pointerId!==d.id) return;
+  var dx=e.clientX-d.x0;
+  if(!d.on){
+    if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-d.y0)) return;
+    d.on=true;try{d.el.setPointerCapture(d.id);}catch(err){}
+    document.documentElement.classList.add("dk-drag");
+  }
+  d.x=Math.max(-d.w,Math.min(0,(d.open?0:-d.w)+dx));
+  dkRail.style.transform="translateX("+d.x+"px)";
+  if(d.open) dkPush.style.transform="translateX("+d.x+"px)";else dkMini.style.transform="translateX("+(d.x+d.w)+"px)";
+}
+function dkDragOff(e){
+  var d=dkDrag;if(!d||e.pointerId!==d.id) return;dkDrag=null;
+  if(!d.on) return;
+  dkDragT=Date.now();   /* the click that follows a drag is not a tap */
+  document.documentElement.classList.remove("dk-drag");
+  dkRail.style.transform="";dkMini.style.transform="";dkPush.style.transform="";
+  dkOut(e.type!=="pointercancel"&&d.x>-d.w/2);
+}
+/* move and up are heard on the whole page: a mouse leaves the narrow tab before the drag has started */
+[dkMini,dkPush].forEach(function(el){el.addEventListener("pointerdown",dkDragOn);});
+document.addEventListener("pointermove",dkDragMove);
+document.addEventListener("pointerup",dkDragOff);document.addEventListener("pointercancel",dkDragOff);
+dkPush.addEventListener("click",function(){if(Date.now()-dkDragT<400) return;dkOut(false);try{dkMini.querySelector("button").focus({preventScroll:true});}catch(e){}});
+document.addEventListener("pointerdown",function(e){if(dkOutOn&&!dkIn&&!dkRail.contains(e.target)&&!dkPush.contains(e.target)) dkOut(false);},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&dkOutOn&&!dkIn) dkOut(false);});
 dkSync();setTimeout(dkDays,0);   /* after the rest of the page script has set up My path and Countdown */
 
 /* ---------- Code Lab (v2.129) ----------
@@ -6656,10 +6682,11 @@ function walDateSel(i,y,m){
   return '<span class="g-sel"><select data-walm="'+i+'" aria-label="Month you passed"><option value="">Month</option>'+WAL_MO.map(function(t,k){return '<option value="'+(k+1)+'"'+(m===k+1?' selected':'')+'>'+t+'</option>';}).join("")+'</select></span>'+
     '<span class="g-sel"><select data-waly="'+i+'" aria-label="Year you passed"><option value="">Year</option>'+ys.map(function(t){return '<option value="'+t+'"'+(y===t?' selected':'')+'>'+t+'</option>';}).join("")+'</select></span>';
 }
+var WAL_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function walCard(e,i){
   var R=walRule(e.c), X=walExp(e), f=findCert(e.c), V=f.c?VENDORS[f.v]:null, st=X?(X.never?"ok":X.left<0?"exp":X.left<=6?"soon":"ok"):"none";
   var tag=X?(X.never?"Doesn't expire":walLeft(X.left)):e.y?"Renewal rules not listed":"Add the month you passed";
-  var h='<article class="wal-card st-'+st+'" data-wali="'+i+'" style="--c:'+gEsc(V?V.beacon:"#bcd6ea")+'"><div class="wal-h"><div><p class="lab">'+gEsc(V?V.name:"")+'</p><h3>'+gEsc(e.c)+'</h3></div><span class="wal-st">'+gEsc(tag)+'</span></div>';
+  var h='<article class="wal-card st-'+st+(e.y?" passed":"")+'" data-wali="'+i+'" style="--c:'+gEsc(V?V.beacon:"#bcd6ea")+'">'+(e.y?'<p class="wal-pass">'+WAL_OK+'Passed<span>'+WAL_MO[e.m-1]+' '+e.y+'</span></p>':'')+'<div class="wal-h"><div><p class="lab">'+gEsc(V?V.name:"")+'</p><h3>'+gEsc(e.c)+'</h3></div><span class="wal-st">'+gEsc(tag)+'</span></div>';
   if(e.y) h+='<p class="wal-when">Passed '+WAL_MO[e.m-1]+' '+e.y+(X&&!X.never?' &middot; expires '+WAL_MO[X.m-1]+' '+X.y:'')+'</p>';
   if(!e.y||walUI.open==="dt:"+i) h+='<div class="wal-dt" role="group" aria-label="'+gEsc("Month and year you passed "+e.c)+'">'+walDateSel(i,e.y,e.m)+'<button type="button" class="g-btn ghost" data-wal="date" data-i="'+i+'"><span class="g-btn-l">Save</span></button></div>';
   if(R){
@@ -7111,9 +7138,7 @@ $("#sv-cool").addEventListener("click",function(e){
   if(!reduced) anim(pane,[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:520,easing:EZ});
   pane.classList.add("drawn");
 });
-function tabsEdge(){var b=sheet.querySelector(".tabs");if(!b) return;var x=b.scrollLeft, m=b.scrollWidth-b.clientWidth;b.classList.toggle("more-l",x>2);b.classList.toggle("more-r",m>2&&x<m-2);}
-sheet.querySelector(".tabs").addEventListener("scroll",tabsEdge,{passive:true});
-window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeTab();tabsEdge();});
+window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);});
 /* v2.44: in-app browsers (Google app, Instagram, Teams) can change the safe-area insets without firing resize;
    re-place the sheet when they change. v2.45: closed, that's one style write (no layout reads, no spectrum wake-up),
    and the keyboard's visualViewport events no longer touch the sheet, so opening search stays smooth */
@@ -7140,6 +7165,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.130",d:"2026-12-01",t:"Phones: drag the small tab on the home screen to pull the menu strip out. Guides show the section you are in (use Jump to for the list). Explore has no row of tabs. My certs cards say Passed."},
   {v:"2.129",d:"2026-12-01",t:"New Code Lab page: learn Python by watching each line run, then fill in the blanks yourself. The first unit (Print and variables) has five short labs, and every lab works without typing."},
   {v:"2.128",d:"2026-12-01",t:"Simpler menu: Explore now closes with one clear Close button, the extra search buttons and the slide-out menu are gone, and the arrows at the bottom of the left strip open Explore."},
   {v:"2.127",d:"2026-12-01",t:"New Colleges page: schools grouped by what you pay after TA, with each school's facts opening in place. Smoother vendor pages, and a burst of hexagons when you hit 85% on a practice exam."},
@@ -7147,7 +7173,6 @@ var WHATS_NEW=[
   {v:"2.125",d:"2026-12-01",t:"Monthly fact check: fixed DoD 8140 roles for CC, CCNA and CCNA Cybersecurity, AWS Support plans, SC-500 time, ISC2 experience rules, CISSP 2027 outline and more."},
   {v:"2.124",d:"2026-12-01",t:"New vendor page: every cert in one list grouped by level, with a Guide button on each row. Tap a cert for its facts and DoD 8140 roles. Filter by 8140 or your certs."},
   {v:"2.123",d:"2026-12-01",t:"Lite mode: the globe is now one still picture. It no longer changes or reloads when you pick another vendor, so slow work computers stay smooth."},
-  {v:"2.122",d:"2026-11-30",t:"New My certs tab: add the certs you've earned to see when each expires, how to renew it, and log your CE credits. A reminder shows on the home screen 6 months before one expires."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -7297,8 +7322,6 @@ var WHATS_NEW=[
   if(location.hash==="#print") setTimeout(openPs,400);
   window.addEventListener("hashchange",function(){if(location.hash==="#print") openPs();});
 })();
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(tabsEdge);tabsEdge();
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(placeTab);
 setSheet(0);
 
 
@@ -7497,7 +7520,7 @@ function renderGuide(i,name){
   /* the exam's publisher (not the page the guide may have been opened from) */
   var pub=(VENDORS.filter(function(x){return x.id!=="colleges"&&x.certs.some(function(cc){return cc[0]===name;});})[0]||v).name;
   var h='';
-  h+='<nav class="g-nav pr" aria-label="Guide sections"><button type="button" class="g-nav-back" id="g-nav-back" aria-label="Back to '+gEsc(v.name)+'"><span class="ar" aria-hidden="true">&larr;</span><span class="gb-full">'+gEsc(v.name)+'</span><span class="gb-short" aria-hidden="true">'+gEsc(v.short)+'</span></button><span class="g-nav-lab" aria-hidden="true">Jump to</span><div class="g-nav-in" id="g-nav">'+G_SECS.map(function(s,k){return '<button type="button" data-sec="'+s[0]+'"'+(k?'':' aria-current="true"')+'><span>'+pad2(k+1)+'</span>'+s[1]+'</button>';}).join("")+'<span class="g-nav-ind" aria-hidden="true"></span></div></nav>';
+  h+='<nav class="g-nav pr" aria-label="Guide sections"><button type="button" class="g-nav-back" id="g-nav-back" aria-label="Back to '+gEsc(v.name)+'"><span class="ar" aria-hidden="true">&larr;</span><span class="gb-full">'+gEsc(v.name)+'</span><span class="gb-short" aria-hidden="true">'+gEsc(v.short)+'</span></button><span class="g-nav-lab" aria-hidden="true">Jump to</span><span class="g-nav-cur" id="g-nav-cur" aria-hidden="true"><b>01</b><span></span></span><div class="g-nav-in" id="g-nav">'+G_SECS.map(function(s,k){return '<button type="button" data-sec="'+s[0]+'"'+(k?'':' aria-current="true"')+'><span>'+pad2(k+1)+'</span>'+s[1]+'</button>';}).join("")+'<span class="g-nav-ind" aria-hidden="true"></span></div></nav>';
   h+='<div class="p-hero g-hero"><div class="p-hero-main"><p class="p-eyebrow pr"><span>'+gEsc(v.name)+'</span> / '+gEsc(c[1])+' &nbsp;&middot;&nbsp; Cert guide'+(rbIs(G.id)?'<span class="rb-tag">Ready to book</span>':'')+'</p>'+
      '<h2 id="p-title"'+((G.title||name).length>26?' class="long"':'')+' aria-label="'+gEsc(G.title||name)+'"><span aria-hidden="true">'+splitTitle((G.title||name)+".")+'</span></h2>'+
      '<p class="g-lead pr">'+gEsc(G.lead)+'</p></div>'+
@@ -7657,6 +7680,7 @@ function gJumpSync(){
   var n=document.getElementById("gj-n"), list=document.getElementById("gj-list"), btn=document.getElementById("gj-btn");if(!n||!list||!btn) return;
   var k=0;G_SECS.forEach(function(x,i){if(x[0]===gNavCur) k=i;});
   n.textContent=pad2(k+1);btn.setAttribute("aria-label","Jump to "+pad2(k+1)+", "+G_SECS[k][1]+": pick a section");
+  var cur=document.getElementById("g-nav-cur");if(cur){cur.firstChild.textContent=pad2(k+1);cur.lastChild.textContent=G_SECS[k][1];}
   list.querySelectorAll("[data-sec]").forEach(function(b){if(b.dataset.sec===gNavCur) b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});
 }
 /* v2.96: the button slides away while you read downward (it covered the "Facts last checked" line and other text) and comes back on any scroll up or near the end */

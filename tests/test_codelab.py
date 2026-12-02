@@ -52,7 +52,6 @@ def test_code_lab_opens_from_the_strip_and_loads_only_then(site):
     assert len(got) == 2 and all("?h=" in u for u in got), got
     assert p.inner_text("#ed-title").strip() == "Code Lab."
     assert p.evaluate("document.querySelector('#dk-rail [aria-current=page]').getAttribute('aria-label')") == "Code Lab"
-    assert p.get_attribute('#sheet .tabs [data-go="lab"]', "aria-selected") == "true"
     card = p.inner_text("#lb .lb-cont").lower()
     assert "start here" in card and "print and variables" in card
     assert p.locator("#lb button.lb-unit").count() == 1 and p.locator("#lb .lb-unit.soon").count() == 7

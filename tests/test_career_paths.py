@@ -9,7 +9,7 @@ NEW_JOBS = ["Incident responder", "Threat intel analyst", "Detection engineer", 
 def _open_paths(p):
     p.click("[data-dk=explore]:visible")
     p.wait_for_timeout(800)
-    p.click('#sheet button[aria-selected][data-go="paths"]')
+    p.click('#dk-rail [data-dk-go="paths"]')
     p.wait_for_selector("#pt-trail .pt-list", state="visible")
     p.wait_for_timeout(300)
 
@@ -70,7 +70,7 @@ def test_work_role_chip_opens_the_dod_tab_on_that_role(site):
     _job(p, "OT security engineer")
     p.locator("#pt-trail .pt-wr button", has_text="462").click()
     p.wait_for_timeout(900)
-    assert p.evaluate("document.querySelector('#sheet .tabs [data-go=dod]').getAttribute('aria-selected')") == "true"
+    assert p.evaluate("document.querySelector('#dk-rail [data-dk-go=dod]').getAttribute('aria-current')") == "page"
     assert "Control Systems Security Specialist" in p.locator("#sv-dod").inner_text()
 
 
@@ -113,4 +113,4 @@ def test_rank_links_to_civilian_jobs_and_getting_out(site):
     _job(p, "IT1")
     p.locator("#pt-trail .pt-lk[data-go=out]").click()
     p.wait_for_timeout(900)
-    assert p.evaluate("document.querySelector('#sheet .tabs [data-go=out]').getAttribute('aria-selected')") == "true"
+    assert p.evaluate("document.querySelector('#dk-rail [data-dk-go=out]').getAttribute('aria-current')") == "page"

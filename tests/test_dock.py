@@ -25,7 +25,7 @@ def test_phone_home_has_two_icons_and_fills_the_screen(site):
     p = site("iphone13").page
     assert p.locator("#dk-mini button").count() == 2
     mini, rail, app = rect(p, "#dk-mini"), rect(p, "#dk-rail"), rect(p, "#app")
-    assert mini["vis"] and mini["l"] == 0 and mini["w"] <= 40, mini
+    assert mini["vis"] and mini["l"] == 0 and mini["w"] <= 46, mini
     assert not rail["vis"], "the full strip shows on the phone home screen"
     assert p.evaluate("!document.querySelector('#sh-grab,.sh-handle')"), "the bottom Explore tab is still there"
     assert abs(app["b"] - p.evaluate("innerHeight")) <= 1 and app["l"] == 0, f"the home doesn't fill the screen {app}"
@@ -112,13 +112,14 @@ def test_arrows_leave_a_vendor_page_for_explore(site):
 
 def test_ctrl_k_still_opens_search_without_the_header_box(site):
     p = site("desktop").page
+    # Ctrl+K does nothing while the launch splash is up, which can last past the 2.5 s load wait on a slow CI runner
+    p.wait_for_selector("#splash", state="detached", timeout=60000)
     p.keyboard.press("Control+k")
-    p.wait_for_timeout(500)
-    assert p.locator("#srch.on").count() == 1
+    p.wait_for_selector("#srch.on", timeout=10000)
     p.keyboard.press("Escape")
-    p.wait_for_timeout(400)
+    p.wait_for_selector("#srch.on", state="detached", timeout=10000)
     p.click("#dk-rail [data-dk=search]")
-    p.wait_for_timeout(500)
+    p.wait_for_selector("#srch.on", timeout=10000)
     assert p.locator("#srch.on").count() == 1
 
 
@@ -230,3 +231,103 @@ def test_guide_title_fits_beside_the_strip_on_a_phone(site, gid, device):
     over = p.evaluate("""()=>{const v=document.documentElement.clientWidth;
       return [...document.querySelectorAll('#guide #p-title .w')].filter(e=>e.getBoundingClientRect().right>v+2).map(e=>e.textContent)}""")
     assert not over, "%s on %s: title word runs off the screen: %s" % (gid, device, over)
+
+
+# ---------- v2.130: pull the strip out on a phone's home screen; a guide's section bar; the Passed band ----------
+OUT = "document.documentElement.classList.contains('dk-out')"
+
+
+def _drag(p, sel, dx):
+    b = p.locator(sel).bounding_box()
+    x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+    p.mouse.move(x, y)
+    p.mouse.down()
+    for k in range(1, 7):
+        p.mouse.move(x + dx * k / 6, y + 1)
+    p.mouse.up()
+    p.wait_for_timeout(450)
+
+
+def test_drag_the_tab_to_pull_the_strip_out_and_push_it_back(site):
+    p = site("iphone13").page
+    assert not rect(p, "#dk-rail")["vis"] and not p.evaluate(OUT)
+    _drag(p, "#dk-mini", 70)
+    rail, app, push = rect(p, "#dk-rail"), rect(p, "#app"), rect(p, "#dk-push")
+    assert p.evaluate(OUT) and rail["vis"] and rail["l"] == 0, rail
+    assert app["l"] == 0, "the home moved when the strip came out"
+    assert push["vis"] and abs(push["l"] - rail["r"]) <= 1, push
+    assert not is_open(p) and p.locator("#srch.on").count() == 0, "the drag was treated as a tap"
+    assert p.evaluate("document.querySelector('#dk-rail [aria-current=page]').getAttribute('aria-label')") == "Home"
+    # a small nudge back does not close it; a real push does
+    _drag(p, "#dk-push", -10)
+    assert p.evaluate(OUT)
+    _drag(p, "#dk-push", -40)
+    assert not p.evaluate(OUT) and not rect(p, "#dk-rail")["vis"] and rect(p, "#dk-mini")["vis"]
+    # a short drag that stops before halfway tucks it back
+    _drag(p, "#dk-mini", 14)
+    assert not p.evaluate(OUT)
+    # the white tab, a tap on the home, and Esc all put it away
+    _drag(p, "#dk-mini", 70)
+    p.click("#dk-push")
+    assert not p.evaluate(OUT)
+    _drag(p, "#dk-mini", 70)
+    p.click(".top .mark")
+    assert not p.evaluate(OUT)
+    _drag(p, "#dk-mini", 70)
+    p.keyboard.press("Escape")
+    assert not p.evaluate(OUT)
+    # a page picked from the pulled-out strip opens, and the strip stays where it is
+    _drag(p, "#dk-mini", 70)
+    p.click("#dk-rail [data-dk-go=cool]")
+    p.wait_for_timeout(900)
+    assert is_open(p) and p.evaluate("!document.querySelector('#sv-cool').hidden") and rect(p, "#dk-rail")["vis"]
+    assert not p.evaluate(OUT) and not rect(p, "#dk-push")["vis"]
+
+
+def test_a_tap_on_the_tab_still_opens_explore_and_search(site):
+    p = site("iphone13").page
+    p.click("#dk-mini [data-dk=explore]")
+    p.wait_for_timeout(700)
+    assert is_open(p) and not p.evaluate(OUT)
+    p.click("#sheet .ed-x")
+    p.wait_for_timeout(600)
+    p.click("#dk-mini [data-dk=search]")
+    p.wait_for_timeout(500)
+    assert p.locator("#srch.on").count() == 1
+
+
+def test_wide_screens_have_no_pull_tab(site):
+    p = site("desktop").page
+    assert not rect(p, "#dk-push")["vis"] and not rect(p, "#dk-mini")["vis"] and rect(p, "#dk-rail")["vis"]
+
+
+def test_guide_bar_names_the_section_on_a_phone_and_keeps_the_strip_on_a_laptop(site):
+    p = site("iphone13", path="#guide/cysa").page
+    p.wait_for_selector("#g-nav-cur", state="attached", timeout=20000)
+    p.wait_for_timeout(1200)
+    assert not rect(p, "#g-nav")["vis"], "the sideways section strip still shows on a phone"
+    assert " ".join(p.inner_text("#g-nav-cur").split()) == "01 Objectives"
+    p.click("#gj-btn")
+    p.click('#gj-list [data-sec="res"]')
+    p.wait_for_timeout(1800)
+    assert " ".join(p.inner_text("#g-nav-cur").split()) == "03 Resources"
+    cur, nav, iw = rect(p, "#g-nav-cur"), rect(p, ".g-nav"), p.evaluate("innerWidth")
+    assert cur["vis"] and cur["r"] <= iw and p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (cur, nav)
+    d = site("desktop", path="#guide/cysa").page
+    d.wait_for_selector("#g-nav [data-sec]", timeout=20000)
+    assert rect(d, "#g-nav")["vis"] and not rect(d, "#g-nav-cur")["vis"]
+
+
+def test_my_certs_card_says_passed(site):
+    s = site("iphone13", wait=500)
+    p = s.page
+    p.evaluate("localStorage.setItem('cgcp.wallet', JSON.stringify([{c:'Security+',y:2026,m:11,ce:[]}]))")
+    p.reload()
+    p.wait_for_timeout(2500)
+    p.click("#dk-mini [data-dk=explore]")
+    p.wait_for_timeout(700)
+    p.click("#dk-rail [data-dk-go=wallet]")
+    p.wait_for_selector(".wal-card .wal-pass")
+    band, card = rect(p, ".wal-card .wal-pass"), rect(p, ".wal-card")
+    assert " ".join(p.inner_text(".wal-card .wal-pass").lower().split()) == "passed nov 2026"
+    assert abs(band["t"] - card["t"]) <= 2 and band["w"] >= card["w"] - 6, (band, card)

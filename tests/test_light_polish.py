@@ -66,11 +66,11 @@ def test_explore_opens_and_switches_in_one_step_in_light(site):
     running = p.evaluate("document.getElementById('sh-scroll').getAnimations().length")
     assert running == 0, "the panel should not fade in Light"
     p.wait_for_timeout(500)
-    p.click('#sheet button[aria-selected][data-go="dod"]')
+    p.click('#dk-rail [data-dk-go="dod"]')
     p.wait_for_timeout(20)
-    # only the picked tab is lit, at once
-    cols = p.evaluate("[...document.querySelectorAll('#sheet .tabs [data-go]')].map(b => [b.dataset.go, getComputedStyle(b).transitionDuration])")
-    assert all(d in ("0s", "0s, 0s") or set(d.replace(" ", "").split(",")) == {"0s"} for _, d in cols), cols
+    # only the picked page is marked on the strip, at once (v2.130: Explore has no row of tabs)
+    cur = p.evaluate("[...document.querySelectorAll('#dk-rail [aria-current=page]')].map(b => b.dataset.dkGo)")
+    assert cur == ["dod"], cur
     assert p.evaluate("getComputedStyle(document.getElementById('veil')).transitionDuration").startswith("0s")
 
 
