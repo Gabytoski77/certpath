@@ -61,7 +61,7 @@ def build():
     # v2.112: the PBQ engines load as vendor/<name>.js?h=<8 hex of the file's sha256>, like the guides. A changed engine is
     # a new address, so a phone never runs an old saved engine with a new page (an old socsim-tools.js brought back the
     # v2.110 home screen glitch after an update, because the service worker served the saved copy first).
-    for eng in ("pbq-engine", "socsim", "socsim-tools", "pentestlab", "codelab", "codelab-python", "codelab-bash"):   # v2.129: Code Lab engine + lessons
+    for eng in ("pbq-engine", "socsim", "socsim-tools", "pentestlab", "codelab", "codelab-python", "codelab-bash", "codelab-git"):   # v2.129: Code Lab engine + lessons
         h = hashlib.sha256((ROOT / "vendor" / (eng + ".js")).read_bytes()).hexdigest()[:8]
         n_before = body.count('"vendor/%s.js"' % eng)
         assert n_before >= 1, "engine load not found in src/app.html: vendor/%s.js" % eng
