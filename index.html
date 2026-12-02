@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-hqcwvG5WtpO5Pdt9eie1fFrNGiPLyWBUlYdgkyG9nUA=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-7JCfMUdDIKX2w1071O7hDcMN1sr3v01PBWPn2jndRcc=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -525,7 +525,9 @@ html.lite .dk-rail{transition:none!important}
 .lb-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
 .lb-bar span{display:block;height:100%;border-radius:3px;background:#f2f4f7}
 .lb-sec{padding:8px 2px 0}
-.lb-lang{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#141920;border:1px solid #283140}
+.lb-langs{display:grid;gap:10px}
+.lb-lang{box-sizing:border-box;width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#141920;border:1px solid #283140;color:#e8eef6}
+.lb-lang:not(.on):hover{border-color:#4a5568}
 .lb-lang.on{background:#171c25;border-color:#f2f4f7}
 .lb-lang b{font:600 17px/1.1 var(--f-disp);color:#e8eef6}
 .lb-lt{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:600 14px/1 var(--f-mono);background:#232b37;color:#e8eef6;border:1px solid #4a5568}
@@ -601,12 +603,34 @@ html.lite .dk-rail{transition:none!important}
 .lb-fl li>b{flex:none;width:28px;padding-right:8px;text-align:right;color:#8b97a8;font-weight:400}
 .lb-fl li>span{min-width:0;overflow-wrap:anywhere}
 .lb-fl li.at{background:rgba(167,139,250,.2);box-shadow:inset 3px 0 0 #c4a7ff}
+.lb-fl li>span{white-space:pre-wrap}
+.lb-fl.new{border:2px solid #5fd08a;background:rgba(95,208,138,.08)}
+.lb-fl+.lb-plab{margin-top:14px}
+.lb-vars:empty{display:none}
+.lb-fx{padding-left:12px;color:#a9b4c2;font-family:var(--f-ui);font-size:13px}
+/* v2.133: a pipe. Each command sits on a rail; the lines it hands on hang under it and flow down into the next one */
+.lb-pipe[hidden]{display:none}
+.lb-stages{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lb-stage{position:relative;padding-left:38px;display:grid;gap:7px;min-width:0}
+.lb-stage:not(:last-child)::before{content:"";position:absolute;left:13px;top:30px;bottom:-12px;width:2px;border-radius:1px;background:repeating-linear-gradient(180deg,#c4a7ff 0 6px,rgba(196,167,255,.25) 6px 12px)}
+.lb-sh{display:flex;align-items:center;gap:8px;min-height:28px;min-width:0}
+.lb-sn{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--f-mono);background:rgba(167,139,250,.2);border:1px solid #c4a7ff;color:#fff}
+.lb-scmd{flex:1;min-width:0;font:600 13px/1.35 var(--f-mono);color:#e8eef6;overflow-wrap:anywhere}
+.lb-stage+.lb-stage .lb-scmd::before{content:"| ";color:#c4a7ff}
+.lb-sl{list-style:none;margin:0;padding:6px 10px;border:1px solid #3a4556;border-radius:10px;background:#171c25;font:400 12.5px/20px var(--f-mono);color:#c9d3df;min-width:0}
+.lb-sl li{white-space:pre-wrap;overflow-wrap:anywhere}
+.lb-stage:last-child .lb-sl{border:2px solid #5fd08a;background:rgba(95,208,138,.1);color:#c9f7da}
+.lb-pend{margin:10px 0 0 38px;display:flex;align-items:center;gap:6px;font:500 12px/1 var(--f-mono);color:var(--lg)}
+.lb-pend .lb-ic{width:15px;height:15px}
+@keyframes lb-flow{to{background-position:0 12px}}
+@keyframes lb-in{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:no-preference){html:not(.lite) .lb-stage{animation:lb-in .35s var(--ez) both;animation-delay:calc(var(--k) * 140ms)}html:not(.lite) .lb-stage:not(:last-child)::before{animation:lb-flow .9s linear infinite}}
 .lb-test{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .lb-ask{box-sizing:border-box;max-width:100%;padding:9px 12px;border-radius:12px;border:1px solid #3a4556;background:#171c25;font:600 14px/1.35 var(--f-mono);color:#e8eef6;overflow-wrap:anywhere}
 .lb-is{padding:8px 10px;border-radius:9px;border:2px solid #7d8a9b;font:600 13px/1 var(--f-mono);color:#c9d3df}
 .lb-test.t .lb-is{border-color:#5fd08a;background:rgba(95,208,138,.14);color:#c9f7da}
 .lb-out{min-width:0}
-.lb-ol{margin:0;font:500 13.5px/1.6 var(--f-mono);color:#e8eef6;overflow-wrap:anywhere}
+.lb-ol{margin:0;font:500 13.5px/1.6 var(--f-mono);color:#e8eef6;overflow-wrap:anywhere;white-space:pre-wrap}   /* v2.133: keep spaces as printed (uniq -c pads its counts) */
 .lb-ol.new{color:var(--lg)}
 .lb-cap{margin:0;min-height:2.8em;font-size:14px;line-height:1.4;color:var(--lg);text-align:center}
 .lb-ctl{border-top:1px solid #2b3441;background:#141920;padding:8px 10px;display:flex;align-items:center;gap:8px}
@@ -2970,7 +2994,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.132</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.133</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -6372,13 +6396,16 @@ dkSync();setTimeout(dkDays,0);   /* after the rest of the page script has set up
    The page only loads the engine (vendor/codelab.js) and hands it a few helpers; the engine draws everything inside #lb.
    Lessons are pre-written (vendor/codelab-<language>.js): nothing a learner picks or types is run as code.
    Progress is saved as cgcp.lab, so it is part of the backup. */
-var labP=null, labOn=false, labLangP={}, LAB_LANGS={python:"vendor/codelab-python.js?h=7baa7c7c"};
+var labP=null, labOn=false, labLangP={}, LAB_LANGS={python:"vendor/codelab-python.js?h=7baa7c7c",bash:"vendor/codelab-bash.js?h=3b1fd16a"};
+/* v2.133: the languages on the Code Lab hub, in order (the lessons themselves load only when a language is opened) */
+var LAB_LIST=[{id:"python",name:"Python",tag:"Py",blurb:"Reads close to plain English. Good for scripts and log work."},
+  {id:"bash",name:"Bash",tag:">_",blurb:"The Linux command line. Find, count and sort what is in a log."}];
 function labScript(src){return new Promise(function(res){var s=document.createElement("script");s.src=src;s.onload=function(){res(true);};s.onerror=function(){res(false);};document.head.appendChild(s);});}
 function labEnter(){
   var host=$("#lb");if(labOn||!host) return;
   host.textContent="";
   var msg=document.createElement("p");msg.className="lb-msg";msg.textContent="Loading Code Lab…";host.appendChild(msg);
-  if(!labP) labP=labScript("vendor/codelab.js?h=99c66127").then(function(ok){return ok&&!!(window.CODELAB&&window.CODELAB.v===3);});
+  if(!labP) labP=labScript("vendor/codelab.js?h=28a9fa26").then(function(ok){return ok&&!!(window.CODELAB&&window.CODELAB.v===4);});
   labP.then(function(ok){
     if(labOn) return;
     if(!ok){labP=null;msg.textContent="Code Lab couldn't load. Check your connection, then open this page again.";return;}
@@ -6388,6 +6415,7 @@ function labEnter(){
       save:function(o){try{localStorage.setItem("cgcp.lab",JSON.stringify(o));}catch(e){}},
       lite:function(){return document.documentElement.classList.contains("lite");},
       reduced:reduced,
+      langs:function(){return LAB_LIST;},
       lang:function(id){if(!LAB_LANGS[id]) return Promise.resolve(false);if(!labLangP[id]) labLangP[id]=labScript(LAB_LANGS[id]).then(function(ok2){if(!ok2) labLangP[id]=null;return ok2;});return labLangP[id];},
       /* the hub starts at the top of the page; a lab starts at its own top, so the code and the picture fit on a phone */
       top:function(){var sc=$("#sh-scroll");if(!sc) return;sc.scrollTop=host.classList.contains("at-lab")?Math.max(0,Math.round(host.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-14-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0))):0;}
@@ -7196,6 +7224,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);});
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.133",d:"2026-12-02",t:"Code Lab: new Bash course. 40 labs on the Linux command line, from pwd and ls to grep, pipes and a find-the-attacker project. Pipes show each command's lines flowing into the next."},
   {v:"2.132",d:"2026-12-01",t:"Code Lab: Python is complete. Three new units (Functions; Reading files and logs; Project: failed-login report), 15 new labs. A running function and a file being read now show in the picture."},
   {v:"2.131",d:"2026-12-01",t:"Code Lab: four more Python units (Numbers and text; If, elif, else; Loops; Lists and dictionaries), 20 new labs. Lists show as a row of boxes with an arrow on the item a loop is on."},
   {v:"2.130",d:"2026-12-01",t:"Phones: drag the small tab on the home screen to pull the menu strip out. Guides show the section you are in (use Jump to for the list). Explore has no row of tabs. My certs cards say Passed."},
@@ -7203,7 +7232,6 @@ var WHATS_NEW=[
   {v:"2.128",d:"2026-12-01",t:"Simpler menu: Explore now closes with one clear Close button, the extra search buttons and the slide-out menu are gone, and the arrows at the bottom of the left strip open Explore."},
   {v:"2.127",d:"2026-12-01",t:"New Colleges page: schools grouped by what you pay after TA, with each school's facts opening in place. Smoother vendor pages, and a burst of hexagons when you hit 85% on a practice exam."},
   {v:"2.126",d:"2026-12-01",t:"New menu on the left edge: search, every page and every vendor are one tap away. Explore opens from the left, and the home fills the screen. Lite: the vendor planets no longer cover any button."},
-  {v:"2.125",d:"2026-12-01",t:"Monthly fact check: fixed DoD 8140 roles for CC, CCNA and CCNA Cybersecurity, AWS Support plans, SC-500 time, ISC2 experience rules, CISSP 2027 outline and more."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -9155,7 +9183,7 @@ var SIDX=[];
   SIDX.push({kind:"page",key:"p:compare",page:"compare",name:"Compare certs",sub:"Explore · two certs side by side",fields:[[snorm("compare certs"),95],[snorm("compare versus vs side by side difference which is better which cert harder cheaper"),60]]});
   SIDX.push({kind:"page",key:"p:wallet",page:"wallet",name:"My certs",sub:"Explore · certs you hold, expiry dates, renewal and CE credits",fields:[[snorm("my certs"),95],[snorm("my certifications wallet expiry expires expiration renew renewal ce ceu cpe continuing education credits certs i hold"),60]]});
   SIDX.push({kind:"page",key:"p:exam",page:"exam",name:"Exam countdown",sub:"Explore · test date, countdown, day-by-day plan",fields:[[snorm("exam countdown"),95],[snorm("exam date test date countdown study plan schedule calendar day by day days left when is my exam"),60]]});
-  SIDX.push({kind:"page",key:"p:lab",page:"lab",name:"Code Lab",sub:"Explore · learn Python one line at a time",fields:[[snorm("code lab"),95],[snorm("coding code python programming program script scripting learn labs lessons codex c++"),60]]});
+  SIDX.push({kind:"page",key:"p:lab",page:"lab",name:"Code Lab",sub:"Explore · learn Python and Bash one line at a time",fields:[[snorm("code lab"),95],[snorm("coding code python bash shell linux terminal command line grep pipe programming program script scripting learn labs lessons codex c++"),60]]});
   SIDX.push({kind:"page",key:"p:out",page:"out",name:"Getting out",sub:"Explore · SkillBridge in your last 180 days",fields:[[snorm("getting out"),95],[snorm("skillbridge skill bridge separation separating transition tap leaving civilian job internship employer last 180 days ets eoe retire retirement"),60]]});
   Object.keys(GUIDES).forEach(function(n){var G=GUIDES[n], bl=mxBankList(G), two=bl.length>1, old=function(b){return /retir/i.test(G.versions[b.ver].status||"");}, anyOld=bl.some(old);bl.forEach(function(b){
     var tag=two?" · "+b.label+(anyOld?(old(b)?" (older)":" (new)"):""):"";
