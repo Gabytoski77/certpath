@@ -1,4 +1,4 @@
-/* MyNextCert Code Lab engine v4 (our own code, not a third-party library).
+/* MyNextCert Code Lab engine v5 (our own code, not a third-party library).
    Loaded only when the Code Lab page opens. The service worker saves it the first time it is used.
 
    A lab is pre-written: nothing a learner picks or types is ever run as code. "Watch it run" replays the steps written
@@ -12,6 +12,9 @@
    different answers (strict) and name a test's result its own way (tf). A step can show a pipe (pipe: each command
    with the lines it hands on) and a file the code writes (put: file -> its lines now). The hub lists every language
    the page offers (api.langs) and remembers the one in use.
+   v5 (Git): a lab can hold a Git repo (lab.repo: how it starts; a step's git: what changed, see gitApply). It shows
+   as the files changed and staged, and the commits as a chain of dots with their branch labels, HEAD and origin/...;
+   when the lab has a GitHub copy, GitHub's own commits show as a second chain.
 
    The page builds every screen with createElement / textContent only (no innerHTML), so text from the language file
    can never turn into markup. */
@@ -87,6 +90,116 @@
      spaces around an answer don't matter */
   function norm(a, strict) { var t = String(a == null ? "" : a).trim(); return strict ? t : t.replace(/'/g, '"'); }
 
+  /* ---------- v5: a Git repo ----------
+     A repo is { c: commits in the order they were made, each [id, message, parent, second parent of a merge],
+     b: branch -> commit id, o: the origin/ labels on this computer (branch -> id), h: the branch HEAD is on,
+     sg: files staged, ch: files changed but not staged, nw: new files Git doesn't track yet, cf: files with a merge
+     conflict, gh: GitHub's copy { c, b } or null, x: true while this computer has no copy yet (only GitHub has one) }.
+     lab.repo is how a lab starts; a step's git changes only what it names: c adds commits, b and o set labels
+     (null removes one), h / sg / ch / nw / cf / gh replace what was there. No lab.repo and no git yet = no repo. */
+  function copy(o) { var r = {}; Object.keys(o || {}).forEach(function (k) { r[k] = o[k]; }); return r; }
+  function gitApply(R, g) {
+    var r = R ? { c: R.c.slice(), b: copy(R.b), o: copy(R.o), h: R.h, sg: R.sg, ch: R.ch, nw: R.nw, cf: R.cf, gh: R.gh, x: R.x }
+      : { c: [], b: {}, o: {}, h: "main", sg: [], ch: [], nw: [], cf: [], gh: null, x: false };
+    var f = { c: {}, l: {}, a: {}, gh: {} }, have = {};
+    r.c.forEach(function (c) { have[c[0]] = 1; });
+    (g.c || []).forEach(function (c) { if (!have[c[0]]) { r.c.push(c); have[c[0]] = 1; f.c[c[0]] = 1; } });
+    ["b", "o"].forEach(function (k) {
+      Object.keys(g[k] || {}).forEach(function (n) {
+        if (g[k][n] == null) delete r[k][n];
+        else if (r[k][n] !== g[k][n]) { r[k][n] = g[k][n]; f.l[(k === "o" ? "origin/" : "") + n] = 1; }
+      });
+    });
+    if (g.h && g.h !== r.h) { r.h = g.h; f.l[g.h] = 1; }
+    if ("x" in g) r.x = !!g.x;
+    ["sg", "ch", "nw", "cf"].forEach(function (k) { if (g[k]) { if (g[k].join("\n") !== r[k].join("\n")) f.a[k] = 1; r[k] = g[k].slice(); } });
+    if ("gh" in g) {
+      var old = {};
+      ((R && R.gh && R.gh.c) || []).forEach(function (c) { old[c[0]] = 1; });
+      if (g.gh) g.gh.c.forEach(function (c) { if (R && !old[c[0]]) f.gh[c[0]] = 1; });
+      r.gh = g.gh;
+    }
+    return { r: r, f: f };
+  }
+  /* the commits a set of labels can reach (what git log --all shows) */
+  function reach(cs, from) {
+    var by = {}, seen = {}, todo = from.slice(), id;
+    cs.forEach(function (c) { by[c[0]] = c; });
+    while (todo.length) { id = todo.pop(); if (!id || seen[id] || !by[id]) continue; seen[id] = 1; todo.push.apply(todo, by[id].slice(2)); }
+    return { by: by, seen: seen };
+  }
+  /* the chain of dots, newest on top. Commits on the main branch's own line sit on the left; the rest of a branch
+     sits one step to the right, joined back where it split off (or where it was merged in).
+     tags: [{ id, t: the label, k: "h" (HEAD's branch) | "b" | "o", n: just moved }]; fresh: id -> 1 for new commits.
+     A row's labels may wrap onto more lines on a small phone, so the dots and lines are drawn by draw(), once the
+     rows are on the page (and again when their width changes): each dot sits beside its commit ID. */
+  var GLX = [14, 38];
+  function gitGraph(cs, tags, trunk, fresh) {
+    var rc = reach(cs, tags.map(function (t) { return t.id; })), rows = cs.filter(function (c) { return rc.seen[c[0]]; }).reverse();
+    if (!rows.length) return null;
+    var lane = {}, x = trunk, ids = {};
+    while (x && rc.by[x] && lane[x] == null) { lane[x] = 0; x = rc.by[x][2]; }
+    rows.forEach(function (c) { if (lane[c[0]] == null) lane[c[0]] = 1; });
+    var w = rows.some(function (c) { return lane[c[0]]; }) ? 52 : 28;
+    var svg = document.createElementNS(SVGNS, "svg"), ol = el("ol", "lb-gl"), wrap = add(el("div", "lb-graph"), svg, ol);
+    svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "lb-gsvg"); svg.setAttribute("width", String(w));
+    rows.forEach(function (c) {
+      var top = add(el("span", "lb-g1"), ids[c[0]] = el("span", "lb-gid", c[0]));
+      tags.forEach(function (t) { if (t.id === c[0]) top.appendChild(el("span", "lb-gt " + t.k + (t.n ? " new" : ""), t.k === "h" ? "HEAD \u2192 " + t.t : t.t)); });
+      ol.appendChild(add(el("li", fresh[c[0]] ? "new" : null), top, el("span", "lb-gm", c[1])));
+    });
+    function shape(tag, cls, at) { var e = document.createElementNS(SVGNS, tag); e.setAttribute("class", cls); Object.keys(at).forEach(function (k) { e.setAttribute(k, String(at[k])); }); svg.appendChild(e); }
+    wrap.draw = function () {
+      var y = {}, h = ol.offsetHeight;
+      if (!h) return;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      rows.forEach(function (c) { var g = ids[c[0]]; y[c[0]] = Math.round(g.offsetTop + g.offsetHeight / 2); });
+      svg.setAttribute("viewBox", "0 0 " + w + " " + h); svg.setAttribute("height", String(h));
+      rows.forEach(function (c) {
+        c.slice(2).forEach(function (p) {
+          if (y[p] == null) return;
+          var x1 = GLX[lane[c[0]]], y1 = y[c[0]], x2 = GLX[lane[p]], y2 = y[p], d;
+          if (x1 === x2) d = "M" + x1 + " " + y1 + "V" + y2;
+          else if (x1 > x2) d = "M" + x1 + " " + y1 + "V" + (y2 - 22) + "C" + x1 + " " + (y2 - 8) + " " + x2 + " " + (y2 - 14) + " " + x2 + " " + y2;   /* back to where the branch split off */
+          else d = "M" + x1 + " " + y1 + "C" + x1 + " " + (y1 + 14) + " " + x2 + " " + (y1 + 8) + " " + x2 + " " + (y1 + 22) + "V" + y2;   /* a merge, to the branch it brought in */
+          shape("path", "lb-ge" + (lane[c[0]] || lane[p] ? " b" : ""), { d: d });
+        });
+      });
+      rows.forEach(function (c) { shape("circle", "lb-gd" + (lane[c[0]] ? " b" : "") + (fresh[c[0]] ? " new" : ""), { cx: GLX[lane[c[0]]], cy: y[c[0]], r: 6.5 }); });
+    };
+    return wrap;
+  }
+  /* the repo panel: changed and staged files, then the commits (and GitHub's, when the lab has a copy there) */
+  function repoView(R, f, opt) {
+    var box = el("div", "lb-repo");
+    if (!R) return add(box, el("p", "lb-plab", "Repo"), el("p", "lb-none", "No repo in this folder yet."));
+    f = f || { c: {}, l: {}, a: {}, gh: {} };
+    if (opt.areas) {
+      var ar = el("div", "lb-areas");
+      [["Changed", "not staged", ["ch", "nw", "cf"]], ["Staged", "goes in the next commit", ["sg"]]].forEach(function (a) {
+        var b = el("div", "lb-ab" + (a[2].some(function (k) { return f.a[k]; }) ? " new" : "")), list = el("ul", "lb-af");
+        a[2].forEach(function (k) { R[k].forEach(function (n) { list.appendChild(add(el("li"), el("span", null, n), k === "nw" ? el("span", "lb-gt o", "new") : k === "cf" ? el("span", "lb-gt x", "conflict") : null)); }); });
+        if (!list.firstChild) list.appendChild(el("li", "lb-fx", "Nothing"));
+        ar.appendChild(add(b, add(el("p", "lb-at"), el("b", null, a[0]), document.createTextNode(" · " + a[1])), list));
+      });
+      add(box, el("p", "lb-plab", "Files"), ar);
+    }
+    var tags = [];
+    if (R.x) add(box, el("p", "lb-plab", "This computer"), el("p", "lb-none", "No copy of the repo here yet."));
+    else Object.keys(R.b).forEach(function (n) { tags.push({ id: R.b[n], t: n, k: n === R.h ? "h" : "b", n: !!f.l[n] }); });
+    Object.keys(R.o).forEach(function (n) { tags.push({ id: R.o[n], t: "origin/" + n, k: "o", n: !!f.l["origin/" + n] }); });
+    tags.sort(function (a, b) { return (a.k === "h" ? 0 : a.k === "b" ? 1 : 2) - (b.k === "h" ? 0 : b.k === "b" ? 1 : 2); });
+    var g = R.x ? null : gitGraph(R.c, tags, R.b.main || R.b[R.h], f.c);
+    if (!R.x) add(box, el("p", "lb-plab", opt.gh ? "Commits on this computer" : "Commits"), g || add(el("p", "lb-none"), document.createTextNode("No commits yet. "), el("span", "lb-gt h", "HEAD \u2192 " + R.h)));
+    if (opt.gh) {
+      var gt = [], G = R.gh;
+      if (G) Object.keys(G.b).forEach(function (n) { gt.push({ id: G.b[n], t: n, k: "b", n: false }); });
+      var gg = G ? gitGraph(G.c, gt, G.b.main, f.gh) : null;
+      add(box, el("p", "lb-plab lb-gh", "Commits on GitHub"), gg || el("p", "lb-none", G ? "No commits on GitHub yet." : "Not on GitHub yet."));
+    }
+    return box;
+  }
+
   /* one line of code as colored pieces. part: a function that draws blank number k (Your turn) */
   function paint(line, text, part) {
     var bits = String(text).split(/§(\d+)§/), i;
@@ -106,9 +219,11 @@
   /* what the computer holds after the first n steps of a lab */
   function stateAt(lab, n) {
     var vars = [], seen = {}, out = [], fresh = {}, freshOut = -1, lines = [], st = null, i, files = {}, names = [], put = {};
+    var R = lab.repo ? gitApply(null, lab.repo).r : null, gf = null, ga;
     Object.keys(lab.files || {}).forEach(function (f) { names.push(f); files[f] = lab.files[f]; });
     for (i = 0; i < n; i++) {
-      st = lab.steps[i]; fresh = {}; freshOut = -1; put = {};
+      st = lab.steps[i]; fresh = {}; freshOut = -1; put = {}; gf = null;
+      if (st.git) { ga = gitApply(R, st.git); R = ga.r; gf = ga.f; }
       if (st.put) Object.keys(st.put).forEach(function (f) { if (!(f in files)) names.push(f); files[f] = st.put[f]; put[f] = 1; });
       [st.set, st.obj].forEach(function (src, isObj) {
         if (src) Object.keys(src).forEach(function (k) {
@@ -116,11 +231,33 @@
           seen[k].was = seen[k].has ? seen[k].value : undefined; seen[k].has = true; seen[k].value = isObj ? new Thing(src[k]) : src[k]; fresh[k] = 1;
         });
       });
-      if (st.out != null) { [].concat(st.out).forEach(function (o) { out.push(String(o)); }); freshOut = out.length - 1; }
+      if (st.out != null) { var said = [].concat(st.out); said.forEach(function (o) { out.push(String(o)); }); freshOut = said.length ? out.length - 1 : -1; }   /* v5: out: [] = the line printed nothing */
     }
     if (st) lines = [].concat(st.ln);
-    return { vars: vars, out: out, fresh: fresh, freshOut: freshOut, lines: lines, step: st, prev: n > 1 ? lab.steps[n - 2] : null,
+    return { vars: vars, out: out, fresh: fresh, freshOut: freshOut, lines: lines, step: st, prev: n > 1 ? lab.steps[n - 2] : null, repo: R, gitNew: gf,
       files: names.map(function (f) { return { name: f, lines: files[f], put: !!put[f] }; }) };
+  }
+
+  /* v5: a repo's commits and labels must make sense at every step (every label and parent points at a commit) */
+  function gitCheck(lab, no) {
+    var R = null, k = 0;
+    function okC(c) { return Array.isArray(c) && c.length >= 2 && c.length <= 4 && /^[0-9a-f]{7}$/.test(c[0]) && typeof c[1] === "string" && c[1].length && c[1].length <= 40; }
+    function test(r, where) {
+      var ids = {};
+      if (!r.c.every(okC)) return no(where + ": a commit is [7-character id, message (40), parent(s)]");
+      r.c.forEach(function (c) { ids[c[0]] = 1; });
+      r.c.forEach(function (c) { c.slice(2).forEach(function (p) { if (p && !ids[p]) no(where + ": commit " + c[0] + " has a parent that isn't there"); }); });
+      ["b", "o"].forEach(function (x) { Object.keys(r[x]).forEach(function (n) { if (!ids[r[x][n]]) no(where + ": label " + n + " points at a commit that isn't there"); }); });
+      ["sg", "ch", "nw", "cf"].forEach(function (x) { if (!Array.isArray(r[x])) no(where + ": " + x + " must be a list of files"); });
+      if (r.gh) {
+        var gid = {};
+        if (!Array.isArray(r.gh.c) || !r.gh.c.every(okC) || !r.gh.b) return no(where + ": gh needs c and b");
+        r.gh.c.forEach(function (c) { gid[c[0]] = 1; });
+        Object.keys(r.gh.b).forEach(function (n) { if (!gid[r.gh.b[n]]) no(where + ": GitHub's " + n + " points at a commit that isn't there"); });
+      }
+    }
+    if (lab.repo) { R = gitApply(null, lab.repo).r; test(R, "repo"); }
+    (lab.steps || []).forEach(function (s) { k++; if (s.git) { R = gitApply(R, s.git).r; test(R, "step " + k); } });
   }
 
   /* problems in a language file (used by the tests; an empty list means it is fine) */
@@ -146,7 +283,7 @@
           var lns = [].concat(s.ln);
           if (!lns.length || lns.some(function (n) { return !(n >= 1 && n <= lab.code.length); })) no(w, "step " + (k + 1) + " points at a line that isn't there");
           if (!s.cap || !s.why || s.cap.length > 90 || s.why.length > 150) no(w, "step " + (k + 1) + " needs cap (90) and why (150)");
-          if (!s.set && s.out == null && s.is == null && !s.obj && !s.fn && !s.put && !s.pipe) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
+          if (!s.set && s.out == null && s.is == null && !s.obj && !s.fn && !s.put && !s.pipe && !s.git) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
           if (s.put) Object.keys(s.put).forEach(function (f) { if (!shortLines(s.put[f], 6, 30)) no(w, "step " + (k + 1) + ": file " + f + " can hold at most 6 lines of at most 30 characters"); });
           if (s.pipe && (!Array.isArray(s.pipe) || s.pipe.length < 2 || s.pipe.length > 5 || s.pipe.some(function (p) { return !p || typeof p.cmd !== "string" || !p.cmd || p.cmd.length > 33 || !shortLines(p.out, 6, 30); })))
             no(w, "step " + (k + 1) + ": a pipe is 2 to 5 commands (cmd, at most 33 characters) each with out (at most 6 lines of 30)");
@@ -154,6 +291,7 @@
           if (s.read) Object.keys(s.read).forEach(function (f) { if (!files[f] || !(s.read[f] >= 1 && s.read[f] <= files[f].length)) no(w, "step " + (k + 1) + " reads a line that isn't in " + f); });
           if ((s.is != null) !== (s.ask != null) || (s.is != null && typeof s.is !== "boolean")) no(w, "step " + (k + 1) + ": a test needs ask (the test with its values) and is (true or false)");
         });
+        if (lab.repo || (Array.isArray(lab.steps) && lab.steps.some(function (s) { return s.git; }))) gitCheck(lab, no.bind(null, w));
         if (!T || !T.task || !Array.isArray(T.code) || !Array.isArray(T.chips) || !Array.isArray(T.blanks)) { no(w, "needs a Your turn part"); return; }
         var found = T.code.join("\n").match(/§\d+§/g) || [];
         if (found.length !== T.blanks.length || found.some(function (f, k) { return f !== "§" + k + "§"; })) no(w, "the blanks in the code must be §0§, §1§... in order, one per entry in blanks");
@@ -175,14 +313,14 @@
   function mount(host, api) {
     var P = api.load() || {}, LIST = (api.langs && api.langs()) || [{ id: "python", name: "Python", tag: "Py", blurb: "" }];
     var first = LIST.some(function (x) { return x.id === P.cur; }) ? P.cur : LIST[0].id;
-    var S = { view: "hub", lang: first, u: 0, l: 0, mode: "watch", step: 0, err: "" }, timer = 0;
+    var S = { view: "hub", lang: first, u: 0, l: 0, mode: "watch", step: 0, err: "" }, timer = 0, gro = null;
     function prog() { var p = P[S.lang] = P[S.lang] || {}; p.done = p.done || {}; return p; }
     function save() { api.save(P); }
     function still() { return api.reduced || api.lite(); }
     function stop() { if (timer) { clearInterval(timer); timer = 0; } }
     function L() { return LANGS[S.lang]; }
     function lab() { return L().units[S.u].labs[S.l]; }
-    function clear() { stop(); while (host.firstChild) host.removeChild(host.firstChild); }
+    function clear() { stop(); if (gro) { gro.disconnect(); gro = null; } while (host.firstChild) host.removeChild(host.firstChild); }
     function focusOn(e) { if (e) try { e.focus({ preventScroll: true }); } catch (err) { /* older browsers */ } }
 
     function openLab(u, l, keep) {
@@ -304,7 +442,16 @@
       var vars = el("div", "lb-vars"), out = el("div", "lb-out"), pipe = el("div", "lb-pipe");
       var files = lb.files || lb.steps.some(function (s) { return s.put; }) ? el("div", "lb-files") : null;
       var stores = lb.steps.some(function (s) { return s.set || s.obj || s.fn; });
+      /* v5: a lab with a repo shows it; the Files row only when some step has changed or staged files, GitHub only when there is a copy there */
+      var hasRepo = !!lb.repo || lb.steps.some(function (s) { return s.git; }), repo = hasRepo ? el("div", "lb-rp") : null, ropt = { areas: false, gh: false };
+      if (hasRepo) [lb.repo].concat(lb.steps.map(function (s) { return s.git; })).forEach(function (g) {
+        if (!g) return;
+        if (["sg", "ch", "nw", "cf"].some(function (k) { return g[k] && g[k].length; })) ropt.areas = true;
+        if (g.gh) ropt.gh = true;
+      });
 
+      function drawGraphs() { [].forEach.call(repo.querySelectorAll(".lb-graph"), function (g) { if (g.draw) g.draw(); }); }
+      if (repo && window.ResizeObserver) { gro = new ResizeObserver(function () { drawGraphs(); }); gro.observe(repo); }
       function render(moved) {
         var st = stateAt(lb, S.step);
         lis.forEach(function (li, k) { li.className = st.lines.indexOf(k + 1) >= 0 ? "hl" : ""; });
@@ -320,6 +467,7 @@
             add(files, el("p", "lb-plab", "File " + f.name + (f.put ? " · just written" : "")), ol);
           });
         }
+        if (repo) { while (repo.firstChild) repo.removeChild(repo.firstChild); repo.appendChild(repoView(st.repo, st.gitNew, ropt)); drawGraphs(); }
         /* a pipe: each command, the lines it hands to the next one, and where the last lines go */
         while (pipe.firstChild) pipe.removeChild(pipe.firstChild);
         pipe.hidden = !(st.step && st.step.pipe);
@@ -388,7 +536,7 @@
         if (S.step < n) { timer = setInterval(function () { if (S.step < n) { S.step++; render(true); } else stop(); }, 1700); paintPlay(); }
       });
       add(ctl, bBack, still() ? null : bPlay, pos, bNext);
-      add(pic, files, vars, pipe, out, cap);
+      add(pic, files, repo, vars, pipe, out, cap);
       add(host, add(card, fileBar(lb), add(body, code, pic), ctl), why);
       render();
     }
@@ -515,5 +663,5 @@
     return { stop: stop };
   }
 
-  window.CODELAB = { v: 4, mount: mount, check: check, stateAt: stateAt };
+  window.CODELAB = { v: 5, mount: mount, check: check, stateAt: stateAt };
 })();

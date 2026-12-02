@@ -598,6 +598,35 @@ html.lite .dk-rail{transition:none!important}
 .lb-test.t .lb-is{border-color:#5fd08a;background:rgba(95,208,138,.14);color:#c9f7da}
 .lb-out{min-width:0}
 .lb-ol{margin:0;font:500 13.5px/1.6 var(--f-mono);color:#e8eef6;overflow-wrap:anywhere;white-space:pre-wrap}   /* v2.133: keep spaces as printed (uniq -c pads its counts) */
+/* v2.134: a Git repo. Changed and staged files, then the commits as a chain of dots (newest on top) with their labels */
+.lb-rp:empty{display:none}
+.lb-repo{min-width:0}
+.lb-areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.lb-ab{min-width:0;padding:8px 10px;border:1px solid #3a4556;border-radius:12px;background:#171c25}
+.lb-ab.new{border:2px solid #5fd08a;background:rgba(95,208,138,.08)}
+.lb-at{margin:0 0 6px;font:400 11.5px/1.3 var(--f-ui);color:#a9b4c2}
+.lb-at b{color:#e8eef6;font-weight:600}
+.lb-af{list-style:none;margin:0;padding:0;display:grid;gap:5px;font:500 12.5px/1.4 var(--f-mono);color:#e8eef6}
+.lb-af li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.lb-af .lb-fx{padding-left:0}
+.lb-graph{display:flex;align-items:flex-start;gap:4px;min-width:0}
+.lb-gsvg{flex:none;overflow:visible;align-self:flex-start}
+.lb-ge{fill:none;stroke:#c4a7ff;stroke-width:2.5}
+.lb-ge.b,.lb-gd.b{stroke:#7cc4ff}
+.lb-gd{fill:#0b0e13;stroke:#c4a7ff;stroke-width:2.5}
+.lb-gd.new{fill:#5fd08a;stroke:#5fd08a}
+.lb-gl{position:relative;list-style:none;margin:0;padding:0;flex:1;min-width:0}
+.lb-gl li{min-height:46px;box-sizing:border-box;padding:6px 0;display:grid;align-content:center;gap:4px;min-width:0}
+.lb-g1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;min-width:0}
+.lb-gid{flex:none;font:500 12px/1 var(--f-mono);color:#a9b4c2}
+.lb-gl li.new .lb-gid{color:#c9f7da}
+.lb-gm{font:500 13px/1.3 var(--f-ui);color:#e8eef6;overflow-wrap:anywhere}
+.lb-gt{flex:none;white-space:nowrap;padding:2px 6px;border-radius:6px;font:600 11px/1.3 var(--f-mono);border:1px solid #4a5568;color:#e8eef6;background:#232b37}
+.lb-gt.h{border-color:#c4a7ff;background:rgba(167,139,250,.2);color:#fff}
+.lb-gt.o{border-style:dashed;color:#c9d3df;background:transparent}
+.lb-gt.x{border-color:#ff8a80;color:#ffd2cd;background:rgba(255,138,128,.12)}
+.lb-gt.new{box-shadow:0 0 0 2px #5fd08a}
+.lb-gh{margin-top:14px}
 .lb-ol.new{color:var(--lg)}
 .lb-cap{margin:0;min-height:2.8em;font-size:14px;line-height:1.4;color:var(--lg);text-align:center}
 .lb-ctl{border-top:1px solid #2b3441;background:#141920;padding:8px 10px;display:flex;align-items:center;gap:8px}
@@ -2959,7 +2988,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.133</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.134</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -6361,16 +6390,17 @@ dkSync();setTimeout(dkDays,0);   /* after the rest of the page script has set up
    The page only loads the engine (vendor/codelab.js) and hands it a few helpers; the engine draws everything inside #lb.
    Lessons are pre-written (vendor/codelab-<language>.js): nothing a learner picks or types is run as code.
    Progress is saved as cgcp.lab, so it is part of the backup. */
-var labP=null, labOn=false, labLangP={}, LAB_LANGS={python:"vendor/codelab-python.js",bash:"vendor/codelab-bash.js"};
+var labP=null, labOn=false, labLangP={}, LAB_LANGS={python:"vendor/codelab-python.js",bash:"vendor/codelab-bash.js",git:"vendor/codelab-git.js"};
 /* v2.133: the languages on the Code Lab hub, in order (the lessons themselves load only when a language is opened) */
 var LAB_LIST=[{id:"python",name:"Python",tag:"Py",blurb:"Reads close to plain English. Good for scripts and log work."},
-  {id:"bash",name:"Bash",tag:">_",blurb:"The Linux command line. Find, count and sort what is in a log."}];
+  {id:"bash",name:"Bash",tag:">_",blurb:"The Linux command line. Find, count and sort what is in a log."},
+  {id:"git",name:"Git & GitHub",tag:"git",blurb:"Save points, branches and pull requests. How teams share code."}];
 function labScript(src){return new Promise(function(res){var s=document.createElement("script");s.src=src;s.onload=function(){res(true);};s.onerror=function(){res(false);};document.head.appendChild(s);});}
 function labEnter(){
   var host=$("#lb");if(labOn||!host) return;
   host.textContent="";
   var msg=document.createElement("p");msg.className="lb-msg";msg.textContent="Loading Code Lab…";host.appendChild(msg);
-  if(!labP) labP=labScript("vendor/codelab.js").then(function(ok){return ok&&!!(window.CODELAB&&window.CODELAB.v===4);});
+  if(!labP) labP=labScript("vendor/codelab.js").then(function(ok){return ok&&!!(window.CODELAB&&window.CODELAB.v===5);});
   labP.then(function(ok){
     if(labOn) return;
     if(!ok){labP=null;msg.textContent="Code Lab couldn't load. Check your connection, then open this page again.";return;}
@@ -7189,6 +7219,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);});
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.134",d:"2026-12-02",t:"Code Lab: new Git & GitHub course. 25 labs: save points, branches, merge conflicts, push and pull, pull requests, and undoing a bad change. Commits show as a chain of dots with their branch labels."},
   {v:"2.133",d:"2026-12-02",t:"Code Lab: new Bash course. 40 labs on the Linux command line, from pwd and ls to grep, pipes and a find-the-attacker project. Pipes show each command's lines flowing into the next."},
   {v:"2.132",d:"2026-12-01",t:"Code Lab: Python is complete. Three new units (Functions; Reading files and logs; Project: failed-login report), 15 new labs. A running function and a file being read now show in the picture."},
   {v:"2.131",d:"2026-12-01",t:"Code Lab: four more Python units (Numbers and text; If, elif, else; Loops; Lists and dictionaries), 20 new labs. Lists show as a row of boxes with an arrow on the item a loop is on."},
@@ -7196,7 +7227,6 @@ var WHATS_NEW=[
   {v:"2.129",d:"2026-12-01",t:"New Code Lab page: learn Python by watching each line run, then fill in the blanks yourself. The first unit (Print and variables) has five short labs, and every lab works without typing."},
   {v:"2.128",d:"2026-12-01",t:"Simpler menu: Explore now closes with one clear Close button, the extra search buttons and the slide-out menu are gone, and the arrows at the bottom of the left strip open Explore."},
   {v:"2.127",d:"2026-12-01",t:"New Colleges page: schools grouped by what you pay after TA, with each school's facts opening in place. Smoother vendor pages, and a burst of hexagons when you hit 85% on a practice exam."},
-  {v:"2.126",d:"2026-12-01",t:"New menu on the left edge: search, every page and every vendor are one tap away. Explore opens from the left, and the home fills the screen. Lite: the vendor planets no longer cover any button."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
