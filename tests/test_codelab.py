@@ -249,12 +249,12 @@ def test_an_if_line_shows_its_test_as_true_or_false(site):
 def test_a_dictionary_shows_key_and_value_rows(site):
     p = site("desktop").page
     _open(p)
-    _lab(p, 5, 4, steps=2)   # Look things up by name: line 2 reads owner["db02"]
+    _lab(p, 5, 4, steps=2)   # Look things up by name: line 2 adds the key "db"
     rows = "[...document.querySelectorAll('#lb .lb-cells.d .lb-cell')].map(c => [c.querySelector('.lb-ix').textContent, c.querySelector('.lb-vbox').textContent, c.classList.contains('at')])"
-    assert p.evaluate(rows) == [['"web01"', '"ana"', False], ['"db02"', '"raj"', True]]
-    p.click("#lb .lb-ctl .lb-wb")
-    assert [r[0] for r in p.evaluate(rows)] == ['"web01"', '"db02"', '"mail03"']
-    assert p.evaluate("[...document.querySelectorAll('#lb .lb-cells.d .lb-vbox.new')].map(b => b.textContent)") == ['"kim"']
+    assert p.evaluate(rows) == [['"web"', '"ana"', False], ['"db"', '"raj"', False]]
+    assert p.evaluate("[...document.querySelectorAll('#lb .lb-cells.d .lb-vbox.new')].map(b => b.textContent)") == ['"raj"']
+    p.click("#lb .lb-ctl .lb-wb")   # line 3 reads owner["db"]: the arrow is on that row
+    assert [r[2] for r in p.evaluate(rows)] == [False, True] and p.inner_text("#lb .lb-ol.new") == "raj"
     p.click("#lb .lb-ctl .lb-wb")
     assert p.evaluate("[...document.querySelectorAll('#lb .lb-cells.d .lb-vbox.new')].map(b => b.textContent)") == ['"lee"']
     assert p.locator("#lb .lb-was").count() == 0, "a list or dictionary shows no 'was' line"
@@ -301,8 +301,16 @@ def test_the_new_pictures_pass_axe(site):
     assert p.locator("#lb .lb-cell.at").count() == 1 and p.locator("#lb .lb-test.t").count() == 1
     _axe_lab(p, "loop with a test")
     p.click("#lb .lb-back")
-    _lab(p, 5, 4, steps=2)
+    _lab(p, 5, 4, steps=3)
     _axe_lab(p, "dictionary")
     p.click("#lb .lb-back")
     _lab(p, 3, 3, steps=2)
     _axe_lab(p, "a False test")
+
+
+def test_code_lines_fit_a_phone_without_wrapping():
+    """v2.131: from unit 2 on, a line of Watch it run code is at most 33 characters, which is what fits a 390 px phone."""
+    js = "global.window={};require(process.argv[1]+'/vendor/codelab-python.js');const o=[];window.CODELAB_LANGS.python.units.slice(1).forEach(U=>U.labs.forEach(l=>l.code.concat(l.turn.code).forEach(c=>{if(c.replace(/§\\d+§/g,'___').length>33)o.push(l.id+': '+c);})));console.log(JSON.stringify(o));"
+    r = subprocess.run(["node", "-e", js, str(ROOT)], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr[-300:]
+    assert json.loads(r.stdout) == [], r.stdout

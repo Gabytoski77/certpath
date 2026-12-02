@@ -137,7 +137,7 @@
         }
       }, {
         id: "u1.5", title: "Print text and values together", file: "report.py", topic: "print with commas",
-        code: ['host = "web01"', "failed = 3", 'print("Host:", host)', 'print(host, "had", failed, "failed logins")'],
+        code: ['host = "web01"', "failed = 3", 'print("Host:", host)', 'print(host, "failed:", failed)'],
         steps: [
           { ln: 1, set: { host: "web01" }, cap: 'host holds "web01".',
             why: "The name of the server." },
@@ -145,7 +145,7 @@
             why: "How many logins failed." },
           { ln: 3, out: "Host: web01", cap: "Commas let print() show several things on one line.",
             why: "\"Host:\" is text in quotes and host is a variable. print() puts one space between them." },
-          { ln: 4, out: "web01 had 3 failed logins", cap: "Text and variables mixed: four pieces, one line.",
+          { ln: 4, out: "web01 failed: 3", cap: "Text and variables mixed: three pieces, one line.",
             why: "Each comma adds one space. The number 3 prints next to the text with no extra work." }
         ],
         turn: {
@@ -283,15 +283,15 @@
         }
       }, {
         id: "u2.5", title: "Fill in a sentence", file: "fstring.py", topic: "f-strings",
-        code: ['host = "web01"', "failed = 3", 'print(f"{host}: {failed} failed logins")', 'print(f"Next check: {failed + 1}")'],
+        code: ['host = "web01"', "failed = 3", 'print(f"{host}: {failed} failed")', 'print(f"One more: {failed + 1}")'],
         steps: [
           { ln: 1, set: { host: "web01" }, cap: 'host holds "web01".',
             why: "The name of the server." },
           { ln: 2, set: { failed: 3 }, cap: "failed holds 3.",
             why: "How many logins failed." },
-          { ln: 3, out: "web01: 3 failed logins", cap: "The f before the quotes fills in {host} and {failed}.",
+          { ln: 3, out: "web01: 3 failed", cap: "The f before the quotes fills in {host} and {failed}.",
             why: "This is an f-string. Python swaps each {name} for the value that name holds." },
-          { ln: 4, out: "Next check: 4", cap: "Math works inside the braces too: 3 + 1 = 4.",
+          { ln: 4, out: "One more: 4", cap: "Math works inside the braces too: 3 + 1 = 4.",
             why: "Python works out failed + 1 first, then puts the answer into the text." }
         ],
         turn: {
@@ -600,23 +600,23 @@
         }
       }, {
         id: "u4.5", title: "Stop at the first match", file: "break.py", topic: "break",
-        code: ['ips = ["10.0.0.5", "203.0.113.7", "10.0.0.9"]', "for ip in ips:", '    if not ip.startswith("10."):', '        print("Outside:", ip)', "        break", '    print("Inside:", ip)', 'print("Search over")'],
+        code: ['logs = ["info", "error", "info"]', "for level in logs:", '    if level == "error":', '        print("Found an error")', "        break", '    print("ok:", level)', 'print("Search over")'],
         steps: [
-          { ln: 1, set: { ips: ["10.0.0.5", "203.0.113.7", "10.0.0.9"] }, cap: "Three IP addresses from a log.",
-            why: "On this network, inside addresses start with 10. Anything else came from outside." },
-          { ln: 2, set: { ip: "10.0.0.5" }, at: { ips: 0 }, cap: "First pass: ip holds 10.0.0.5.",
-            why: "The loop takes the first address." },
-          { ln: 3, ask: 'not "10.0.0.5".startswith("10.")', is: false, at: { ips: 0 }, cap: "It does start with 10. so the test is False.",
-            why: ".startswith() is True when the text begins with what is in the brackets. not flips the answer." },
-          { ln: 6, out: "Inside: 10.0.0.5", at: { ips: 0 }, cap: "The if block was skipped. This line is part of the loop.",
+          { ln: 1, set: { logs: ["info", "error", "info"] }, cap: "The level of three log lines, in order.",
+            why: "We want to know whether there is any error at all. The first one we find is enough." },
+          { ln: 2, set: { level: "info" }, at: { logs: 0 }, cap: "First pass: level holds info.",
+            why: "The loop takes the first item." },
+          { ln: 3, ask: '"info" == "error"', is: false, at: { logs: 0 }, cap: "info is not error, so the test is False.",
+            why: "The two indented lines under the if are skipped on this pass." },
+          { ln: 6, out: "ok: info", at: { logs: 0 }, cap: "The if block was skipped. This line is part of the loop.",
             why: "It is indented once, so it belongs to the loop but not to the if." },
-          { ln: 2, set: { ip: "203.0.113.7" }, at: { ips: 1 }, cap: "Second pass: ip holds 203.0.113.7.",
-            why: "The loop takes the next address." },
-          { ln: 3, ask: 'not "203.0.113.7".startswith("10.")', is: true, at: { ips: 1 }, cap: "It does not start with 10. so the test is True.",
-            why: "This is the outside address we are looking for." },
-          { ln: [4, 5], out: "Outside: 203.0.113.7", at: { ips: 1 }, cap: "It prints the address, then break ends the loop at once.",
+          { ln: 2, set: { level: "error" }, at: { logs: 1 }, cap: "Second pass: level holds error.",
+            why: "The loop takes the next item." },
+          { ln: 3, ask: '"error" == "error"', is: true, at: { logs: 1 }, cap: "This time the test is True.",
+            why: "This is the line we were looking for." },
+          { ln: [4, 5], out: "Found an error", at: { logs: 1 }, cap: "It prints the message, then break ends the loop at once.",
             why: "break jumps out of the loop. The rest of the body and the rest of the list are skipped." },
-          { ln: 7, out: "Search over", cap: "The third address was never looked at.",
+          { ln: 7, out: "Search over", cap: "The third item was never looked at.",
             why: "Stopping at the first match saves time on a long log." }
         ],
         turn: {
@@ -636,29 +636,29 @@
       id: "u5", name: "Lists and dictionaries",
       labs: [{
         id: "u5.1", title: "Pick an item by position", file: "index.py", topic: "list[0]",
-        code: ['hosts = ["web01", "db02", "mail03"]', "print(hosts[0])", "print(hosts[2])", "print(hosts[-1])", "print(len(hosts))"],
+        code: ['hosts = ["web1", "db2", "mail3"]', "print(hosts[0])", "print(hosts[2])", "print(hosts[-1])", "print(len(hosts))"],
         steps: [
-          { ln: 1, set: { hosts: ["web01", "db02", "mail03"] }, cap: "hosts holds a list of three names.",
+          { ln: 1, set: { hosts: ["web1", "db2", "mail3"] }, cap: "hosts holds a list of three names.",
             why: "The number under each box is its position, called the index." },
-          { ln: 2, out: "web01", at: { hosts: 0 }, cap: "hosts[0] is the first item. Positions start at 0.",
+          { ln: 2, out: "web1", at: { hosts: 0 }, cap: "hosts[0] is the first item. Positions start at 0.",
             why: "The number in square brackets says which position you want. Counting starts at 0, not 1." },
-          { ln: 3, out: "mail03", at: { hosts: 2 }, cap: "hosts[2] is the third item.",
+          { ln: 3, out: "mail3", at: { hosts: 2 }, cap: "hosts[2] is the third item.",
             why: "Position 2 is the third box: 0, 1, 2." },
-          { ln: 4, out: "mail03", at: { hosts: 2 }, cap: "-1 means the last item, however long the list is.",
+          { ln: 4, out: "mail3", at: { hosts: 2 }, cap: "-1 means the last item, however long the list is.",
             why: "Negative positions count from the end. Handy for the newest line of a log." },
           { ln: 5, out: "3", cap: "len() counts the items: 3.",
             why: "The last position is always len minus 1. Here that is 2." }
         ],
         turn: {
           task: "Print the second host in the list.",
-          code: ['hosts = ["web01", "db02", "mail03"]', "print(hosts[§0§])"],
-          chips: ["1", "2", '"db02"', "0"],
+          code: ['hosts = ["web1", "db2", "mail3"]', "print(hosts[§0§])"],
+          chips: ["1", "2", '"db2"', "0"],
           blanks: [{ ok: ["1", "-2"], no: {
-            "2": "Counting starts at 0, so [2] is the third item, mail03.",
-            '"db02"': "The brackets need a position number, not the item itself. Python stops with a TypeError.",
-            "0": "[0] is the first item, web01."
+            "2": "Counting starts at 0, so [2] is the third item, mail3.",
+            '"db2"': "The brackets need a position number, not the item itself. Python stops with a TypeError.",
+            "0": "[0] is the first item, web1."
           } }],
-          out: ["db02"], done: "Positions go 0, 1, 2, so the second item is at [1].",
+          out: ["db2"], done: "Positions go 0, 1, 2, so the second item is at [1].",
           hints: ["Count the positions starting from 0.", "First is 0, so second is...", "print(hosts[1])"]
         }
       }, {
@@ -717,18 +717,18 @@
         }
       }, {
         id: "u5.4", title: "Look things up by name", file: "dict.py", topic: "dictionary",
-        code: ['owner = {"web01": "ana", "db02": "raj"}', 'print(owner["db02"])', 'owner["mail03"] = "kim"', 'owner["web01"] = "lee"', "print(len(owner))"],
+        code: ['owner = {"web": "ana"}', 'owner["db"] = "raj"', 'print(owner["db"])', 'owner["web"] = "lee"', "print(len(owner))"],
         steps: [
-          { ln: 1, set: { owner: { web01: "ana", db02: "raj" } }, cap: "owner is a dictionary: each key points to a value.",
-            why: "Curly braces make a dictionary. Each pair is written key: value. Here a host is the key and its owner is the value." },
-          { ln: 2, out: "raj", at: { owner: "db02" }, cap: 'owner["db02"] gives the value stored under that key.',
+          { ln: 1, set: { owner: { web: "ana" } }, cap: "owner is a dictionary: a key that points to a value.",
+            why: "Curly braces make a dictionary. A pair is written key: value. Here a server is the key and its owner is the value." },
+          { ln: 2, set: { owner: { web: "ana", db: "raj" } }, cap: "A key that is not there yet adds a new pair.",
+            why: "The key goes in square brackets. Storing under a new key makes the dictionary one pair longer." },
+          { ln: 3, out: "raj", at: { owner: "db" }, cap: 'owner["db"] gives the value stored under that key.',
             why: "A list finds items by position. A dictionary finds them by key." },
-          { ln: 3, set: { owner: { web01: "ana", db02: "raj", mail03: "kim" } }, cap: "A key that is not there yet adds a new pair.",
-            why: "Storing under a new key makes the dictionary one pair longer." },
-          { ln: 4, set: { owner: { web01: "lee", db02: "raj", mail03: "kim" } }, cap: "A key that is already there gets a new value.",
+          { ln: 4, set: { owner: { web: "lee", db: "raj" } }, cap: "A key that is already there gets a new value.",
             why: "Each key appears once. Storing under it again replaces the old value." },
-          { ln: 5, out: "3", cap: "len() counts the pairs: 3.",
-            why: "Three keys, each with one value." }
+          { ln: 5, out: "2", cap: "len() counts the pairs: 2.",
+            why: "Two keys, each with one value." }
         ],
         turn: {
           task: "Print the port number of the ssh service.",
@@ -744,7 +744,7 @@
         }
       }, {
         id: "u5.5", title: "Count things with a dictionary", file: "counts.py", topic: "counting",
-        code: ['users = ["ana", "raj", "ana"]', "fails = {}", "for user in users:", "    fails[user] = fails.get(user, 0) + 1", "print(fails)"],
+        code: ['users = ["ana", "raj", "ana"]', "fails = {}", "for user in users:", "    seen = fails.get(user, 0)", "    fails[user] = seen + 1", "print(fails)"],
         steps: [
           { ln: 1, set: { users: ["ana", "raj", "ana"] }, cap: "One name for every failed login in a log.",
             why: "ana is in the list twice." },
@@ -752,17 +752,17 @@
             why: "Empty braces make a dictionary with no pairs yet." },
           { ln: 3, set: { user: "ana" }, at: { users: 0 }, cap: "First pass: user holds ana.",
             why: "The loop takes the first name." },
-          { ln: 4, set: { fails: { ana: 1 } }, at: { users: 0 }, cap: "No ana key yet, so .get() gives 0. 0 + 1 = 1.",
+          { ln: [4, 5], set: { seen: 0, fails: { ana: 1 } }, at: { users: 0 }, cap: "No ana key yet, so .get() gives 0. Then 0 + 1 = 1 is stored.",
             why: ".get(key, 0) reads the value under a key, or gives 0 when the key is not there yet." },
           { ln: 3, set: { user: "raj" }, at: { users: 1 }, cap: "Second pass: user holds raj.",
             why: "The loop takes the next name." },
-          { ln: 4, set: { fails: { ana: 1, raj: 1 } }, at: { users: 1 }, cap: "raj is new too, so he starts at 1.",
-            why: "The same line works for every name, new or seen before." },
+          { ln: [4, 5], set: { seen: 0, fails: { ana: 1, raj: 1 } }, at: { users: 1 }, cap: "raj is new too: seen is 0, so he starts at 1.",
+            why: "The same two lines work for every name, new or seen before." },
           { ln: 3, set: { user: "ana" }, at: { users: 2 }, cap: "Third pass: ana again.",
             why: "The last name in the list." },
-          { ln: 4, set: { fails: { ana: 2, raj: 1 } }, at: { users: 2 }, cap: "ana is already there with 1. 1 + 1 = 2.",
+          { ln: [4, 5], set: { seen: 1, fails: { ana: 2, raj: 1 } }, at: { users: 2 }, cap: "ana is already there with 1, so seen is 1. 1 + 1 = 2.",
             why: "This time .get() found the key and gave back its value." },
-          { ln: 5, out: "{'ana': 2, 'raj': 1}", cap: "One pair per user: the name and how many times it failed.",
+          { ln: 6, out: "{'ana': 2, 'raj': 1}", cap: "One pair per user: the name and how many times it failed.",
             why: "Counting per user or per IP address like this is how you spot password guessing." }
         ],
         turn: {
