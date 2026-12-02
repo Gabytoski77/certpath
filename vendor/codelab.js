@@ -1,4 +1,4 @@
-/* MyNextCert Code Lab engine v3 (our own code, not a third-party library).
+/* MyNextCert Code Lab engine v4 (our own code, not a third-party library).
    Loaded only when the Code Lab page opens. The service worker saves it the first time it is used.
 
    A lab is pre-written: nothing a learner picks or types is ever run as code. "Watch it run" replays the steps written
@@ -8,6 +8,10 @@
    returns), a file the code reads shows its lines with the one being read marked, and one caption says what just
    happened. "Your turn" has blanks to fill by picking a chip (or typing,
    where the device allows it); an answer is right when it matches one of the blank's accepted answers.
+   v4 (Bash): a language can set its own keywords (kw), show stored values as plain text (plain), treat ' and " as
+   different answers (strict) and name a test's result its own way (tf). A step can show a pipe (pipe: each command
+   with the lines it hands on) and a file the code writes (put: file -> its lines now). The hub lists every language
+   the page offers (api.langs) and remembers the one in use.
 
    The page builds every screen with createElement / textContent only (no innerHTML), so text from the language file
    can never turn into markup. */
@@ -21,6 +25,13 @@
     chev: "M9 6l6 6-6 6", redo: "M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"
   };
   var KW = /^(?:for|in|if|elif|else|while|def|return|import|from|not|and|or|True|False|None|print|len|range|input|int|str|float|break|continue|is|with|as|open)$/;
+  /* the language in use: its keywords, how values show, whether ' and " are the same answer, its words for a test's result */
+  var KWX = KW, PLAIN = false, TF = ["True", "False"];
+  function useLang(L) {
+    KWX = L && L.kw ? new RegExp("^(?:" + L.kw + ")$") : KW;
+    PLAIN = !!(L && L.plain);
+    TF = L && Array.isArray(L.tf) && L.tf.length === 2 ? L.tf : ["True", "False"];
+  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -41,6 +52,7 @@
   /* a stored thing that is not a plain value (a function, an open file): shown as a dashed box with a short label */
   function Thing(t) { this.t = t; }
   function show(v) {
+    if (PLAIN && typeof v === "string") return v === "" ? '""' : v;   /* a shell keeps every value as text: no quotes */
     if (typeof v === "string") return '"' + v.replace(/\n/g, "\\n") + '"';
     if (v instanceof Thing) return v.t;
     if (v === true) return "True";
@@ -71,8 +83,9 @@
     if (isNew && was !== undefined && !thing && !many(value) && !many(was) && !(was instanceof Thing)) w.appendChild(el("span", "lb-was", "was " + show(was)));
     return w;
   }
-  /* quotes: 'x' and "x" are the same answer; spaces around an answer don't matter */
-  function norm(a) { return String(a == null ? "" : a).trim().replace(/'/g, '"'); }
+  /* quotes: 'x' and "x" are the same answer (unless the language is strict: in Bash they mean different things);
+     spaces around an answer don't matter */
+  function norm(a, strict) { var t = String(a == null ? "" : a).trim(); return strict ? t : t.replace(/'/g, '"'); }
 
   /* one line of code as colored pieces. part: a function that draws blank number k (Your turn) */
   function paint(line, text, part) {
@@ -82,7 +95,7 @@
       var re = /("[^"]*"|'[^']*')|(#.*$)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g, s = bits[i], last = 0, m;
       while ((m = re.exec(s))) {
         if (m.index > last) line.appendChild(document.createTextNode(s.slice(last, m.index)));
-        var c = m[1] ? "s" : m[2] ? "c" : m[3] ? "n" : KW.test(m[4]) ? "k" : "";
+        var c = m[1] ? "s" : m[2] ? "c" : m[3] ? "n" : KWX.test(m[4]) ? "k" : "";
         if (c) line.appendChild(el("span", c, m[0])); else line.appendChild(document.createTextNode(m[0]));
         last = m.index + m[0].length;
       }
@@ -92,9 +105,11 @@
 
   /* what the computer holds after the first n steps of a lab */
   function stateAt(lab, n) {
-    var vars = [], seen = {}, out = [], fresh = {}, freshOut = -1, lines = [], st = null, i;
+    var vars = [], seen = {}, out = [], fresh = {}, freshOut = -1, lines = [], st = null, i, files = {}, names = [], put = {};
+    Object.keys(lab.files || {}).forEach(function (f) { names.push(f); files[f] = lab.files[f]; });
     for (i = 0; i < n; i++) {
-      st = lab.steps[i]; fresh = {}; freshOut = -1;
+      st = lab.steps[i]; fresh = {}; freshOut = -1; put = {};
+      if (st.put) Object.keys(st.put).forEach(function (f) { if (!(f in files)) names.push(f); files[f] = st.put[f]; put[f] = 1; });
       [st.set, st.obj].forEach(function (src, isObj) {
         if (src) Object.keys(src).forEach(function (k) {
           if (!seen[k]) { seen[k] = { name: k }; vars.push(seen[k]); }
@@ -104,12 +119,14 @@
       if (st.out != null) { [].concat(st.out).forEach(function (o) { out.push(String(o)); }); freshOut = out.length - 1; }
     }
     if (st) lines = [].concat(st.ln);
-    return { vars: vars, out: out, fresh: fresh, freshOut: freshOut, lines: lines, step: st, prev: n > 1 ? lab.steps[n - 2] : null };
+    return { vars: vars, out: out, fresh: fresh, freshOut: freshOut, lines: lines, step: st, prev: n > 1 ? lab.steps[n - 2] : null,
+      files: names.map(function (f) { return { name: f, lines: files[f], put: !!put[f] }; }) };
   }
 
   /* problems in a language file (used by the tests; an empty list means it is fine) */
   function check(L) {
-    var bad = [], ids = {};
+    var bad = [], ids = {}, strict = !!L && !!L.strict;
+    function shortLines(a, n, w) { return Array.isArray(a) && a.length <= n && a.every(function (t) { return typeof t === "string" && t.length <= w; }); }
     function no(where, msg) { bad.push(where + ": " + msg); }
     if (!L || !L.id || !L.name || !Array.isArray(L.units) || !L.units.length) return ["the language needs id, name and units"];
     L.units.forEach(function (U) {
@@ -129,7 +146,10 @@
           var lns = [].concat(s.ln);
           if (!lns.length || lns.some(function (n) { return !(n >= 1 && n <= lab.code.length); })) no(w, "step " + (k + 1) + " points at a line that isn't there");
           if (!s.cap || !s.why || s.cap.length > 90 || s.why.length > 150) no(w, "step " + (k + 1) + " needs cap (90) and why (150)");
-          if (!s.set && s.out == null && s.is == null && !s.obj && !s.fn) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
+          if (!s.set && s.out == null && s.is == null && !s.obj && !s.fn && !s.put && !s.pipe) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
+          if (s.put) Object.keys(s.put).forEach(function (f) { if (!shortLines(s.put[f], 6, 30)) no(w, "step " + (k + 1) + ": file " + f + " can hold at most 6 lines of at most 30 characters"); });
+          if (s.pipe && (!Array.isArray(s.pipe) || s.pipe.length < 2 || s.pipe.length > 5 || s.pipe.some(function (p) { return !p || typeof p.cmd !== "string" || !p.cmd || p.cmd.length > 33 || !shortLines(p.out, 6, 30); })))
+            no(w, "step " + (k + 1) + ": a pipe is 2 to 5 commands (cmd, at most 33 characters) each with out (at most 6 lines of 30)");
           if ((s.loc || "ret" in s) && !s.fn) no(w, "step " + (k + 1) + ": loc and ret need fn (the call they belong to)");
           if (s.read) Object.keys(s.read).forEach(function (f) { if (!files[f] || !(s.read[f] >= 1 && s.read[f] <= files[f].length)) no(w, "step " + (k + 1) + " reads a line that isn't in " + f); });
           if ((s.is != null) !== (s.ask != null) || (s.is != null && typeof s.is !== "boolean")) no(w, "step " + (k + 1) + ": a test needs ask (the test with its values) and is (true or false)");
@@ -139,9 +159,9 @@
         if (found.length !== T.blanks.length || found.some(function (f, k) { return f !== "§" + k + "§"; })) no(w, "the blanks in the code must be §0§, §1§... in order, one per entry in blanks");
         T.blanks.forEach(function (b, k) {
           if (!Array.isArray(b.ok) || !b.ok.length) { no(w, "blank " + k + " has no right answer"); return; }
-          var oks = b.ok.map(norm);
-          if (!T.chips.some(function (c) { return oks.indexOf(norm(c)) >= 0; })) no(w, "blank " + k + " can't be solved by picking a chip");
-          T.chips.forEach(function (c) { if (oks.indexOf(norm(c)) < 0 && !(b.no && b.no[c])) no(w, "blank " + k + ": chip " + c + " has no reason why it is wrong"); });
+          var oks = b.ok.map(function (a) { return norm(a, strict); });
+          if (!T.chips.some(function (c) { return oks.indexOf(norm(c, strict)) >= 0; })) no(w, "blank " + k + " can't be solved by picking a chip");
+          T.chips.forEach(function (c) { if (oks.indexOf(norm(c, strict)) < 0 && !(b.no && b.no[c])) no(w, "blank " + k + ": chip " + c + " has no reason why it is wrong"); });
         });
         if (T.chips.length < 2 || T.chips.length > 6) no(w, "needs 2 to 6 chips");
         if (!Array.isArray(T.out) || !T.out.length || !T.done) no(w, "needs out and done");
@@ -151,9 +171,11 @@
     return bad;
   }
 
-  /* api: { load(), save(obj), lite(), reduced, lang(id) -> Promise<bool>, top() } */
+  /* api: { load(), save(obj), lite(), reduced, langs() -> [{id, name, tag, blurb}], lang(id) -> Promise<bool>, top() } */
   function mount(host, api) {
-    var P = api.load() || {}, S = { view: "hub", lang: "python", u: 0, l: 0, mode: "watch", step: 0 }, timer = 0;
+    var P = api.load() || {}, LIST = (api.langs && api.langs()) || [{ id: "python", name: "Python", tag: "Py", blurb: "" }];
+    var first = LIST.some(function (x) { return x.id === P.cur; }) ? P.cur : LIST[0].id;
+    var S = { view: "hub", lang: first, u: 0, l: 0, mode: "watch", step: 0, err: "" }, timer = 0;
     function prog() { var p = P[S.lang] = P[S.lang] || {}; p.done = p.done || {}; return p; }
     function save() { api.save(P); }
     function still() { return api.reduced || api.lite(); }
@@ -200,11 +222,19 @@
       bar.setAttribute("role", "img"); bar.setAttribute("aria-label", done + " of " + all + " labs done");
       add(card, bar, go);
 
-      var py = add(el("div", "lb-lang on"), el("span", "lb-lt", lang.tag),
-        add(el("div", "lb-c"), add(el("div", "lb-r2"), el("b", null, lang.name), el("span", "lb-tag", "Start here")), el("p", "lb-cs", lang.blurb)));
-      var cpp = add(el("div", "lb-lang"), el("span", "lb-lt", "C++"),
-        add(el("div", "lb-c"), add(el("div", "lb-r2"), el("b", null, "C++"), el("span", "lb-tag o", "Next")), el("p", "lb-cs", "Being built after Python.")));
-      add(left, card, el("p", "lb-lab lb-sec", "Languages"), py, cpp, el("p", "lb-more", "More languages later, one at a time."));
+      /* v4: one button per language; the one in use is pressed. Each keeps its own progress. */
+      var langs = el("div", "lb-langs");
+      langs.setAttribute("role", "group"); langs.setAttribute("aria-label", "Languages");
+      LIST.forEach(function (x) {
+        var on = x.id === S.lang, d = Object.keys((P[x.id] && P[x.id].done) || {}).length, b = btn("lb-lang" + (on ? " on" : ""));
+        b.setAttribute("aria-pressed", String(on));
+        add(b, el("span", "lb-lt", x.tag), add(el("span", "lb-c"),
+          add(el("span", "lb-r2"), el("b", null, x.name), on ? el("span", "lb-tag", "Open") : d ? el("span", "lb-tag o", d + " done") : null),
+          el("span", "lb-cs", x.blurb || "")));
+        b.addEventListener("click", function () { pick(x.id); });
+        langs.appendChild(b);
+      });
+      add(left, card, el("p", "lb-lab lb-sec", "Languages"), langs, el("p", "lb-more", "More languages later, one at a time."));
 
       var list = el("ol", "lb-units"), n = 0;
       lang.units.forEach(function (U, ui) {
@@ -221,7 +251,21 @@
         list.appendChild(add(el("li"), add(el("div", "lb-unit soon"), el("span", "lb-un", String(n)), add(el("span", "lb-c"), el("b", null, name)), el("span", "lb-tag o", "Soon"))));
       });
       add(right, add(el("div", "lb-uh"), el("h3", "lb-ut", lang.name + " units"), el("span", "lb-mono", done + " of " + all + " labs done")), list);
-      add(host, el("p", "lb-intro", "Learn to code by watching each line run, then try it yourself. Nothing to install, and every lab works without typing."), add(wrap, left, right));
+      add(host, el("p", "lb-intro", "Learn to code by watching each line run, then try it yourself. Nothing to install, and every lab works without typing."),
+        S.err ? el("p", "lb-bad", S.err) : null, add(wrap, left, right));
+      S.err = "";
+    }
+    /* switch language: load its lessons the first time, then show its hub */
+    function pick(id) {
+      if (id === S.lang) return;
+      var x = LIST.filter(function (y) { return y.id === id; })[0];
+      stop(); clear(); host.className = "lb at-hub";
+      host.appendChild(el("p", "lb-msg", "Loading " + x.name + "…"));
+      api.lang(id).then(function (ok) {
+        if (ok && LANGS[id] && !check(LANGS[id]).length) { S.lang = id; P.cur = id; save(); }
+        else S.err = "Code Lab couldn't load " + x.name + ". Check your connection, then try again.";
+        S.view = "hub"; draw(); focusOn(host.querySelector(".lb-lang.on"));
+      });
     }
 
     /* ---------- a lab ---------- */
@@ -257,7 +301,9 @@
       var cap = el("p", "lb-cap"), why = el("p", "lb-why"), ctl = el("div", "lb-ctl"), bBack = btn("lb-gb"), bNext = btn("lb-wb"), bPlay = btn("lb-gb lb-play"), pos = el("span", "lb-mono lb-pos");
       var lis = lb.code.map(function (t, k) { var li = el("li"), s = el("span", "lb-ln"); add(li, el("b", null, String(k + 1)), s); paint(s, t); code.appendChild(li); return li; });
       cap.setAttribute("aria-live", "polite");
-      var vars = el("div", "lb-vars"), out = el("div", "lb-out"), files = lb.files ? el("div", "lb-files") : null;
+      var vars = el("div", "lb-vars"), out = el("div", "lb-out"), pipe = el("div", "lb-pipe");
+      var files = lb.files || lb.steps.some(function (s) { return s.put; }) ? el("div", "lb-files") : null;
+      var stores = lb.steps.some(function (s) { return s.set || s.obj || s.fn; });
 
       function render(moved) {
         var st = stateAt(lb, S.step);
@@ -267,14 +313,31 @@
         while (out.firstChild) out.removeChild(out.firstChild);
         if (files) {
           while (files.firstChild) files.removeChild(files.firstChild);
-          Object.keys(lb.files).forEach(function (name) {
-            var rd = st.step && st.step.read ? st.step.read[name] : 0, ol = el("ol", "lb-fl");
-            lb.files[name].forEach(function (t, k) { ol.appendChild(add(el("li", k + 1 === rd ? "at" : ""), el("b", null, String(k + 1)), el("span", null, t))); });
-            add(files, el("p", "lb-plab", "File " + name), ol);
+          st.files.forEach(function (f) {
+            var rd = st.step && st.step.read ? st.step.read[f.name] : 0, ol = el("ol", "lb-fl" + (f.put ? " new" : ""));
+            f.lines.forEach(function (t, k) { ol.appendChild(add(el("li", k + 1 === rd ? "at" : ""), el("b", null, String(k + 1)), el("span", null, t))); });
+            if (!f.lines.length) ol.appendChild(el("li", "lb-fx", "Empty file"));
+            add(files, el("p", "lb-plab", "File " + f.name + (f.put ? " · just written" : "")), ol);
           });
         }
-        vars.appendChild(el("p", "lb-plab", "Stored"));
-        if (!st.vars.length) vars.appendChild(el("p", "lb-none", "Nothing stored yet."));
+        /* a pipe: each command, the lines it hands to the next one, and where the last lines go */
+        while (pipe.firstChild) pipe.removeChild(pipe.firstChild);
+        pipe.hidden = !(st.step && st.step.pipe);
+        if (!pipe.hidden) {
+          var stg = el("ol", "lb-stages"), sp = st.step, to = sp.out != null ? "Screen" : sp.put ? "File " + Object.keys(sp.put)[0] : sp.set ? "Stored in " + Object.keys(sp.set)[0] : "";
+          sp.pipe.forEach(function (g, k) {
+            var li = el("li", "lb-stage"), sl = el("ol", "lb-sl");
+            g.out.forEach(function (t) { sl.appendChild(el("li", null, t)); });
+            if (!g.out.length) sl.appendChild(el("li", "lb-fx", "no lines"));
+            li.style.setProperty("--k", String(k));
+            add(stg, add(li, add(el("div", "lb-sh"), el("span", "lb-sn", String(k + 1)), el("code", "lb-scmd", g.cmd),
+              el("span", "lb-mono", g.out.length + (g.out.length === 1 ? " line" : " lines"))), sl));
+          });
+          add(pipe, el("p", "lb-plab", "Pipe · lines flow down"), stg, to ? add(el("p", "lb-pend"), icon("fwd"), document.createTextNode(to)) : null);
+        }
+        /* v4: a lab that never stores anything (only prints, pipes or writes files) shows no Stored box at all */
+        if (stores) vars.appendChild(el("p", "lb-plab", "Stored"));
+        if (!st.vars.length) { if (stores) vars.appendChild(el("p", "lb-none", "Nothing stored yet.")); }
         else {
           var row = el("div", "lb-vrow");
           st.vars.forEach(function (v) { row.appendChild(varBox(v.name, v.value, st.fresh[v.name], v.was, at[v.name])); });
@@ -292,7 +355,7 @@
           vars.appendChild(fr);
         }
         if (st.step && st.step.is != null) add(vars, el("p", "lb-plab lb-ck", "Test"),
-          add(el("div", "lb-test " + (st.step.is ? "t" : "f")), el("span", "lb-ask", st.step.ask), el("span", "lb-is", st.step.is ? "True" : "False")));
+          add(el("div", "lb-test " + (st.step.is ? "t" : "f")), el("span", "lb-ask", st.step.ask), el("span", "lb-is", st.step.is ? TF[0] : TF[1])));
         out.appendChild(el("p", "lb-plab", "Screen"));
         if (!st.out.length) out.appendChild(el("p", "lb-none", "Nothing printed yet."));
         else st.out.forEach(function (o, k) { out.appendChild(el("p", "lb-ol" + (k === st.freshOut ? " new" : ""), o)); });
@@ -325,7 +388,7 @@
         if (S.step < n) { timer = setInterval(function () { if (S.step < n) { S.step++; render(true); } else stop(); }, 1700); paintPlay(); }
       });
       add(ctl, bBack, still() ? null : bPlay, pos, bNext);
-      add(pic, files, vars, out, cap);
+      add(pic, files, vars, pipe, out, cap);
       add(host, add(card, fileBar(lb), add(body, code, pic), ctl), why);
       render();
     }
@@ -399,14 +462,14 @@
         }
       }
       function run() {
-        var bad = {}, msg = "", k, v;
+        var bad = {}, msg = "", k, v, strict = !!L().strict;
         for (k = 0; k < n; k++) if (!norm(t.fill[k])) { t.res = { ok: false, bad: {}, msg: "Fill every blank first." }; t.sel = k; paint2(); return; }
         for (k = 0; k < n; k++) {
-          v = norm(t.fill[k]);
-          if (T.blanks[k].ok.map(norm).indexOf(v) < 0) {
+          v = norm(t.fill[k], strict);
+          if (T.blanks[k].ok.map(function (a) { return norm(a, strict); }).indexOf(v) < 0) {
             bad[k] = 1;
             if (!msg) {
-              var why = T.blanks[k].no || {}, hit = Object.keys(why).filter(function (c) { return norm(c) === v; })[0];
+              var why = T.blanks[k].no || {}, hit = Object.keys(why).filter(function (c) { return norm(c, strict) === v; })[0];
               msg = "Not yet. Blank " + (k + 1) + ": " + (hit ? why[hit] : "that isn't what this spot needs. Try a hint.");
             }
           }
@@ -434,19 +497,23 @@
     }
 
     function draw() {
-      clear();
+      clear(); useLang(L());
       host.className = "lb " + (S.view === "hub" ? "at-hub" : "at-lab");
       if (S.view === "hub") { hub(); return; }
       labTop();
       if (S.mode === "watch") watch(); else turn();
     }
 
-    api.lang(S.lang).then(function (ok) {
-      if (!ok || !L() || check(L()).length) { clear(); host.appendChild(el("p", "lb-msg", "Code Lab couldn't load its lessons. Check your connection, then open this page again.")); return; }
-      draw();
-    });
+    function boot(id, again) {
+      api.lang(id).then(function (ok) {
+        if (ok && LANGS[id] && !check(LANGS[id]).length) { S.lang = id; draw(); return; }
+        if (!again && id !== LIST[0].id) { boot(LIST[0].id, true); return; }   /* the language last used didn't load: fall back to the first */
+        clear(); host.appendChild(el("p", "lb-msg", "Code Lab couldn't load its lessons. Check your connection, then open this page again."));
+      });
+    }
+    boot(S.lang);
     return { stop: stop };
   }
 
-  window.CODELAB = { v: 3, mount: mount, check: check, stateAt: stateAt };
+  window.CODELAB = { v: 4, mount: mount, check: check, stateAt: stateAt };
 })();

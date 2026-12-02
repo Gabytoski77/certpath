@@ -1,6 +1,6 @@
 /* MyNextCert service worker: makes the site installable and usable offline.
    Change VERSION whenever you upload a new index.html so phones pick it up quickly. */
-var VERSION = "certpath-v143";
+var VERSION = "certpath-v144";
 /* everything the app needs lives on this site (no outside servers). The page, icons and fonts are cached on install;
    three.js, Lenis and the 3D map file (world.js) are saved the first time they're used. Lite mode never loads them,
    so it never downloads them either. */
@@ -53,9 +53,9 @@ self.addEventListener("activate", function (e) {
       return Promise.all(old.map(function (k) {
         return caches.open(k).then(function (c) {
           return c.keys().then(function (reqs) {
-            return Promise.all(reqs.filter(function (r) { return /\/(qbank\/[a-z0-9-]+\.json|vendor\/(?:pbq-engine|socsim|socsim-tools|pentestlab|codelab|codelab-python)\.js|img\/globe\/[a-z0-9-]+\.(webp|json)|guides\/[a-z0-9_]+\.json)$/.test(new URL(r.url).pathname); }).map(function (r) {
+            return Promise.all(reqs.filter(function (r) { return /\/(qbank\/[a-z0-9-]+\.json|vendor\/(?:pbq-engine|socsim|socsim-tools|pentestlab|codelab|codelab-python|codelab-bash)\.js|img\/globe\/[a-z0-9-]+\.(webp|json)|guides\/[a-z0-9_]+\.json)$/.test(new URL(r.url).pathname); }).map(function (r) {
               var path = new URL(r.url).pathname;
-              if (/\/guides\/|\/vendor\/(?:pbq-engine|socsim|socsim-tools|pentestlab|codelab|codelab-python)\.js$/.test(path)) {
+              if (/\/guides\/|\/vendor\/(?:pbq-engine|socsim|socsim-tools|pentestlab|codelab|codelab-python|codelab-bash)\.js$/.test(path)) {
                 if (carried[path]) return null;
                 carried[path] = 1;
               }
@@ -122,8 +122,8 @@ self.addEventListener("fetch", function (e) {
        same guide so they don't pile up with every release (v2.83) */
     /* v2.112: the PBQ engines (vendor/pbq-engine.js, socsim.js, socsim-tools.js, pentestlab.js) carry a hash the same way,
        so a page never runs an old saved engine after an update. v2.129: the Code Lab engine and its lessons
-       (vendor/codelab.js, vendor/codelab-python.js) work the same way */
-    var guide = /\/(guides\/[a-z0-9_]+\.json|vendor\/(?:pbq-engine|socsim|socsim-tools|pentestlab|codelab|codelab-python)\.js)$/.test(url.pathname) && url.search.indexOf("h=") >= 0;
+       (vendor/codelab.js and the lessons, vendor/codelab-<language>.js) work the same way */
+    var guide = /\/(guides\/[a-z0-9_]+\.json|vendor\/(?:pbq-engine|socsim|socsim-tools|pentestlab|codelab|codelab-python|codelab-bash)\.js)$/.test(url.pathname) && url.search.indexOf("h=") >= 0;
     e.respondWith(caches.open(VERSION).then(function (c) {
       return c.match(req).then(function (hit) {
         if (hit && !typeOk(url.pathname, hit)) { c.delete(req); hit = undefined; }   /* v2.119: a bad saved copy is dropped and fetched again */
