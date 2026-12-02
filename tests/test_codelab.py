@@ -20,7 +20,7 @@ def test_lessons_pass_the_engine_check_and_match_real_python():
     assert r.returncode == 0, r.stderr[-600:]
     d = json.loads(r.stdout)
     assert d["bad"] == [], "\n".join(d["bad"])
-    assert d["labs"] >= 25
+    assert d["labs"] >= 40
 
 
 def _open(p, phone=False):
@@ -43,7 +43,7 @@ def test_code_lab_opens_from_the_strip_and_loads_only_then(site):
     assert p.evaluate("document.querySelector('#dk-rail [aria-current=page]').getAttribute('aria-label')") == "Code Lab"
     card = p.inner_text("#lb .lb-cont").lower()
     assert "start here" in card and "print and variables" in card
-    assert p.locator("#lb button.lb-unit").count() == 5 and p.locator("#lb .lb-unit.soon").count() == 3
+    assert p.locator("#lb button.lb-unit").count() == 8 and p.locator("#lb .lb-unit.soon").count() == 0
 
 
 def test_watch_it_run_steps_through_the_lines(site):
@@ -103,11 +103,11 @@ def test_your_turn_by_picking_explains_a_wrong_answer_and_saves_a_right_one(site
     assert p.locator("#lb .lb-dot.done").count() == 1
     # progress shows on the hub, and it survives a reload
     p.click("#lb .lb-back")
-    assert "1 of 25 labs done" in p.inner_text("#lb .lb-uh") and "pick up where you left off" in p.inner_text("#lb .lb-cont").lower()
+    assert "1 of 40 labs done" in p.inner_text("#lb .lb-uh") and "pick up where you left off" in p.inner_text("#lb .lb-cont").lower()
     p.reload()
     p.wait_for_timeout(2500)
     _open(p)
-    assert "1 of 25 labs done" in p.inner_text("#lb .lb-uh")
+    assert "1 of 40 labs done" in p.inner_text("#lb .lb-uh")
     # the backup holds the progress
     assert p.evaluate("Object.keys(localStorage).includes('cgcp.lab')")
 
@@ -264,7 +264,7 @@ def test_the_last_lab_of_a_unit_leads_to_the_next_unit(site):
     p = site("desktop").page
     p.evaluate("localStorage.setItem('cgcp.lab', JSON.stringify({python: {done: {'u1.1': 1, 'u1.2': 1, 'u1.3': 1, 'u1.4': 1}}}))")
     _open(p)
-    assert "4 of 25 labs done" in p.inner_text("#lb .lb-uh")
+    assert "4 of 40 labs done" in p.inner_text("#lb .lb-uh")
     p.click("#lb button.lb-unit >> nth=0")   # opens the first lab not done: lab 5
     p.click("#lb .lb-seg >> nth=1")
     p.click('#lb .lb-chip:text-is("user")')
@@ -277,7 +277,7 @@ def test_the_last_lab_of_a_unit_leads_to_the_next_unit(site):
     assert p.locator("#lb .lb-un.done").count() == 1 and "numbers and text" in p.inner_text("#lb .lb-cont").lower()
 
 
-@pytest.mark.parametrize("unit,lab,steps", [(4, 5, 8), (5, 5, 9), (5, 4, 5), (3, 5, 7), (2, 5, 4)])
+@pytest.mark.parametrize("unit,lab,steps", [(4, 5, 8), (5, 5, 9), (5, 4, 5), (3, 5, 7), (2, 5, 4), (6, 4, 9), (7, 4, 11), (8, 1, 5), (8, 3, 9), (8, 4, 11)])
 def test_the_new_pictures_fit_a_small_phone(site, unit, lab, steps):
     """Long lists, a dictionary, a long test and an f-string answer on a 320 px screen: nothing scrolls sideways."""
     p = site("small320").page
@@ -306,6 +306,14 @@ def test_the_new_pictures_pass_axe(site):
     p.click("#lb .lb-back")
     _lab(p, 3, 3, steps=2)
     _axe_lab(p, "a False test")
+    p.click("#lb .lb-back")
+    _lab(p, 6, 3, steps=4)
+    assert p.locator("#lb .lb-frame .lb-ret").count() == 1
+    _axe_lab(p, "a function returning")
+    p.click("#lb .lb-back")
+    _lab(p, 7, 4, steps=4)
+    assert p.locator("#lb .lb-fl li.at").count() == 1 and p.locator("#lb .lb-test.t").count() == 1
+    _axe_lab(p, "reading a file")
 
 
 def test_code_lines_fit_a_phone_without_wrapping():
@@ -314,3 +322,51 @@ def test_code_lines_fit_a_phone_without_wrapping():
     r = subprocess.run(["node", "-e", js, str(ROOT)], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr[-300:]
     assert json.loads(r.stdout) == [], r.stdout
+
+
+def test_a_running_function_gets_its_own_frame(site):
+    """v2.132: while a function runs, its own variables sit in a frame, and the return line shows what it hands back."""
+    p = site("desktop").page
+    _open(p)
+    _lab(p, 6, 3, steps=1)   # Get an answer back
+    assert p.inner_text("#lb .lb-vbox.thing") == "function" and p.locator("#lb .lb-frame").count() == 0
+    p.click("#lb .lb-ctl .lb-wb")   # the call starts: the call line and the def line light up, 4 goes into fails
+    assert p.evaluate("[...document.querySelectorAll('#lb .lb-code li')].map(l => l.className)") == ["hl", "", "", "hl", ""]
+    assert p.inner_text("#lb .lb-frame .lb-plab").lower() == "inside risk(4)"
+    inside = "[...document.querySelectorAll('#lb .lb-frame .lb-var')].map(v => [v.querySelector('.lb-vn').textContent, v.querySelector('.lb-vbox').textContent, v.querySelector('.lb-vbox').classList.contains('new')])"
+    assert p.evaluate(inside) == [["fails", "4", True]]
+    p.click("#lb .lb-ctl .lb-wb")
+    assert p.evaluate(inside) == [["fails", "4", False], ["score", "40", True]]
+    p.click("#lb .lb-ctl .lb-wb")
+    assert p.inner_text("#lb .lb-ret .lb-vbox") == "40" and p.locator("#lb .lb-frame .lb-var .lb-vbox.new").count() == 0
+    p.click("#lb .lb-ctl .lb-wb")   # back outside: the frame is gone and level holds the answer
+    assert p.locator("#lb .lb-frame").count() == 0
+    assert p.evaluate("[...document.querySelectorAll('#lb .lb-var')].map(v => v.querySelector('.lb-vn').textContent + '=' + v.querySelector('.lb-vbox').textContent)") == ["risk=function", "level=40"]
+
+
+def test_a_file_shows_its_lines_and_marks_the_one_being_read(site):
+    p = site("desktop").page
+    _open(p)
+    _lab(p, 7, 1)   # Open a file and read each line
+    assert p.inner_text("#lb .lb-files .lb-plab").lower() == "file auth.log"
+    assert p.evaluate("[...document.querySelectorAll('#lb .lb-fl li span')].map(l => l.textContent)") == ["FAILED ana", "OK raj", "FAILED ana"]
+    assert p.locator("#lb .lb-fl li.at").count() == 0
+    p.click("#lb .lb-ctl .lb-wb")
+    assert p.inner_text("#lb .lb-vbox.thing") == "open file" and p.locator("#lb .lb-fl li.at").count() == 0
+    marked = "[...document.querySelectorAll('#lb .lb-fl li')].map(l => l.classList.contains('at'))"
+    p.click("#lb .lb-ctl .lb-wb")
+    assert p.evaluate(marked) == [True, False, False]
+    assert p.inner_text("#lb .lb-var .lb-vbox.new") == '"FAILED ana\\n"', "the new-line mark shows as \\n"
+    p.click("#lb .lb-ctl .lb-wb")
+    p.click("#lb .lb-ctl .lb-wb")
+    assert p.evaluate(marked) == [False, True, False]
+
+
+def test_finishing_every_lab_says_the_course_is_done(site):
+    p = site("desktop").page
+    done = {"u%d.%d" % (u, n): 1 for u in range(1, 9) for n in range(1, 6)}
+    p.evaluate("d => localStorage.setItem('cgcp.lab', JSON.stringify({python: {done: d}}))", done)
+    _open(p)
+    card = p.inner_text("#lb .lb-cont").lower()
+    assert "all labs done" in card and "whole course" in card and "40 of 40 labs done" in p.inner_text("#lb .lb-uh")
+    assert p.locator("#lb .lb-un.done").count() == 8
