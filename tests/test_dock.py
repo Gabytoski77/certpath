@@ -112,13 +112,14 @@ def test_arrows_leave_a_vendor_page_for_explore(site):
 
 def test_ctrl_k_still_opens_search_without_the_header_box(site):
     p = site("desktop").page
+    # Ctrl+K does nothing while the launch splash is up, which can last past the 2.5 s load wait on a slow CI runner
+    p.wait_for_selector("#splash", state="detached", timeout=60000)
     p.keyboard.press("Control+k")
-    p.wait_for_timeout(500)
-    assert p.locator("#srch.on").count() == 1
+    p.wait_for_selector("#srch.on", timeout=10000)
     p.keyboard.press("Escape")
-    p.wait_for_timeout(400)
+    p.wait_for_selector("#srch.on", state="detached", timeout=10000)
     p.click("#dk-rail [data-dk=search]")
-    p.wait_for_timeout(500)
+    p.wait_for_selector("#srch.on", timeout=10000)
     assert p.locator("#srch.on").count() == 1
 
 
