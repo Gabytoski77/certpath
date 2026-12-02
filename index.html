@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-TfYLceHGGiuasgKrpMdeQKZHikqRna0mFuxBReSlDa4=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VGxzUNlIPjzHAfFDLE1kae+fNad17fF7m45eFWAgoZY=' 'sha256-KhYxsus5tPPDAhmbhi2ZWXUvRfjV+GYMjcUoXnfLtFI=' 'sha256-MiqjbLVpTE7Rqp4MFjQB8bZU2inPpEBGtLRHiVRaUmw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>MyNextCert: IT certification paths, study guides and DoD 8140 for Coast Guard IT</title>
 <meta name="description" content="MyNextCert: certifications, career paths, DoD 8140 work roles and CG COOL funding for Coast Guard IT. Free study guides, quizzes and PBQs. Not an official U.S. Coast Guard site.">
@@ -486,6 +486,134 @@ html.dk-in .dk-rail{transform:none;visibility:visible;transition:transform .28s 
 #sheet .dk-edge{display:none}
 @media (min-width:1180px){#sheet.is-open .dk-edge{display:grid}}
 html.lite .dk-rail{transition:none!important}
+/* ---------- Code Lab (v2.129): the hub and the lab player. Engine: vendor/codelab.js, lessons: vendor/codelab-<language>.js ---------- */
+.lb{--lv:#a78bfa;--lg:#8fe3a8;display:grid;gap:14px;min-width:0}
+.lb.at-lab{max-width:920px;min-height:calc(100vh - 28px);min-height:calc(100dvh - 28px);align-content:start}   /* tall enough that a lab can always scroll to the top of the screen */
+.lb-msg,.lb-intro{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.6;max-width:62ch}
+.lb-intro{margin-bottom:8px}
+.lb-ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lb-lab{margin:0;font:500 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#a9b4c2}
+.lb-mono{font:400 12px/1.2 var(--f-mono);color:#a9b4c2;white-space:nowrap}
+.lb-tag{flex:none;font:500 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:7px;background:#f2f4f7;color:#0d1117;white-space:nowrap}
+.lb-tag.o{background:none;border:1px solid #7d8a9b;color:#c9d3df}
+.lb-tag.v{background:rgba(167,139,250,.2);border:1px solid rgba(196,167,255,.55);color:#e2d8ff}
+.lb-r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lb-r2{display:flex;align-items:center;gap:8px}
+.lb-c{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.lb-grow{flex:1}
+.lb-wb,.lb-gb{box-sizing:border-box;height:46px;padding:0 20px;border-radius:23px;font:600 15px/1 var(--f-ui);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.lb-wb{background:linear-gradient(180deg,#fff 0%,#e6eaef 100%);color:#0d1117}
+.lb-gb{background:rgba(13,17,23,.55);border:1px solid rgba(255,255,255,.22);color:#e8eef6;font-weight:500}
+.lb-gb:disabled{opacity:.4;cursor:default}
+.lb-hub{display:grid;gap:22px;min-width:0}
+.lb-col{display:grid;gap:10px;align-content:start;min-width:0}
+.lb-cont{position:relative;overflow:hidden;border-radius:22px;padding:16px;display:grid;gap:12px;background:radial-gradient(110% 95% at 0% 0%,rgba(167,139,250,.38) 0%,rgba(167,139,250,0) 58%),linear-gradient(170deg,#2a2146 0%,#161226 100%);border:1px solid rgba(196,167,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.lb-cont .lb-lab,.lb-cont .lb-cs{color:#e2d8ff}
+.lb-ct{margin:0;font:700 22px/1.15 var(--f-disp);color:#fff}
+.lb-cs{margin:0;font-size:13.5px;line-height:1.4;color:#c9d3df}
+.lb-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.lb-bar span{display:block;height:100%;border-radius:3px;background:#f2f4f7}
+.lb-sec{padding:8px 2px 0}
+.lb-lang{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#141920;border:1px solid #283140}
+.lb-lang.on{background:#171c25;border-color:#f2f4f7}
+.lb-lang b{font:600 17px/1.1 var(--f-disp);color:#e8eef6}
+.lb-lt{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:600 14px/1 var(--f-mono);background:#232b37;color:#e8eef6;border:1px solid #4a5568}
+.lb-lang.on .lb-lt{border-color:var(--lv)}
+.lb-more{margin:0;padding:14px;border-radius:16px;border:1px dashed #4a5568;text-align:center;font-size:13px;color:#a9b4c2}
+.lb-uh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 2px}
+.lb-ut{margin:0;font:700 20px/1.1 var(--f-disp);color:#f2f4f7}
+.lb-units{list-style:none;margin:0;padding:0;border-radius:20px;background:#171c25;border:1px solid #283140;overflow:hidden}
+.lb-units li+li{border-top:1px solid #283140}
+.lb-unit{box-sizing:border-box;width:100%;min-height:60px;padding:8px 14px;display:flex;align-items:center;gap:12px;text-align:left;color:#e8eef6}
+.lb-unit b{font:600 15.5px/1.2 var(--f-disp)}
+.lb-unit.soon b{color:#a9b4c2;font-weight:500}
+.lb-unit>.lb-ic{color:#a9b4c2}
+.lb-un{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 12px/1 var(--f-mono);border:1px solid #4a5568;color:#c9d3df}
+.lb-un.done{background:#f2f4f7;border-color:#f2f4f7;color:#0d1117}
+.lb-un .lb-ic{width:15px;height:15px;stroke-width:2.6}
+.lb-unit.now .lb-un{border:2px solid var(--lv);color:#fff}
+@media (hover:hover) and (pointer:fine){button.lb-unit:hover{background:#1c222c}.lb-chip:hover{border-color:#7d8a9b}}
+.lb-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lb-back{box-sizing:border-box;height:44px;padding:0 16px 0 12px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);display:inline-flex;align-items:center;gap:8px;font:500 14px/1 var(--f-ui);color:#e8eef6;white-space:nowrap}
+.lb-h{margin:0;font:700 24px/1.15 var(--f-disp);letter-spacing:-.01em;color:#f2f4f7}
+.lb-dots{display:flex;flex-wrap:wrap;gap:6px}
+.lb-dot{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:500 13px/1 var(--f-mono);border:1px solid #4a5568;color:#c9d3df}
+.lb-dot.done{background:#232b37;color:#f2f4f7}
+.lb-dot.on{border:2px solid var(--lv);color:#fff}
+.lb-segs{display:flex;padding:4px;border-radius:16px;background:#171c25;border:1px solid #283140}
+.lb-seg{flex:1;height:40px;border-radius:12px;font:500 14px/1 var(--f-ui);color:#c9d3df;white-space:nowrap;text-align:center}
+.lb-seg.on{background:#f2f4f7;color:#0d1117;font-weight:600}
+.lb-card{border-radius:18px;background:#0f131a;border:1px solid #2b3441;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.lb-fh{min-height:42px;padding:3px 12px 3px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #2b3441;background:#141920;font:500 12px/1 var(--f-mono);color:#e8eef6}
+.lb-fd{flex:none;width:8px;height:8px;border-radius:50%;background:#6cb6ff}
+.lb-fn,.lb-ft{white-space:nowrap}
+.lb-ft{color:#a9b4c2}
+.lb-code{list-style:none;margin:0;padding:8px 0;font:400 12.5px/22px var(--f-mono);color:#e8eef6;min-width:0}
+.lb-code li{display:flex;padding-right:12px;transition:background-color .25s}
+.lb-code li>b{flex:none;width:30px;padding-right:10px;text-align:right;color:#8b97a8;font-weight:400}
+.lb-ln{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.lb-code li.hl{background:rgba(167,139,250,.2);box-shadow:inset 3px 0 0 var(--lv)}
+.lb-code .k{color:#c4a7ff}.lb-code .s{color:#8fe3a8}.lb-code .n{color:#ffb86b}.lb-code .c{color:#8b97a8}
+.lb-pic{border-top:1px solid #2b3441;background:#0b0e13;padding:14px;display:grid;gap:14px;align-content:start;min-width:0}
+.lb-plab{margin:0 0 8px;font:500 11px/1.2 var(--f-mono);letter-spacing:.06em;color:#a9b4c2}
+.lb-none{margin:0;font-size:13px;color:#a9b4c2}
+.lb-vrow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start}
+.lb-var{display:grid;gap:6px;justify-items:start}
+.lb-vn{font:500 12px/1 var(--f-mono);color:#c9d3df}
+.lb-vbox{box-sizing:border-box;min-width:64px;height:42px;padding:0 14px;border-radius:12px;border:1px solid #3a4556;background:#171c25;display:inline-grid;place-items:center;font:600 14px/1 var(--f-mono);color:#e8eef6;white-space:nowrap}
+.lb-vbox.new{border:2px solid #5fd08a;background:rgba(95,208,138,.14);color:#c9f7da}
+.lb-was{font:400 11.5px/1 var(--f-mono);color:var(--lg)}
+.lb-out{min-width:0}
+.lb-ol{margin:0;font:500 13.5px/1.6 var(--f-mono);color:#e8eef6;overflow-wrap:anywhere}
+.lb-ol.new{color:var(--lg)}
+.lb-cap{margin:0;min-height:2.8em;font-size:14px;line-height:1.4;color:var(--lg);text-align:center}
+.lb-ctl{border-top:1px solid #2b3441;background:#141920;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.lb-ctl .lb-wb,.lb-ctl .lb-gb{height:44px;padding:0 16px}
+.lb-pos{flex:1;text-align:center}
+.lb-why{margin:0;padding:12px 14px;border-radius:16px;background:#171c25;border:1px solid #283140;font-size:14px;line-height:1.5;color:#c9d3df}
+.lb-why b{color:#f2f4f7;font-weight:600}
+@keyframes lb-pop{from{transform:scale(.9)}}
+@media (prefers-reduced-motion:no-preference){.lb-vbox.new,.lb-ol.new{animation:lb-pop .4s var(--ez)}}
+.lb-ol.new{transform-origin:left center}
+.lb-task{padding:12px 14px;border-radius:16px;background:#171c25;border:1px solid #283140;display:grid;gap:8px}
+.lb-tt{margin:0;font-size:14.5px;line-height:1.45;color:#e8eef6}
+.lb-hint{height:44px;margin:-12px -6px -12px 0;padding:0 6px;display:inline-flex;align-items:center;gap:6px;font:500 13px/1 var(--f-ui);color:#e2d8ff;white-space:nowrap}
+.lb-hint:disabled{color:#a9b4c2;cursor:default}
+.lb-hints{margin:0;padding:0 0 0 20px;display:grid;gap:4px;font-size:13.5px;line-height:1.45;color:#c9d3df}
+.lb-hints[hidden]{display:none}
+.lb-mode{display:inline-flex;padding:3px;border-radius:12px;background:#0d1117;border:1px solid #2b3441}
+.lb-mb{height:44px;padding:0 12px;border-radius:9px;font:500 12px/1 var(--f-mono);color:#c9d3df}
+.lb-mb.on{background:#f2f4f7;color:#0d1117}
+.lb-blank,.lb-in{box-sizing:border-box;display:inline-block;vertical-align:middle;min-width:46px;height:30px;margin:2px;padding:0 8px;border-radius:8px;border:1px solid var(--lv);background:rgba(167,139,250,.2);color:#fff;font:500 12.5px/28px var(--f-mono);text-align:center}
+.lb-blank.empty{color:#c9d3df}
+.lb-blank.sel{box-shadow:0 0 0 2px #f2f4f7}
+.lb-blank.bad,.lb-in.bad{border-color:#ff8a7e;background:rgba(255,90,78,.2)}
+.lb-in{width:10ch;text-align:left}
+@media (pointer:coarse){.lb-in{font-size:16px;width:8ch}}   /* iPhones zoom the page on a text box under 16px */
+.lb-chips{border-top:1px solid #2b3441;background:#141920;padding:10px 12px 12px;display:flex;flex-wrap:wrap;gap:8px}
+.lb-chips[hidden]{display:none}
+.lb-chip{box-sizing:border-box;height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid #3a4556;background:#1a2029;font:500 13px/1 var(--f-mono);color:#e8eef6}
+.lb-res{border-top:1px solid #2b3441;background:#0b0e13;padding:12px 14px;display:grid;gap:6px}
+.lb-res .lb-plab{margin:0}
+.lb-good{margin:0;display:flex;gap:6px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--lg)}
+.lb-good .lb-ic{width:16px;height:16px;margin-top:2px;stroke-width:2.4}
+.lb-bad{margin:0;font-size:13.5px;line-height:1.45;color:#ffb4ab}
+.lb-row{display:flex;flex-wrap:wrap;gap:8px}
+.lb-row>*{flex:1 1 auto}
+@media (max-width:520px){.lb-ft{display:none}.lb-play{font-size:0;gap:0;width:44px}.lb-ctl .lb-play{padding:0}}
+@media (max-width:360px){.lb-fh .lb-tag{display:none}.lb-play{display:none}.lb-ctl .lb-gb{font-size:0;gap:0;width:44px;padding:0}}
+@media (min-width:900px){
+  .lb-hub{grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px}
+  .lb-h{font-size:28px}
+  .lb-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .lb-code{font-size:14.5px;line-height:28px;padding:14px 0}
+  .lb-code li>b{width:44px;padding-right:14px}
+  .lb-blank,.lb-in{font-size:14px}
+  .lb-pic{border-top:0;border-left:1px solid #2b3441;padding:22px 26px;min-height:300px;align-content:space-between}
+  .lb-vbox{height:50px;min-width:84px;font-size:16px}
+  .lb-cap{font-size:16px}
+  .lb-row>*{flex:0 0 auto;min-width:180px}
+}
 /* up and down only: nothing inside may push the sheet sideways */
 .sh-scroll{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;
   padding-left:18px;padding-right:max(18px,var(--sar));padding-block:var(--sat) calc(var(--sab) + 48px)}
@@ -2802,7 +2930,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.128</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.129</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -2837,7 +2965,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <nav id="dk-mini" class="dk-mini" aria-label="Quick menu"><button type="button" data-dk="search" aria-label="Search"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" data-dk="explore" aria-label="Explore: paths, DoD 8140 and funding"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button></nav>
 </div>
 
-<nav id="dk-rail" class="dk-rail" aria-label="Menu strip"><svg class="dk-logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="dk-ri" data-dk="search" aria-label="Search" title="Search" aria-keyshortcuts="Control+K Meta+K /"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><span class="dk-sep" aria-hidden="true"></span><button type="button" class="dk-ri" data-dk="home" aria-label="Home" title="Home"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg></button><button type="button" class="dk-ri" data-dk-go="home" aria-label="Overview" title="Overview"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" class="dk-ri" data-dk-go="mine" aria-label="My path" title="My path"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></svg></button><button type="button" class="dk-ri" data-dk-go="wallet" aria-label="My certs" title="My certs"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.500 21 15 13.5"/></svg></button><button type="button" class="dk-ri" data-dk-go="paths" aria-label="Paths" title="Paths"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 8.2v7.6M18 10.2c0 4-6 3-12 5.6"/></svg></button><button type="button" class="dk-ri" data-dk-go="dod" aria-label="DoD 8140" title="DoD 8140"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/></svg></button><button type="button" class="dk-ri" data-dk-go="cool" aria-label="Funding" title="Funding"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.500-1.500-2.800-1.500-1.600 0-2.800.8-2.800 2.100 0 3 5.800 1.400 5.800 4.400 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.6-3-1.600M12 6v12"/></svg></button><button type="button" class="dk-ri" data-dk-go="compare" aria-label="Compare" title="Compare"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg></button><button type="button" class="dk-ri" data-dk-go="exam" aria-label="Countdown" title="Countdown"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg><span class="dk-bd" data-dk-days hidden></span></button><button type="button" class="dk-ri" data-dk-go="out" aria-label="Getting out" title="Getting out"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9"/></svg></button><span class="dk-grow" aria-hidden="true"></span><button type="button" class="dk-ri" data-dk-go="settings" aria-label="Settings" title="Settings"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button><button type="button" class="dk-ri dk-more" data-dk="explore" aria-expanded="false" aria-label="Explore: paths, DoD 8140 and funding" title="Explore"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button></nav>
+<nav id="dk-rail" class="dk-rail" aria-label="Menu strip"><svg class="dk-logo" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="dk-ri" data-dk="search" aria-label="Search" title="Search" aria-keyshortcuts="Control+K Meta+K /"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><span class="dk-sep" aria-hidden="true"></span><button type="button" class="dk-ri" data-dk="home" aria-label="Home" title="Home"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg></button><button type="button" class="dk-ri" data-dk-go="home" aria-label="Overview" title="Overview"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button type="button" class="dk-ri" data-dk-go="mine" aria-label="My path" title="My path"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></svg></button><button type="button" class="dk-ri" data-dk-go="wallet" aria-label="My certs" title="My certs"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.500 21 15 13.5"/></svg></button><button type="button" class="dk-ri" data-dk-go="paths" aria-label="Paths" title="Paths"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 8.2v7.6M18 10.2c0 4-6 3-12 5.6"/></svg></button><button type="button" class="dk-ri" data-dk-go="dod" aria-label="DoD 8140" title="DoD 8140"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/></svg></button><button type="button" class="dk-ri" data-dk-go="cool" aria-label="Funding" title="Funding"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.500-1.500-2.800-1.500-1.600 0-2.800.8-2.800 2.100 0 3 5.800 1.400 5.800 4.400 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.6-3-1.600M12 6v12"/></svg></button><button type="button" class="dk-ri" data-dk-go="compare" aria-label="Compare" title="Compare"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg></button><button type="button" class="dk-ri" data-dk-go="exam" aria-label="Countdown" title="Countdown"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg><span class="dk-bd" data-dk-days hidden></span></button><button type="button" class="dk-ri" data-dk-go="out" aria-label="Getting out" title="Getting out"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9"/></svg></button><button type="button" class="dk-ri" data-dk-go="lab" aria-label="Code Lab" title="Code Lab"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5l-3 14"/></svg></button><span class="dk-grow" aria-hidden="true"></span><button type="button" class="dk-ri" data-dk-go="settings" aria-label="Settings" title="Settings"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button><button type="button" class="dk-ri dk-more" data-dk="explore" aria-expanded="false" aria-label="Explore: paths, DoD 8140 and funding" title="Explore"><svg class="dk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button></nav>
 <div id="veil" aria-hidden="true"></div>
 <div id="sbar" aria-hidden="true"></div>
 <dialog id="privacy" class="pv" aria-labelledby="pv-h">
@@ -2931,6 +3059,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
         <button type="button" data-go="compare" aria-selected="false">Compare</button>
         <button type="button" data-go="exam" aria-selected="false">Countdown</button>
         <button type="button" data-go="out" aria-selected="false">Getting out</button>
+        <button type="button" data-go="lab" aria-selected="false">Code Lab</button>
         <button type="button" data-go="settings" aria-selected="false">Settings</button>
         <span class="tab-ind" aria-hidden="true"></span>
       </nav>
@@ -3262,6 +3391,8 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
         </section>
         <p class="fine rv-s">A backup is a small text file with only your MyNextCert progress: ticked objectives, quiz bests, your path, exam date, compare picks and recent searches. Nothing is uploaded; the file stays wherever you save it. Lite mode is a setting for this device and isn't part of the backup.</p>
       </div>
+
+      <div class="sv" id="sv-lab" hidden><div id="lb" class="lb"></div></div>
 
       <div class="sv" id="sv-out" hidden>
         <p class="intro rv-s">SkillBridge lets you spend up to your last 180 days of active duty training or working with a civilian employer while the Coast Guard still pays you. It's the bridge from your certs to a civilian job, so start planning about a year out.</p>
@@ -5247,7 +5378,7 @@ function restoreInert(){
   var pOpen=!panel.hidden, sOpen=sheet.classList.contains("is-open");
   app.inert=pOpen||sOpen;sheet.inert=pOpen;shScroll.inert=!sOpen;
 }
-var sheetP=0, sheetId=0, shView="home", TITLES={home:"Explore.",mine:"My path.",wallet:"My certs.",compare:"Compare.",dod:"DoD 8140.",paths:"Paths.",cool:"Funding.",out:"Getting out.",exam:"Countdown.",settings:"Settings."}, ORDER=["home","mine","wallet","paths","dod","cool","compare","exam","out","settings"], fundPane="ta";
+var sheetP=0, sheetId=0, shView="home", TITLES={home:"Explore.",mine:"My path.",wallet:"My certs.",compare:"Compare.",dod:"DoD 8140.",paths:"Paths.",cool:"Funding.",out:"Getting out.",exam:"Countdown.",lab:"Code Lab.",settings:"Settings."}, ORDER=["home","mine","wallet","paths","dod","cool","compare","exam","out","lab","settings"], fundPane="ta";
 var PATHS=[
   {name:"20 year career",tag:"IT rating career",line:"Make rate, stay qualified for any IT billet, and retire with a full résumé.",steps:[["A+","A+"],["Network+","Network+"],["Security+","Security+"],["CySA+","CySA+"],["CISSP","CISSP"]]},
   {name:"Cloud",tag:"Contractor track",line:"Build toward defense-contractor cloud security roles after your enlistment.",steps:[["Security+","Security+"],["Cloud+","Cloud+"],["AWS Solutions Architect","Solutions Architect Associate"],["Azure Cloud and AI Security","Cloud and AI Security Engineer"],["CCSP","CCSP"]]},
@@ -6136,6 +6267,7 @@ async function showView(name){
   requestAnimationFrame(function(){nx.classList.add("drawn");});
   if(name==="cool") fundShow(fundPane,true);
   if(name==="out") outCount();
+  if(name==="lab") labEnter();
   if(name==="home"){var c=$("#sb-count");c.textContent=c.dataset.n;}
   if(name==="mine") mpEnter();
   if(name==="compare"){cmp.open=null;cmp.q="";cmpRender(false);}
@@ -6178,6 +6310,33 @@ function dkAct(b){
 }
 [dkRail,dkMini].forEach(function(el){el.addEventListener("click",function(e){var b=e.target.closest("button");if(b) dkAct(b);});});
 dkSync();setTimeout(dkDays,0);   /* after the rest of the page script has set up My path and Countdown */
+
+/* ---------- Code Lab (v2.129) ----------
+   The page only loads the engine (vendor/codelab.js) and hands it a few helpers; the engine draws everything inside #lb.
+   Lessons are pre-written (vendor/codelab-<language>.js): nothing a learner picks or types is run as code.
+   Progress is saved as cgcp.lab, so it is part of the backup. */
+var labP=null, labOn=false, labLangP={}, LAB_LANGS={python:"vendor/codelab-python.js?h=10db8e0f"};
+function labScript(src){return new Promise(function(res){var s=document.createElement("script");s.src=src;s.onload=function(){res(true);};s.onerror=function(){res(false);};document.head.appendChild(s);});}
+function labEnter(){
+  var host=$("#lb");if(labOn||!host) return;
+  host.textContent="";
+  var msg=document.createElement("p");msg.className="lb-msg";msg.textContent="Loading Code Lab…";host.appendChild(msg);
+  if(!labP) labP=labScript("vendor/codelab.js?h=cb510a47").then(function(ok){return ok&&!!(window.CODELAB&&window.CODELAB.v===1);});
+  labP.then(function(ok){
+    if(labOn) return;
+    if(!ok){labP=null;msg.textContent="Code Lab couldn't load. Check your connection, then open this page again.";return;}
+    labOn=true;host.textContent="";
+    window.CODELAB.mount(host,{
+      load:function(){try{return JSON.parse(localStorage.getItem("cgcp.lab")||"null");}catch(e){return null;}},
+      save:function(o){try{localStorage.setItem("cgcp.lab",JSON.stringify(o));}catch(e){}},
+      lite:function(){return document.documentElement.classList.contains("lite");},
+      reduced:reduced,
+      lang:function(id){if(!LAB_LANGS[id]) return Promise.resolve(false);if(!labLangP[id]) labLangP[id]=labScript(LAB_LANGS[id]).then(function(ok2){if(!ok2) labLangP[id]=null;return ok2;});return labLangP[id];},
+      /* the hub starts at the top of the page; a lab starts at its own top, so the code and the picture fit on a phone */
+      top:function(){var sc=$("#sh-scroll");if(!sc) return;sc.scrollTop=host.classList.contains("at-lab")?Math.max(0,Math.round(host.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-14-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0))):0;}
+    });
+  });
+}
 
 /* ---------- DoD 8140 view: work role finder (v2.29) ---------- */
 var Q8S={m:"role",el:"cs",r:"511",c:"Security+",more:{},go:null};
@@ -6981,6 +7140,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);placeT
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.129",d:"2026-12-01",t:"New Code Lab page: learn Python by watching each line run, then fill in the blanks yourself. The first unit (Print and variables) has five short labs, and every lab works without typing."},
   {v:"2.128",d:"2026-12-01",t:"Simpler menu: Explore now closes with one clear Close button, the extra search buttons and the slide-out menu are gone, and the arrows at the bottom of the left strip open Explore."},
   {v:"2.127",d:"2026-12-01",t:"New Colleges page: schools grouped by what you pay after TA, with each school's facts opening in place. Smoother vendor pages, and a burst of hexagons when you hit 85% on a practice exam."},
   {v:"2.126",d:"2026-12-01",t:"New menu on the left edge: search, every page and every vendor are one tap away. Explore opens from the left, and the home fills the screen. Lite: the vendor planets no longer cover any button."},
@@ -6988,7 +7148,6 @@ var WHATS_NEW=[
   {v:"2.124",d:"2026-12-01",t:"New vendor page: every cert in one list grouped by level, with a Guide button on each row. Tap a cert for its facts and DoD 8140 roles. Filter by 8140 or your certs."},
   {v:"2.123",d:"2026-12-01",t:"Lite mode: the globe is now one still picture. It no longer changes or reloads when you pick another vendor, so slow work computers stay smooth."},
   {v:"2.122",d:"2026-11-30",t:"New My certs tab: add the certs you've earned to see when each expires, how to renew it, and log your CE credits. A reminder shows on the home screen 6 months before one expires."},
-  {v:"2.121",d:"2026-11-30",t:"New exam-day checklist in Countdown: what to do the week before, the morning of, and after, for test centers and online exams. Online exams don't accept a CAC or military ID."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -8941,6 +9100,7 @@ var SIDX=[];
   SIDX.push({kind:"page",key:"p:compare",page:"compare",name:"Compare certs",sub:"Explore · two certs side by side",fields:[[snorm("compare certs"),95],[snorm("compare versus vs side by side difference which is better which cert harder cheaper"),60]]});
   SIDX.push({kind:"page",key:"p:wallet",page:"wallet",name:"My certs",sub:"Explore · certs you hold, expiry dates, renewal and CE credits",fields:[[snorm("my certs"),95],[snorm("my certifications wallet expiry expires expiration renew renewal ce ceu cpe continuing education credits certs i hold"),60]]});
   SIDX.push({kind:"page",key:"p:exam",page:"exam",name:"Exam countdown",sub:"Explore · test date, countdown, day-by-day plan",fields:[[snorm("exam countdown"),95],[snorm("exam date test date countdown study plan schedule calendar day by day days left when is my exam"),60]]});
+  SIDX.push({kind:"page",key:"p:lab",page:"lab",name:"Code Lab",sub:"Explore · learn Python one line at a time",fields:[[snorm("code lab"),95],[snorm("coding code python programming program script scripting learn labs lessons codex c++"),60]]});
   SIDX.push({kind:"page",key:"p:out",page:"out",name:"Getting out",sub:"Explore · SkillBridge in your last 180 days",fields:[[snorm("getting out"),95],[snorm("skillbridge skill bridge separation separating transition tap leaving civilian job internship employer last 180 days ets eoe retire retirement"),60]]});
   Object.keys(GUIDES).forEach(function(n){var G=GUIDES[n], bl=mxBankList(G), two=bl.length>1, old=function(b){return /retir/i.test(G.versions[b.ver].status||"");}, anyOld=bl.some(old);bl.forEach(function(b){
     var tag=two?" · "+b.label+(anyOld?(old(b)?" (older)":" (new)"):""):"";
@@ -9161,6 +9321,7 @@ function setViewNow(name){
   if(name==="settings") setEnter();
   if(name==="dod") q8Enter();
   if(name==="wallet") walRender();
+  if(name==="lab") labEnter();
 }
 async function goPage(name){
   if(state==="open") await back();
