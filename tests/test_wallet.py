@@ -22,7 +22,7 @@ def _seed(p, wallet=None, ins=None):
 def _open(p, tab="wallet"):
     p.click("[data-dk=explore]:visible")
     p.wait_for_timeout(800)
-    p.click(f'#sheet button[aria-selected][data-go="{tab}"]')
+    p.click(f'#dk-rail [data-dk-go="{tab}"]')
     p.wait_for_timeout(700)
 
 
@@ -118,7 +118,7 @@ def test_one_list_with_dod_8140(site):
     assert p.get_attribute('#ins-app [data-insh="Security+"]', "aria-pressed") == "true"
     p.click('#ins-app [data-insh="CySA+"]')
     assert [e["c"] for e in _wallet(p)] == ["Security+", "CySA+"]
-    p.click('#sheet button[aria-selected][data-go="wallet"]')
+    p.click('#dk-rail [data-dk-go="wallet"]')
     p.wait_for_timeout(700)
     assert "Add the month you passed" in p.inner_text("#wal")
 

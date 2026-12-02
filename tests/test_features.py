@@ -58,9 +58,11 @@ def test_explore_sheet_tabs(site):
     p.click("[data-dk=explore]:visible")
     p.wait_for_timeout(800)
     assert p.locator("#sheet.is-open").count() == 1 and p.locator("[data-dk=explore][aria-expanded=true]").count() == 2
-    text = p.inner_text("#sheet")
-    for tab in ("Overview", "Career paths", "DoD 8140", "Funding", "Settings"):
-        assert tab in text, tab
+    # v2.130: Explore has no row of tabs; every page is a named button on the strip
+    assert p.locator("#sheet .tabs").count() == 0
+    labels = p.evaluate("[...document.querySelectorAll('#dk-rail [data-dk-go]')].map(b => b.getAttribute('aria-label'))")
+    for page in ("Overview", "My path", "My certs", "Paths", "DoD 8140", "Funding", "Compare", "Getting out", "Code Lab", "Settings"):
+        assert page in labels, (page, labels)
 
 
 def test_guide_quiz_to_the_end(site):
