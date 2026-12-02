@@ -25,13 +25,15 @@ const L=window.CODELAB_LANGS.bash;console.log(JSON.stringify({bad:window.CODELAB
 d = json.loads(subprocess.run(["node", "-e", NODE, ROOT], capture_output=True, text=True, check=True).stdout)
 bad = list(d["bad"])
 # Bash's own wording for the errors a reason may quote
-ERRORS = ("command not found", "No such file or directory", "unexpected EOF", "syntax error", "unrecognized option",
-          "invalid option", "integer expression expected", "unary operator expected", "invalid number", "Not a directory",
-          "too many arguments", "Is a directory")
+# (only wording that is the same in every Bash and coreutils version: newer ones say "integer expected" where older
+# ones say "integer expression expected", and word bad options differently)
+ERRORS = ("command not found", "No such file or directory", "unexpected EOF", "syntax error", "invalid number",
+          "Not a directory", "Is a directory")
 ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LC_ALL": "C", "COLUMNS": "60", "TERM": "dumb"}
 # ls in a terminal prints its names across the line; with no terminal it prints one per line. -C makes the trace show
-# what a learner would really see.
-LS = 'ls() { command ls -C "$@"; }'
+# what a learner would really see. Some ls versions (uutils, on CI's Ubuntu 26.04) pad the columns with tabs:
+# expand turns them into the spaces a terminal shows. Errors still go to stderr, untouched.
+LS = 'ls() { command ls -C "$@" | expand; }'
 
 
 def setup(lab):

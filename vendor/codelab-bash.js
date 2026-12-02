@@ -118,7 +118,7 @@
           chips: ["-a", "a", "--hidden", "-l"],
           blanks: [{ ok: ["-a", "--all"], no: {
             "a": "Without the dash, ls looks for a file named a: No such file or directory.",
-            "--hidden": "ls has no --hidden option, so it stops: unrecognized option.",
+            "--hidden": "ls has no --hidden option, so it stops with an error.",
             "-l": "-l shows details (owner, size, date), but still hides names that start with a dot."
           } }],
           out: [".  ..  .cron.sh  notes.txt"], done: "-a means all. In an investigation, always look for hidden files.",
@@ -239,7 +239,7 @@
           blanks: [{ ok: ["-l", "--lines"], no: {
             "-w": "-w counts words, not lines.",
             "-c": "-c counts bytes (characters), not lines.",
-            "-n": "wc has no -n option: invalid option."
+            "-n": "wc has no -n option, so it stops with an error."
           } }],
           out: ["6 auth.log"], done: "6 lines: 6 events to look at.",
           hints: ["The option's letter is the first letter of lines.", "It starts with a dash.", "wc -l auth.log"]
@@ -428,7 +428,7 @@
           chips: ["-f3", "-f2", "-3", "-d3"],
           blanks: [{ ok: ["-f3", "-f 3"], no: {
             "-f2": "Field 2 is the user.",
-            "-3": "cut has no -3 option: invalid option. The field number goes after -f.",
+            "-3": "cut has no -3 option, so it stops with an error. The field number goes after -f.",
             "-d3": "-d sets what splits the columns. cut still needs -f to know which one, so it stops with an error."
           } }],
           out: ["203.0.113.9", "10.0.0.5", "203.0.113.9", "198.51.100.4", "203.0.113.9", "10.0.0.8"], done: "Field 3 of every line: the address.",
@@ -688,7 +688,7 @@
           chips: ["!=", "=", "-ne", "=!"],
           blanks: [{ ok: ["!="], no: {
             "=": "= tests for the same text. kim isn't root, so nothing prints.",
-            "-ne": "-ne compares numbers. kim is not a number: integer expression expected.",
+            "-ne": "-ne compares numbers. kim is not a number, so Bash stops with an error.",
             "=!": "Bash doesn't know =! as a test, so it stops with an error."
           } }],
           out: ["not root"], done: "!= means not the same.",
@@ -971,7 +971,7 @@
           blanks: [{ ok: ["-f2", "-f 2"], no: {
             "-f3": "Field 3 is the address. You want the user.",
             "-f1": "Field 1 is Failed on every line, so you get one count of 4.",
-            "-2": "cut has no -2 option: invalid option. The field number goes after -f."
+            "-2": "cut has no -2 option, so it stops with an error. The field number goes after -f."
           } }],
           out: ["      1 admin", "      1 ana", "      2 root"], done: "root was targeted most: 2 failures.",
           hints: ["-f picks the field.", "The user is field 2.", 'cut -d" " -f2 fails.txt |']
@@ -1000,7 +1000,7 @@
           chips: ["1", "3", '"one"', "4"],
           blanks: [{ ok: ["1", '"1"'], no: {
             "3": "That flags only 203.0.113.9.",
-            '"one"': "-ge compares numbers. one is a word: integer expression expected.",
+            '"one"': "-ge compares numbers. one is a word, so Bash stops with an error.",
             "4": "No address failed 4 times, so nothing is flagged."
           } }],
           out: ["ALERT 198.51.100.4", "ALERT 203.0.113.9"], done: "With the limit at 1, both addresses are flagged.",
