@@ -1,9 +1,10 @@
-/* MyNextCert Code Lab engine v1 (our own code, not a third-party library).
+/* MyNextCert Code Lab engine v2 (our own code, not a third-party library).
    Loaded only when the Code Lab page opens. The service worker saves it the first time it is used.
 
    A lab is pre-written: nothing a learner picks or types is ever run as code. "Watch it run" replays the steps written
    in the language file (vendor/codelab-<language>.js): the line that ran lights up, the boxes show what the computer
-   is holding, and one caption says what just happened. "Your turn" has blanks to fill by picking a chip (or typing,
+   is holding (a list is a row of numbered boxes, a dictionary a column of key -> value; an arrow marks the item a loop
+   is on), a test shows as True or False, and one caption says what just happened. "Your turn" has blanks to fill by picking a chip (or typing,
    where the device allows it); an answer is right when it matches one of the blank's accepted answers.
 
    The page builds every screen with createElement / textContent only (no innerHTML), so text from the language file
@@ -17,7 +18,7 @@
     check: "M5 12.5l4.5 4.5L19 7.5", bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
     chev: "M9 6l6 6-6 6", redo: "M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"
   };
-  var KW = /^(?:for|in|if|elif|else|while|def|return|import|from|not|and|or|True|False|None|print|len|range|input|int|str)$/;
+  var KW = /^(?:for|in|if|elif|else|while|def|return|import|from|not|and|or|True|False|None|print|len|range|input|int|str|float|break|continue|is)$/;
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -40,7 +41,22 @@
     if (v === true) return "True";
     if (v === false) return "False";
     if (v === null) return "None";
+    if (Array.isArray(v)) return "[" + v.map(show).join(", ") + "]";
+    if (typeof v === "object") return "{" + Object.keys(v).map(function (k) { return show(k) + ": " + show(v[k]); }).join(", ") + "}";
     return String(v);
+  }
+  function many(v) { return !!v && typeof v === "object"; }
+  /* a list as a row of boxes over their positions, a dictionary as key -> value rows.
+     old: what it held before this step (changed boxes turn green); at: the position or key the code is on */
+  function group(val, old, at) {
+    var list = Array.isArray(val), keys = list ? val.map(function (x, i) { return i; }) : Object.keys(val), g = el("div", "lb-cells" + (list ? "" : " d"));
+    if (!keys.length) g.appendChild(el("span", "lb-vbox", list ? "[ ]" : "{ }"));
+    keys.forEach(function (k) {
+      var fresh = !many(old) || Array.isArray(old) !== list || !(k in old) || show(old[k]) !== show(val[k]);
+      var box = el("span", "lb-vbox" + (fresh ? " new" : ""), show(val[k])), ix = el("span", "lb-ix", list ? String(k) : show(k));
+      g.appendChild(add(el("span", "lb-cell" + (k === at ? " at" : "")), list ? box : ix, list ? ix : box));
+    });
+    return g;
   }
   /* quotes: 'x' and "x" are the same answer; spaces around an answer don't matter */
   function norm(a) { return String(a == null ? "" : a).trim().replace(/'/g, '"'); }
@@ -94,7 +110,8 @@
           var lns = [].concat(s.ln);
           if (!lns.length || lns.some(function (n) { return !(n >= 1 && n <= lab.code.length); })) no(w, "step " + (k + 1) + " points at a line that isn't there");
           if (!s.cap || !s.why || s.cap.length > 90 || s.why.length > 150) no(w, "step " + (k + 1) + " needs cap (90) and why (150)");
-          if (!s.set && s.out == null) no(w, "step " + (k + 1) + " stores nothing and prints nothing");
+          if (!s.set && s.out == null && s.is == null) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
+          if ((s.is != null) !== (s.ask != null) || (s.is != null && typeof s.is !== "boolean")) no(w, "step " + (k + 1) + ": a test needs ask (the test with its values) and is (true or false)");
         });
         if (!T || !T.task || !Array.isArray(T.code) || !Array.isArray(T.chips) || !Array.isArray(T.blanks)) { no(w, "needs a Your turn part"); return; }
         var found = T.code.join("\n").match(/§\d+§/g) || [];
@@ -231,12 +248,16 @@
         else {
           var row = el("div", "lb-vrow");
           st.vars.forEach(function (v) {
-            var box = el("span", "lb-vbox" + (st.fresh[v.name] ? " new" : ""), show(v.value)), w = add(el("div", "lb-var"), el("span", "lb-vn", v.name), box);
-            if (st.fresh[v.name] && v.was !== undefined) w.appendChild(el("span", "lb-was", "was " + show(v.was)));
+            var isNew = st.fresh[v.name], at = st.step.at ? st.step.at[v.name] : undefined;
+            var box = many(v.value) ? group(v.value, isNew ? v.was : v.value, at) : el("span", "lb-vbox" + (isNew ? " new" : ""), show(v.value));
+            var w = add(el("div", "lb-var" + (many(v.value) ? " wide" : "")), el("span", "lb-vn", v.name), box);
+            if (isNew && v.was !== undefined && !many(v.value) && !many(v.was)) w.appendChild(el("span", "lb-was", "was " + show(v.was)));
             row.appendChild(w);
           });
           vars.appendChild(row);
         }
+        if (st.step && st.step.is != null) add(vars, el("p", "lb-plab lb-ck", "Test"),
+          add(el("div", "lb-test " + (st.step.is ? "t" : "f")), el("span", "lb-ask", st.step.ask), el("span", "lb-is", st.step.is ? "True" : "False")));
         out.appendChild(el("p", "lb-plab", "Screen"));
         if (!st.out.length) out.appendChild(el("p", "lb-none", "Nothing printed yet."));
         else st.out.forEach(function (o, k) { out.appendChild(el("p", "lb-ol" + (k === st.freshOut ? " new" : ""), o)); });
@@ -327,7 +348,7 @@
           T.out.forEach(function (o) { res.appendChild(el("p", "lb-ol new", o)); });
           res.appendChild(add(el("p", "lb-good"), icon("check"), document.createTextNode("Correct. " + T.done)));
         } else res.appendChild(el("p", "lb-bad", r.msg));
-        var bRun = btn(okNow ? "lb-gb" : "lb-wb"), U = L().units[S.u], last = S.l === U.labs.length - 1, bNext;
+        var bRun = btn(okNow ? "lb-gb" : "lb-wb"), U = L().units[S.u], last = S.l === U.labs.length - 1, more = S.u < L().units.length - 1, bNext;
         add(bRun, icon(okNow ? "redo" : "play"), document.createTextNode(okNow ? "Try again" : "Run"));
         bRun.addEventListener("click", function () {
           if (okNow) { S.turn = null; draw(); focusOn(host.querySelector(".lb-blank,.lb-in")); } else run();
@@ -335,9 +356,9 @@
         row.appendChild(bRun);
         if (okNow) {
           bNext = btn("lb-wb");
-          add(bNext, document.createTextNode(last ? "Back to Code Lab" : "Next lab"), icon("fwd"));
+          add(bNext, document.createTextNode(!last ? "Next lab" : more ? "Next unit" : "Back to Code Lab"), icon("fwd"));
           bNext.addEventListener("click", function () {
-            if (last) { S.view = "hub"; draw(); api.top(); focusOn(host.querySelector(".lb-wb")); } else openLab(S.u, S.l + 1);
+            if (last && !more) { S.view = "hub"; draw(); api.top(); focusOn(host.querySelector(".lb-wb")); } else if (last) openLab(S.u + 1, 0); else openLab(S.u, S.l + 1);
           });
           row.appendChild(bNext);
         }
@@ -392,5 +413,5 @@
     return { stop: stop };
   }
 
-  window.CODELAB = { v: 1, mount: mount, check: check, stateAt: stateAt };
+  window.CODELAB = { v: 2, mount: mount, check: check, stateAt: stateAt };
 })();

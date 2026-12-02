@@ -10,28 +10,17 @@ import sys
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-NODE = """global.window={};require(process.argv[1]+'/vendor/codelab.js');require(process.argv[1]+'/vendor/codelab-python.js');
-const L=window.CODELAB_LANGS.python,labs=[];
-L.units.forEach(U=>U.labs.forEach(l=>{const T=l.turn;let src=T.code.join('\\n');T.blanks.forEach((b,k)=>{src=src.replace('§'+k+'§',b.ok[0]);});
-labs.push({id:l.id,watch:l.code.join('\\n'),wexp:window.CODELAB.stateAt(l,l.steps.length).out,turn:src,texp:T.out});}));
-console.log(JSON.stringify({bad:window.CODELAB.check(L),labs:labs}));"""
-
-
-def _lessons():
-    r = subprocess.run(["node", "-e", NODE, str(ROOT)], capture_output=True, text=True, timeout=60)
-    assert r.returncode == 0, r.stderr[-400:]
-    return json.loads(r.stdout)
 
 
 def test_lessons_pass_the_engine_check_and_match_real_python():
-    """Every lab passes the engine's own rules, and its code really prints what the lab says (run in real Python)."""
-    d = _lessons()
-    assert d["bad"] == [], d["bad"]
-    assert len(d["labs"]) >= 5
-    for lab in d["labs"]:
-        for kind, src, exp in (("watch", lab["watch"], lab["wexp"]), ("turn", lab["turn"], lab["texp"])):
-            r = subprocess.run([sys.executable, "-I", "-c", src], capture_output=True, text=True, timeout=20)
-            assert r.returncode == 0 and r.stdout.rstrip("\n").split("\n") == exp, (lab["id"], kind, r.stdout, r.stderr[-200:], exp)
+    """tests/codelab_trace.py runs every lab in real Python, line by line: each step's line really runs at that point,
+    stores and prints what the step says, each test (ask) really is True or False, every accepted answer of Your turn
+    prints the expected lines, and a wrong chip whose reason names a Python error really raises that error."""
+    r = subprocess.run([sys.executable, str(ROOT / "tests" / "codelab_trace.py"), str(ROOT)], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-600:]
+    d = json.loads(r.stdout)
+    assert d["bad"] == [], "\n".join(d["bad"])
+    assert d["labs"] >= 25
 
 
 def _open(p, phone=False):
@@ -54,7 +43,7 @@ def test_code_lab_opens_from_the_strip_and_loads_only_then(site):
     assert p.evaluate("document.querySelector('#dk-rail [aria-current=page]').getAttribute('aria-label')") == "Code Lab"
     card = p.inner_text("#lb .lb-cont").lower()
     assert "start here" in card and "print and variables" in card
-    assert p.locator("#lb button.lb-unit").count() == 1 and p.locator("#lb .lb-unit.soon").count() == 7
+    assert p.locator("#lb button.lb-unit").count() == 5 and p.locator("#lb .lb-unit.soon").count() == 3
 
 
 def test_watch_it_run_steps_through_the_lines(site):
@@ -114,11 +103,11 @@ def test_your_turn_by_picking_explains_a_wrong_answer_and_saves_a_right_one(site
     assert p.locator("#lb .lb-dot.done").count() == 1
     # progress shows on the hub, and it survives a reload
     p.click("#lb .lb-back")
-    assert "1 of 5 labs done" in p.inner_text("#lb .lb-uh") and "pick up where you left off" in p.inner_text("#lb .lb-cont").lower()
+    assert "1 of 25 labs done" in p.inner_text("#lb .lb-uh") and "pick up where you left off" in p.inner_text("#lb .lb-cont").lower()
     p.reload()
     p.wait_for_timeout(2500)
     _open(p)
-    assert "1 of 5 labs done" in p.inner_text("#lb .lb-uh")
+    assert "1 of 25 labs done" in p.inner_text("#lb .lb-uh")
     # the backup holds the progress
     assert p.evaluate("Object.keys(localStorage).includes('cgcp.lab')")
 
@@ -214,3 +203,106 @@ def test_code_lab_a11y(site, device):
     p.click("#lb .lb-row .lb-wb")
     assert "Correct." in p.inner_text("#lb .lb-res")
     _axe_lab(p, "your turn, right")
+
+
+def _lab(p, unit, lab, steps=0):
+    """Open lab number `lab` of unit number `unit` (both counted from 1) and press Next `steps` times."""
+    p.click("#lb button.lb-unit >> nth=%d" % (unit - 1))
+    if lab > 1:
+        p.click("#lb .lb-dot >> nth=%d" % (lab - 1))
+    for _ in range(steps):
+        p.click("#lb .lb-ctl .lb-wb")
+
+
+def test_a_loop_shows_the_list_as_boxes_with_an_arrow_on_the_current_item(site):
+    """v2.131: a list is a row of numbered boxes, and an arrow marks the item the loop is on."""
+    p = site("desktop").page
+    _open(p)
+    _lab(p, 4, 1, steps=1)
+    assert p.inner_text("#lb .lb-h") == "Do it for each item"
+    cells = "[...document.querySelectorAll('#lb .lb-cell')].map(c => [c.querySelector('.lb-vbox').textContent, c.querySelector('.lb-ix').textContent, c.classList.contains('at')])"
+    assert p.evaluate(cells) == [["22", "0", False], ["80", "1", False], ["443", "2", False]]
+    assert p.locator("#lb .lb-cell .lb-vbox.new").count() == 3
+    p.click("#lb .lb-ctl .lb-wb")
+    assert [c[2] for c in p.evaluate(cells)] == [True, False, False] and p.locator("#lb .lb-cell .lb-vbox.new").count() == 0
+    assert p.inner_text("#lb .lb-var:not(.wide) .lb-vbox.new") == "22"
+    p.click("#lb .lb-ctl .lb-wb")
+    p.click("#lb .lb-ctl .lb-wb")
+    assert [c[2] for c in p.evaluate(cells)] == [False, True, False]
+    assert p.evaluate("getComputedStyle(document.querySelector('#lb .lb-cell.at'), '::before').borderTopColor") != \
+        p.evaluate("getComputedStyle(document.querySelector('#lb .lb-cell:not(.at)'), '::before').borderTopColor")
+    assert p.evaluate("[...document.querySelectorAll('#lb .lb-code li')].map(l => l.className)") == ["", "hl", "", ""]
+
+
+def test_an_if_line_shows_its_test_as_true_or_false(site):
+    p = site("desktop").page
+    _open(p)
+    _lab(p, 3, 4, steps=2)   # More than two choices: line 2 tests 55 >= 80
+    assert p.inner_text("#lb .lb-test.f .lb-ask") == "55 >= 80" and p.inner_text("#lb .lb-test .lb-is") == "False"
+    p.click("#lb .lb-ctl .lb-wb")
+    assert p.inner_text("#lb .lb-test.t .lb-ask") == "55 >= 50" and p.inner_text("#lb .lb-test .lb-is") == "True"
+    assert p.evaluate("[...document.querySelectorAll('#lb .lb-code li')].map(l => l.className).indexOf('hl')") == 3
+    p.click("#lb .lb-ctl .lb-wb")
+    assert p.locator("#lb .lb-test").count() == 0 and p.inner_text("#lb .lb-vbox.new") == '"medium"'
+
+
+def test_a_dictionary_shows_key_and_value_rows(site):
+    p = site("desktop").page
+    _open(p)
+    _lab(p, 5, 4, steps=2)   # Look things up by name: line 2 reads owner["db02"]
+    rows = "[...document.querySelectorAll('#lb .lb-cells.d .lb-cell')].map(c => [c.querySelector('.lb-ix').textContent, c.querySelector('.lb-vbox').textContent, c.classList.contains('at')])"
+    assert p.evaluate(rows) == [['"web01"', '"ana"', False], ['"db02"', '"raj"', True]]
+    p.click("#lb .lb-ctl .lb-wb")
+    assert [r[0] for r in p.evaluate(rows)] == ['"web01"', '"db02"', '"mail03"']
+    assert p.evaluate("[...document.querySelectorAll('#lb .lb-cells.d .lb-vbox.new')].map(b => b.textContent)") == ['"kim"']
+    p.click("#lb .lb-ctl .lb-wb")
+    assert p.evaluate("[...document.querySelectorAll('#lb .lb-cells.d .lb-vbox.new')].map(b => b.textContent)") == ['"lee"']
+    assert p.locator("#lb .lb-was").count() == 0, "a list or dictionary shows no 'was' line"
+
+
+def test_the_last_lab_of_a_unit_leads_to_the_next_unit(site):
+    p = site("desktop").page
+    p.evaluate("localStorage.setItem('cgcp.lab', JSON.stringify({python: {done: {'u1.1': 1, 'u1.2': 1, 'u1.3': 1, 'u1.4': 1}}}))")
+    _open(p)
+    assert "4 of 25 labs done" in p.inner_text("#lb .lb-uh")
+    p.click("#lb button.lb-unit >> nth=0")   # opens the first lab not done: lab 5
+    p.click("#lb .lb-seg >> nth=1")
+    p.click('#lb .lb-chip:text-is("user")')
+    p.click('#lb .lb-chip:text-is("port")')
+    p.click("#lb .lb-row .lb-wb")
+    assert p.inner_text("#lb .lb-row .lb-wb").strip() == "Next unit"
+    p.click("#lb .lb-row .lb-wb")
+    assert p.inner_text("#lb .lb-h") == "Whole numbers and decimals" and "unit 2 · lab 1 of 5" in p.inner_text("#lb .lb-top").lower()
+    p.click("#lb .lb-back")
+    assert p.locator("#lb .lb-un.done").count() == 1 and "numbers and text" in p.inner_text("#lb .lb-cont").lower()
+
+
+@pytest.mark.parametrize("unit,lab,steps", [(4, 5, 8), (5, 5, 9), (5, 4, 5), (3, 5, 7), (2, 5, 4)])
+def test_the_new_pictures_fit_a_small_phone(site, unit, lab, steps):
+    """Long lists, a dictionary, a long test and an f-string answer on a 320 px screen: nothing scrolls sideways."""
+    p = site("small320").page
+    _open(p, phone=True)
+    wide = "document.documentElement.scrollWidth > innerWidth || document.querySelector('#sh-scroll').scrollWidth > document.querySelector('#sh-scroll').clientWidth + 1"
+    _lab(p, unit, lab)
+    for k in range(steps):
+        p.click("#lb .lb-ctl .lb-wb")
+        assert not p.evaluate(wide), "step %d scrolls sideways" % (k + 1)
+    p.click("#lb .lb-ctl .lb-wb")   # Your turn
+    assert p.locator("#lb .lb-chip").count() >= 2 and not p.evaluate(wide), "Your turn scrolls sideways"
+
+
+def test_the_new_pictures_pass_axe(site):
+    if not AXE.exists():
+        pytest.skip("axe-core not installed (cd tests && npm ci)")
+    p = site("desktop").page
+    _open(p)
+    p.evaluate(AXE.read_text() + ";0")
+    _lab(p, 4, 3, steps=4)   # a list with the arrow, a counter and a True test
+    assert p.locator("#lb .lb-cell.at").count() == 1 and p.locator("#lb .lb-test.t").count() == 1
+    _axe_lab(p, "loop with a test")
+    p.click("#lb .lb-back")
+    _lab(p, 5, 4, steps=2)
+    _axe_lab(p, "dictionary")
+    p.click("#lb .lb-back")
+    _lab(p, 3, 3, steps=2)
+    _axe_lab(p, "a False test")
