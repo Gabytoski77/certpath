@@ -6,7 +6,11 @@
    (set: name -> value; a string shows in quotes, a list [..] shows as a row of boxes, a dictionary {..} as key -> value
    rows), what it printed (out), one short caption (cap) and one plain sentence about the line (why). Optional:
    at (name -> the position or key an arrow points at) and, for a line that tests something, ask (the test with its
-   values filled in; it must be real Python) + is (true or false). tests/test_codelab.py runs every lab in real Python
+   values filled in; it must be real Python) + is (true or false). obj (name -> label) stores a thing that is not a
+   plain value, such as a function or an open file. Inside a function: fn (the call, as written) + loc (all of the
+   function's own variables at that step) and, on the return line, ret. A lab may have files (name -> its lines);
+   read (file -> line number) marks the line being read. A line that calls a function is two steps: ln [call line,
+   def line] with fn + loc as the call starts, and the call line again once the function has returned. tests/test_codelab.py runs every lab in real Python
    and compares each step with what really happened.
    "Your turn": code with blanks written as §0§, §1§..., the chips to pick from, and per blank: ok (the right answers;
    at least one must be a chip, so the lab can be done without typing) and no (why a wrong chip is wrong).
@@ -17,7 +21,7 @@
   L.python = {
     id: "python", name: "Python", tag: "Py",
     blurb: "Reads close to plain English. Good for scripts and log work.",
-    soon: ["Functions", "Reading files and logs", "Project: failed-login report"],
+    soon: [],
     units: [{
       id: "u1", name: "Print and variables",
       labs: [{
@@ -776,6 +780,529 @@
           } }],
           out: ["2"], done: 'The key "ana" points to 2.',
           hints: ["Look the value up by its key.", "The dictionary's name, then the key in square brackets.", 'print(fails["ana"])']
+        }
+      }]
+    }, {
+      id: "u6", name: "Functions",
+      labs: [{
+        id: "u6.1", title: "Name a block of code", file: "def.py", topic: "def",
+        code: ["def banner():", '    print("=== Shift report ===")', "banner()", 'print("3 alerts")', "banner()"],
+        steps: [
+          { ln: 1, obj: { banner: "function" }, cap: "def makes a function named banner. Nothing prints yet.",
+            why: "A function is a block of code with a name. Python stores it now and runs it only when it is called." },
+          { ln: [3, 1], fn: "banner()", loc: {}, cap: "banner() calls the function. Python jumps to its body.",
+            why: "The round brackets after the name are what make the call happen." },
+          { ln: 2, fn: "banner()", loc: {}, out: "=== Shift report ===", cap: "The body runs and prints the banner.",
+            why: "The indented line under def is the function's body." },
+          { ln: 4, out: "3 alerts", cap: "The function is done. Python carries on after the call.",
+            why: "After a call, Python goes back to where it was and moves to the next line." },
+          { ln: [5, 1], fn: "banner()", loc: {}, cap: "A second call. Python jumps to the body again.",
+            why: "You can call a function as many times as you like." },
+          { ln: 2, fn: "banner()", loc: {}, out: "=== Shift report ===", cap: "The same body runs a second time.",
+            why: "Write the code once, use it many times. Fix it in one place and every call is fixed." }
+        ],
+        turn: {
+          task: "Call the function so the script prints Scan started.",
+          code: ["def start():", '    print("Scan started")', "§0§"],
+          chips: ["start()", "start", "def start()", "print(start)"],
+          blanks: [{ ok: ["start()"], no: {
+            "start": "Without the brackets Python only looks at the function. It does not run it, so nothing prints.",
+            "def start()": "def makes a function. This line has no colon and no body, so Python stops with a SyntaxError.",
+            "print(start)": "That prints a note about the function itself, like <function start at ...>, not the message."
+          } }],
+          out: ["Scan started"], done: "The brackets made the call, and the body ran.",
+          hints: ["Use the function's name.", "A call needs round brackets after the name.", "start()"]
+        }
+      }, {
+        id: "u6.2", title: "Give it something to work with", file: "param.py", topic: "parameters",
+        code: ["def scan(host):", '    print("Scanning", host)', 'scan("web1")', 'scan("db2")'],
+        steps: [
+          { ln: 1, obj: { scan: "function" }, cap: "A function with one parameter: host.",
+            why: "A parameter is a variable in the brackets after the name. It gets its value from the call." },
+          { ln: [3, 1], fn: 'scan("web1")', loc: { host: "web1" }, cap: 'The call passes "web1". It goes into host.',
+            why: "The box with the dashed border is the function at work. host lives inside it." },
+          { ln: 2, fn: 'scan("web1")', loc: { host: "web1" }, out: "Scanning web1", cap: "The body uses host like any other variable.",
+            why: "Inside the function, host holds whatever this call passed in." },
+          { ln: [4, 1], fn: 'scan("db2")', loc: { host: "db2" }, cap: "A new call with a new value for host.",
+            why: "Each call starts fresh. The old value of host is gone." },
+          { ln: 2, fn: 'scan("db2")', loc: { host: "db2" }, out: "Scanning db2", cap: "Same body, different host.",
+            why: "One function, any host. That is why parameters matter." }
+        ],
+        turn: {
+          task: "Call the function so it prints: Blocking 10.0.0.9",
+          code: ["def block(ip):", '    print("Blocking", ip)', "block(§0§)"],
+          chips: ['"10.0.0.9"', "10.0.0.9", "ip", '"ip"'],
+          blanks: [{ ok: ['"10.0.0.9"'], no: {
+            "10.0.0.9": "Without quotes this is not text, and it is not a valid number. Python stops with a SyntaxError.",
+            "ip": "ip only exists inside the function. Out here Python stops with a NameError.",
+            '"ip"': "That passes the two letters ip, so it prints Blocking ip."
+          } }],
+          out: ["Blocking 10.0.0.9"], done: "The address went into ip, and the body printed it.",
+          hints: ["The value you pass goes between the brackets.", "An IP address is text, so it needs quotes.", 'block("10.0.0.9")']
+        }
+      }, {
+        id: "u6.3", title: "Get an answer back", file: "return.py", topic: "return",
+        code: ["def risk(fails):", "    score = fails * 10", "    return score", "level = risk(4)", "print(level)"],
+        steps: [
+          { ln: 1, obj: { risk: "function" }, cap: "A function that works out a risk score.",
+            why: "It takes the number of failed logins as its parameter." },
+          { ln: [4, 1], fn: "risk(4)", loc: { fails: 4 }, cap: "The call passes 4. It goes into fails.",
+            why: "Python works out the right side of = first, so the call happens before level is stored." },
+          { ln: 2, fn: "risk(4)", loc: { fails: 4, score: 40 }, cap: "4 * 10 = 40, stored in score.",
+            why: "score is made inside the function. It is a local variable: it lives only during this call." },
+          { ln: 3, fn: "risk(4)", loc: { fails: 4, score: 40 }, ret: 40, cap: "return sends 40 back to the line that called.",
+            why: "return ends the function and hands a value back." },
+          { ln: 4, set: { level: 40 }, cap: "The call is replaced by 40, and level stores it.",
+            why: "Back outside, fails and score are gone. Only the returned value is left." },
+          { ln: 5, out: "40", cap: "level holds 40.",
+            why: "Python looks up level and prints it." }
+        ],
+        turn: {
+          task: "Make the function hand back the doubled number, so the script prints 16.",
+          code: ["def double(n):", "    §0§", "print(double(8))"],
+          chips: ["return n * 2", "print(n * 2)", "n * 2", "return"],
+          blanks: [{ ok: ["return n * 2", "return n*2", "return 2 * n"], no: {
+            "print(n * 2)": "print shows 16 inside the function but hands nothing back, so the last line prints None as well.",
+            "n * 2": "That works out 16 and then throws it away. The function hands nothing back, so it prints None.",
+            "return": "return with nothing after it hands back None, so it prints None."
+          } }],
+          out: ["16"], done: "return handed 16 back, and print() showed it.",
+          hints: ["Printing a value and handing it back are different things.", "The word means: give back.", "return n * 2"]
+        }
+      }, {
+        id: "u6.4", title: "Decide inside a function", file: "check.py", topic: "if + return",
+        code: ["def level(score):", "    if score >= 80:", '        return "high"', '    return "low"', "print(level(90))", "print(level(20))"],
+        steps: [
+          { ln: 1, obj: { level: "function" }, cap: "A function that turns a score into a level.",
+            why: "It has two return lines. Only one of them runs on each call." },
+          { ln: [5, 1], fn: "level(90)", loc: { score: 90 }, cap: "The call passes 90. It goes into score.",
+            why: "The call sits inside print(), so the function runs first." },
+          { ln: 2, fn: "level(90)", loc: { score: 90 }, ask: "90 >= 80", is: true, cap: "90 >= 80 is True.",
+            why: "An if works inside a function the same way as outside." },
+          { ln: 3, fn: "level(90)", loc: { score: 90 }, ret: "high", cap: 'It returns "high". The function ends right here.',
+            why: "return leaves the function at once. Line 4 does not run on this call." },
+          { ln: 5, out: "high", cap: "print() shows the value that came back.",
+            why: "The call was replaced by its answer." },
+          { ln: [6, 1], fn: "level(20)", loc: { score: 20 }, cap: "A second call, this time with 20.",
+            why: "Same function, new value." },
+          { ln: 2, fn: "level(20)", loc: { score: 20 }, ask: "20 >= 80", is: false, cap: "20 >= 80 is False, so line 3 is skipped.",
+            why: "The function carries on with the next line that is not part of the if." },
+          { ln: 4, fn: "level(20)", loc: { score: 20 }, ret: "low", cap: 'It returns "low".',
+            why: "No else is needed. Python only gets here when the first return did not happen." },
+          { ln: 6, out: "low", cap: "print() shows the second answer.",
+            why: "One function, two possible answers." }
+        ],
+        turn: {
+          task: "Return True when the port is one of the web ports.",
+          code: ["def is_web(port):", "    return port §0§ [80, 443]", "print(is_web(443))"],
+          chips: ["in", "==", "not in", "and"],
+          blanks: [{ ok: ["in"], no: {
+            "==": "== compares one port with the whole list. They are never equal, so it gives False.",
+            "not in": "not in is True when the port is missing from the list. 443 is there, so it gives False.",
+            "and": "and joins two tests. Here it hands back the list itself instead of True or False."
+          } }],
+          out: ["True"], done: "443 is in the list, so the function returned True.",
+          hints: ["You are asking whether the list holds this port.", "It is the two-letter word from the lists unit.", "return port in [80, 443]"]
+        }
+      }, {
+        id: "u6.5", title: "Use a function in a loop", file: "reuse.py", topic: "call in a loop",
+        code: ["def is_bad(n):", "    return n >= 400", "codes = [200, 404]", "for code in codes:", "    if is_bad(code):", '        print("Bad:", code)'],
+        steps: [
+          { ln: 1, obj: { is_bad: "function" }, cap: "A function that answers True or False.",
+            why: "Web status codes of 400 and up mean something went wrong." },
+          { ln: 3, set: { codes: [200, 404] }, cap: "Two status codes from a log.",
+            why: "200 means OK. 404 means the page was not found." },
+          { ln: 4, set: { code: 200 }, at: { codes: 0 }, cap: "First pass: code holds 200.",
+            why: "The loop takes the first item." },
+          { ln: [5, 1], fn: "is_bad(200)", loc: { n: 200 }, at: { codes: 0 }, cap: "The if calls is_bad. 200 goes into n.",
+            why: "The value of code is copied into the parameter n." },
+          { ln: 2, fn: "is_bad(200)", loc: { n: 200 }, ask: "200 >= 400", is: false, ret: false, at: { codes: 0 }, cap: "200 >= 400 is False, and that is what it returns.",
+            why: "A function can return the answer of a test directly." },
+          { ln: 5, ask: "False", is: false, at: { codes: 0 }, cap: "The call came back False, so the if skips its line.",
+            why: "The if uses the returned value as its test." },
+          { ln: 4, set: { code: 404 }, at: { codes: 1 }, cap: "Second pass: code holds 404.",
+            why: "The loop takes the next item." },
+          { ln: [5, 1], fn: "is_bad(404)", loc: { n: 404 }, at: { codes: 1 }, cap: "The same call, now with 404.",
+            why: "The loop calls the function once per item." },
+          { ln: 2, fn: "is_bad(404)", loc: { n: 404 }, ask: "404 >= 400", is: true, ret: true, at: { codes: 1 }, cap: "404 >= 400 is True, and that is what it returns.",
+            why: "The rule lives in one place. Change 400 here and every check changes." },
+          { ln: 5, ask: "True", is: true, at: { codes: 1 }, cap: "The call came back True, so the if runs its line.",
+            why: "is_bad(code) reads almost like English. Good names make code easy to follow." },
+          { ln: 6, out: "Bad: 404", at: { codes: 1 }, cap: "Only the bad code is printed.",
+            why: "Small functions plus a loop: most log scripts are built this way." }
+        ],
+        turn: {
+          task: "Use the function so only the admin account prints.",
+          code: ["def is_admin(name):", '    return name.startswith("adm")', 'for user in ["adm_lee", "raj"]:', "    if §0§:", "        print(user)"],
+          chips: ["is_admin(user)", "is_admin", "is_admin()", "user"],
+          blanks: [{ ok: ["is_admin(user)"], no: {
+            "is_admin": "Without brackets this is the function itself, not its answer. A function counts as True, so both names print.",
+            "is_admin()": "The function needs one value for name. With none, Python stops with a TypeError.",
+            "user": "A name that is not empty counts as True, so both names print."
+          } }],
+          out: ["adm_lee"], done: "The function returned True for adm_lee and False for raj.",
+          hints: ["The if needs the function's answer for this user.", "Call the function and pass it the loop variable.", "if is_admin(user):"]
+        }
+      }]
+    }, {
+      id: "u7", name: "Reading files and logs",
+      labs: [{
+        id: "u7.1", title: "Open a file and read each line", file: "read.py", topic: "open()",
+        files: { "auth.log": ["FAILED ana", "OK raj", "FAILED ana"] },
+        code: ['with open("auth.log") as f:', "    for line in f:", "        print(line.strip())", 'print("End of file")'],
+        steps: [
+          { ln: 1, obj: { f: "open file" }, cap: "open() opens the file. f is our handle to it.",
+            why: "with keeps the file open for the indented lines, then closes it for you." },
+          { ln: 2, set: { line: "FAILED ana\n" }, read: { "auth.log": 1 }, cap: "A for loop over a file gives one line per pass.",
+            why: "Each line ends with \\n, the new-line mark. It is one invisible character." },
+          { ln: 3, out: "FAILED ana", read: { "auth.log": 1 }, cap: ".strip() removes the \\n, then the line is printed.",
+            why: "Without strip(), you would see an empty line after every line." },
+          { ln: 2, set: { line: "OK raj\n" }, read: { "auth.log": 2 }, cap: "Second pass: the next line of the file.",
+            why: "The file remembers where it is. Each pass moves one line down." },
+          { ln: 3, out: "OK raj", read: { "auth.log": 2 }, cap: "The second line is printed.",
+            why: "The same body runs for every line of the file." },
+          { ln: 2, set: { line: "FAILED ana\n" }, read: { "auth.log": 3 }, cap: "Third pass: the last line.",
+            why: "The loop does not need to know how long the file is." },
+          { ln: 3, out: "FAILED ana", read: { "auth.log": 3 }, cap: "The last line is printed.",
+            why: "It works the same for three lines or three million." },
+          { ln: 4, out: "End of file", cap: "No lines left. The with block is over and the file is closed.",
+            why: "Closing files matters: an open file can block other programs from using it." }
+        ],
+        turn: {
+          task: "Open auth.log (the same three lines) so the script prints every line.",
+          code: ['with §0§("auth.log") as f:', "    for line in f:", "        print(line.strip())"],
+          chips: ["open", "read", "file", "print"],
+          blanks: [{ ok: ["open"], no: {
+            "read": "read is not a Python word by itself. Python stops with a NameError.",
+            "file": "file is not a Python word. Python stops with a NameError.",
+            "print": "print() shows text on the screen. It can't open a file, so Python stops with a TypeError."
+          } }],
+          out: ["FAILED ana", "OK raj", "FAILED ana"], done: "open() gave the loop a file to read, one line at a time.",
+          hints: ["Before you can read a file, you have to do one thing to it.", "It is the same word you use for a door.", 'with open("auth.log") as f:']
+        }
+      }, {
+        id: "u7.2", title: "Cut a line into pieces", file: "split.py", topic: "split()",
+        code: ['line = "FAILED ana 10.0.0.5\\n"', "line = line.strip()", "parts = line.split()", "print(parts[0])", "print(parts[1])", "print(len(parts))"],
+        steps: [
+          { ln: 1, set: { line: "FAILED ana 10.0.0.5\n" }, cap: "A log line as it comes out of a file, \\n included.",
+            why: "The line has three facts: what happened, who, and from which address." },
+          { ln: 2, set: { line: "FAILED ana 10.0.0.5" }, cap: ".strip() removes the \\n at the end.",
+            why: "Clean the line first. Then cut it up." },
+          { ln: 3, set: { parts: ["FAILED", "ana", "10.0.0.5"] }, cap: ".split() cuts the text at each space and gives a list.",
+            why: "Each piece of a log line is called a field. After split() you can pick a field by position." },
+          { ln: 4, out: "FAILED", at: { parts: 0 }, cap: "parts[0] is the first field: what happened.",
+            why: "Positions start at 0, as with every list." },
+          { ln: 5, out: "ana", at: { parts: 1 }, cap: "parts[1] is the second field: the user.",
+            why: "Once a line is split, each fact has its own position." },
+          { ln: 6, out: "3", cap: "Three fields in this line.",
+            why: "Checking len() first protects you from lines that are too short." }
+        ],
+        turn: {
+          task: "Print the IP address from the line.",
+          code: ['line = "OK raj 10.0.0.8"', "parts = line.split()", "print(parts[§0§])"],
+          chips: ["2", "3", "1", "0"],
+          blanks: [{ ok: ["2", "-1"], no: {
+            "3": "The three pieces are at 0, 1 and 2. There is no [3], so Python stops with an IndexError.",
+            "1": "[1] is the second piece, the user raj.",
+            "0": "[0] is the first piece, OK."
+          } }],
+          out: ["10.0.0.8"], done: "The address is the third field, at position 2.",
+          hints: ["Count the pieces from 0.", "OK is 0, raj is 1, so the address is...", "print(parts[2])"]
+        }
+      }, {
+        id: "u7.3", title: "Keep only the lines you want", file: "filter.py", topic: "in + count",
+        files: { "auth.log": ["FAILED ana", "OK raj", "FAILED ana"] },
+        code: ["failed = 0", 'with open("auth.log") as f:', "    for line in f:", '        if "FAILED" in line:', "            failed = failed + 1", 'print("Failed:", failed)'],
+        steps: [
+          { ln: 1, set: { failed: 0 }, cap: "The counter starts at 0.",
+            why: "Set it before the file is opened, so it is ready when the loop starts." },
+          { ln: 2, obj: { f: "open file" }, cap: "The log file is open.",
+            why: "f is the handle the loop will read from." },
+          { ln: [3, 4], set: { line: "FAILED ana\n" }, read: { "auth.log": 1 }, ask: '"FAILED" in "FAILED ana"', is: true, cap: "Line 1 has FAILED in it, so the test is True.",
+            why: "With text, in asks: does this word appear anywhere in the line?" },
+          { ln: 5, set: { failed: 1 }, read: { "auth.log": 1 }, cap: "0 + 1 = 1.",
+            why: "The counter only goes up for lines that passed the test." },
+          { ln: [3, 4], set: { line: "OK raj\n" }, read: { "auth.log": 2 }, ask: '"FAILED" in "OK raj"', is: false, cap: "Line 2 has no FAILED in it. The test is False.",
+            why: "This line is skipped. That is all filtering is." },
+          { ln: [3, 4], set: { line: "FAILED ana\n" }, read: { "auth.log": 3 }, ask: '"FAILED" in "FAILED ana"', is: true, cap: "Line 3 has FAILED in it. True again.",
+            why: "The same test, asked about every line of the file." },
+          { ln: 5, set: { failed: 2 }, read: { "auth.log": 3 }, cap: "1 + 1 = 2.",
+            why: "Two failed logins found." },
+          { ln: 6, out: "Failed: 2", cap: "The file is closed and the count is printed.",
+            why: "Read, test, count: you have just searched a log for an event." }
+        ],
+        turn: {
+          task: "Count the lines of auth.log (the same three lines) that have OK in them.",
+          code: ["ok = 0", 'with open("auth.log") as f:', "    for line in f:", '        if "OK" §0§ line:', "            ok = ok + 1", "print(ok)"],
+          chips: ["in", "==", "not in", "="],
+          blanks: [{ ok: ["in"], no: {
+            "==": "== asks if the whole line is exactly OK. The line also holds the user and a new-line mark, so it prints 0.",
+            "not in": "That counts the lines without OK in them, and prints 2.",
+            "=": "One = stores a value. It can't test anything, so Python stops with a SyntaxError."
+          } }],
+          out: ["1"], done: "Only one line has OK in it.",
+          hints: ["You are asking whether the word appears in the line.", "It is the same two-letter word used with lists.", 'if "OK" in line:']
+        }
+      }, {
+        id: "u7.4", title: "Collect what you find", file: "collect.py", topic: "build a list",
+        files: { "auth.log": ["FAILED ana", "OK raj", "FAILED ana"] },
+        code: ["bad = []", 'with open("auth.log") as f:', "    for line in f:", "        parts = line.split()", '        if parts[0] == "FAILED":', "            bad.append(parts[1])", "print(bad)"],
+        steps: [
+          { ln: 1, set: { bad: [] }, cap: "bad starts as an empty list.",
+            why: "It will collect the user from every failed login." },
+          { ln: 2, obj: { f: "open file" }, cap: "The log file is open.",
+            why: "f is the handle the loop will read from." },
+          { ln: [3, 4], set: { line: "FAILED ana\n", parts: ["FAILED", "ana"] }, read: { "auth.log": 1 }, cap: "Line 1 is read and cut into two fields.",
+            why: ".split() with empty brackets also throws away the \\n at the end, so no strip() is needed." },
+          { ln: 5, ask: '"FAILED" == "FAILED"', is: true, at: { parts: 0 }, read: { "auth.log": 1 }, cap: "The first field is FAILED, so the test is True.",
+            why: "Testing one field is safer than searching the whole line: a user could be named FAILED." },
+          { ln: 6, set: { bad: ["ana"] }, at: { parts: 1 }, read: { "auth.log": 1 }, cap: "The user, field 1, is added to bad.",
+            why: ".append() puts the name at the end of the list." },
+          { ln: [3, 4], set: { line: "OK raj\n", parts: ["OK", "raj"] }, read: { "auth.log": 2 }, cap: "Line 2 is read and split.",
+            why: "parts gets a new list on every pass." },
+          { ln: 5, ask: '"OK" == "FAILED"', is: false, at: { parts: 0 }, read: { "auth.log": 2 }, cap: "The first field is OK, so the test is False.",
+            why: "raj logged in fine. He is not added." },
+          { ln: [3, 4], set: { line: "FAILED ana\n", parts: ["FAILED", "ana"] }, read: { "auth.log": 3 }, cap: "Line 3 is read and split.",
+            why: "The last line of the file." },
+          { ln: 5, ask: '"FAILED" == "FAILED"', is: true, at: { parts: 0 }, read: { "auth.log": 3 }, cap: "FAILED again. True.",
+            why: "The same test for every line." },
+          { ln: 6, set: { bad: ["ana", "ana"] }, at: { parts: 1 }, read: { "auth.log": 3 }, cap: "ana is added a second time.",
+            why: "The list keeps repeats. That is useful: it shows how often a name failed." },
+          { ln: 7, out: "['ana', 'ana']", cap: "One name for every failed login.",
+            why: "You turned a log file into a list you can count. The project unit builds on this." }
+        ],
+        turn: {
+          task: "Collect the user from every line of auth.log (the same three lines), failed or not.",
+          code: ["names = []", 'with open("auth.log") as f:', "    for line in f:", "        parts = line.split()", "        names.append(parts[§0§])", "print(names)"],
+          chips: ["1", "0", "2", '"1"'],
+          blanks: [{ ok: ["1", "-1"], no: {
+            "0": "[0] is the first field: FAILED or OK. The user is the second field.",
+            "2": "Each line has two fields, at 0 and 1. There is no [2], so Python stops with an IndexError.",
+            '"1"': "A position is a number. In quotes it is text, and Python stops with a TypeError."
+          } }],
+          out: ["['ana', 'raj', 'ana']"], done: "Field 1 of every line is the user.",
+          hints: ["Which field holds the user?", "The first field is at 0, so the second is at...", "names.append(parts[1])"]
+        }
+      }, {
+        id: "u7.5", title: "Skip lines you can't use", file: "skip.py", topic: "continue",
+        files: { "hosts.txt": ["# servers", "web1", "# old", "db2"] },
+        code: ['with open("hosts.txt") as f:', "    for line in f:", "        name = line.strip()", '        if name.startswith("#"):', "            continue", '        print("Scan", name)'],
+        steps: [
+          { ln: 1, obj: { f: "open file" }, cap: "A list of hosts, with notes that start with #.",
+            why: "Real files are messy: notes, empty lines, old entries. A script has to step over them." },
+          { ln: [2, 3], set: { line: "# servers\n", name: "# servers" }, read: { "hosts.txt": 1 }, cap: "Line 1 is read, and strip() removes its \\n.",
+            why: "name holds the clean line." },
+          { ln: [4, 5], ask: '"# servers".startswith("#")', is: true, read: { "hosts.txt": 1 }, cap: "It starts with #, so continue skips to the next line.",
+            why: "continue ends this pass early. The loop itself keeps going. (break would end the whole loop.)" },
+          { ln: [2, 3], set: { line: "web1\n", name: "web1" }, read: { "hosts.txt": 2 }, cap: "Line 2 is read and cleaned.",
+            why: "The print on line 6 never ran for the note." },
+          { ln: 4, ask: '"web1".startswith("#")', is: false, read: { "hosts.txt": 2 }, cap: "No # at the start, so continue is skipped.",
+            why: ".startswith() is True when the text begins with what is in the brackets." },
+          { ln: 6, out: "Scan web1", read: { "hosts.txt": 2 }, cap: "A real host: it is scanned.",
+            why: "Only lines that got past the if reach this point." },
+          { ln: [2, 3], set: { line: "# old\n", name: "# old" }, read: { "hosts.txt": 3 }, cap: "Line 3 is read and cleaned.",
+            why: "Another note." },
+          { ln: [4, 5], ask: '"# old".startswith("#")', is: true, read: { "hosts.txt": 3 }, cap: "A note again, so continue skips it.",
+            why: "Notes can be anywhere in the file. The test catches each one." },
+          { ln: [2, 3], set: { line: "db2\n", name: "db2" }, read: { "hosts.txt": 4 }, cap: "Line 4 is read and cleaned.",
+            why: "The last line." },
+          { ln: 4, ask: '"db2".startswith("#")', is: false, read: { "hosts.txt": 4 }, cap: "No # at the start.",
+            why: "A real host." },
+          { ln: 6, out: "Scan db2", read: { "hosts.txt": 4 }, cap: "The second host is scanned.",
+            why: "Four lines in the file, two hosts scanned." }
+        ],
+        turn: {
+          task: "Skip the user root and print the others.",
+          code: ['users = ["ana", "root", "raj"]', "for user in users:", '    if user == "root":', "        §0§", "    print(user)"],
+          chips: ["continue", "break", "skip", "pass"],
+          blanks: [{ ok: ["continue"], no: {
+            "break": "break ends the whole loop, so raj would never print.",
+            "skip": "skip is not a Python word. Python stops with a NameError.",
+            "pass": "pass does nothing at all, so root would still print."
+          } }],
+          out: ["ana", "raj"], done: "continue skipped root, and the loop went on to raj.",
+          hints: ["You want to skip one pass, not end the loop.", "The word means: carry on with the next one.", "continue"]
+        }
+      }]
+    }, {
+      id: "u8", name: "Project: failed-login report",
+      labs: [{
+        id: "u8.1", title: "Step 1: load the log", file: "load.py", topic: "readlines()",
+        files: { "auth.log": ["FAILED ana", "OK raj", "FAILED kim", "FAILED ana"] },
+        code: ['with open("auth.log") as f:', "    lines = f.readlines()", 'print(len(lines), "lines")', "first = lines[0].split()", "print(first)"],
+        steps: [
+          { ln: 1, obj: { f: "open file" }, cap: "The project starts with a sign-in log of four lines.",
+            why: "The goal of this unit: a report that shows who failed to log in, and who needs a closer look." },
+          { ln: 2, set: { lines: ["FAILED ana\n", "OK raj\n", "FAILED kim\n", "FAILED ana\n"] }, cap: ".readlines() reads the whole file into a list.",
+            why: "One item per line, each still ending in \\n. Fine for small files. For huge ones, loop over the file." },
+          { ln: 3, out: "4 lines", cap: "The file is closed, but lines still holds its content.",
+            why: "Load first, then work on the list. The steps that follow stay simple that way." },
+          { ln: 4, set: { first: ["FAILED", "ana"] }, at: { lines: 0 }, cap: "The first line, cut into its two fields.",
+            why: "A quick look at one line tells you which field is which before you write the rest." },
+          { ln: 5, out: "['FAILED', 'ana']", cap: "Field 0 is what happened. Field 1 is the user.",
+            why: "Now you know the layout of the log." }
+        ],
+        turn: {
+          task: "Print how many lines auth.log has (the same four lines).",
+          code: ['with open("auth.log") as f:', "    lines = f.§0§()", "print(len(lines))"],
+          chips: ["readlines", "read", "split", "lines"],
+          blanks: [{ ok: ["readlines"], no: {
+            "read": ".read() gives the whole file as one piece of text. len() then counts its characters and prints 40.",
+            "split": "A file has no .split(). That method belongs to text, so Python stops with an AttributeError.",
+            "lines": "lines is the variable being made, not a method of the file. Python stops with an AttributeError."
+          } }],
+          out: ["4"], done: ".readlines() made a list with one item per line, and len() counted them.",
+          hints: ["You want a list of lines, not one long text.", "The method's name says what it does: it reads lines.", "lines = f.readlines()"]
+        }
+      }, {
+        id: "u8.2", title: "Step 2: find the failed user", file: "who.py", topic: "a function per line",
+        code: ["def failed_user(line):", "    parts = line.split()", '    if parts[0] == "FAILED":', "        return parts[1]", "    return None", 'print(failed_user("FAILED ana"))', 'print(failed_user("OK raj"))'],
+        steps: [
+          { ln: 1, obj: { failed_user: "function" }, cap: "A function that takes one log line.",
+            why: "It gives back the user if the login failed, and None if it did not." },
+          { ln: [6, 1], fn: 'failed_user("FAILED ana")', loc: { line: "FAILED ana" }, cap: "The first call passes a failed line.",
+            why: "Testing a function with one line at a time is how you make sure it is right." },
+          { ln: 2, fn: 'failed_user("FAILED ana")', loc: { line: "FAILED ana", parts: ["FAILED", "ana"] }, cap: "The line is cut into its two fields.",
+            why: "parts is a local variable. It lives only during this call." },
+          { ln: 3, fn: 'failed_user("FAILED ana")', loc: { line: "FAILED ana", parts: ["FAILED", "ana"] }, ask: '"FAILED" == "FAILED"', is: true, at: { parts: 0 }, cap: "Field 0 is FAILED. True.",
+            why: "This is the filter from the last unit, now inside a function." },
+          { ln: 4, fn: 'failed_user("FAILED ana")', loc: { line: "FAILED ana", parts: ["FAILED", "ana"] }, ret: "ana", at: { parts: 1 }, cap: "It returns the user: ana.",
+            why: "The function ends here and hands back field 1." },
+          { ln: 6, out: "ana", cap: "print() shows what came back.",
+            why: "The failed line gave us a name." },
+          { ln: [7, 1], fn: 'failed_user("OK raj")', loc: { line: "OK raj" }, cap: "The second call passes a good login.",
+            why: "Always test the other case too." },
+          { ln: 2, fn: 'failed_user("OK raj")', loc: { line: "OK raj", parts: ["OK", "raj"] }, cap: "The line is cut into its two fields.",
+            why: "A fresh parts for a fresh call." },
+          { ln: 3, fn: 'failed_user("OK raj")', loc: { line: "OK raj", parts: ["OK", "raj"] }, ask: '"OK" == "FAILED"', is: false, at: { parts: 0 }, cap: "Field 0 is OK. False.",
+            why: "Line 4 is skipped." },
+          { ln: 5, fn: 'failed_user("OK raj")', loc: { line: "OK raj", parts: ["OK", "raj"] }, ret: null, cap: "It returns None: nothing to report.",
+            why: "None is Python's value for nothing. The caller can test for it." },
+          { ln: 7, out: "None", cap: "print() shows None for the good login.",
+            why: "The function now answers one question about any line: who failed, if anyone?" }
+        ],
+        turn: {
+          task: "Finish the function so it hands back the user of a failed line.",
+          code: ["def failed_user(line):", "    parts = line.split()", '    if parts[0] == "FAILED":', "        return §0§", "    return None", 'print(failed_user("FAILED kim"))'],
+          chips: ["parts[1]", "parts[0]", "line", '"kim"'],
+          blanks: [{ ok: ["parts[1]", "parts[-1]"], no: {
+            "parts[0]": "That hands back the word FAILED, not the user.",
+            "line": "That hands back the whole line: FAILED kim.",
+            '"kim"': "That is right for this one line only. Every other failed line would say kim too."
+          } }],
+          out: ["kim"], done: "Field 1 of a failed line is the user.",
+          hints: ["Which field holds the user?", "Field 0 is what happened. The user is the next one.", "return parts[1]"]
+        }
+      }, {
+        id: "u8.3", title: "Step 3: count per user", file: "count.py", topic: "a counting function",
+        code: ["def count(names):", "    fails = {}", "    for name in names:", "        n = fails.get(name, 0)", "        fails[name] = n + 1", "    return fails", 'bad = ["ana", "kim", "ana"]', "print(count(bad))"],
+        steps: [
+          { ln: 1, obj: { count: "function" }, cap: "A function that counts how often each name appears.",
+            why: "It is the counting loop from the dictionaries unit, wrapped in a function." },
+          { ln: 7, set: { bad: ["ana", "kim", "ana"] }, cap: "The users from the three failed lines of the log.",
+            why: "This is what step 2 gives you when you run it on every line." },
+          { ln: [8, 1], fn: "count(bad)", loc: { names: ["ana", "kim", "ana"] }, cap: "The call passes the list. Inside, it is called names.",
+            why: "The parameter is a new name for the same list." },
+          { ln: 2, fn: "count(bad)", loc: { names: ["ana", "kim", "ana"], fails: {} }, cap: "fails starts as an empty dictionary.",
+            why: "It will hold one pair per user: the name and a count." },
+          { ln: [3, 4, 5], fn: "count(bad)", loc: { names: ["ana", "kim", "ana"], fails: { ana: 1 }, name: "ana", n: 0 }, at: { names: 0 }, cap: "ana is new: .get() gives 0, and 0 + 1 = 1 is stored.",
+            why: "Three lines per pass: take a name, read its count so far, store one more." },
+          { ln: [3, 4, 5], fn: "count(bad)", loc: { names: ["ana", "kim", "ana"], fails: { ana: 1, kim: 1 }, name: "kim", n: 0 }, at: { names: 1 }, cap: "kim is new too, so she starts at 1.",
+            why: "A new key is added to the dictionary." },
+          { ln: [3, 4, 5], fn: "count(bad)", loc: { names: ["ana", "kim", "ana"], fails: { ana: 2, kim: 1 }, name: "ana", n: 1 }, at: { names: 2 }, cap: "ana again: .get() gives 1, and 1 + 1 = 2 is stored.",
+            why: "An existing key gets its value replaced." },
+          { ln: 6, fn: "count(bad)", loc: { names: ["ana", "kim", "ana"], fails: { ana: 2, kim: 1 }, name: "ana", n: 1 }, ret: { ana: 2, kim: 1 }, cap: "The loop is over. The whole dictionary is returned.",
+            why: "A function can return any value, a dictionary included." },
+          { ln: 8, out: "{'ana': 2, 'kim': 1}", cap: "ana failed twice, kim once.",
+            why: "From raw log lines to a count per user. That is the core of the report." }
+        ],
+        turn: {
+          task: "Each name's count must go up by one. Fill in the blank.",
+          code: ["def count(names):", "    fails = {}", "    for name in names:", "        n = fails.get(name, 0)", "        fails[name] = §0§", "    return fails", 'print(count(["raj", "raj"]))'],
+          chips: ["n + 1", "n", "1", "name + 1"],
+          blanks: [{ ok: ["n + 1", "n+1", "1 + n"], no: {
+            "n": "That stores the old count again. It starts at 0 and never goes up.",
+            "1": "That sets every count to 1, however often the name appears.",
+            "name + 1": "name is text. Python can't add a number to text, so it stops with a TypeError."
+          } }],
+          out: ["{'raj': 2}"], done: "n is the count so far, and n + 1 is one more.",
+          hints: ["n holds the count so far.", "The new count is the old one plus one.", "fails[name] = n + 1"]
+        }
+      }, {
+        id: "u8.4", title: "Step 4: decide who to flag", file: "verdict.py", topic: "a rule in a function",
+        code: ["LIMIT = 2", "def verdict(n):", "    if n >= LIMIT:", '        return "ALERT"', '    return "ok"', 'fails = {"ana": 2, "kim": 1}', "for user, count in fails.items():", "    print(user, verdict(count))"],
+        steps: [
+          { ln: 1, set: { LIMIT: 2 }, cap: "LIMIT holds 2: two failures is where we raise an alert.",
+            why: "A value that never changes is written in capitals. Keep the rule at the top, where it is easy to find." },
+          { ln: 2, obj: { verdict: "function" }, cap: "A function that turns a count into a verdict.",
+            why: "It can read LIMIT, because LIMIT was made outside any function." },
+          { ln: 6, set: { fails: { ana: 2, kim: 1 } }, cap: "The counts from step 3.",
+            why: "One pair per user." },
+          { ln: 7, set: { user: "ana", count: 2 }, at: { fails: "ana" }, cap: ".items() gives one pair per pass: the key and its value.",
+            why: "Two names after for: the key goes into user and the value into count." },
+          { ln: [8, 3], fn: "verdict(2)", loc: { n: 2 }, ask: "2 >= 2", is: true, at: { fails: "ana" }, cap: "verdict(2) is called. 2 >= 2 is True.",
+            why: ">= means greater than or equal to, so a count of exactly 2 is flagged." },
+          { ln: 4, fn: "verdict(2)", loc: { n: 2 }, ret: "ALERT", at: { fails: "ana" }, cap: 'It returns "ALERT".',
+            why: "The function ends here." },
+          { ln: 8, out: "ana ALERT", at: { fails: "ana" }, cap: "The user and the verdict are printed.",
+            why: "ana needs a closer look." },
+          { ln: 7, set: { user: "kim", count: 1 }, at: { fails: "kim" }, cap: "Second pass: kim and her count, 1.",
+            why: "The loop takes the next pair." },
+          { ln: [8, 3], fn: "verdict(1)", loc: { n: 1 }, ask: "1 >= 2", is: false, at: { fails: "kim" }, cap: "verdict(1) is called. 1 >= 2 is False.",
+            why: "One failure is under the limit." },
+          { ln: 5, fn: "verdict(1)", loc: { n: 1 }, ret: "ok", at: { fails: "kim" }, cap: 'It returns "ok".',
+            why: "Line 4 was skipped." },
+          { ln: 8, out: "kim ok", at: { fails: "kim" }, cap: "kim is fine.",
+            why: "One mistyped password is normal. Many in a row can mean someone is guessing." }
+        ],
+        turn: {
+          task: "Three or more failed logins must give ALERT. Pick the test.",
+          code: ["def verdict(n):", "    if n §0§ 3:", '        return "ALERT"', '    return "ok"', "print(verdict(3))"],
+          chips: [">=", ">", "==", "<="],
+          blanks: [{ ok: [">="], no: {
+            ">": "3 > 3 is False, so exactly three failures would print ok.",
+            "==": "That flags exactly 3 only. Four or more failures would print ok.",
+            "<=": "That flags users with 3 or fewer failures: the wrong way round."
+          } }],
+          out: ["ALERT"], done: "3 >= 3 is True, so three failures are flagged, and so is anything above.",
+          hints: ["The rule covers 3 and everything above it.", "You need greater than or equal to.", "if n >= 3:"]
+        }
+      }, {
+        id: "u8.5", title: "Step 5: print the report", file: "report.py", topic: "the report",
+        code: ['fails = {"ana": 2, "kim": 1}', 'print("Failed-login report")', "for user in fails:", "    n = fails[user]", '    line = f"{user}: {n} failed"', "    if n >= 2:", '        line = line + " <- ALERT"', "    print(line)"],
+        steps: [
+          { ln: 1, set: { fails: { ana: 2, kim: 1 } }, cap: "The counts from step 3.",
+            why: "Everything the report needs is in this one dictionary." },
+          { ln: 2, out: "Failed-login report", cap: "A title line for the report.",
+            why: "A report should say what it is before it lists anything." },
+          { ln: 3, set: { user: "ana" }, at: { fails: "ana" }, cap: "A for loop over a dictionary gives its keys.",
+            why: "First pass: the key ana." },
+          { ln: [4, 5], set: { n: 2, line: "ana: 2 failed" }, at: { fails: "ana" }, cap: "Look up the count, then build the text with an f-string.",
+            why: "Building the line in a variable first lets you add to it before printing." },
+          { ln: [6, 7], set: { line: "ana: 2 failed <- ALERT" }, ask: "2 >= 2", is: true, at: { fails: "ana" }, cap: "2 >= 2 is True, so the alert mark is added.",
+            why: "The + sign glues the mark onto the end of the line." },
+          { ln: 8, out: "ana: 2 failed <- ALERT", at: { fails: "ana" }, cap: "The finished line is printed.",
+            why: "Anyone reading the report sees at once who needs attention." },
+          { ln: 3, set: { user: "kim" }, at: { fails: "kim" }, cap: "Second pass: the key kim.",
+            why: "The loop takes the next key." },
+          { ln: [4, 5], set: { n: 1, line: "kim: 1 failed" }, at: { fails: "kim" }, cap: "kim failed once.",
+            why: "line gets a brand-new text on every pass." },
+          { ln: 6, ask: "1 >= 2", is: false, at: { fails: "kim" }, cap: "1 >= 2 is False, so no mark is added.",
+            why: "Line 7 is skipped." },
+          { ln: 8, out: "kim: 1 failed", at: { fails: "kim" }, cap: "The line is printed as it is.",
+            why: "Read the log, find the failures, count them, apply a rule, report. You have built each part." }
+        ],
+        turn: {
+          task: "Finish the line so it prints: kim: 1 failed",
+          code: ['user = "kim"', "n = 1", "print(§0§)"],
+          chips: ['f"{user}: {n} failed"', '"{user}: {n} failed"', 'f"user: n failed"', 'user + ": " + n'],
+          blanks: [{ ok: ['f"{user}: {n} failed"'], no: {
+            '"{user}: {n} failed"': "Without the f, the braces print as written.",
+            'f"user: n failed"': "Without braces, user and n are only words in the text.",
+            'user + ": " + n': "n is a number. Python can't join text and a number with +, so it stops with a TypeError."
+          } }],
+          out: ["kim: 1 failed"], done: "That was the last lab of the Python course. You can read, test, loop, count and report.",
+          hints: ["An f-string can drop both values into the text.", "f before the quotes, and braces around each variable.", 'print(f"{user}: {n} failed")']
         }
       }]
     }]

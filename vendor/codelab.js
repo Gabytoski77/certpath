@@ -1,10 +1,12 @@
-/* MyNextCert Code Lab engine v2 (our own code, not a third-party library).
+/* MyNextCert Code Lab engine v3 (our own code, not a third-party library).
    Loaded only when the Code Lab page opens. The service worker saves it the first time it is used.
 
    A lab is pre-written: nothing a learner picks or types is ever run as code. "Watch it run" replays the steps written
    in the language file (vendor/codelab-<language>.js): the line that ran lights up, the boxes show what the computer
    is holding (a list is a row of numbered boxes, a dictionary a column of key -> value; an arrow marks the item a loop
-   is on), a test shows as True or False, and one caption says what just happened. "Your turn" has blanks to fill by picking a chip (or typing,
+   is on), a test shows as True or False, a function that is running gets its own frame (its variables and what it
+   returns), a file the code reads shows its lines with the one being read marked, and one caption says what just
+   happened. "Your turn" has blanks to fill by picking a chip (or typing,
    where the device allows it); an answer is right when it matches one of the blank's accepted answers.
 
    The page builds every screen with createElement / textContent only (no innerHTML), so text from the language file
@@ -18,7 +20,7 @@
     check: "M5 12.5l4.5 4.5L19 7.5", bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
     chev: "M9 6l6 6-6 6", redo: "M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"
   };
-  var KW = /^(?:for|in|if|elif|else|while|def|return|import|from|not|and|or|True|False|None|print|len|range|input|int|str|float|break|continue|is)$/;
+  var KW = /^(?:for|in|if|elif|else|while|def|return|import|from|not|and|or|True|False|None|print|len|range|input|int|str|float|break|continue|is|with|as|open)$/;
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -36,8 +38,11 @@
   function add(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
 
   /* how a stored value is shown: text in quotes, numbers plain, True / False / None as Python writes them */
+  /* a stored thing that is not a plain value (a function, an open file): shown as a dashed box with a short label */
+  function Thing(t) { this.t = t; }
   function show(v) {
-    if (typeof v === "string") return '"' + v + '"';
+    if (typeof v === "string") return '"' + v.replace(/\n/g, "\\n") + '"';
+    if (v instanceof Thing) return v.t;
     if (v === true) return "True";
     if (v === false) return "False";
     if (v === null) return "None";
@@ -45,7 +50,7 @@
     if (typeof v === "object") return "{" + Object.keys(v).map(function (k) { return show(k) + ": " + show(v[k]); }).join(", ") + "}";
     return String(v);
   }
-  function many(v) { return !!v && typeof v === "object"; }
+  function many(v) { return !!v && typeof v === "object" && !(v instanceof Thing); }
   /* a list as a row of boxes over their positions, a dictionary as key -> value rows.
      old: what it held before this step (changed boxes turn green); at: the position or key the code is on */
   function group(val, old, at) {
@@ -57,6 +62,14 @@
       g.appendChild(add(el("span", "lb-cell" + (k === at ? " at" : "")), list ? box : ix, list ? ix : box));
     });
     return g;
+  }
+  /* one variable: its name over its box (or boxes) */
+  function varBox(name, value, isNew, was, at) {
+    var thing = value instanceof Thing;
+    var box = many(value) ? group(value, isNew ? was : value, at) : el("span", "lb-vbox" + (thing ? " thing" : "") + (isNew ? " new" : ""), show(value));
+    var w = add(el("div", "lb-var" + (many(value) ? " wide" : "")), el("span", "lb-vn", name), box);
+    if (isNew && was !== undefined && !thing && !many(value) && !many(was) && !(was instanceof Thing)) w.appendChild(el("span", "lb-was", "was " + show(was)));
+    return w;
   }
   /* quotes: 'x' and "x" are the same answer; spaces around an answer don't matter */
   function norm(a) { return String(a == null ? "" : a).trim().replace(/'/g, '"'); }
@@ -82,14 +95,16 @@
     var vars = [], seen = {}, out = [], fresh = {}, freshOut = -1, lines = [], st = null, i;
     for (i = 0; i < n; i++) {
       st = lab.steps[i]; fresh = {}; freshOut = -1;
-      if (st.set) Object.keys(st.set).forEach(function (k) {
-        if (!seen[k]) { seen[k] = { name: k }; vars.push(seen[k]); }
-        seen[k].was = seen[k].has ? seen[k].value : undefined; seen[k].has = true; seen[k].value = st.set[k]; fresh[k] = 1;
+      [st.set, st.obj].forEach(function (src, isObj) {
+        if (src) Object.keys(src).forEach(function (k) {
+          if (!seen[k]) { seen[k] = { name: k }; vars.push(seen[k]); }
+          seen[k].was = seen[k].has ? seen[k].value : undefined; seen[k].has = true; seen[k].value = isObj ? new Thing(src[k]) : src[k]; fresh[k] = 1;
+        });
       });
       if (st.out != null) { [].concat(st.out).forEach(function (o) { out.push(String(o)); }); freshOut = out.length - 1; }
     }
     if (st) lines = [].concat(st.ln);
-    return { vars: vars, out: out, fresh: fresh, freshOut: freshOut, lines: lines, step: st };
+    return { vars: vars, out: out, fresh: fresh, freshOut: freshOut, lines: lines, step: st, prev: n > 1 ? lab.steps[n - 2] : null };
   }
 
   /* problems in a language file (used by the tests; an empty list means it is fine) */
@@ -105,12 +120,18 @@
         if (!lab.title || !lab.file || !lab.topic) no(w, "needs title, file and topic");
         if (!Array.isArray(lab.code) || !lab.code.length || lab.code.length > 10) no(w, "needs 1 to 10 lines of code");
         else if (lab.code.some(function (c) { return typeof c !== "string" || c.length > 46 || /§/.test(c); })) no(w, "a code line is too long (46) or has a blank");
+        var files = lab.files || {};
+        Object.keys(files).forEach(function (f) {
+          if (!Array.isArray(files[f]) || !files[f].length || files[f].length > 6 || files[f].some(function (t) { return typeof t !== "string" || t.length > 30; })) no(w, "file " + f + " needs 1 to 6 lines of at most 30 characters");
+        });
         if (!Array.isArray(lab.steps) || !lab.steps.length) no(w, "needs steps");
         else lab.steps.forEach(function (s, k) {
           var lns = [].concat(s.ln);
           if (!lns.length || lns.some(function (n) { return !(n >= 1 && n <= lab.code.length); })) no(w, "step " + (k + 1) + " points at a line that isn't there");
           if (!s.cap || !s.why || s.cap.length > 90 || s.why.length > 150) no(w, "step " + (k + 1) + " needs cap (90) and why (150)");
-          if (!s.set && s.out == null && s.is == null) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
+          if (!s.set && s.out == null && s.is == null && !s.obj && !s.fn) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
+          if ((s.loc || "ret" in s) && !s.fn) no(w, "step " + (k + 1) + ": loc and ret need fn (the call they belong to)");
+          if (s.read) Object.keys(s.read).forEach(function (f) { if (!files[f] || !(s.read[f] >= 1 && s.read[f] <= files[f].length)) no(w, "step " + (k + 1) + " reads a line that isn't in " + f); });
           if ((s.is != null) !== (s.ask != null) || (s.is != null && typeof s.is !== "boolean")) no(w, "step " + (k + 1) + ": a test needs ask (the test with its values) and is (true or false)");
         });
         if (!T || !T.task || !Array.isArray(T.code) || !Array.isArray(T.chips) || !Array.isArray(T.blanks)) { no(w, "needs a Your turn part"); return; }
@@ -170,7 +191,7 @@
         go.addEventListener("click", function () { openLab(nx[0], nx[1]); });
       } else {
         add(card, add(el("div", "lb-r"), el("p", "lb-lab", "All labs done"), el("span", "lb-tag v", lang.name)),
-          add(el("div", "lb-c"), el("h3", "lb-ct", "You finished every lab here"), el("p", "lb-cs", "More units are on the way. You can redo any lab.")));
+          add(el("div", "lb-c"), el("h3", "lb-ct", "You finished every lab here"), el("p", "lb-cs", (lang.soon || []).length ? "More units are on the way. You can redo any lab." : "That is the whole course. You can redo any lab.")));
         add(go, document.createTextNode("Redo the first lab"), icon("redo"));
         go.addEventListener("click", function () { openLab(0, 0); });
       }
@@ -236,25 +257,39 @@
       var cap = el("p", "lb-cap"), why = el("p", "lb-why"), ctl = el("div", "lb-ctl"), bBack = btn("lb-gb"), bNext = btn("lb-wb"), bPlay = btn("lb-gb lb-play"), pos = el("span", "lb-mono lb-pos");
       var lis = lb.code.map(function (t, k) { var li = el("li"), s = el("span", "lb-ln"); add(li, el("b", null, String(k + 1)), s); paint(s, t); code.appendChild(li); return li; });
       cap.setAttribute("aria-live", "polite");
-      var vars = el("div", "lb-vars"), out = el("div", "lb-out");
+      var vars = el("div", "lb-vars"), out = el("div", "lb-out"), files = lb.files ? el("div", "lb-files") : null;
 
       function render(moved) {
         var st = stateAt(lb, S.step);
         lis.forEach(function (li, k) { li.className = st.lines.indexOf(k + 1) >= 0 ? "hl" : ""; });
+        var at = (st.step && st.step.at) || {};
         while (vars.firstChild) vars.removeChild(vars.firstChild);
         while (out.firstChild) out.removeChild(out.firstChild);
+        if (files) {
+          while (files.firstChild) files.removeChild(files.firstChild);
+          Object.keys(lb.files).forEach(function (name) {
+            var rd = st.step && st.step.read ? st.step.read[name] : 0, ol = el("ol", "lb-fl");
+            lb.files[name].forEach(function (t, k) { ol.appendChild(add(el("li", k + 1 === rd ? "at" : ""), el("b", null, String(k + 1)), el("span", null, t))); });
+            add(files, el("p", "lb-plab", "File " + name), ol);
+          });
+        }
         vars.appendChild(el("p", "lb-plab", "Stored"));
         if (!st.vars.length) vars.appendChild(el("p", "lb-none", "Nothing stored yet."));
         else {
           var row = el("div", "lb-vrow");
-          st.vars.forEach(function (v) {
-            var isNew = st.fresh[v.name], at = st.step.at ? st.step.at[v.name] : undefined;
-            var box = many(v.value) ? group(v.value, isNew ? v.was : v.value, at) : el("span", "lb-vbox" + (isNew ? " new" : ""), show(v.value));
-            var w = add(el("div", "lb-var" + (many(v.value) ? " wide" : "")), el("span", "lb-vn", v.name), box);
-            if (isNew && v.was !== undefined && !many(v.value) && !many(v.was)) w.appendChild(el("span", "lb-was", "was " + show(v.was)));
-            row.appendChild(w);
-          });
+          st.vars.forEach(function (v) { row.appendChild(varBox(v.name, v.value, st.fresh[v.name], v.was, at[v.name])); });
           vars.appendChild(row);
+        }
+        if (st.step && st.step.fn) {
+          var fr = el("div", "lb-frame"), loc = st.step.loc || {}, old = st.prev && st.prev.fn === st.step.fn ? st.prev.loc || {} : null, frow = el("div", "lb-vrow");
+          fr.appendChild(el("p", "lb-plab", "Inside " + st.step.fn));
+          Object.keys(loc).forEach(function (k) {
+            var had = !!old && k in old;
+            frow.appendChild(varBox(k, loc[k], !had || show(old[k]) !== show(loc[k]), had ? old[k] : undefined, at[k]));
+          });
+          if (frow.firstChild) fr.appendChild(frow);
+          if ("ret" in st.step) fr.appendChild(add(el("p", "lb-ret"), el("span", null, "return"), el("span", "lb-vbox new", show(st.step.ret))));
+          vars.appendChild(fr);
         }
         if (st.step && st.step.is != null) add(vars, el("p", "lb-plab lb-ck", "Test"),
           add(el("div", "lb-test " + (st.step.is ? "t" : "f")), el("span", "lb-ask", st.step.ask), el("span", "lb-is", st.step.is ? "True" : "False")));
@@ -290,7 +325,7 @@
         if (S.step < n) { timer = setInterval(function () { if (S.step < n) { S.step++; render(true); } else stop(); }, 1700); paintPlay(); }
       });
       add(ctl, bBack, still() ? null : bPlay, pos, bNext);
-      add(pic, vars, out, cap);
+      add(pic, files, vars, out, cap);
       add(host, add(card, fileBar(lb), add(body, code, pic), ctl), why);
       render();
     }
@@ -413,5 +448,5 @@
     return { stop: stop };
   }
 
-  window.CODELAB = { v: 2, mount: mount, check: check, stateAt: stateAt };
+  window.CODELAB = { v: 3, mount: mount, check: check, stateAt: stateAt };
 })();
