@@ -217,7 +217,7 @@ def test_lite_planets_never_touch_a_home_control(site, w, h):
     g = p.evaluate(PLANETS)
     assert g["pic"] and g["planets"] >= 4, g
     assert not g["hits"], f"{w}x{h}: a vendor planet sits on a home control: {g['hits']}"
-    assert g["gr"] >= 44, g
+    assert g["gr"] >= 30, g   # v2.137: keeping the wordmark readable comes first (wordRoom), down to 30 px; it was 44 before
 
 
 @pytest.mark.parametrize("device", ["iphone13", "small320"])
