@@ -118,9 +118,10 @@ def test_countdown_date_and_time_boxes_sit_side_by_side_at_390(site):
 
 
 # ---- 5 ----------------------------------------------------------------------------------------------------------
-def test_paths_goal_tag_fits_a_320_phone(site):
+@pytest.mark.parametrize("goal", ["20 year career", "Network"])
+def test_paths_goal_tag_fits_a_320_phone(site, goal):
     p = site("small320").page
-    _seed(p, {"cgcp.mypath": {"exp": "sr", "goal": "20 year career", "hpw": 10, "wgu": "no", "have": ["A+"]}})
+    _seed(p, {"cgcp.mypath": {"exp": "sr", "goal": goal, "hpw": 10, "wgu": "no", "have": ["A+"]}})
     _go(p, "paths")
     assert not p.evaluate(WIDE)
     assert p.locator(".ptn-l em:visible").count() == 0, "phones show the goal in the small line"
@@ -155,11 +156,13 @@ def test_strip_fits_a_phone_on_its_side(site):
 
 # ---- 9 ----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("where", ["dod", "#guide/sc500"])
-def test_no_sideways_scroll_at_320(site, where):
+@pytest.mark.parametrize("h", [640, 568])
+def test_no_sideways_scroll_at_320(site, where, h):
+    vp = {"width": 320, "height": h}
     if where.startswith("#"):
-        p = site("small320", path="index.html" + where, wait=3000).page
+        p = site("small320", path="index.html" + where, wait=3000, viewport=vp).page
     else:
-        p = site("small320").page
+        p = site("small320", viewport=vp).page
         _go(p, where)
     assert not p.evaluate(WIDE)
 
