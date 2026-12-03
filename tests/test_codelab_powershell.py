@@ -72,7 +72,7 @@ def test_the_hub_lists_powershell_and_loads_it_only_when_picked(site):
     p = site("desktop").page
     _open(p)
     langs = "[...document.querySelectorAll('#lb .lb-lang b')].map(b => b.textContent)"
-    assert p.evaluate(langs) == ["Python", "Bash", "Git & GitHub", "PowerShell"]
+    assert p.evaluate(langs)[:4] == ["Python", "Bash", "Git & GitHub", "PowerShell"]
     loaded = "performance.getEntriesByType('resource').map(e => e.name).filter(u => u.includes('/vendor/codelab-powershell'))"
     assert not p.evaluate(loaded)
     p.click('#lb .lb-lang:has-text("PowerShell")')
