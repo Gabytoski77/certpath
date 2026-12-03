@@ -38,6 +38,14 @@ def _go(p, page):
 
 
 WIDE = "document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('#sh-scroll,#panel')].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)"
+# what sticks out past a panel's edge (not counting rows that scroll sideways on purpose): named in the failure message,
+# because CI's fonts render a little wider than a local run (PR #127: a chip 0.47 px over here was 2 px over there)
+OVER = """(() => { const out = []; for (const box of document.querySelectorAll('#sh-scroll, #panel')) { if (!box.offsetParent) continue;
+  const edge = box.getBoundingClientRect().right;
+  for (const e of box.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (!r.width || r.right <= edge + .01) continue;
+    let sc = false; for (let q = e.parentElement; q && q !== box; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible') { sc = true; break; }
+    if (!sc) out.push(e.tagName + '.' + [...e.classList].join('.') + ' +' + (r.right - edge).toFixed(2) + 'px "' + (e.textContent || '').trim().slice(0, 30) + '"'); } }
+  return out.slice(0, 5); })()"""
 TYPICAL = {
     "cgcp.exam": {"c": "Security+", "d": "2026-12-04", "t": "08:00", "w": [0, 1, 2, 3, 4, 5, 6], "h": 1, "done": []},
     "cgcp.wallet": [{"c": "A+", "y": 2023, "m": 12, "ce": []}, {"c": "Network+", "y": 2023, "m": 12, "ce": []}],
@@ -164,7 +172,8 @@ def test_no_sideways_scroll_at_320(site, where, h):
     else:
         p = site("small320", viewport=vp).page
         _go(p, where)
-    assert not p.evaluate(WIDE)
+    assert not p.evaluate(WIDE), p.evaluate(OVER)
+    assert not p.evaluate(OVER), "nothing may stick out past the edge, even by less than a pixel (CI's fonts are wider)"
 
 
 # ---- 10 ---------------------------------------------------------------------------------------------------------
