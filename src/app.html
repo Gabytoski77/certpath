@@ -245,6 +245,7 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
 /* badge tap targets + meta pill under the front badge */
 .bl{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform,opacity;opacity:0}
 .bl button{position:absolute;left:-36px;top:-36px;width:72px;height:72px;border-radius:50%;pointer-events:auto}
+.bl button{left:calc(var(--bt,72px) / -2);top:calc(var(--bt,72px) / -2);width:var(--bt,72px);height:var(--bt,72px)}   /* v2.137: --bt is set by stillPlace(): no bigger than the gap between two planets, so tap circles never overlap */
 .bl.off button{pointer-events:none}
 
 /* still globe for Lite mode and browsers without WebGL (v2.26): one 2D drawing, redrawn only on resize or vendor change */
@@ -253,6 +254,7 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
   font:600 9.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--powder);cursor:pointer}
 .lite-pill.on{display:inline-flex;align-items:center;gap:6px}
 .lite-pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.8}
+.lite-pill::after{content:"";position:absolute;inset:-5px -3px}   /* v2.137: the pill is 19 px tall; this makes the tap area 29 px (24 px is the minimum) */
 @media (hover:hover) and (pointer:fine){.lite-pill:hover{background:rgba(188,214,234,.14)}}
 .lite-pill:active{transform:scale(.96)}
 #lite-tip,#upd-tip{position:fixed;left:50%;bottom:calc(var(--sab) + 18px);z-index:41;transform:translateX(-50%);width:min(440px,calc(100vw - 28px));box-sizing:border-box;
@@ -424,6 +426,7 @@ html.dk-in .dk-rail{transform:none;visibility:visible;transition:transform .28s 
 @media (max-height:719px){.dk-ri{height:36px}.dk-rail .dk-logo{margin-bottom:4px}}
 @media (max-height:679px){.dk-ri{height:33px}}
 @media (max-height:599px){.dk-ri{height:30px;border-radius:10px}.dk-sep{margin:2px 0}.dk-rail{gap:1px;padding-top:max(8px,calc(var(--sat) + 4px));padding-bottom:max(8px,var(--sab))}}
+@media (max-height:439px){.dk-rail .dk-logo{display:none}.dk-rail{gap:0}.dk-ri{height:24px;border-radius:8px}.dk-sep{margin:1px 0}}   /* v2.137: a phone on its side (390 px tall): all 15 buttons fit without scrolling. 24 px is the smallest tap target allowed; the logo is only decoration */
 @media (max-width:379px){:root{--dkw:calc(44px + var(--sal))}}
 @media (max-width:349px){:root{--dkw:calc(36px + var(--sal))}}
 /* v2.126: on a phone the strip narrows an inner page, so a big guide title scales with the screen and one long word ("Administrator.", "Cybersecurity.") stays on it */
@@ -1579,6 +1582,7 @@ details[open] .mx-sq{display:block}
 .exd .pt-src{margin:6px 0 14px}
 .ex-form{display:grid;gap:16px;padding:20px;border:1px solid var(--hair);border-radius:16px;background:rgba(255,255,255,.02)}
 .ex-f{display:grid;gap:8px;min-width:0}
+.ex-f>.pk-in{min-width:0}   /* v2.137: without it the date box kept the browser's own width and ran under the time box at 390 px */
 .ex-f .lab{margin:0}
 .ex-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
 .ex-form .g-sel select,.ex-form input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair-2);background:#151a22;color:var(--ink);font:500 14px/1.2 var(--f-ui);color-scheme:dark}
@@ -1608,6 +1612,8 @@ details[open] .mx-sq{display:block}
 .ptn-l{position:absolute;left:22px;top:22px;display:grid;gap:4px;text-align:left;white-space:nowrap;transform:translate(14px,-50%);transition:transform .64s var(--ez);transition-delay:var(--d,0ms)}
 .ptn-l b{font:600 13.5px/1.1 var(--f-disp);letter-spacing:-.01em;color:var(--ink-2);transition:color .3s var(--ez),font-size .5s var(--ez)}
 .ptn-l small{font:500 10px/1.2 var(--f-mono);color:var(--ink-3);letter-spacing:.01em}
+.ptn-gs{display:none;color:var(--accent)}
+@media (max-width:420px){.ptn-l em{display:none}.ptn-gs{display:inline}}   /* v2.137: beside the name, the goal tag ran off a 320 px screen; phones say it in the small line instead */
 .ptn-l em{font:600 8px/1 var(--f-ui);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(188,214,234,.35);border-radius:2px;padding:3px 5px;margin-left:7px;vertical-align:2px}
 .ptn.is-root>i{transform:scale(1.5);border-color:var(--powder);box-shadow:0 0 0 4px rgba(188,214,234,.1),0 0 22px rgba(188,214,234,.38)}
 .ptn.is-root>i::after{background:var(--powder);transform:scale(1.1)}
@@ -1748,7 +1754,8 @@ details[open] .mx-sq{display:block}
 .wl-s:last-child::after{display:none}
 .wl-s.here::before{border-color:var(--v-accent);background:var(--v-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--v-accent) 22%,transparent)}
 .wl-k{font:500 10px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--v-muted)}
-.wl-c{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wl-c{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.wl-s>*{min-width:0}.wl-c .ptt-c{max-width:100%;box-sizing:border-box;line-height:1.25}   /* v2.137: was 3 px wider than a 320 px phone */
 .wl-c i{font-style:normal;font-size:12px;color:var(--v-muted)}
 .wl-c small{flex-basis:100%;font:400 12px/1.5 var(--f-ui);color:var(--v-muted)}
 .wl-c .ptm-j{white-space:nowrap;padding:9px 13px;font-size:13px}
@@ -2113,6 +2120,8 @@ html.kbd .touch-only{display:none}
 .sr-empty b{display:block;font:600 17px/1.3 var(--f-disp);letter-spacing:-.015em;color:#fff;margin-bottom:8px}
 .sr-empty p{margin:0;font:400 12.5px/1.6 var(--f-ui);color:var(--ink-2)}
 .sr-empty button{color:#fff;border-bottom:1px solid var(--hair-2);padding-bottom:1px}
+.sr-empty .nw{white-space:nowrap}
+html.home-tight1 #start .st-cool,html.home-tight2 .readout .ro-pick,html.home-tight2 .readout .ro-dots{display:none}   /* v2.137: see homeTight() */   /* v2.137: the comma after an example stays on its line */
 .sr-foot{display:flex;align-items:center;gap:16px;padding:11px 22px;border-top:1px solid rgba(255,255,255,.08);font:500 10.5px var(--f-ui);color:var(--ink-3)}
 .sr-foot kbd{margin-right:3px;padding:3px 5px}
 .sr-n{margin-left:auto;font:500 10.5px var(--f-mono)}
@@ -2875,7 +2884,7 @@ button.r8:active{opacity:.7;transition-duration:.1s}
 .q8-iat.q8-first{margin-top:26px}
 .q8-iat .q8-how,.q8-iat .q8-lv{margin-bottom:0}
 @media (max-width:720px){.pcard[data-go="dod"] .pc-foot .meta{display:none}}
-@media (max-width:720px){.q8-toc{flex-wrap:nowrap;overflow-x:auto;margin-right:-20px;padding-right:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.q8-toc::-webkit-scrollbar{display:none}.q8-toc button{flex:none}}
+@media (max-width:720px){.q8-toc{flex-wrap:nowrap;overflow-x:auto;margin-right:-18px;padding-right:18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.q8-toc::-webkit-scrollbar{display:none}.q8-toc button{flex:none}}
 
 .q8-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px;max-width:520px}
 .q8-lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 26px}
@@ -3015,7 +3024,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.136</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.137</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -4535,6 +4544,9 @@ function stillPlace(){
   still.R=Rr;
   var st=still.pic.style;st.left=(cx-half).toFixed(1)+"px";st.top=(cy-half).toFixed(1)+"px";st.width=st.height=(2*half).toFixed(1)+"px";
   var on={};(vw.labels||[]).forEach(function(L){on[L.i]=L;});
+  var pts=(vw.labels||[]).map(function(L){return [cx+L.x*Rr,cy+L.y*Rr];}), gap=72;
+  for(var a=0;a<pts.length;a++) for(var q=a+1;q<pts.length;q++) gap=Math.min(gap,Math.hypot(pts[a][0]-pts[q][0],pts[a][1]-pts[q][1]));
+  labelsEl.style.setProperty("--bt",Math.max(32,Math.floor(gap))+"px");
   labelEls.forEach(function(el,j){
     var L=on[j];
     if(!L){el.classList.add("off");el.classList.remove("front");el.style.opacity="0";return;}
@@ -4625,7 +4637,26 @@ function stillDraw(){
 
 /* ---------- sizing ---------- */
 var homeRefit=function(){};   /* set below: measure the home again on the next frame (a reminder appeared or left, so the still globe may need a new size) */
+/* v2.137: a short phone with an exam card and reminders left the wordmark and globe almost no room (54 px at 360x640, none
+   at 320x568), so the globe and the text slid over the wordmark. Below 150 px of room the home drops the "Coast Guard
+   can pay" line (Funding is on the strip), then the row of vendor hexagons (Browse vendors and the globe's planets
+   still open every vendor). */
+var HOME_ROOM=150;
+function homeTight(){
+  var h=document.documentElement;h.classList.remove("home-tight1","home-tight2");
+  if(app.getBoundingClientRect().width>=720||isShort()) return;
+  if(stageEl.getBoundingClientRect().height>=HOME_ROOM) return;
+  h.classList.add("home-tight1");
+  if(stageEl.getBoundingClientRect().height>=HOME_ROOM) return;
+  h.classList.add("home-tight2");
+}
+/* v2.137: on a phone the wordmark is held under the top bar, so on a crowded home it can't move up with the globe. The
+   globe may rise behind the lower part of the letters (as on a roomy home), never over most of the word: this is the
+   biggest radius that keeps its top below 55% of the capital letters' height. */
+function wordRoom(){var b=tt&&tt.bounds?tt.bounds():null;if(!b||!b.lines||!b.lines[2]) return Infinity;var c=b.lines[2].y;
+  return gcy-(c+(b.baseline-c)*(/home-tight/.test(document.documentElement.className)?.9:.55));}   /* a crowded home's small globe would hide whole letters: it stays under 90% of them */
 function resize(){
+  homeTight();
   var ar=app.getBoundingClientRect(), sr=stageEl.getBoundingClientRect();
   W=Math.max(1,ar.width);H=Math.max(1,ar.height);
   gcx=sr.left-ar.left+sr.width/2;gcy=sr.top-ar.top+sr.height/2;
@@ -4649,6 +4680,8 @@ function resize(){
         placeReadout();
         var Rf=stillFit(R0,ar);
         if(Rf<R0){R0=Rf;app.style.setProperty("--gr",R0.toFixed(1)+"px");}
+        for(var wi=0;mb0&&tt&&wi<3;wi++){tt.resize(W,H,gcy-R0*1.1,null);var cap=wordRoom();if(cap>=R0-.5) break;
+          R0=Math.max(30,cap);app.style.setProperty("--gr",R0.toFixed(1)+"px");}
       }
       still.R0=R0;
       if(still.mode==="draw"){still.R=R0;stillDraw();}else{if(still.shown<0) still.R=R0;stillPlace();}
@@ -4663,6 +4696,7 @@ function resize(){
   badgeBase=mobile?.36:short?.3:.25;
   var Rpx=mobile?Math.min(W*.46,sr.height*.38):short?Math.min(sr.width*.4,sr.height*.47):Math.min(W*.28,sr.height*.52);
   Rpx=Math.max(70,Rpx);
+  for(var wj=0;mobile&&tt&&wj<3;wj++){tt.resize(W,H,gcy-Rpx*1.1,null);var cap3=wordRoom();if(cap3>=Rpx-.5) break;Rpx=Math.max(30,cap3);}   /* v2.137: see wordRoom() */
   baseDist=H/(2*Rpx*Math.tan(camera.fov*Math.PI/360));
   camera.setViewOffset(W,H,W/2-gcx,H/2-gcy,W,H);
   camera.updateProjectionMatrix();
@@ -5103,7 +5137,7 @@ function vpMine(){
   var held={}, mine={}, order=[], study="", days=null;
   walLoad().forEach(function(e){held[e.c]=1;mine[e.c]=1;});
   var E=exLoad();
-  if(E&&!held[E.c]){study=E.c;days=Math.max(0,Math.ceil((exTarget(E)-new Date())/864e5));order.push(E.c);mine[E.c]=1;}
+  if(E&&!held[E.c]){study=E.c;days=Math.max(0,exDaysLeft(E));order.push(E.c);mine[E.c]=1;}
   var a=mpLoad();
   if(a) mpBuild(a).steps.forEach(function(x){mine[x.name]=1;if(!x.done&&!held[x.name]){if(!study) study=x.name;if(order.indexOf(x.name)<0) order.push(x.name);}});
   return {held:held,mine:mine,order:order,study:study,days:days};
@@ -5506,6 +5540,9 @@ function exLoad(){
 }
 function exSave(E){gSet(EX_KEY,E);}
 function exTarget(E){var d=exParse(E.d), p=E.t.split(":");d.setHours(+p[0],+p[1],0,0);return d;}
+/* v2.137: days to the exam by the calendar (0 = today, 1 = tomorrow), not by hours: rounding hours up made an exam in
+   3 minutes "1 day" away and tomorrow morning's exam "in 2 days" */
+function exDaysLeft(E){var d=exParse(E.d), n=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);}
 /* study domains for a cert: the guide's domains (both exams for two-exam certs), else null */
 function exDomains(name){
   var G=GUIDES[name];if(!G) return null;
@@ -5558,6 +5595,8 @@ function exStatus(P,E){
   var perDay=P.need/P.n;
   if(P.have>=P.need*.95) return {cls:"ok",t:"On track: the plan needs about "+P.need+" h and you'll have "+Math.round(P.have)+" h."};
   var hh=Math.ceil(perDay*2)/2;
+  /* v2.137: more than a full working day of study a day isn't advice anyone can follow (exam tomorrow: "100 h a day") */
+  if(hh>8) return {cls:"bad",t:"Not enough time for the whole plan: it needs about "+P.need+" h, and you have "+P.n+" study day"+(P.n===1?"":"s")+" left. Focus on your weakest domains, or move the date."};
   return {cls:"warn",t:"Tight: the plan needs about "+P.need+" h, and at "+E.h+" h a day you'll have "+Math.round(P.have)+" h. Study about "+hh+" h a day, add days, or move the date."};
 }
 /* calendar file (v2.69): RFC 5545 text, CRLF lines folded at 75 bytes. Study days are all-day events; the exam is a
@@ -5939,7 +5978,7 @@ function ptLines(L){
   return svg;
 }
 function ptNodeHTML(n){
-  return '<i aria-hidden="true"></i><span class="ptn-l"><b>'+gEsc(n.lab)+(n.goal?'<em>Your goal</em>':'')+'</b><small>'+n.sub+'</small></span>';
+  return '<i aria-hidden="true"></i><span class="ptn-l"><b>'+gEsc(n.lab)+(n.goal?'<em>Your goal</em>':'')+'</b><small>'+(n.goal?'<span class="ptn-gs">Your goal &middot; </span>':'')+n.sub+'</small></span>';
 }
 function ptAria(n){
   if(n.role==="parent") return "Back to IT, all fields";
@@ -6358,7 +6397,7 @@ function dkSync(){
 function dkDays(){
   var m=vpMine(), t=m.days===null?"":(m.days>999?"999+":m.days+"d");
   document.querySelectorAll("[data-dk-days]").forEach(function(x){x.hidden=!t;x.textContent=t;
-    var b=x.closest("button");if(b&&b.classList.contains("dk-ri")){var l="Countdown"+(t?": "+m.days+" days to your exam":"");b.setAttribute("aria-label",l);b.title=l;}});
+    var b=x.closest("button");if(b&&b.classList.contains("dk-ri")){var l="Countdown"+(t?": "+(m.days===0?"your exam is today":m.days===1?"your exam is tomorrow":m.days+" days to your exam"):"");b.setAttribute("aria-label",l);b.title=l;}});
   return m;
 }
 function dkHome(){if(state==="open") back();else if(sheetP>0) closeSheet();}
@@ -7248,6 +7287,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);});
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.137",d:"2026-12-03",t:"Small-phone fixes: the home keeps the title clear and shows at most 2 reminders, the countdown says today and tomorrow correctly, and several screens fit better."},
   {v:"2.136",d:"2026-12-02",t:"Code Lab: new SQL course. 30 labs, from SELECT and WHERE to joins, counts per group and a SQL injection project: the attack, spotting it in a web log, and the fix. Rows a query keeps light up."},
   {v:"2.135",d:"2026-12-02",t:"Code Lab: new PowerShell course. 30 labs, from Verb-Noun commands to a find-the-attacker project with Windows logon events. Pipes now show objects as small tables."},
   {v:"2.134",d:"2026-12-02",t:"Code Lab: new Git & GitHub course. 25 labs: save points, branches, merge conflicts, push and pull, pull requests, and undoing a bad change. Commits show as a chain of dots with their branch labels."},
@@ -7255,7 +7295,6 @@ var WHATS_NEW=[
   {v:"2.132",d:"2026-12-01",t:"Code Lab: Python is complete. Three new units (Functions; Reading files and logs; Project: failed-login report), 15 new labs. A running function and a file being read now show in the picture."},
   {v:"2.131",d:"2026-12-01",t:"Code Lab: four more Python units (Numbers and text; If, elif, else; Loops; Lists and dictionaries), 20 new labs. Lists show as a row of boxes with an arrow on the item a loop is on."},
   {v:"2.130",d:"2026-12-01",t:"Phones: drag the small tab on the home screen to pull the menu strip out. Guides show the section you are in (use Jump to for the list). Explore has no row of tabs. My certs cards say Passed."},
-  {v:"2.129",d:"2026-12-01",t:"New Code Lab page: learn Python by watching each line run, then fill in the blanks yourself. The first unit (Print and variables) has five short labs, and every lab works without typing."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -16607,7 +16646,7 @@ function srchRender(force,intro){
     html+='<div class="sr-empty sm"><p>Nothing in the certs or guides matches it yet. Try a cert name or a topic.</p></div>';
   } else if(!n){
     var q=sesc(srchIn.value.trim());
-    html+='<div class="sr-empty"><b>No match for “'+q+'”</b><p>Try a cert name, an exam code like <button type="button" data-try="SY0-701">SY0-701</button>, an acronym like <button type="button" data-try="SIEM">SIEM</button>, or a topic like <button type="button" data-try="port 3389">port 3389</button>.'+
+    html+='<div class="sr-empty"><b>No match for “'+q+'”</b><p>Try a cert name, an exam code like <span class="nw"><button type="button" data-try="SY0-701">SY0-701</button>,</span> an acronym like <span class="nw"><button type="button" data-try="SIEM">SIEM</button>,</span> or a topic like <button type="button" data-try="port 3389">port 3389</button>.'+
       (srchFilter!=="all"?' Or <button type="button" data-try-all>search all paths</button>.':'')+'</p></div>';
   }
   srchList.innerHTML=html;srchHl=srchList.querySelector(".sr-hl");
@@ -17811,10 +17850,10 @@ function stRender(){
   var h, links='';
   var EX=null, exMs=0;try{EX=exLoad();if(EX) exMs=exTarget(EX)-new Date();}catch(err){EX=null;}
   var mini=document.getElementById("ex-mini"), miniL=document.getElementById("ex-mini-l");
-  if(mini){if(EX&&exMs>0){var dl=Math.ceil(exMs/86400000);mini.textContent=dl;miniL.textContent=(dl===1?"day":"days")+" to "+EX.c.split(" ")[0];}else{mini.textContent="--";miniL.textContent="days to go";}}
+  if(mini){if(EX&&exMs>0){var dl=exDaysLeft(EX);mini.textContent=dl;miniL.textContent=dl===0?EX.c.split(" ")[0]+" is today":(dl===1?"day":"days")+" to "+EX.c.split(" ")[0];}else{mini.textContent="--";miniL.textContent="days to go";}}
   if(EX&&exMs>-86400000){
     var EP=exPlan(EX), tdy=exISO(new Date()), tk=EP.days.filter(function(x){return x.iso===tdy;})[0], dn=EP.days.filter(function(x){return EX.done.indexOf(x.iso)>=0;}).length;
-    var dleft=Math.ceil(exMs/86400000), when=exMs<=0?"is today":(dleft===1?"in 1 day":"in "+dleft+" days");
+    var dleft=exDaysLeft(EX), when=exMs<=0||dleft<=0?"is today":(dleft===1?"is tomorrow":"in "+dleft+" days");
     var sub2=exMs<=0?"Good luck. You've got this.":(tk?"Today: "+tk.title+" · "+EX.h+" h"+(EX.done.indexOf(tdy)>=0?" · done":""):"Rest day today");
     h='<button type="button" class="st-card" data-st="exam" style="--c:'+gEsc(VENDORS[findCert(EX.c).v].beacon)+';--p:'+(EP.n?(dn/EP.n):0).toFixed(3)+'" aria-label="'+gEsc("Exam countdown. "+EX.c+" "+when+". "+sub2)+'">'+
       '<span class="k">Exam countdown</span><span class="n">'+gEsc(EX.c.split(" · ")[0]+" "+when)+'</span><span class="s">'+gEsc(sub2)+'</span><span class="go" aria-hidden="true">&rarr;</span><span class="bar" aria-hidden="true"><i></i></span></button>';
@@ -17868,24 +17907,34 @@ function rtRender(){
     var closed=rtClosed();
     RETIRING.map(function(r){var p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(r.on);return {r:r,days:p?Math.round((Date.UTC(+p[1],p[2]-1,+p[3])-today)/864e5):NaN};})
       .filter(function(x){return x.days>=0&&x.days<=90&&closed.indexOf(x.r.id+"|"+x.r.ver)<0;})
-      .sort(function(a,b){return a.days-b.days;}).forEach(function(x){
+      .sort(function(a,b){return a.days-b.days;}).slice(0,1).forEach(function(x){   /* v2.137: only the soonest one */
         n++;var w=x.days===0?"today":x.days===1?"tomorrow":"in "+x.days+" days";
-        html+='<div class="st-rt"><a href="'+gEsc(x.r.src)+'" target="_blank" rel="noopener noreferrer"><b>'+gEsc(x.r.id+" "+x.r.ver)+'</b> retires '+gEsc(w)+' ('+gEsc(x.r.on)+'). Official page<span class="vh"> (opens in a new tab)</span></a>'+
+        var vs=x.r.ver.replace(/\s*\(.*\)$/,""), code=x.r.ver.slice(vs.length).trim();   /* v2.137: "V3"; the exam code goes to screen readers */
+        html+='<div class="st-rt"><a href="'+gEsc(x.r.src)+'" target="_blank" rel="noopener noreferrer" title="'+gEsc(x.r.id+" "+x.r.ver+": official page")+'"><b>'+gEsc(x.r.id+" "+vs)+'</b>'+(code?'<span class="vh"> '+gEsc(code)+'</span>':'')+' retires '+gEsc(w)+' ('+gEsc(x.r.on)+') <span aria-hidden="true">&#8599;</span><span class="vh">. Official page (opens in a new tab)</span></a>'+
           '<button type="button" data-rt="'+gEsc(x.r.id+"|"+x.r.ver)+'" aria-label="'+gEsc("Close the "+x.r.id+" "+x.r.ver+" retirement notice")+'">&times;</button></div>';});
   }
-  /* v2.122: a cert from My certs that expires within 6 months (or expired in the last 3) */
-  try{var cl=rtClosed();walLoad().forEach(function(e){var X=walExp(e);if(!X||X.never||X.left>6||X.left<-3) return;
-    var key="wal|"+e.c+"|"+walYM(X.y,X.m);if(cl.indexOf(key)>=0) return;n++;
-    var w=X.left<0?"expired":X.left===0?"expires this month":"expires in "+X.left+(X.left===1?" month":" months");
-    html+='<div class="st-rt wal-rt"><button type="button" class="st-rt-go" data-walhome="1"><b>'+gEsc(q8Short(e.c))+'</b> '+w+' ('+WAL_MO[X.m-1]+' '+X.y+'). How to renew</button>'+
-      '<button type="button" data-rt="'+gEsc(key)+'" aria-label="'+gEsc("Close the "+q8Short(e.c)+" renewal reminder")+'">&times;</button></div>';});}catch(err){}
+  /* v2.122: a cert from My certs that expires within 6 months (or expired in the last 3).
+     v2.137: two or more share one row (soonest first), so the home stack never grows past 2 notices */
+  try{var cl=rtClosed(), due=[];walLoad().forEach(function(e){var X=walExp(e);if(!X||X.never||X.left>6||X.left<-3) return;
+    var key="wal|"+e.c+"|"+walYM(X.y,X.m);if(cl.indexOf(key)<0) due.push({e:e,X:X,key:key});});
+    due.sort(function(a,b){return a.X.left-b.X.left;});
+    if(due.length===1){var e=due[0].e,X=due[0].X;n++;
+      var w=X.left<0?"expired":X.left===0?"expires this month":"expires in "+X.left+(X.left===1?" month":" months");
+      html+='<div class="st-rt wal-rt"><button type="button" class="st-rt-go" data-walhome="1"><b>'+gEsc(q8Short(e.c))+'</b> '+w+' ('+WAL_MO[X.m-1]+' '+X.y+') <span aria-hidden="true">&rarr;</span><span class="vh">. How to renew</span></button>'+
+        '<button type="button" data-rt="'+gEsc(due[0].key)+'" aria-label="'+gEsc("Close the "+q8Short(e.c)+" renewal reminder")+'">&times;</button></div>';}
+    else if(due.length>1){n++;
+      var nm=due.map(function(x){return q8Short(x.e.c);}), F=due[0].X;
+      var who=due.length===2?nm[0]+" and "+nm[1]:nm[0]+", "+nm[1]+" and "+(due.length-2)+" more";
+      html+='<div class="st-rt wal-rt"><button type="button" class="st-rt-go" data-walhome="1" title="'+gEsc("First one: "+WAL_MO[F.m-1]+" "+F.y)+'"><b>'+gEsc(who)+'</b> need renewing <span aria-hidden="true">&rarr;</span><span class="vh">. First one: '+WAL_MO[F.m-1]+' '+F.y+'. Open My certs</span></button>'+
+        '<button type="button" data-rt="'+gEsc(due.map(function(x){return x.key;}).join("\n"))+'" aria-label="'+gEsc("Close the reminder for "+due.length+" certs to renew")+'">&times;</button></div>';}
+  }catch(err){}
   el.innerHTML=html;el.hidden=!n;homeRefit();
 }
 rtRender();
 (function(){var el=document.getElementById("st-ret");if(el) el.addEventListener("click",function(e){
   if(e.target.closest("[data-walhome]")){if(state==="idle") goPage("wallet");return;}
   var b=e.target.closest("[data-rt]");if(!b) return;
-  var c=rtClosed();if(c.indexOf(b.dataset.rt)<0) c.push(b.dataset.rt);gSet("cgcp.retclosed",c.slice(-50));rtRender();var f=el.querySelector("a");if(f) f.focus();else{var m=document.querySelector("#st-act button");if(m) m.focus();}});})();
+  var c=rtClosed();b.dataset.rt.split("\n").forEach(function(k){if(c.indexOf(k)<0) c.push(k);});gSet("cgcp.retclosed",c.slice(-50));rtRender();var f=el.querySelector("a");if(f) f.focus();else{var m=document.querySelector("#st-act button");if(m) m.focus();}});})();
 /* v2.97: on wide screens the banner sits in the top bar, so it never pushes the exam/resume card up over the
    MyNextCert wordmark on short laptop screens (1280x620). Phones and narrow windows keep it on the home card stack. */
 (function(){var el=document.getElementById("st-ret"),top=document.getElementById("top-ret"),act=document.getElementById("st-act");
