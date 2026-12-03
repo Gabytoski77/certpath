@@ -1,4 +1,4 @@
-/* MyNextCert Code Lab engine v6 (our own code, not a third-party library).
+/* MyNextCert Code Lab engine v7 (our own code, not a third-party library).
    Loaded only when the Code Lab page opens. The service worker saves it the first time it is used.
 
    A lab is pre-written: nothing a learner picks or types is ever run as code. "Watch it run" replays the steps written
@@ -18,6 +18,11 @@
    v6 (PowerShell): a language can set what counts as one word when the code is colored (word: Get-Content is one
    word) and show an object's property names without quotes (pk). A pipe can carry objects: a part with cols (the
    property names shown) and rows (each object's values) shows them as a small table instead of lines of text.
+   v7 (SQL): a lab can hold a small database (lab.db: table name -> { c: column names, r: rows of text values }). It
+   shows as its tables; a step can light up the rows a query keeps (hit: table -> row positions; cut: true marks them
+   as rows about to be deleted), change tables (db: table -> its new rows, or null when it is dropped; changed cells
+   turn green) and show what a query hands back (res: { c, r }) in a Result box, in place of the Screen. A language
+   can set what starts a comment (cm: SQL uses --). Your turn can show a result table (turn.res) instead of out.
 
    The page builds every screen with createElement / textContent only (no innerHTML), so text from the language file
    can never turn into markup. */
@@ -32,8 +37,9 @@
   };
   var KW = /^(?:for|in|if|elif|else|while|def|return|import|from|not|and|or|True|False|None|print|len|range|input|int|str|float|break|continue|is|with|as|open)$/;
   /* the language in use: its keywords, how values show, whether ' and " are the same answer, its words for a test's result */
-  var KWX = KW, PLAIN = false, TF = ["True", "False"], WORD = "[A-Za-z_]\\w*", PK = false;
+  var KWX = KW, PLAIN = false, TF = ["True", "False"], WORD = "[A-Za-z_]\\w*", PK = false, CM = "#.*$";
   function useLang(L) {
+    CM = L && L.cm ? L.cm : "#.*$";
     KWX = L && L.kw ? new RegExp("^(?:" + L.kw + ")$") : KW;
     WORD = L && L.word ? L.word : "[A-Za-z_]\\w*";
     PK = !!(L && L.pk);
@@ -210,7 +216,7 @@
     var bits = String(text).split(/§(\d+)§/), i;
     for (i = 0; i < bits.length; i++) {
       if (i % 2) { line.appendChild(part(+bits[i])); continue; }
-      var re = new RegExp("(\"[^\"]*\"|'[^']*')|(#.*$)|(\\b\\d+(?:\\.\\d+)?\\b)|(" + WORD + ")", "g"), s = bits[i], last = 0, m;
+      var re = new RegExp("(\"[^\"]*\"|'[^']*')|(" + CM + ")|(\\b\\d+(?:\\.\\d+)?\\b)|(" + WORD + ")", "g"), s = bits[i], last = 0, m;
       while ((m = re.exec(s))) {
         if (m.index > last) line.appendChild(document.createTextNode(s.slice(last, m.index)));
         var c = m[1] ? "s" : m[2] ? "c" : m[3] ? "n" : KWX.test(m[4]) ? "k" : "";
@@ -221,14 +227,39 @@
     }
   }
 
+  /* v7: a table of text values: 1 to 4 column names (c) and at most 6 rows (r), one value per column. Laid out with
+     2 spaces between columns it must fit 30 characters, so it fits next to the strip on a 320 px phone. */
+  function gridOk(g) {
+    if (!g || !Array.isArray(g.c) || !g.c.length || g.c.length > 4 || !Array.isArray(g.r) || g.r.length > 6) return false;
+    if (g.c.some(function (t) { return typeof t !== "string" || !t; }) || g.r.some(function (x) { return !Array.isArray(x) || x.length !== g.c.length || x.some(function (t) { return typeof t !== "string"; }); })) return false;
+    return g.c.reduce(function (n, t, k) { return n + Math.max.apply(null, [t.length].concat(g.r.map(function (x) { return x[k].length; }))); }, 0) + 2 * (g.c.length - 1) <= 30;
+  }
+  /* which cells a change made: a table that is new, rows added at the end (INSERT), or cells that changed in place
+     (UPDATE). Fewer rows than before (DELETE) marks nothing: the step before showed which rows go. */
+  function gridNew(old, now) {
+    if (!old) return { all: true };
+    var m = {};
+    if (now.r.length < old.r.length) return m;
+    now.r.forEach(function (row, i) {
+      row.forEach(function (v, k) { if (i >= old.r.length || old.r[i][k] !== v || old.c[k] !== now.c[k]) { m[i] = m[i] || {}; m[i][k] = 1; } });
+    });
+    return m;
+  }
   /* what the computer holds after the first n steps of a lab */
   function stateAt(lab, n) {
     var vars = [], seen = {}, out = [], fresh = {}, freshOut = -1, lines = [], st = null, i, files = {}, names = [], put = {};
     var R = lab.repo ? gitApply(null, lab.repo).r : null, gf = null, ga;
+    var tabs = {}, tnames = [], tnew = {};
+    Object.keys(lab.db || {}).forEach(function (t) { tnames.push(t); tabs[t] = lab.db[t]; });
     Object.keys(lab.files || {}).forEach(function (f) { names.push(f); files[f] = lab.files[f]; });
     for (i = 0; i < n; i++) {
-      st = lab.steps[i]; fresh = {}; freshOut = -1; put = {}; gf = null;
+      st = lab.steps[i]; fresh = {}; freshOut = -1; put = {}; gf = null; tnew = {};
       if (st.git) { ga = gitApply(R, st.git); R = ga.r; gf = ga.f; }
+      if (st.db) Object.keys(st.db).forEach(function (t) {
+        if (st.db[t] == null) { delete tabs[t]; tnames = tnames.filter(function (x) { return x !== t; }); return; }
+        if (!(t in tabs)) tnames.push(t);
+        tnew[t] = gridNew(tabs[t], st.db[t]); tabs[t] = st.db[t];
+      });
       if (st.put) Object.keys(st.put).forEach(function (f) { if (!(f in files)) names.push(f); files[f] = st.put[f]; put[f] = 1; });
       [st.set, st.obj].forEach(function (src, isObj) {
         if (src) Object.keys(src).forEach(function (k) {
@@ -240,7 +271,8 @@
     }
     if (st) lines = [].concat(st.ln);
     return { vars: vars, out: out, fresh: fresh, freshOut: freshOut, lines: lines, step: st, prev: n > 1 ? lab.steps[n - 2] : null, repo: R, gitNew: gf,
-      files: names.map(function (f) { return { name: f, lines: files[f], put: !!put[f] }; }) };
+      files: names.map(function (f) { return { name: f, lines: files[f], put: !!put[f] }; }),
+      tables: tnames.map(function (t) { return { name: t, g: tabs[t], nw: tnew[t] || {} }; }) };
   }
 
   /* v5: a repo's commits and labels must make sense at every step (every label and parent points at a commit) */
@@ -298,7 +330,8 @@
           var lns = [].concat(s.ln);
           if (!lns.length || lns.some(function (n) { return !(n >= 1 && n <= lab.code.length); })) no(w, "step " + (k + 1) + " points at a line that isn't there");
           if (!s.cap || !s.why || s.cap.length > 90 || s.why.length > 150) no(w, "step " + (k + 1) + " needs cap (90) and why (150)");
-          if (!s.set && s.out == null && s.is == null && !s.obj && !s.fn && !s.put && !s.pipe && !s.git) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
+          if (!s.set && s.out == null && s.is == null && !s.obj && !s.fn && !s.put && !s.pipe && !s.git && !s.db && !s.res && !s.hit) no(w, "step " + (k + 1) + " stores nothing, prints nothing and tests nothing");
+          if (s.res && !gridOk(s.res)) no(w, "step " + (k + 1) + ": res needs c and r (at most 4 columns, 6 rows, 30 wide)");
           if (s.put) Object.keys(s.put).forEach(function (f) { if (!shortLines(s.put[f], 6, 30)) no(w, "step " + (k + 1) + ": file " + f + " can hold at most 6 lines of at most 30 characters"); });
           if (s.pipe && (!Array.isArray(s.pipe) || s.pipe.length < 2 || s.pipe.length > 5 || s.pipe.some(function (p) { return !p || typeof p.cmd !== "string" || !p.cmd || p.cmd.length > 33 || (p.cols ? !objRows(p) : !shortLines(p.out, 6, 30)); })))
             no(w, "step " + (k + 1) + ": a pipe is 2 to 5 commands (cmd, at most 33 characters) each with out (at most 6 lines of 30) or cols and rows (at most 6 objects, a table at most 30 wide)");
@@ -307,6 +340,17 @@
           if ((s.is != null) !== (s.ask != null) || (s.is != null && typeof s.is !== "boolean")) no(w, "step " + (k + 1) + ": a test needs ask (the test with its values) and is (true or false)");
         });
         if (lab.repo || (Array.isArray(lab.steps) && lab.steps.some(function (s) { return s.git; }))) gitCheck(lab, no.bind(null, w));
+        /* v7: every table fits a phone at every step, and lit rows are rows that table has right then */
+        if (lab.db || (Array.isArray(lab.steps) && lab.steps.some(function (s) { return s.db || s.hit; }))) {
+          var tb = {};
+          Object.keys(lab.db || {}).forEach(function (t) { if (!gridOk(lab.db[t])) no(w, "table " + t + " needs c and r (at most 4 columns, 6 rows, 30 wide)"); tb[t] = lab.db[t]; });
+          (lab.steps || []).forEach(function (s, k) {
+            Object.keys(s.db || {}).forEach(function (t) { if (s.db[t] == null) delete tb[t]; else if (!gridOk(s.db[t])) no(w, "step " + (k + 1) + ": table " + t + " needs c and r (at most 4 columns, 6 rows, 30 wide)"); else tb[t] = s.db[t]; });
+            Object.keys(s.hit || {}).forEach(function (t) {
+              if (!tb[t] || !Array.isArray(s.hit[t]) || s.hit[t].some(function (x) { return !(x >= 0 && x < tb[t].r.length && x === Math.floor(x)); })) no(w, "step " + (k + 1) + " lights a row " + t + " doesn't have");
+            });
+          });
+        }
         if (!T || !T.task || !Array.isArray(T.code) || !Array.isArray(T.chips) || !Array.isArray(T.blanks)) { no(w, "needs a Your turn part"); return; }
         var found = T.code.join("\n").match(/§\d+§/g) || [];
         if (found.length !== T.blanks.length || found.some(function (f, k) { return f !== "§" + k + "§"; })) no(w, "the blanks in the code must be §0§, §1§... in order, one per entry in blanks");
@@ -317,12 +361,34 @@
           T.chips.forEach(function (c) { if (oks.indexOf(norm(c, strict)) < 0 && !(b.no && b.no[c])) no(w, "blank " + k + ": chip " + c + " has no reason why it is wrong"); });
         });
         if (T.chips.length < 2 || T.chips.length > 6) no(w, "needs 2 to 6 chips");
-        if (!Array.isArray(T.out) || !T.out.length || !T.done) no(w, "needs out and done");
+        if (T.res != null && !gridOk(T.res)) no(w, "Your turn: res needs c and r (at most 4 columns, 6 rows, 30 wide)");
+        if (((!Array.isArray(T.out) || !T.out.length) && !T.res) || !T.done) no(w, "needs out (or res) and done");
         if (!Array.isArray(T.hints) || T.hints.length !== 3) no(w, "needs exactly 3 hints");
       });
     });
     return bad;
   }
+
+  /* v7: a table of the database or a result: column names on top, one row per record.
+     opt: { hit: row positions a query keeps, cut: they are about to be deleted, nw: the cells this step changed } */
+  function gridView(g, opt, cls) {
+    opt = opt || {};
+    var t = el("table", "lb-sl lb-st lb-db" + (cls ? " " + cls : "") + (opt.nw && opt.nw.all ? " new" : "")), hr = el("tr"), tb = el("tbody"), lit = {};
+    (opt.hit || []).forEach(function (i) { lit[i] = 1; });
+    g.c.forEach(function (c) { var th = el("th", null, c); th.scope = "col"; hr.appendChild(th); });
+    g.r.forEach(function (row, i) {
+      var tr = el("tr", lit[i] ? (opt.cut ? "cut" : "hit") : null), m = opt.nw && !opt.nw.all ? opt.nw[i] : null;
+      row.forEach(function (v, k) {
+        var td = el("td", m && m[k] ? "new" : null, v);
+        if (!k && lit[i]) td.appendChild(el("span", "vh", opt.cut ? " (to delete)" : " (kept)"));
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    if (!g.r.length) { var td = el("td", "lb-fx", "no rows"); td.colSpan = g.c.length; tb.appendChild(add(el("tr"), td)); }
+    return add(t, add(el("thead"), hr), tb);
+  }
+  function rows(n) { return n + (n === 1 ? " row" : " rows"); }
 
   /* api: { load(), save(obj), lite(), reduced, langs() -> [{id, name, tag, blurb}], lang(id) -> Promise<bool>, top() } */
   function mount(host, api) {
@@ -459,6 +525,8 @@
       var stores = lb.steps.some(function (s) { return s.set || s.obj || s.fn; });
       /* v5: a lab with a repo shows it; the Files row only when some step has changed or staged files, GitHub only when there is a copy there */
       var hasRepo = !!lb.repo || lb.steps.some(function (s) { return s.git; }), repo = hasRepo ? el("div", "lb-rp") : null, ropt = { areas: false, gh: false };
+      /* v7: a lab with a database shows its tables, and a Result box (what the line hands back) in place of the Screen */
+      var isDb = !!lb.db || lb.steps.some(function (s) { return s.db || s.res || s.hit; }), dbv = isDb ? el("div", "lb-dbv") : null;
       if (hasRepo) [lb.repo].concat(lb.steps.map(function (s) { return s.git; })).forEach(function (g) {
         if (!g) return;
         if (["sg", "ch", "nw", "cf"].some(function (k) { return g[k] && g[k].length; })) ropt.areas = true;
@@ -483,6 +551,15 @@
           });
         }
         if (repo) { while (repo.firstChild) repo.removeChild(repo.firstChild); repo.appendChild(repoView(st.repo, st.gitNew, ropt)); drawGraphs(); }
+        if (dbv) {
+          while (dbv.firstChild) dbv.removeChild(dbv.firstChild);
+          var hit = (st.step && st.step.hit) || {}, cut = !!(st.step && st.step.cut);
+          if (!st.tables.length) add(dbv, el("p", "lb-plab", "Tables"), el("p", "lb-none", "No tables yet."));
+          st.tables.forEach(function (t) {
+            var h = hit[t.name], say = "Table " + t.name + " · " + (h ? h.length + " of " + rows(t.g.r.length) + (cut ? " to delete" : " kept") : rows(t.g.r.length)) + (t.nw.all ? " · new" : "");
+            add(dbv, el("p", "lb-plab", say), add(el("div", "lb-dbw"), gridView(t.g, { hit: h, cut: cut, nw: t.nw })));
+          });
+        }
         /* a pipe: each command, the lines it hands to the next one, and where the last lines go */
         while (pipe.firstChild) pipe.removeChild(pipe.firstChild);
         pipe.hidden = !(st.step && st.step.pipe);
@@ -533,9 +610,18 @@
         }
         if (st.step && st.step.is != null) add(vars, el("p", "lb-plab lb-ck", "Test"),
           add(el("div", "lb-test " + (st.step.is ? "t" : "f")), el("span", "lb-ask", st.step.ask), el("span", "lb-is", st.step.is ? TF[0] : TF[1])));
+        if (isDb) {
+          /* v7: only what this line hands back: a result table, an error, or nothing (a line that changes a table) */
+          var sr = st.step && st.step.res, so = st.step && st.step.out != null ? [].concat(st.step.out) : null;
+          out.appendChild(el("p", "lb-plab", "Result" + (sr ? " · " + rows(sr.r.length) : "")));
+          if (sr) out.appendChild(add(el("div", "lb-dbw"), gridView(sr, null, "lb-rt")));
+          else if (so && so.length) so.forEach(function (o) { out.appendChild(el("p", "lb-ol new", o)); });
+          else out.appendChild(el("p", "lb-none", st.step && st.step.db ? "This line changes a table. It hands back no rows." : "No result yet."));
+        } else {
         out.appendChild(el("p", "lb-plab", "Screen"));
         if (!st.out.length) out.appendChild(el("p", "lb-none", "Nothing printed yet."));
         else st.out.forEach(function (o, k) { out.appendChild(el("p", "lb-ol" + (k === st.freshOut ? " new" : ""), o)); });
+        }
         cap.textContent = st.step ? st.step.cap : "Press Next to run line 1.";
         while (why.firstChild) why.removeChild(why.firstChild);
         if (st.step) add(why, el("b", null, "This line: "), document.createTextNode(st.step.why));
@@ -565,7 +651,7 @@
         if (S.step < n) { timer = setInterval(function () { if (S.step < n) { S.step++; render(true); } else stop(); }, 1700); paintPlay(); }
       });
       add(ctl, bBack, still() ? null : bPlay, pos, bNext);
-      add(pic, files, repo, vars, pipe, out, cap);
+      add(pic, files, repo, dbv, vars, pipe, out, cap);
       add(host, add(card, fileBar(lb), add(body, code, pic), ctl), why);
       render();
     }
@@ -617,10 +703,11 @@
         var r = t.res, okNow = r && r.ok;
         while (res.firstChild) res.removeChild(res.firstChild);
         while (row.firstChild) row.removeChild(row.firstChild);
-        res.appendChild(el("p", "lb-plab", "Screen"));
+        res.appendChild(el("p", "lb-plab", T.res ? (r && r.ok ? (T.res.n ? "Table " + T.res.n + " now · " : "Result · ") + rows(T.res.r.length) : "Result") : "Screen"));
         if (!r) res.appendChild(el("p", "lb-none", "Fill the blanks, then press Run."));
         else if (r.ok) {
-          T.out.forEach(function (o) { res.appendChild(el("p", "lb-ol new", o)); });
+          if (T.res) res.appendChild(add(el("div", "lb-dbw"), gridView(T.res, null, "lb-rt")));
+          else T.out.forEach(function (o) { res.appendChild(el("p", "lb-ol new", o)); });
           res.appendChild(add(el("p", "lb-good"), icon("check"), document.createTextNode("Correct. " + T.done)));
         } else res.appendChild(el("p", "lb-bad", r.msg));
         var bRun = btn(okNow ? "lb-gb" : "lb-wb"), U = L().units[S.u], last = S.l === U.labs.length - 1, more = S.u < L().units.length - 1, bNext;
@@ -692,5 +779,5 @@
     return { stop: stop };
   }
 
-  window.CODELAB = { v: 6, mount: mount, check: check, stateAt: stateAt };
+  window.CODELAB = { v: 7, mount: mount, check: check, stateAt: stateAt };
 })();
