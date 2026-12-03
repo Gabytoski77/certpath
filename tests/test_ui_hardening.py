@@ -185,3 +185,55 @@ def test_search_hint_keeps_its_commas(site):
     p.wait_for_timeout(500)
     lines = p.evaluate("""[...document.querySelectorAll('.sr-empty p .nw')].map(s => { const r = s.getClientRects(); return [s.textContent, r.length]; })""")
     assert [x[0] for x in lines] == ["SY0-701,", "SIEM,"] and all(n == 1 for _, n in lines), lines
+
+
+# ---- v2.139: leftovers from the same check --------------------------------------------------------------------------
+NODES = """[...document.querySelectorAll('#pt-tracks .ptn')].filter(e => e.offsetParent && getComputedStyle(e).opacity !== '0')
+  .map(e => { const r = e.getBoundingClientRect(); return [e.dataset.ptk, r.left, r.top, r.right, r.bottom]; })"""
+
+
+def _no_node_overlap(p):
+    n = p.evaluate(NODES)
+    assert len(n) >= 4, n
+    bad = [(a[0], b[0]) for i, a in enumerate(n) for b in n[i + 1:]
+           if min(a[3], b[3]) - max(a[1], b[1]) > .5 and min(a[4], b[4]) - max(a[2], b[2]) > .5]
+    assert not bad, "career tree tap areas overlap: %s" % bad
+    assert min(r[4] - r[2] for r in n) >= 24, "a career tree tap area is under 24 px"
+
+
+@pytest.mark.parametrize("device", ["small320", "iphone13"])
+def test_career_tree_tap_areas_never_overlap(site, device):
+    p = site(device).page
+    _go(p, "paths")
+    _no_node_overlap(p)                                   # the six fields
+    most = p.evaluate("[...document.querySelectorAll('#pt-tracks .ptn.is-kid')].map(e => e.dataset.ptk)")
+    for k in most:                                         # every field's jobs
+        p.click("#pt-tracks .ptn[data-ptk='%s']" % k)
+        p.wait_for_timeout(900)
+        _no_node_overlap(p)
+        p.click("#pt-tracks .ptn[data-ptk='it']")
+        p.wait_for_timeout(900)
+
+
+def test_planet_tap_circles_stay_on_screen_at_200_zoom(site):
+    p = site("zoom200").page
+    r = p.evaluate("""(() => { const box = document.getElementById('labels').getBoundingClientRect();
+        return [...document.querySelectorAll('#labels .bl:not(.off) button')].map(b => { const r = b.getBoundingClientRect();
+          return [b.getAttribute('aria-label'), Math.round(r.left - box.left), Math.round(box.right - r.right), Math.round(r.width)]; }); })()""")
+    assert r
+    for name, left, right, w in r:
+        assert left >= -1 and right >= -1, "%s's tap circle runs off the screen: %s" % (name, (left, right, w))
+        assert w >= 24, name
+
+
+def test_home_text_links_have_24px_tap_areas(site):
+    p = site("iphone13").page
+    hit = p.evaluate("""(() => { const out = [];
+        for (const e of [document.querySelector('.st-cool'), ...document.querySelectorAll('#st-links button')]) {
+          if (!e || !e.offsetParent) continue;
+          const r = e.getBoundingClientRect(), x = r.left + r.width / 2, extra = Math.max(0, (24 - r.height) / 2) - .5;
+          const on = y => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+          out.push([e.textContent.trim().slice(0, 20), on(r.top - extra), on(r.bottom + extra)]); }
+        return out; })()""")
+    assert len(hit) >= 2, hit
+    assert all(a and b for _, a, b in hit), hit

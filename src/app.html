@@ -159,6 +159,8 @@ button,summary,[role="button"]{-webkit-user-select:none;user-select:none;-webkit
 .st-links button{padding:6px 0 5px;font:500 12.5px/1 var(--f-ui);color:#c4cdd7;border-bottom:1px solid rgba(255,255,255,.2);transition:color .2s var(--ez),border-color .2s var(--ez)}
 @media (hover:hover) and (pointer:fine){.st-links button:hover{color:#fff;border-color:var(--powder)}}
 .st-links button:active{opacity:.7;transition-duration:.1s}
+/* v2.139: these two text links are 17 px and 21 px tall; an invisible edge makes each tap area at least 24 px (the minimum) without moving anything */
+.st-cool,.st-links button{position:relative}.st-cool::after{content:"";position:absolute;inset:-4px 0}.st-links button::after{content:"";position:absolute;inset:-2px 0}
 .st-card{--c:var(--powder);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;row-gap:5px;width:100%;max-width:300px;box-sizing:border-box;padding:14px 14px 15px 18px;border-radius:18px;text-align:left;
   background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid rgba(188,214,234,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 34px -20px rgba(0,0,0,.9);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .25s var(--ez),border-color .25s var(--ez),background .25s var(--ez)}
@@ -1605,11 +1607,12 @@ details[open] .mx-sq{display:block}
 /* ---------- path tree v2.19: IT root -> fields -> jobs, with job data ---------- */
 .ptree .pt-map{aspect-ratio:400/340;max-width:500px}
 .pt-head .pt-sum{max-width:none}
-.ptn{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;border-radius:50%;z-index:1;-webkit-tap-highlight-color:transparent;
+/* v2.139: a node is never bigger than the closest row gap (54 of the tree's 400 units), so neighbours' tap areas don't overlap on small phones */
+.ptn{position:absolute;width:min(44px,13.5%);aspect-ratio:1;margin:max(-22px,-6.75%) 0 0 max(-22px,-6.75%);display:grid;place-items:center;border-radius:50%;z-index:1;-webkit-tap-highlight-color:transparent;
   transition:left .64s var(--ez),top .64s var(--ez),opacity .42s var(--ez),transform .5s var(--ez);transition-delay:var(--d,0ms)}
 .ptn>i{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:#11161d;display:grid;place-items:center;transition:transform .6s var(--ez),border-color .3s var(--ez),box-shadow .4s var(--ez)}
 .ptn>i::after{content:"";width:8px;height:8px;border-radius:50%;background:rgba(236,235,232,.55);transition:background .3s var(--ez),transform .3s var(--ez)}
-.ptn-l{position:absolute;left:22px;top:22px;display:grid;gap:4px;text-align:left;white-space:nowrap;transform:translate(14px,-50%);transition:transform .64s var(--ez);transition-delay:var(--d,0ms)}
+.ptn-l{position:absolute;left:50%;top:50%;display:grid;gap:4px;text-align:left;white-space:nowrap;transform:translate(14px,-50%);transition:transform .64s var(--ez);transition-delay:var(--d,0ms)}
 .ptn-l b{font:600 13.5px/1.1 var(--f-disp);letter-spacing:-.01em;color:var(--ink-2);transition:color .3s var(--ez),font-size .5s var(--ez)}
 .ptn-l small{font:500 10px/1.2 var(--f-mono);color:var(--ink-3);letter-spacing:.01em}
 .ptn-gs{display:none;color:var(--accent)}
@@ -3025,7 +3028,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.138</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.139</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -4547,11 +4550,14 @@ function stillPlace(){
   var on={};(vw.labels||[]).forEach(function(L){on[L.i]=L;});
   var pts=(vw.labels||[]).map(function(L){return [cx+L.x*Rr,cy+L.y*Rr];}), gap=72;
   for(var a=0;a<pts.length;a++) for(var q=a+1;q<pts.length;q++) gap=Math.min(gap,Math.hypot(pts[a][0]-pts[q][0],pts[a][1]-pts[q][1]));
-  labelsEl.style.setProperty("--bt",Math.max(32,Math.floor(gap))+"px");
+  var bt=Math.max(32,Math.floor(gap)), W=labelsEl.clientWidth||innerWidth;
+  labelsEl.style.setProperty("--bt",bt+"px");
   labelEls.forEach(function(el,j){
     var L=on[j];
-    if(!L){el.classList.add("off");el.classList.remove("front");el.style.opacity="0";return;}
-    el.style.transform="translate("+(cx+L.x*Rr).toFixed(1)+"px,"+(cy+L.y*Rr).toFixed(1)+"px)";
+    if(!L){el.classList.add("off");el.classList.remove("front");el.style.opacity="0";el.style.removeProperty("--bt");return;}
+    var px=cx+L.x*Rr, edge=Math.floor(2*Math.min(px,W-px));   /* v2.139: a planet near the side of the screen gets a smaller tap circle that stays on screen (200% zoom) */
+    if(edge<bt) el.style.setProperty("--bt",Math.max(24,edge)+"px");else el.style.removeProperty("--bt");
+    el.style.transform="translate("+px.toFixed(1)+"px,"+(cy+L.y*Rr).toFixed(1)+"px)";
     el.style.setProperty("--mt",(L.mt*Rr).toFixed(0)+"px");el.style.opacity="1";
     el.classList.remove("off");el.classList.toggle("front",!!L.front);
   });
@@ -7288,6 +7294,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);});
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.139",d:"2026-12-03",t:"PBQ fixes: stricter firewall and hydra grading, PT1 API shows port 9201, ATT&CK T1039 added. SC-500 and Snow Family notes updated. Bigger tap areas on small screens."},
   {v:"2.138",d:"2026-12-03",t:"PBQ fix: the command and answer lists in the practice-exam PBQs (terminal, pentest lab, SOC simulator) showed black until you pointed at an item. Every choice is readable now."},
   {v:"2.137",d:"2026-12-03",t:"Small-phone fixes: the home keeps the title clear and shows at most 2 reminders, the countdown says today and tomorrow correctly, and several screens fit better."},
   {v:"2.136",d:"2026-12-02",t:"Code Lab: new SQL course. 30 labs, from SELECT and WHERE to joins, counts per group and a SQL injection project: the attack, spotting it in a web log, and the fix. Rows a query keeps light up."},
@@ -7295,7 +7302,6 @@ var WHATS_NEW=[
   {v:"2.134",d:"2026-12-02",t:"Code Lab: new Git & GitHub course. 25 labs: save points, branches, merge conflicts, push and pull, pull requests, and undoing a bad change. Commits show as a chain of dots with their branch labels."},
   {v:"2.133",d:"2026-12-02",t:"Code Lab: new Bash course. 40 labs on the Linux command line, from pwd and ls to grep, pipes and a find-the-attacker project. Pipes show each command's lines flowing into the next."},
   {v:"2.132",d:"2026-12-01",t:"Code Lab: Python is complete. Three new units (Functions; Reading files and logs; Project: failed-login report), 15 new labs. A running function and a file being read now show in the picture."},
-  {v:"2.131",d:"2026-12-01",t:"Code Lab: four more Python units (Numbers and text; If, elif, else; Loops; Lists and dictionaries), 20 new labs. Lists show as a row of boxes with an arrow on the item a loop is on."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -11580,7 +11586,7 @@ GUIDES["Cloud Practitioner"]={
         {n:"1.0",name:"Cloud Concepts",w:24,obj:[
           ["Benefits of the AWS Cloud","Pay only for what you use, AWS's lower prices from huge scale, speed and agility, going global in minutes, high availability and elasticity, and no more guessing how much hardware to buy."],
           ["Design principles","The six pillars of the Well-Architected Framework: operational excellence, security, reliability, performance efficiency, cost optimization and sustainability."],
-          ["Migration benefits and strategies","The Cloud Adoption Framework (CAF) and its perspectives; migration strategies such as rehost (lift and shift), replatform, refactor, repurchase, retain and retire; tools like the Snow Family and Database Migration Service."],
+          ["Migration benefits and strategies","The Cloud Adoption Framework (CAF) and its perspectives; migration strategies such as rehost (lift and shift), replatform, refactor, repurchase, retain and retire; tools like Database Migration Service and the Snow Family (no longer sold to new customers since Nov 7, 2025, but older study material still uses it)."],
           ["Cloud economics","Fixed vs variable cost; on-premises costs you stop paying, like power, cooling and hardware refresh; licensing (bring your own vs included); right-sizing; the value of managed services and automation."]]},
         {n:"2.0",name:"Security and Compliance",w:30,obj:[
           ["The shared responsibility model","AWS secures the cloud itself: buildings, hardware, the network and the services' software. You secure what you put in it: your data, IAM, security groups and, on EC2, the operating system. The split shifts by service (EC2 vs RDS vs Lambda)."],
@@ -11773,7 +11779,7 @@ GUIDES["Solutions Architect Associate"]={
           ["High-performing and elastic compute","EC2 instance families and sizes, Auto Scaling, Lambda, containers on ECS and EKS, Fargate; decoupling so each tier scales on its own."],
           ["High-performing databases","RDS vs Aurora vs DynamoDB; read replicas; RDS Proxy; caching with ElastiCache and DynamoDB Accelerator (DAX); picking the engine and capacity."],
           ["High-performing networks","CloudFront and Global Accelerator; VPC subnets and routing; Transit Gateway, VPC peering and PrivateLink; load balancer types; Direct Connect and VPN."],
-          ["Data ingestion and transformation","Streaming with Kinesis; ETL with Glue; querying S3 with Athena; data lakes with Lake Formation; moving data with DataSync and the Snow Family; dashboards with QuickSight."]]},
+          ["Data ingestion and transformation","Streaming with Kinesis; ETL with Glue; querying S3 with Athena; data lakes with Lake Formation; moving data with DataSync and the Snow Family (still on AWS's in-scope list, but new customers can't order it since Nov 7, 2025); dashboards with QuickSight."]]},
         {n:"4.0",name:"Design Cost-Optimized Architectures",w:20,obj:[
           ["Cost-optimized storage","S3 storage classes, lifecycle rules and Intelligent-Tiering; right-sized EBS volumes; backup retention; tracking with Cost Explorer and Budgets."],
           ["Cost-optimized compute","On-Demand vs Savings Plans vs Reserved vs Spot; right-sizing; Graviton instances; Auto Scaling to match demand; Lambda for spiky loads."],
@@ -11920,6 +11926,7 @@ GUIDES["Solutions Architect Associate"]={
     {lab:"DoD 8140",big:"Not listed",text:"No AWS cert is on the DoD 8140 matrix (V3.0). For a coded billet, you still need one that is, like Security+, Cloud+ or CCSP.",after:"Defense contractors often ask for both: an 8140 cert to meet the contract and an AWS cert to do the work."},
     {lab:"Pay for it",big:"$150",text:"Check that CG COOL lists the credential before you request funding.",after:"If you passed another AWS exam first, use your 50% discount voucher. After you get out, the VA reimburses AWS exam fees under any GI Bill with an education benefit."}],
   sources:[
+    ["AWS docs: Snowball Edge no longer available to new customers (from Nov 7, 2025)","https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"],
     ["AWS: Solutions Architect Associate exam page (130 minutes, 65 questions, $150)","https://aws.amazon.com/certification/certified-solutions-architect-associate/"],
     ["AWS: SAA-C03 exam guide (domains, 50 scored + 15 unscored, 720)","https://docs.aws.amazon.com/aws-certification/latest/examguides/solutions-architect-associate-03.html"],
     ["AWS: SAA-C03 exam guide PDF (task statements, change history)","https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf"],
@@ -12481,7 +12488,7 @@ GUIDES["Cloud and AI Security Engineer"]={
   objSub:"Four skill areas and 12 objectives from Microsoft's SC-500 study guide. Tick them off as you study; progress saves on this device.",
   versions:{
     cur:{code:"SC-500",label:"2026",status:"New in 2026 · passing 700",
-      note:"Replaced AZ-500, which retired Aug 31, 2026; AZ-500 can't be taken or renewed anymore, and it wasn't converted. SC-500 is out of beta. Microsoft's page gives 120 minutes and says the exam may include interactive parts (labs).",
+      note:"Replaced AZ-500, which retired Aug 31, 2026; AZ-500 can't be taken or renewed anymore, and it wasn't converted. Microsoft's pages disagree on beta: the cert page still says beta (beta results aren't scored right away), but the study guide doesn't. The cert page gives 120 minutes and says the exam may include interactive parts (labs).",
       numbered:true,onote:"Official Microsoft skill areas and objectives, in plain words. Microsoft gives weight ranges (20–25%, 25–30%, 20–25%, 20–25%); the bars use the middle of each range.",
       domains:[
         {n:"1.0",name:"Manage identity, access, and governance",w:24,obj:[
@@ -12537,7 +12544,7 @@ GUIDES["Cloud and AI Security Engineer"]={
     ["Learn","Read the SC-500 study guide line by line, then the Microsoft Learn docs for each tool. Use AZ-500 material only for the parts that didn't change."],
     ["Build","In a personal Azure account: Key Vault with a managed identity, an NSG with ASGs, a private endpoint, Bastion with JIT, Defender for Cloud and a Sentinel workspace with one connector."],
     ["Recall","Flashcards for the security tools table, Entra access features, NSG rule order and what each Defender plan protects."],
-    ["Test","Try the exam sandbox, then timed practice questions labeled SC-500. Microsoft's own practice assessment wasn't out yet when we checked."]],
+    ["Test","Try the exam sandbox, then timed practice questions labeled SC-500. Microsoft's SC-500 study guide links a free practice assessment on AI Skills Navigator (aka.ms/SC500-PA, sign-in needed); the cert page still says it isn't out."]],
   tips:[
     ["New AI topics","About a quarter of the compute area is AI: Copilot Studio agents, Entra Agent ID, Foundry and Defender for AI. Most older courses skip it."],
     ["Prevent vs detect","If the question says “prevent” or “ensure,” look for Azure Policy (Deny), Conditional Access or a lock. Defender and Sentinel find problems after they happen."],
@@ -12646,8 +12653,8 @@ GUIDES["Cloud and AI Security Engineer"]={
     {lab:"DoD 8140",big:"Not listed",text:"No Azure cert is on the DoD 8140 matrix (V3.0). For a coded billet, pair it with one that is, like CCSP or CISSP.",after:"Defense contractors often ask for both: an 8140 cert for the contract and a platform cert for the work."},
     {lab:"Pay for it",big:"$165",text:"Check that CG COOL lists the new credential before you request funding. New certs can take time to appear.",after:"Renewals are free, so the exam fee is the only cost."}],
   sources:[
-    ["Microsoft Learn: SC-500 study guide (skills, weights, passing 700)","https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-500"],
-    ["Microsoft Learn: Cloud and AI Security Engineer Associate (120 minutes, no beta label)","https://learn.microsoft.com/credentials/certifications/cloud-and-ai-security-engineer-associate/"],
+    ["Microsoft Learn: SC-500 study guide (skills, weights, passing 700, practice assessment link)","https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-500"],
+    ["Microsoft Learn: Cloud and AI Security Engineer Associate (120 minutes; still labeled beta, Dec 3, 2026)","https://learn.microsoft.com/credentials/certifications/cloud-and-ai-security-engineer-associate/"],
     ["Microsoft Learn: AZ-500 study guide (retired Aug 31, 2026)","https://learn.microsoft.com/certifications/resources/study-guides/az-500"],
     ["Microsoft Learn: Exam duration and exam experience","https://learn.microsoft.com/credentials/support/exam-duration-exam-experience"],
     ["Microsoft Learn: Certification renewal","https://learn.microsoft.com/credentials/renew-your-microsoft-certification"],

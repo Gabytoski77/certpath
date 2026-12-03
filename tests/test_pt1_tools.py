@@ -153,6 +153,28 @@ def test_spray_counts_lockouts_and_is_graded(site):
     assert ok_of(p, WIN, pick(p), WIN["spray"]["t"]) is False
 
 
+def test_hydra_on_the_spray_host_trips_the_lockout(site):
+    """v2.139: the rules allow guessing only as a spray, so a wordlist attack locks the account (and costs the spray part)."""
+    w, p = begin(site, WIN, pick={"fx": ["enum4linux:10.10.34.5", "spray:round"]})
+    out = run(p, "tm", "hydra -l svc-backup -P /usr/share/wordlists/lab.txt ssh://10.10.34.5")
+    assert "locked out" in out and "3 wrong passwords within 30 minutes" in out
+    assert "password: " not in out
+    pk = pick(p)
+    assert "spray:locked" in pk["fx"]
+    assert ok_of(p, WIN, pk, WIN["spray"]["t"]) is False
+
+
+def test_request_editor_shows_the_api_port(site):
+    """v2.139: the customers API runs on 9201, so the captured request says so."""
+    w, p = begin(site, PORTAL, pick={"fx": ["web:10.10.32.10:/static/app.js"]})
+    tab(p, "rq")
+    p.click("#pl-p-rq [data-rq='api']")
+    assert "Host: 10.10.32.10:9201" in p.inner_text("#pl-p-rq .pl-rawq")
+    p.click("#pl-p-rq [data-rq='od']")
+    raw = p.inner_text("#pl-p-rq .pl-rawq")
+    assert "Host: 10.10.32.10" in raw and ":9201" not in raw
+
+
 # ---------- attack path ----------
 def test_attack_path_is_graded_as_a_set(site):
     w, p = begin(site, PIVOT)

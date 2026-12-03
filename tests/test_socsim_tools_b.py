@@ -199,8 +199,13 @@ def test_firewall_dashboard_chips_and_rule_scope(site):
     def grade(rules):
         pick = {"px": {"fw": {"r%d" % i: r for i, r in enumerate(rules)}}}
         return p.evaluate("([q,pk])=>window.SOCSIM.parts(q,{ro:[],pick:Object.assign({el:0,tab:'al',lq:'',lr:'all',up:0,own:{},sub:{},r:{},act:[],sel:''},pk)}).filter(x=>x.t.indexOf('block rule')>=0).map(x=>x.ok)[0]", [q, pick])
-    assert grade(["out|any|203.0.113.80|any|any"]) is True
+    # v2.139: the task names WS-22, so the rule must name it too ("any" would cut every host's traffic to that address)
+    assert grade(["out|any|203.0.113.80|any|any"]) is False
+    assert grade(["out|10.30.2.22|203.0.113.80|any|any"]) is True
+    assert grade(["out|10.30.2.22/32|203.0.113.80|4444|any"]) is True
     assert grade(["out|10.30.2.22|203.0.113.80|4444|TCP"]) is True
+    assert grade(["out|10.30.2.0/24|203.0.113.80|4444|TCP"]) is False                # whole subnet
+    assert grade(["out|10.30.2.22|203.0.113.80|any|any", "out|any|203.0.113.80|any|any"]) is False  # plus a wide one
     assert grade(["out|any|203.0.113.0/24|any|any"]) is False                     # too wide
     assert grade(["out|any|203.0.113.80|any|any", "out|any|any|any|any"]) is False  # blocks everything
     assert grade(["in|any|203.0.113.80|any|any"]) is False                          # wrong direction
@@ -210,6 +215,24 @@ def test_firewall_dashboard_chips_and_rule_scope(site):
     p.fill("#st-fw-t", "not-an-ip"); p.click(base + " button:has-text('Add block rule')")
     assert "must be an IP" in p.inner_text(base + " .st-err")
     assert sx(p)["px"]["fw"]["r0"] == "out|any|203.0.113.80|any|any"
+
+
+def test_firewall_rule_can_be_filled_without_typing(site):
+    """v2.139: CG computers open the site read-only, so the rule fills from the chart filters (Use my filters)."""
+    w, p, _ = begin(site, fast(BREAK))
+    base = pane(p, "fw")
+    p.evaluate("()=>document.querySelectorAll('input[type=text],input:not([type]),textarea').forEach(e=>{e.readOnly=true;})")
+    p.click(base + " #st-fw-use")
+    assert "Pick a source" in p.inner_text(base + " .st-err")
+    p.click(base + " .st-barrow[aria-label^='Filter Top sources (bytes): 10.30.2.22']")
+    p.click(base + " .st-barrow[aria-label^='Filter Top destinations (bytes): 203.0.113.80']")
+    p.click(base + " .st-barrow[aria-label^='Filter Top destination ports (bytes): 4444']")
+    p.click(base + " #st-fw-use")
+    p.click(base + " button:has-text('Add block rule')")
+    assert sx(p)["px"]["fw"]["r0"] == "out|10.30.2.22|203.0.113.80|4444|any"
+    it = p.evaluate("()=>JSON.parse(localStorage.getItem('cgcp.mx.run')).items[0]")
+    ok = p.evaluate("([q,it])=>window.SOCSIM.parts(q,it).filter(x=>x.t.indexOf('block rule')>=0).map(x=>x.ok)[0]", [BREAK, it])
+    assert ok is True
 
 
 # ---------- layout, accessibility, motion ----------
@@ -306,6 +329,7 @@ def test_each_scenario_can_be_finished_by_keyboard(site, q):
         p.focus("#st-kq"); p.keyboard.type("index:itsm"); p.keyboard.press("Enter")
         kb_pick(p, "#st-ask-kql-every", "300"); kb_pick(p, "#st-ask-kql-tkt", "TKT-7730")
     elif lead == "fw":
+        p.focus("#st-fw-s"); p.keyboard.press("Control+A"); p.keyboard.type("10.30.2.22")
         p.focus("#st-fw-t"); p.keyboard.type("203.0.113.80"); p.keyboard.press("Enter")
         kb_pick(p, "#st-ask-fw-gap", "240")
     else:

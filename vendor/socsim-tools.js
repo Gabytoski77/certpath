@@ -1172,8 +1172,11 @@
       var out = asksParts(c, it, "fw");
       if (c.rule) {
         var st = (it.pick.px || {}).fw || {}, rs = rules(st), w = c.rule.want;
-        var good = rs.some(function (r) { return r.dir === w.dir && r.dst === w.dst && (r.src === "any" || r.src === w.src) && (r.port === "any" || (w.port !== undefined && +r.port === w.port)); });
-        var tooWide = rs.some(function (r) { return r.dst === "any" || (r.dst.indexOf("/") > 0 && +r.dst.split("/")[1] < 32); });
+        /* v2.139: when the task names the infected host (want.src), the rule must name it too: "any" would cut every
+           host's traffic to that address, which is more than "without blocking anything else" allows. */
+        function srcOk(x) { return w.src === undefined ? true : x === w.src || x === w.src + "/32"; }
+        var good = rs.some(function (r) { return r.dir === w.dir && r.dst === w.dst && srcOk(r.src) && (r.port === "any" || (w.port !== undefined && +r.port === w.port)); });
+        var tooWide = rs.some(function (r) { return r.dst === "any" || (r.dst.indexOf("/") > 0 && +r.dst.split("/")[1] < 32) || !srcOk(r.src); });
         out.push({ ok: good && !tooWide, t: c.rule.t, ans: "Block " + (w.dir === "out" ? "outbound" : "inbound") + " to " + w.dst + (w.port ? " port " + w.port : ""), you: rs.length ? rs.map(function (r) { return r.dir + " " + r.src + " → " + r.dst + (r.port !== "any" ? ":" + r.port : ""); }).join("; ") : "no rule added", why: c.rule.why, d: c.rule.d, obj: c.rule.obj });
       }
       return out;
@@ -1200,11 +1203,14 @@
       add(top, topList("Top sources (bytes)", "src", function (f) { return f.src; }), topList("Top destinations (bytes)", "dst", function (f) { return f.dst; }), topList("Top destination ports (bytes)", "dp", function (f) { return String(f.dp); }));
       /* rule editor */
       var rf = h("form", "st-evf", undefined, { autocomplete: "off", "aria-label": "Add a block rule" }), sD = pickSel([["out", "Outbound (inside → internet)"], ["in", "Inbound (internet → inside)"]], "out", "Direction", "st-fw-d");
-      var iS = txt("st-fw-s", "any", "any or 10.30.2.22", 18), iD = txt("st-fw-t", "", "203.0.113.9 or 203.0.113.0/24", 18), iP = txt("st-fw-p", "any", "any or 443", 5), sP = pickSel([["any", "Any"], ["TCP", "TCP"], ["UDP", "UDP"]], "any", "Protocol", "st-fw-pr");
+      var iS = txt("st-fw-s", "any", "any or 10.1.2.3", 18), iD = txt("st-fw-t", "", "203.0.113.9 or 203.0.113.0/24", 18), iP = txt("st-fw-p", "any", "any or 443", 5), sP = pickSel([["any", "Any"], ["TCP", "TCP"], ["UDP", "UDP"]], "any", "Protocol", "st-fw-pr");
+      /* v2.139: no-typing path (CG computers open the site read-only): copy the filters picked in the charts above */
+      var useF = h("button", "st-btn", "Use my filters", { type: "button", id: "st-fw-use", "aria-label": "Fill the rule from the source, destination and port filters picked above" });
+      useF.addEventListener("click", function () { if (!st.csrc && !st.cdst && !st.cdp) { rmsg.textContent = "Pick a source, destination or port in the charts above first."; return; } rmsg.textContent = ""; iS.value = st.csrc || "any"; if (st.cdst) iD.value = st.cdst; iP.value = st.cdp || "any"; ctx.say("Rule filled from your filters."); });
       var addB = h("button", "st-btn", "Add block rule", { type: "submit" }), rmsg = h("p", "st-err", "", { role: "alert" }), rl = h("ul", "st-rules", undefined, { "aria-label": "Your block rules" });
       function lab(t, el2) { var l = h("label", "st-ask"); add(l, h("span", "", t)); l.appendChild(el2); return l; }
-      add(rf, lab("Direction", sD), lab("Source", iS), lab("Destination", iD), lab("Port", iP), lab("Protocol", sP), add(h("div", "st-bar"), addB));
-      [addB, sD, iS, iD, iP, sP].forEach(function (x) { x.setAttribute("data-lk", ""); if (ctx.up()) x.disabled = true; });
+      add(rf, lab("Direction", sD), lab("Source", iS), lab("Destination", iD), lab("Port", iP), lab("Protocol", sP), add(h("div", "st-bar"), useF, addB));
+      [useF, addB, sD, iS, iD, iP, sP].forEach(function (x) { x.setAttribute("data-lk", ""); if (ctx.up()) x.disabled = true; });
       function drawRules() {
         clear(rl);
         rules(st).forEach(function (r, i) {
