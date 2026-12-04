@@ -423,7 +423,7 @@ def ask_answers(q):
             px.setdefault(pn, {})[a["id"]] = a["ans"][0] if isinstance(a["ans"], list) else a["ans"]
         if pn == "fw" and c.get("rule"):
             w = c["rule"]["want"]
-            px.setdefault(pn, {})["r0"] = "|".join([w["dir"], "any", w["dst"], "any", "any"])
+            px.setdefault(pn, {})["r0"] = "|".join([w["dir"], w.get("src", "any"), w["dst"], "any", "any"])
         # v2.106 task screens: the model answer for each
         if pn == "chat":
             never = set((c.get("never") or {}).get("ids", []))

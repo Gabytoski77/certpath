@@ -80,7 +80,7 @@ def test_bank_shape_and_notes(g):
 
 def test_new_attack_ids_are_in_the_pick_list():
     src = (ROOT / "vendor" / "socsim.js").read_text(encoding="utf8")
-    for t in ("T1558.003", "T1621", "T1114.003", "T1078.004", "T1550.002", "T1530", "T1560.001", "T1489"):
+    for t in ("T1558.003", "T1621", "T1114.003", "T1078.004", "T1550.002", "T1530", "T1560.001", "T1489", "T1039"):
         assert f'"{t}"' in src, t
 
 

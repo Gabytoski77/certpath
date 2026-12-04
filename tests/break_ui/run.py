@@ -31,6 +31,12 @@ ENVS = {
     "landscape": (dict(viewport={"width": 844, "height": 390}, device_scale_factor=2, is_mobile=True, has_touch=True), True),
     "zoom200": (dict(viewport={"width": 640, "height": 400}, device_scale_factor=2), True),   # a 1280 x 800 laptop at 200%
     "laptop": (dict(viewport={"width": 1280, "height": 800}), True),
+    # v2.139: Normal (3D globe) mode; run with --home-only (the inner pages are the same in both modes)
+    "phone390-3d": (dict(viewport={"width": 390, "height": 664}, device_scale_factor=2, is_mobile=True, has_touch=True), False),
+    "phone320-3d": (dict(viewport={"width": 320, "height": 568}, device_scale_factor=2, is_mobile=True, has_touch=True), False),
+    "landscape-3d": (dict(viewport={"width": 844, "height": 390}, device_scale_factor=2, is_mobile=True, has_touch=True), False),
+    "zoom200-3d": (dict(viewport={"width": 640, "height": 400}, device_scale_factor=2), False),
+    "laptop-3d": (dict(viewport={"width": 1280, "height": 800}), False),
 }
 PAGES = ["paths", "exam", "wallet", "compare", "cool", "dod", "mine", "out", "settings", "lab"]
 
@@ -98,6 +104,7 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--states", default="demo,worst,one,today")
     ap.add_argument("--shots", default="")
+    ap.add_argument("--home-only", action="store_true")
     a = ap.parse_args()
     envs = [e for e in ENVS if not a.only or e in a.only.split(",")]
     S = states()
@@ -143,12 +150,12 @@ def main():
 
                 try:
                     home(); check("home")
-                    for go in PAGES:
+                    for go in ([] if a.home_only else PAGES):
                         try:
                             page(go); check(go)
                         except Exception as e:
                             errors.append("%s/%s/%s: could not open (%s)" % (env, st, go, str(e).splitlines()[0][:120]))
-                    if st in ("demo", "worst"):
+                    if st in ("demo", "worst") and not a.home_only:
                         # search: a long query that matches, and one that matches nothing
                         for label, q in (("search-long", "Cloud and AI Security Engineer SC-500 practice exam"), ("search-none", "Benachrichtigungseinstellungen")):
                             home()

@@ -31,7 +31,7 @@
     ["T1486", "Data Encrypted for Impact"], ["T1490", "Inhibit System Recovery"],
     ["T1558.003", "Steal or Forge Kerberos Tickets: Kerberoasting"], ["T1550.002", "Use Alternate Authentication Material: Pass the Hash"], ["T1078.004", "Valid Accounts: Cloud Accounts"],
     ["T1621", "Multi-Factor Authentication Request Generation"], ["T1114.003", "Email Collection: Email Forwarding Rule"], ["T1530", "Data from Cloud Storage"],
-    ["T1074.001", "Data Staged: Local Data Staging"], ["T1560.001", "Archive Collected Data: Archive via Utility"], ["T1005", "Data from Local System"], ["T1489", "Service Stop"]
+    ["T1074.001", "Data Staged: Local Data Staging"], ["T1560.001", "Archive Collected Data: Archive via Utility"], ["T1005", "Data from Local System"], ["T1039", "Data from Network Shared Drive"], ["T1489", "Service Stop"]
   ];
   var ACT = [
     ["iso", "Isolate the host from the network"], ["pwd", "Reset the password and end the user's sessions"], ["blk", "Block the indicator at the firewall or proxy"],

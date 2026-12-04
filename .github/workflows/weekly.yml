@@ -31,6 +31,7 @@ jobs:
             --exclude "^https?://(www\.)?example\.(com|org|net)"
             --exclude "^https?://(192\.0\.2|198\.51\.100|203\.0\.113)\."
             --exclude "^https://www\.cool\.osd\.mil/"
+            --exclude "^https://home\.pearsonvue\.com/"
             --root-dir ${{ github.workspace }}
             index.html 404.html ${{ runner.temp }}/js/inline-2.js
           fail: true
@@ -47,16 +48,18 @@ jobs:
             --exclude "^https?://(www\.)?example\.(com|org|net)"
             --exclude "^https?://(192\.0\.2|198\.51\.100|203\.0\.113)\."
             --exclude "^https://www\.cool\.osd\.mil/"
+            --exclude "^https://home\.pearsonvue\.com/"
             --root-dir ${{ github.workspace }}
             index.html 404.html ${{ runner.temp }}/js/inline-2.js
           output: lychee/403.md
           fail: false
           jobSummary: true
-      # The DoD site's certificate isn't trusted by the runner ("SSL certificate not trusted"), so the CG COOL links
-      # get their own small check that skips the certificate test. They still have to answer, so a dead page still fails.
-      - name: Pull out the CG COOL links
+      # The DoD site's and Pearson VUE's certificates aren't trusted by the runner ("SSL certificate not trusted"; Pearson
+      # since Dec 2026, issue #111), so those links get their own small check that skips the certificate test. They still
+      # have to answer, so a dead page still fails.
+      - name: Pull out the CG COOL and Pearson VUE links
         if: always()
-        run: grep -ohE 'https://www\.cool\.osd\.mil/[^"'"'"' <>)]*' index.html "$RUNNER_TEMP/js/inline-2.js" | sort -u > "$RUNNER_TEMP/cool-links.txt"
+        run: grep -ohE 'https://(www\.cool\.osd\.mil|home\.pearsonvue\.com)/[^"'"'"' <>)]*' index.html "$RUNNER_TEMP/js/inline-2.js" | sort -u > "$RUNNER_TEMP/cool-links.txt"
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         if: always()
         with:
