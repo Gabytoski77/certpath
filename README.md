@@ -2,6 +2,23 @@
 
 **Live at [mynextcert.com](https://mynextcert.com/).**
 
+## About this project
+
+I'm Gabriel Rodriguez, the creator and product owner of MyNextCert. It is a free, mobile-friendly study site that helps
+Coast Guard IT members plan their next certification: cert paths, full study guides with quizzes and PBQs, and funding options.
+
+**What it shows**
+
+| Area | What I did |
+|---|---|
+| Web app | One self-contained HTML/JavaScript app that installs on a phone and works offline (service worker) |
+| Hosting | GitHub Pages behind Cloudflare (WAF, rate limiting, DNSSEC) |
+| Secure by default | Content Security Policy with a hash for every inline script, no outside servers loaded, no accounts, cookies or analytics |
+| DevSecOps pipeline | Every pull request runs secret scanning (gitleaks), code scanning (Semgrep), linting, Playwright browser tests, accessibility (axe) and Lighthouse; after each deploy, an OWASP ZAP baseline scan checks the live site |
+| Product owner | I set the requirements, review every change and approve every merge. Built with AI pair-programming (Claude Code). |
+
+**Tech:** HTML, CSS, JavaScript, Python build scripts, GitHub Actions, GitHub Pages, Cloudflare.
+
 
 Certifications, career paths, funding (Tuition Assistance and CG COOL), colleges and SkillBridge for Coast Guard IT, with full study guides
 (objectives, study plan, resources, quiz, PBQs, roadmap) for CompTIA A+, Network+, Security+, Server+, Cloud+, Linux+, CySA+, PenTest+, SecAI+, Project+ and SecurityX, ISC2 CC, SSCP, CGRC, CCSP and CISSP, Cisco CCST IT Support, CCST Networking, CCST Cybersecurity, CCNA Cybersecurity, CCNA, CCNP Enterprise, CCNP Security and CCNP Cybersecurity, TryHackMe SEC1, SAL1, SAL2 and PT1, LPI Linux Essentials, Security Essentials, LPIC-1 and LPIC-2, AWS Cloud Practitioner, Solutions Architect Associate and Security Specialty, and Microsoft Azure Fundamentals, Azure Administrator and Cloud and AI Security Engineer (SC-500).
