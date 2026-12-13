@@ -370,3 +370,16 @@ def test_finishing_every_lab_says_the_course_is_done(site):
     card = p.inner_text("#lb .lb-cont").lower()
     assert "all labs done" in card and "whole course" in card and "40 of 40 labs done" in p.inner_text("#lb .lb-uh")
     assert p.locator("#lb .lb-un.done").count() == 8
+
+
+@pytest.mark.parametrize("bad", ['"some text"', "[1, 2]", "7", '{"python": "x"}', '{"python": {"done": "abc"}}', '{"python": {"done": [1]}}'])
+def test_broken_saved_progress_starts_fresh_instead_of_crashing(site, bad):
+    """Dec 2026 security pass: a hand-made or damaged backup can restore any JSON as cgcp.lab. Code Lab used to throw
+    ("Cannot create property 'python' on string") and show nothing. It now ignores the bad record and starts at 0."""
+    p = site("desktop").page
+    p.evaluate("v => localStorage.setItem('cgcp.lab', v)", bad)
+    _open(p)
+    assert "0 of 40 labs done" in p.inner_text("#lb .lb-uh")
+    p.click("#lb button.lb-unit >> nth=0")
+    p.wait_for_selector("#lb .lb-back")
+    assert json.loads(p.evaluate("localStorage.getItem('cgcp.lab')"))["python"]["at"] == "u1.1"
