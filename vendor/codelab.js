@@ -392,10 +392,17 @@
 
   /* api: { load(), save(obj), lite(), reduced, langs() -> [{id, name, tag, blurb}], lang(id) -> Promise<bool>, top() } */
   function mount(host, api) {
-    var P = api.load() || {}, LIST = (api.langs && api.langs()) || [{ id: "python", name: "Python", tag: "Py", blurb: "" }];
+    var P = api.load(), LIST = (api.langs && api.langs()) || [{ id: "python", name: "Python", tag: "Py", blurb: "" }];
+    if (!P || typeof P !== "object" || Array.isArray(P)) P = {};   /* saved progress from a bad or hand-made backup: start fresh */
     var first = LIST.some(function (x) { return x.id === P.cur; }) ? P.cur : LIST[0].id;
     var S = { view: "hub", lang: first, u: 0, l: 0, mode: "watch", step: 0, err: "" }, timer = 0, gro = null;
-    function prog() { var p = P[S.lang] = P[S.lang] || {}; p.done = p.done || {}; return p; }
+    function obj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+    function prog() {
+      var p = P[S.lang];
+      if (!obj(p)) p = P[S.lang] = {};
+      if (!obj(p.done)) p.done = {};
+      return p;
+    }
     function save() { api.save(P); }
     function still() { return api.reduced || api.lite(); }
     function stop() { if (timer) { clearInterval(timer); timer = 0; } }
@@ -445,7 +452,7 @@
       var langs = el("div", "lb-langs");
       langs.setAttribute("role", "group"); langs.setAttribute("aria-label", "Languages");
       LIST.forEach(function (x) {
-        var on = x.id === S.lang, d = Object.keys((P[x.id] && P[x.id].done) || {}).length, b = btn("lb-lang" + (on ? " on" : ""));
+        var on = x.id === S.lang, d = obj(P[x.id]) && obj(P[x.id].done) ? Object.keys(P[x.id].done).length : 0, b = btn("lb-lang" + (on ? " on" : ""));
         b.setAttribute("aria-pressed", String(on));
         add(b, el("span", "lb-lt", x.tag), add(el("span", "lb-c"),
           add(el("span", "lb-r2"), el("b", null, x.name), on ? el("span", "lb-tag", "Open") : d ? el("span", "lb-tag o", d + " done") : null),
