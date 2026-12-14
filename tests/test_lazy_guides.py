@@ -40,7 +40,7 @@ def test_index_has_no_guide_text():
     assert lead in (ROOT / "guides/secplus.json").read_text(encoding="utf-8")
     assert lead not in INDEX, "a guide's own text is still inside index.html"
     assert not re.search(r'(?m)^GUIDES\["', INDEX)
-    assert len(INDEX) < 1_000_000, len(INDEX)
+    assert len(INDEX) < 1_050_000, len(INDEX)   # v2.142: was 1,000,000; the page itself reached it (guides add ~10x more)
     g = _inline()["Security+"]
     assert g["lz"] and g["quizN"] > 0 and "quiz" not in g and "pbqs" not in g
 
@@ -183,3 +183,58 @@ def test_background_download_fetches_the_rest_but_not_in_lite(site):
     _sw_ready(q)
     q.wait_for_timeout(9000)
     assert q.evaluate(count) == 0, "Lite mode must not download the other guides"
+
+
+def _compare(w, a, b):
+    """Open Explore > Compare with certs a and b picked (the pick is kept in localStorage cgcp.compare)."""
+    p = w.page
+    p.evaluate("([a, b]) => localStorage.setItem('cgcp.compare', JSON.stringify({a, b}))", [a, b])
+    p.reload()
+    p.wait_for_timeout(1500)
+    p.click("[data-dk=explore]:visible")
+    p.wait_for_timeout(500)
+    p.click("#dk-rail [data-dk-go=compare]")
+    p.wait_for_selector("#cmp .cm-row")
+
+
+def _cmp_cells(p):
+    return p.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#cmp .cm-row:not(.cm-go)')].map(r =>
+        [r.querySelector('.cm-l').textContent.trim(), [...r.querySelectorAll('.cm-c')].map(c => c.textContent.trim())]))""")
+
+
+GUIDE_ROWS = ("Questions", "Passing score", "Format", "Valid for", "Renewal")
+
+
+@pytest.mark.parametrize("a,b", [("Security+", "CySA+"), ("Network+", "CCNA")])
+def test_compare_fills_exam_rows_from_the_guide_files(site, a, b):
+    """v2.142: these five rows showed a dash on the live site, because index.html keeps only Time and Voucher of each guide."""
+    w = site(lite=True)
+    urls = _track(w)
+    _compare(w, a, b)
+    p = w.page
+    p.wait_for_function("() => !document.querySelector('#cmp .cm-row') || !document.querySelector('#cmp').textContent.includes('Loading…')", timeout=10000)
+    cells = _cmp_cells(p)
+    want = {n: _inline()[n]["id"] + ".json" for n in (a, b)}
+    assert set(want.values()) <= set(_guide_files(urls)), _guide_files(urls)
+    for lab in GUIDE_ROWS:
+        assert lab in cells, (lab, list(cells))
+        for name, v in zip((a, b), cells[lab]):
+            assert v and v != "—", "%s shows a dash for %s: %s" % (lab, name, cells[lab])
+    sec = json.loads((ROOT / "guides/secplus.json").read_text(encoding="utf-8"))
+    if a == "Security+":
+        q = next(x for x in sec["facts"] if x[0] == "Questions")
+        assert cells["Questions"][0].startswith(q[1]), cells["Questions"]
+
+
+def test_compare_shows_a_dash_when_a_guide_cannot_load(site):
+    """A guide file that can't be fetched (offline, blocked) ends as a dash, never an endless Loading."""
+    w = site(lite=True)
+    w.context.route("**/guides/cysa.json*", lambda r: r.abort())
+    _compare(w, "Security+", "CySA+")
+    p = w.page
+    p.wait_for_function("() => !document.querySelector('#cmp').textContent.includes('Loading…')", timeout=10000)
+    cells = _cmp_cells(p)
+    assert cells["Questions"][0] != "—" and cells["Questions"][1] == "—", cells["Questions"]
+    assert cells["Renewal"][1] == "—", cells["Renewal"]
+    assert cells["Time"][1] != "—", "Time comes from the index and must still show"
+    w.errors.clear()                    # the blocked request is on purpose
