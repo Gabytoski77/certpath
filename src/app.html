@@ -3028,7 +3028,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.141</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.142</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -3356,7 +3356,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
             <div class="facts">
               <div class="fact"><p class="lab">Rate caps</p><span>Up to $250 per semester hour, $166.67 per quarter hour or $16.67 per clock hour. Fees and books aren't covered.</span></div>
               <div class="fact"><p class="lab">Who can use it</p><span>Active duty and SELRES who are keeping up with unit and watch-station quals and have had good conduct for the 6 months before class. Enlisted: your last evaluation can't be marked Not Recommended.</span></div>
-              <div class="fact"><p class="lab">What it pays for</p><span>Classes toward a certificate, an associate, a bachelor's or your first master's. Nothing past a master's. The school needs a DoD MOU (check dodmou.com).</span></div>
+              <div class="fact"><p class="lab">What it pays for</p><span>Classes toward a certificate, an associate, a bachelor's or your first master's. Nothing past a master's. The school needs a DoD MOU (check the DANTES DoD MOU Schools page in the sources below).</span></div>
             </div>
           </div>
           <div class="fund-col rv-s"><p>Still picking a school? Compare military rates, what's left after TA, and Coast Guard ties.</p><button type="button" class="mp-btn" data-go="colleges">See colleges &rarr;</button></div>
@@ -3380,7 +3380,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
           <div class="srcs rv-s">
             <a href="https://www.forcecom.uscg.mil/Our-Organization/FORCECOM-UNITS/ETQC/Voluntary-Education/Tuition-Assistance/" target="_blank" rel="noopener">Tuition Assistance (FORCECOM) &nearr;</a>
             <a href="https://content.govdelivery.com/accounts/USDHSCG/bulletins/3f33eba" target="_blank" rel="noopener">FY26 TA policy, ALCOAST 390/25 &nearr;</a>
-            <a href="https://www.dodmou.com/" target="_blank" rel="noopener">DoD MOU school list &nearr;</a>
+            <a href="https://www.dantes.mil/Counselor-Tools/-DoD-MOU-Schools" target="_blank" rel="noopener">DoD MOU schools (DANTES) &nearr;</a>
             <a href="https://jst.doded.mil/" target="_blank" rel="noopener">Joint Services Transcript &nearr;</a>
             <a href="https://www.dantes.mil/" target="_blank" rel="noopener">DANTES (CLEP, DSST) &nearr;</a>
             <a href="https://www.mycgma.org/" target="_blank" rel="noopener">CG Mutual Assistance &nearr;</a>
@@ -5415,7 +5415,7 @@ function renderColleges(i){
     '<div class="vp-main"><div class="vp-list" id="cl-list"></div><aside class="vp-side pr" id="cl-side"></aside></div>'+
     '<p class="p-note pr">The ring shows how much of a credit\'s tuition TA covers (a full ring is all of it; a dotted ring means the school charges by the term). There\'s no short "approved" list: TA works at any school that has signed the DoD MOU. "You pay" is tuition per credit after TA at the school\'s military rate. Fees, books and anything past $4,500 a year are extra. Coast Guard ties means a Coast Guard program, partnership or page. MyNextCert isn\'t paid by or tied to any school, and the list isn\'t a ranking. Talk to your ESO before you enroll.</p>'+
     '<div class="srcs col-srcs pr">'+
-      '<a href="https://www.dodmou.com/" target="_blank" rel="noopener">DoD MOU school list &nearr;</a>'+
+      '<a href="https://www.dantes.mil/Counselor-Tools/-DoD-MOU-Schools" target="_blank" rel="noopener">DoD MOU schools (DANTES) &nearr;</a>'+
       '<a href="https://www.forcecom.uscg.mil/Our-Organization/FORCECOM-UNITS/ETQC/Voluntary-Education/Tuition-Assistance/" target="_blank" rel="noopener">Tuition Assistance (FORCECOM) &nearr;</a>'+
       '<a href="https://jst.doded.mil/" target="_blank" rel="noopener">Joint Services Transcript &nearr;</a>'+
       '<a href="https://nces.ed.gov/collegenavigator/" target="_blank" rel="noopener">College Navigator (Dept. of Education) &nearr;</a></div>'+
@@ -7076,7 +7076,7 @@ if(mpEl){
 var CMP_KEY="cgcp.compare", cmpEl=$("#cmp");
 var CMP_ALL=(function(){var o=[];VENDORS.slice(0,-1).forEach(function(v,i){v.certs.forEach(function(c){o.push({name:c[0],short:c[0].split(" · ")[0],v:i,c:c});});});return o;})();
 var CMP_PAIRS=[["Security+","CC"],["Security+","CySA+"],["CySA+","SAL1 · Security Analyst L1"],["Network+","CCNA"],["Linux+","LPIC-1"],["CCSP","CISSP"]];
-var cmp={a:"Security+",b:"CySA+",open:null,q:"",loaded:false};
+var cmp={a:"Security+",b:"CySA+",open:null,q:"",loaded:false,fail:{}};
 function cmpHas(n){return typeof n==="string"&&CMP_ALL.some(function(x){return x.name===n;});}
 function cmpShort(n){return String(n).split(" · ")[0];}
 function cmpInfo(name){
@@ -7086,12 +7086,18 @@ function cmpInfo(name){
   use.forEach(function(k){var V=G.versions[k];(V.domains||[]).forEach(function(d){covers.push({name:(use.length>1?V.label+" · ":"")+d.name,w:+d.w||0});});});
   var renew=null;if(G&&G.keep) G.keep.forEach(function(k){if(k.lab==="Renewal") renew=k;});
   var price=F.Voucher?parseFloat(String(F.Voucher[1]).replace(/[^0-9.]/g,""))||0:0;
-  return {name:name,short:cmpShort(name),v:v,c:c,G:G,F:F,hours:mpHours(name),covers:covers,renew:renew,price:price,
+  return {name:name,short:cmpShort(name),v:v,c:c,G:G,F:F,hours:mpHours(name),covers:covers,renew:renew,price:price,wait:gNeedsLoad(G)&&!cmp.fail[name],
     code:use.map(function(k){return G.versions[k].code;}).join(" + "),
     paths:PATHS.map(function(p){var k=-1;p.steps.forEach(function(s,i){if(s[1]===name) k=i;});return k<0?null:{name:p.name,i:k+1,n:p.steps.length};}).filter(Boolean)};
 }
 function cmpDots(n){var h='<span class="cm-dots" role="img" aria-label="Difficulty '+n+' of 5">';for(var i=1;i<=5;i++) h+='<i'+(i<=n?' class="on"':'')+'></i>';return h+'</span>';}
-function cmpFact(I,k){var x=I.F[k];return x?{v:x[1],s:x[2]}:null;}
+var CMP_WAIT={html:'<span class="cm-na">Loading…</span>'};
+function cmpFact(I,k){var x=I.F[k];return x?{v:x[1],s:x[2]}:I.wait?CMP_WAIT:null;}
+function cmpRenew(I){return I.renew?{v:I.renew.text}:I.wait?CMP_WAIT:null;}
+/* v2.142: live guides hold only Time + Voucher until their file loads, so fetch both, then draw again */
+function cmpLoad(){var a=cmp.a,b=cmp.b,n=[a,b].filter(function(x){return gNeedsLoad(GUIDES[x])&&!cmp.fail[x];});if(!n.length||$("#sv-compare").hidden) return;
+  Promise.all(n.map(function(x){return needGuide(x).catch(function(){cmp.fail[x]=1;});})).then(function(){if(cmp.a!==a||cmp.b!==b||cmp.open) return;
+    var q=cmpEl.querySelectorAll("[data-cmp]"),i=[].indexOf.call(q,document.activeElement);cmpRender(false);if(i>=0&&(q=cmpEl.querySelectorAll("[data-cmp]")[i])) q.focus({preventScroll:true});});}
 function cmpD8(I){if(!is8140(I.name)) return {v:"Not listed",s:"not on the 8140 matrix"};var t=q8Top(I.name),n=q8Roles(I.name).length;
   return {html:'<b class="cm-q8">'+q8Badge(t,"w")+'</b><small>'+(n?"highest level \u00b7 "+n+(n===1?" work role":" work roles"):"Cyber Enabler roles")+'</small>'};}
 function cmpRolesOf(I){var rs=q8Roles(I.name);if(!rs.length) return null;return {html:'<span class="cm-r8">'+rs.map(function(x){return '<span class="r8" title="'+gEsc(Q8_ROLES[x.r].n)+' \u00b7 '+Q8_LVN[x.l]+'">'+q8Badge(x.l,"s")+x.r+'</span>';}).join("")+'</span>'};}
@@ -7141,7 +7147,7 @@ function cmpRows(A,B){
     row("Exam price",cmpFact(A,"Voucher"),cmpFact(B,"Voucher"),A.price&&B.price?cmpBetter(A.price,B.price,"Lower"):null);
     sec("Keeping it.");
     row("Valid for",cmpFact(A,"Valid"),cmpFact(B,"Valid"));
-    row("Renewal",A.renew?{v:A.renew.text}:null,B.renew?{v:B.renew.text}:null);
+    row("Renewal",cmpRenew(A),cmpRenew(B));
     sec("What it covers.");
     var mx=1;A.covers.concat(B.covers).forEach(function(d){if(d.w>mx) mx=d.w;});
     function cov(I){if(!I.covers.length) return null;return {html:'<div class="cm-cov">'+I.covers.map(function(d){return '<div class="cm-d"><span>'+gEsc(d.name)+'</span><em>'+d.w+'%</em><i><b style="transform:scaleX('+(d.w/mx).toFixed(3)+')"></b></i></div>';}).join("")+'</div>'};}
@@ -7188,7 +7194,7 @@ function cmpRender(animate){
   function go(I){return '<button type="button" class="mp-btn'+(I.G?'':' ghost')+'" data-cert="'+gEsc(I.name)+'">'+(I.G?'Open the '+gEsc(I.short)+' guide':'See '+gEsc(I.short)+' on the globe')+' &rarr;</button>';}
   h+='<div class="cm-grid cm-row cm-go"><p class="lab cm-l">Go deeper</p><div class="cm-c">'+go(A)+'</div><div class="cm-c">'+go(B)+'</div></div></div>';
   h+='<p class="mp-note">Facts come from each cert’s guide, which lists its sources and check date. Certs without a guide show only roadmap data. Prices and DoD roles change; confirm them before you book.</p></div>';
-  cmpEl.innerHTML=h;
+  cmpEl.innerHTML=h;cmpLoad();
   if(animate&&!reduced){
     var b=cmpEl.querySelector(".cm-body");if(b) anim(b,[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:520,easing:EZ});
     cmpEl.querySelectorAll(".cm-d b").forEach(function(x,i){var t=x.style.transform;anim(x,[{transform:"scaleX(0)"},{transform:t}],{duration:900,delay:120+i*25,easing:EZ,fill:"backwards"});});
@@ -7294,6 +7300,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);});
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.142",d:"2026-12-14",t:"Compare now fills Questions, Passing score, Format, Valid for and Renewal from each cert's guide. The DoD MOU school link on Funding and Colleges now goes to DANTES."},
   {v:"2.141",d:"2026-12-13",t:"Fact check: WGU tuition updated to $3,925 to $4,425 per term, Project+ voucher is $399, and the A+, Network+, Cloud+, CySA+, PenTest+ and SecurityX guides were re-checked."},
   {v:"2.140",d:"2026-12-13",t:"Security check: Code Lab no longer goes blank if a restored backup holds damaged lab progress. It starts that course fresh instead."},
   {v:"2.139",d:"2026-12-03",t:"PBQ fixes: stricter firewall and hydra grading, PT1 API shows port 9201, ATT&CK T1039 added. SC-500 and Snow Family notes updated. Bigger tap areas on small screens."},
@@ -7301,7 +7308,6 @@ var WHATS_NEW=[
   {v:"2.137",d:"2026-12-03",t:"Small-phone fixes: the home keeps the title clear and shows at most 2 reminders, the countdown says today and tomorrow correctly, and several screens fit better."},
   {v:"2.136",d:"2026-12-02",t:"Code Lab: new SQL course. 30 labs, from SELECT and WHERE to joins, counts per group and a SQL injection project: the attack, spotting it in a web log, and the fix. Rows a query keeps light up."},
   {v:"2.135",d:"2026-12-02",t:"Code Lab: new PowerShell course. 30 labs, from Verb-Noun commands to a find-the-attacker project with Windows logon events. Pipes now show objects as small tables."},
-  {v:"2.134",d:"2026-12-02",t:"Code Lab: new Git & GitHub course. 25 labs: save points, branches, merge conflicts, push and pull, pull requests, and undoing a bad change. Commits show as a chain of dots with their branch labels."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
