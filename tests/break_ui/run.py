@@ -7,6 +7,7 @@
   offscreen  a button or link partly outside the screen (and not in a sideways-scrolling row)
   overlap    two buttons/links on top of each other, or text running under a button
   small-tap  a button or link smaller than 24 x 24 px (WCAG 2.2 target size) on touch screens
+  small-input  a text field under 16 px on a touch screen (the phone zooms in when it's tapped)
   raw        "undefined", "NaN", "null" or "[object Object]" shown to the user
   plural     "1 days", "1 certs" ...
 
@@ -28,6 +29,9 @@ ENVS = {
     # name: context options, Lite?
     "phone390": (dict(viewport={"width": 390, "height": 664}, device_scale_factor=2, is_mobile=True, has_touch=True), True),
     "phone320": (dict(viewport={"width": 320, "height": 568}, device_scale_factor=2, is_mobile=True, has_touch=True), True),
+    # v2.143: two more phone widths, and a 390 px phone with its text size setting at 200% (see TEXT200)
+    "phone375": (dict(viewport={"width": 375, "height": 667}, device_scale_factor=2, is_mobile=True, has_touch=True), True),
+    "phone390-text200": (dict(viewport={"width": 390, "height": 664}, device_scale_factor=2, is_mobile=True, has_touch=True), True),
     "landscape": (dict(viewport={"width": 844, "height": 390}, device_scale_factor=2, is_mobile=True, has_touch=True), True),
     "zoom200": (dict(viewport={"width": 640, "height": 400}, device_scale_factor=2), True),   # a 1280 x 800 laptop at 200%
     "laptop": (dict(viewport={"width": 1280, "height": 800}), True),
@@ -38,6 +42,19 @@ ENVS = {
     "zoom200-3d": (dict(viewport={"width": 640, "height": 400}, device_scale_factor=2), False),
     "laptop-3d": (dict(viewport={"width": 1280, "height": 800}), False),
 }
+# Envs that double every font size, like Android's text size setting (it scales px sizes too). Line heights set in px
+# scale with them; layout boxes do not.
+TEXT200 = {"phone390-text200"}
+TEXT200_JS = r"""(() => { const done = new WeakMap();   // element -> its font size before doubling
+  const run = () => { const todo = [];
+    for (const e of document.querySelectorAll('body, body *')) if (!done.has(e)) { const s = getComputedStyle(e), p = e.parentElement;
+      todo.push([e, s.fontSize, s.lineHeight, e !== document.body && p ? getComputedStyle(p).fontSize : null]); }
+    for (const [e, f, lh, pf] of todo) { done.set(e, f);   // read everything first, then write
+      if (f === pf) { e.style.setProperty('font-size', 'inherit', 'important'); continue; }   // same size as its parent: follow it
+      e.style.setProperty('font-size', (parseFloat(f) * 2) + 'px', 'important');
+      if (lh.endsWith('px')) e.style.setProperty('line-height', (parseFloat(lh) * 2) + 'px', 'important'); } };
+  addEventListener('DOMContentLoaded', () => { run(); new MutationObserver(run).observe(document.body, {childList: true, subtree: true}); });
+})();"""
 PAGES = ["paths", "exam", "wallet", "compare", "cool", "dod", "mine", "out", "settings", "lab"]
 
 DETECT = r"""() => {
@@ -82,6 +99,9 @@ DETECT = r"""() => {
     if ((r.right > W + 1 || r.left < -1) && !inScroller(e)) out.push({k: 'offscreen', w: name(e), t: '"' + txt(e) + '" spans ' + Math.round(r.left) + '..' + Math.round(r.right) + ' on a ' + W + 'px screen'});
     if (touch && (r.width < 24 || r.height < 24) && !e.closest('p, li > a:only-child') && e.tagName !== 'A') out.push({k: 'small-tap', w: name(e), t: '"' + txt(e) + '" is ' + Math.round(r.width) + 'x' + Math.round(r.height)});
   }
+  // v2.143: phones zoom the page when you tap a field whose text is under 16 px
+  if (touch) for (const e of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea'))
+    if (vis(e) && inVisibleArea(e) && parseFloat(getComputedStyle(e).fontSize) < 15.9) out.push({k: 'small-input', w: name(e), t: 'field text is ' + getComputedStyle(e).fontSize});
   // overlaps between controls (the top one is what a tap hits)
   for (let i = 0; i < acts.length; i++) for (let j = i + 1; j < acts.length; j++) {
     const a = acts[i], b = acts[j]; if (a.contains(b) || b.contains(a)) continue;
@@ -125,6 +145,8 @@ def main():
                 data["cgcp.lite"] = "on" if lite else "off"
                 ctx.add_init_script("try{if(location.protocol.startsWith('http')&&!sessionStorage.getItem('bu')){sessionStorage.setItem('bu','1');localStorage.clear();"
                                     "const d=%s;for(const k in d)localStorage.setItem(k,d[k]);}sessionStorage.setItem('cgcp.splash','1');}catch(e){}" % json.dumps(data))
+                if env in TEXT200:
+                    ctx.add_init_script(TEXT200_JS)
                 pg = ctx.new_page()
                 pg.on("pageerror", lambda e, env=env, st=st: errors.append("%s/%s: %s" % (env, st, e)))
 
