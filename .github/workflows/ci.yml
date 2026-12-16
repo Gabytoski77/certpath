@@ -131,7 +131,7 @@ jobs:
           cd "$GITHUB_WORKSPACE" && "$RUNNER_TEMP/actionlint"
 
   browser-shards:
-    name: Browser tests (${{ matrix.shard }}/4)
+    name: Browser tests (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
     # The suite is split across 3 runners that work at the same time (TEST_SHARD, see tests/conftest.py). One runner
     # took 24, then 30, then 35 min and hit its 40-min limit on PR #90 (Nov 28 2026). Each shard still runs 2 tests at a
@@ -139,13 +139,15 @@ jobs:
     # other bank gets a quick smoke test. If a shard nears its limit, add another shard (here AND in test_ci_config.py).
     # Nov 29 2026: with 3 shards one took 29 of its 30 min on PR #100, so the suite now runs as 4 shards with a 40-min
     # limit (about 20 min each, plenty of room as banks and PBQs grow).
+    # Dec 15 2026: the 4 shards had grown to 31-37 of their 40 min, and one ran out of time (cancelled) on PR #135 after
+    # 16 new phone tests, so the suite now runs as 5 shards.
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     env:
-      TEST_SHARD: ${{ matrix.shard }}/4
+      TEST_SHARD: ${{ matrix.shard }}/5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -165,14 +167,14 @@ jobs:
         run: python3 -m pytest tests -q -p no:cacheprovider -n 2 --dist loadgroup
 
   browser-tests:
-    # Keeps the required check's name ("Browser tests" in the main-branch ruleset): passes only if all 4 shards passed.
+    # Keeps the required check's name ("Browser tests" in the main-branch ruleset): passes only if all 5 shards passed.
     name: Browser tests
     needs: browser-shards
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: All 4 shards passed
+      - name: All 5 shards passed
         env:
           RESULT: ${{ needs.browser-shards.result }}
         run: |
