@@ -23,9 +23,11 @@ jobs:
         run: python3 build/extract_scripts.py "$RUNNER_TEMP/js"
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          # 403/429: many vendor sites block robots but work in a browser, so those count as OK
+          # 403/429: many vendor sites block robots but work in a browser, so those count as OK.
+          # Timeouts are listed in the summary but don't fail the run: a slow site isn't a dead link (issue #136).
+          # A 404, a 5xx or a domain that no longer exists still fails.
           args: >-
-            --no-progress --max-concurrency 8 --max-retries 3 --timeout 30
+            --no-progress --max-concurrency 8 --max-retries 3 --timeout 30 --accept-timeouts
             --accept 200..=299,403,429
             --exclude-all-private
             --exclude "^https?://(www\.)?example\.(com|org|net)"
