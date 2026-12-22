@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 376" width="860" height="376" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif">
+<title id="t">How I secured MyNextCert: a security case study</title>
+<desc id="d">Banner with a three-layer shield. No accounts, no cookies, no trackers.</desc>
+<rect width="860" height="376" rx="20" fill="#0b1626"/>
+<text x="48" y="78" font-size="20" fill="#2dd4bf" font-weight="700" text-anchor="start" letter-spacing="3">SECURITY CASE STUDY</text>
+<text x="48" y="146" font-size="56" fill="#f2f7fc" font-weight="700" text-anchor="start">How I secured</text>
+<text x="48" y="212" font-size="56" fill="#f2f7fc" font-weight="700" text-anchor="start">MyNextCert</text>
+<text x="48" y="264" font-size="24" fill="#a9bdd3" font-weight="400" text-anchor="start">A real, live website, protected in layers</text>
+<g fill="none" stroke-linejoin="round">
+<path d="M690 58 L800 98 V186 C800 250 754 292 690 318 C626 292 580 250 580 186 V98 Z" stroke="#2c4564" stroke-width="3"/>
+<path d="M690 88 L773 118 V186 C773 235 738 267 690 288 C642 267 607 235 607 186 V118 Z" stroke="#2dd4bf" stroke-opacity=".55" stroke-width="3"/>
+<path d="M690 118 L746 138 V186 C746 219 722 241 690 257 C658 241 634 219 634 186 V138 Z" stroke="#2dd4bf" stroke-width="4" fill="#2dd4bf" fill-opacity=".14"/>
+<path d="M665 186 L683 205 L717 167" stroke="#f2f7fc" stroke-width="8" stroke-linecap="round"/></g>
+<rect x="48" y="292" width="157" height="42" rx="21" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="126.5" y="320" font-size="19" fill="#f2f7fc" font-weight="600" text-anchor="middle">No accounts</text>
+<rect x="217" y="292" width="146" height="42" rx="21" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="290.0" y="320" font-size="19" fill="#f2f7fc" font-weight="600" text-anchor="middle">No cookies</text>
+<rect x="375" y="292" width="157" height="42" rx="21" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="453.5" y="320" font-size="19" fill="#f2f7fc" font-weight="600" text-anchor="middle">No trackers</text>
+</svg>

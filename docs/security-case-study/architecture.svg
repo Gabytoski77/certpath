@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 742" width="860" height="742" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif">
+<title id="t">MyNextCert security architecture</title>
+<desc id="d">Visitors pass through Cloudflare (web application firewall, rate limiting, bot protection, forced HTTPS, DNSSEC) to the static site on GitHub Pages, and the browser runs only approved scripts. Changes go from a branch through automatic checks, owner approval and a second run of every check before publishing, followed by a live site check and an OWASP ZAP scan.</desc>
+<rect width="860" height="742" rx="20" fill="#0b1626"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2dd4bf"/></marker></defs>
+<text x="230" y="52" font-size="18" fill="#2dd4bf" font-weight="700" text-anchor="middle" letter-spacing="1.5">HOW A VISITOR GETS IN</text>
+<text x="630" y="52" font-size="18" fill="#2dd4bf" font-weight="700" text-anchor="middle" letter-spacing="1.5">HOW A CHANGE GETS IN</text>
+<rect x="50" y="76" width="360" height="94" rx="14" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="230" y="116" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">Visitor</text>
+<text x="230" y="148" font-size="20" fill="#a9bdd3" font-weight="400" text-anchor="middle">Phone or computer, no login</text>
+<rect x="50" y="210" width="360" height="228" rx="14" fill="#123c46" stroke="#2dd4bf" stroke-width="3"/>
+<text x="230" y="250" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">Cloudflare: the front gate</text>
+<text x="230" y="282" font-size="20" fill="#f2f7fc" font-weight="400" text-anchor="middle">Web application firewall</text>
+<text x="230" y="314" font-size="20" fill="#f2f7fc" font-weight="400" text-anchor="middle">Rate limiting</text>
+<text x="230" y="346" font-size="20" fill="#f2f7fc" font-weight="400" text-anchor="middle">Bot protection</text>
+<text x="230" y="378" font-size="20" fill="#f2f7fc" font-weight="400" text-anchor="middle">Forced HTTPS</text>
+<text x="230" y="410" font-size="20" fill="#f2f7fc" font-weight="400" text-anchor="middle">DNSSEC</text>
+<rect x="50" y="478" width="360" height="94" rx="14" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="230" y="518" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">GitHub Pages: the site</text>
+<text x="230" y="550" font-size="20" fill="#a9bdd3" font-weight="400" text-anchor="middle">Static files, no database</text>
+<rect x="50" y="612" width="360" height="94" rx="14" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="230" y="652" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">Visitor&#x27;s browser</text>
+<text x="230" y="684" font-size="20" fill="#a9bdd3" font-weight="400" text-anchor="middle">Runs only approved scripts</text>
+<rect x="450" y="76" width="360" height="94" rx="14" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="630" y="116" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">Change on a branch</text>
+<text x="630" y="148" font-size="20" fill="#a9bdd3" font-weight="400" text-anchor="middle">Never straight to the live site</text>
+<rect x="450" y="210" width="360" height="94" rx="14" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="630" y="250" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">Automatic checks</text>
+<text x="630" y="282" font-size="20" fill="#a9bdd3" font-weight="400" text-anchor="middle">Secrets, code, browser tests</text>
+<rect x="450" y="344" width="360" height="94" rx="14" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="630" y="384" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">I approve the merge</text>
+<text x="630" y="416" font-size="20" fill="#a9bdd3" font-weight="400" text-anchor="middle">Blocked while a check fails</text>
+<rect x="450" y="478" width="360" height="94" rx="14" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="630" y="518" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">Every check runs again</text>
+<text x="630" y="550" font-size="20" fill="#a9bdd3" font-weight="400" text-anchor="middle">Then public files are published</text>
+<rect x="450" y="612" width="360" height="94" rx="14" fill="#13233a" stroke="#2c4564" stroke-width="1.5"/>
+<text x="630" y="652" font-size="25" fill="#f2f7fc" font-weight="700" text-anchor="middle">Live site check</text>
+<text x="630" y="684" font-size="20" fill="#a9bdd3" font-weight="400" text-anchor="middle">Then an OWASP ZAP scan</text>
+<line x1="230" y1="170" x2="230" y2="208" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<line x1="230" y1="438" x2="230" y2="476" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<line x1="230" y1="572" x2="230" y2="610" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<line x1="630" y1="170" x2="630" y2="208" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<line x1="630" y1="304" x2="630" y2="342" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<line x1="630" y1="438" x2="630" y2="476" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<line x1="630" y1="572" x2="630" y2="610" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<line x1="450" y1="525" x2="412" y2="525" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+</svg>
