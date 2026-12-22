@@ -7,6 +7,8 @@
 I'm Gabriel Rodriguez, the creator and product owner of MyNextCert. It is a free, mobile-friendly study site that helps
 Coast Guard IT members plan their next certification: cert paths, full study guides with quizzes and PBQs, and funding options.
 
+**Read the [security case study](docs/security-case-study/README.md):** how the site is protected, with an architecture diagram and a threats table.
+
 **What it shows**
 
 | Area | What I did |

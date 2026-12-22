@@ -19,6 +19,7 @@ PUBLIC = {
 }
 PRIVATE = {
     ".github", ".gitignore", ".claude", "CLAUDE.md", "README.md", "_config.yml", "src", "build", "tests",
+    "docs",
 }
 
 
