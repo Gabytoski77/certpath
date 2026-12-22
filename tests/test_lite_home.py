@@ -56,8 +56,20 @@ def test_lite_vendor_switch_shows_exactly_one_globe_every_frame(site):
 
 def test_lite_title_ignores_the_mouse(site):
     p = site(lite=True, wait=3500).page
+    # On a busy CI runner the title can still be blank here (Deploy, Dec 15 2026): wait until it is drawn and has stayed
+    # the same for a second, so only the mouse can change it below.
+    blank = p.evaluate("""(() => { const t = document.getElementById('tt'), c = document.createElement('canvas');
+      c.width = t.width; c.height = t.height; return c.toDataURL(); })()""")
+    before, same = blank, 0
+    for _ in range(80):
+        p.wait_for_timeout(250)
+        now = p.evaluate("document.getElementById('tt').toDataURL()")
+        same = same + 1 if now == before and now != blank else 0
+        before = now
+        if same == 4:
+            break
+    assert same == 4, "the title was never drawn, or never stopped redrawing, in Lite"
     box = p.evaluate("(() => { const b = document.getElementById('tt').getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; })()")
-    before = p.evaluate("document.getElementById('tt').toDataURL()")
     for row in (0.3, 0.45, 0.6):
         for k in range(12):
             p.mouse.move(box[0] + box[2] * (0.2 + k * 0.05), box[1] + box[3] * row)
