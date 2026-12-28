@@ -3047,7 +3047,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.143</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.144</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -7319,6 +7319,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);});
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.144",d:"2026-12-28",t:"Link fixes: the Cloud Practitioner, CySA+ and PenTest+ guides now link to the official AWS exam guide and CompTIA exam pages. The old links had started landing on the wrong page."},
   {v:"2.143",d:"2026-12-15",t:"Phone fixes: search path filters show in full, and buttons, chips and links on Funding, Colleges, DoD 8140, Countdown, the path sheet and home are easier to tap. Large text fits better."},
   {v:"2.142",d:"2026-12-14",t:"Compare now fills Questions, Passing score, Format, Valid for and Renewal from each cert's guide. The DoD MOU school link on Funding and Colleges now goes to DANTES."},
   {v:"2.141",d:"2026-12-13",t:"Fact check: WGU tuition updated to $3,925 to $4,425 per term, Project+ voucher is $399, and the A+, Network+, Cloud+, CySA+, PenTest+ and SecurityX guides were re-checked."},
@@ -7326,7 +7327,6 @@ var WHATS_NEW=[
   {v:"2.139",d:"2026-12-03",t:"PBQ fixes: stricter firewall and hydra grading, PT1 API shows port 9201, ATT&CK T1039 added. SC-500 and Snow Family notes updated. Bigger tap areas on small screens."},
   {v:"2.138",d:"2026-12-03",t:"PBQ fix: the command and answer lists in the practice-exam PBQs (terminal, pentest lab, SOC simulator) showed black until you pointed at an item. Every choice is readable now."},
   {v:"2.137",d:"2026-12-03",t:"Small-phone fixes: the home keeps the title clear and shows at most 2 reminders, the countdown says today and tomorrow correctly, and several screens fit better."},
-  {v:"2.136",d:"2026-12-02",t:"Code Lab: new SQL course. 30 labs, from SELECT and WHERE to joins, counts per group and a SQL injection project: the attack, spotting it in a web log, and the fix. Rows a query keeps light up."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -8320,7 +8320,7 @@ GUIDES["CySA+"]={
     {lab:"DoD 8140",big:"",text:""}],
   sources:[
     ["CompTIA CySA+ (V4): exam details and objectives","https://www.comptia.org/en/certifications/cybersecurity-analyst/v4/"],
-    ["CompTIA CySA+ CS0-003 (V3) exam objectives","https://www.comptia.jp/pdf/CompTIA%20CySA%2B%20CS0-003%20Exam%20Objectives.pdf"],
+    ["CompTIA CySA+ CS0-004 (V4) exam objectives summary","https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/"],
     ["CompTIA CySA+ (V3): retirement dates (English Dec 22, 2026; translations Mar 23, 2027)","https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v3/"],
     ["CompTIA CySA+: V3 English learning products retire Nov 22, 2026","https://www.comptia.org/en-us/certifications/cybersecurity-analyst/"],
     ["CompTIA: CySA+ renewal (60 CEUs)","https://www.comptia.org/en/resources/ce/renew-options/renewing-cysa-multiple/"],
@@ -8419,7 +8419,7 @@ GUIDES["PenTest+"]={
   resources:[
     {group:"Official",items:[
       ["PenTest+ (V3) exam page","CompTIA","https://www.comptia.org/en/certifications/pentest/","Free","Exam details and the V3 objectives summary."],
-      ["PT0-003 exam objectives (PDF)","CompTIA","https://www.comptia.jp/pdf/CompTIA%20PenTest%2B%20PT0-003%20Exam%20Objectives%20%283.0%29.pdf","Free","The full numbered list of objectives, tools and terms."],
+      ["PT0-003 exam objectives summary","CompTIA","https://www.comptia.org/en-us/certifications/pentest/","Free","The five domains, their weights and the main topics in each."],
       ["CompTIA CertMaster","CompTIA","","Paid","CompTIA's own course, labs and practice. The difficulty reference for this site's questions."]]},
     {group:"Legal hacking labs",items:[
       ["Jr Penetration Tester path","TryHackMe","https://tryhackme.com/path/outline/jrpenetrationtester","Free tier","Guided rooms from recon to privilege escalation. Leads to TryHackMe's PT1 cert."],
@@ -8506,7 +8506,7 @@ GUIDES["PenTest+"]={
     {lab:"The rules",big:"Written OK",text:"Testing a system without written permission is a federal crime under the Computer Fraud and Abuse Act. Practice only in legal labs and on machines you own.",after:"On Coast Guard networks, only authorized assessment teams test. Never scan a work network to practice."}],
   sources:[
     ["CompTIA PenTest+ (V3): exam details","https://www.comptia.org/en-em/certifications/pentest/"],
-    ["CompTIA PenTest+ PT0-003 exam objectives","https://www.comptia.jp/pdf/CompTIA%20PenTest%2B%20PT0-003%20Exam%20Objectives%20%283.0%29.pdf"],
+    ["CompTIA PenTest+ PT0-003 exam objectives summary","https://www.comptia.org/en-us/certifications/pentest/"],
     ["CompTIA: how long PenTest+ lasts (60 CEUs)","https://www.comptia.org/en/blog/how-long-does-the-comptia-pentest-certification-last/"],
     ["CompTIA: PenTest+ DoD approval and work roles","https://www.comptia.org/en/blog/comptia-pentest-is-now-dod-approved-why-it-matters/"],
     ["Crucial Exams: 2026 voucher prices","https://crucialexams.com/posts/blog/comptia-voucher-price-increase-2026"]]
@@ -11769,13 +11769,12 @@ GUIDES["Cloud Practitioner"]={
     {lab:"Pay for it",big:"$100",text:"Check that CG COOL lists the credential before you request funding.",after:"After you get out, AWS and the VA let veterans have AWS exam fees reimbursed under any GI Bill with an education benefit."}],
   sources:[
     ["AWS: Cloud Practitioner exam page (90 minutes, 65 questions, $100)","https://aws.amazon.com/certification/certified-cloud-practitioner/"],
-    ["AWS: CLF-C02 exam guide (domains, 50 scored + 15 unscored, 700)","https://docs.aws.amazon.com/aws-certification/latest/examguides/cloud-practitioner-02.html"],
+    ["AWS: CLF-C02 exam guide (domains, 50 scored + 15 unscored, 700)","https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html"],
     ["AWS: Recertification options","https://aws.amazon.com/certification/recertification/"],
     ["AWS: Exam pricing","https://aws.amazon.com/certification/policies/before-testing/"],
     ["AWS News Blog: new Support plans (Dec 2025)","https://aws.amazon.com/blogs/aws/new-and-enhanced-aws-support-plans-add-ai-capabilities-to-expert-guidance"],
     ["AWS Support: Developer, Business and Enterprise On-Ramp end of support","https://docs.aws.amazon.com/awssupport/latest/user/support-plans-eos.html"],
     ["AWS: Exam reimbursement for US veterans","https://aws.amazon.com/certification/veterans-reimbursement/"],
-    ["Cloud Academy: CLF-C02 available from Sep 19, 2023","https://cloudacademy.com/?p=54742"],
     ["DoD 8140 Qualification Matrix V3.0 (cyberworkforce.mil document library)","https://www.cyberworkforce.mil/DoD-8140/Document-Library/"]]
 };
 
