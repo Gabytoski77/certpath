@@ -4,9 +4,9 @@
   "description": "Dev tools for the MyNextCert checks (not shipped with the site)",
   "devDependencies": {
     "axe-core": "4.14.1",
-    "html-validate": "11.23.0",
-    "eslint": "10.16.0",
-    "globals": "17.14.0",
-    "@lhci/cli": "0.16.1"
+    "html-validate": "11.30.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "@lhci/cli": "0.18.0"
   }
 }
