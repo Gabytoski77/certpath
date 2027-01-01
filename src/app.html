@@ -3047,7 +3047,7 @@ button.q8-cp:active{opacity:.7;transition-duration:.1s}
   <div id="labels"></div>
 
   <header class="top ui">
-    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.143</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
+    <div class="mark" data-rv="0"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><path d="M98.1 38L60 16 21.9 38V82L60 104 98.1 82" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 42L94 60 68 78" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="vh">MyNextCert</b><span>v.2.144</span><button type="button" class="lite-pill" id="lite-pill" aria-label="Lite mode is on. Open settings">Lite</button></div>
     <div class="top-ret" id="top-ret" data-rv="1"></div>
   </header>
 
@@ -7319,6 +7319,7 @@ window.addEventListener("resize",function(){if(!shAnims) setSheet(sheetP);});
 /* What's new (v2.78). One line per release: add the newest at the TOP of WHATS_NEW (version, ISO date, 1-2 plain lines for users).
    Keep the list to about the last 6. The first entry must match the visible version label. Built with textContent only. */
 var WHATS_NEW=[
+  {v:"2.144",d:"2027-01-01",t:"Monthly fact check: CySA+ V3 English retired Dec 22, CCNA and CCNA Cybersecurity renewal rules corrected, SC-500 beta note removed, and 12 guides re-checked."},
   {v:"2.143",d:"2026-12-15",t:"Phone fixes: search path filters show in full, and buttons, chips and links on Funding, Colleges, DoD 8140, Countdown, the path sheet and home are easier to tap. Large text fits better."},
   {v:"2.142",d:"2026-12-14",t:"Compare now fills Questions, Passing score, Format, Valid for and Renewal from each cert's guide. The DoD MOU school link on Funding and Colleges now goes to DANTES."},
   {v:"2.141",d:"2026-12-13",t:"Fact check: WGU tuition updated to $3,925 to $4,425 per term, Project+ voucher is $399, and the A+, Network+, Cloud+, CySA+, PenTest+ and SecurityX guides were re-checked."},
@@ -7326,7 +7327,6 @@ var WHATS_NEW=[
   {v:"2.139",d:"2026-12-03",t:"PBQ fixes: stricter firewall and hydra grading, PT1 API shows port 9201, ATT&CK T1039 added. SC-500 and Snow Family notes updated. Bigger tap areas on small screens."},
   {v:"2.138",d:"2026-12-03",t:"PBQ fix: the command and answer lists in the practice-exam PBQs (terminal, pentest lab, SOC simulator) showed black until you pointed at an item. Every choice is readable now."},
   {v:"2.137",d:"2026-12-03",t:"Small-phone fixes: the home keeps the title clear and shows at most 2 reminders, the countdown says today and tomorrow correctly, and several screens fit better."},
-  {v:"2.136",d:"2026-12-02",t:"Code Lab: new SQL course. 30 labs, from SELECT and WHERE to joins, counts per group and a SQL injection project: the attack, spotting it in a web log, and the fix. Rows a query keeps light up."},
 ];
 (function(){
   var d=document.getElementById("wnew"),list=document.getElementById("wn-list");if(!d||!list||!d.showModal) return;
@@ -8160,7 +8160,7 @@ GUIDES["CySA+"]={
   laneOnly:["20 year career","Cyber"],
   versions:{
     v4:{code:"CS0-004",label:"V4",status:"Launched Jun 23, 2026 · passing 750",
-      note:"The new version. Adds AI in security operations and more identity and cloud detection. Pick this if you'll test after December 22, 2026.",
+      note:"The current version, and the only English exam since V3 retired on December 22, 2026. Adds AI in security operations and more identity and cloud detection.",
       numbered:false,onote:"Listed in the order of CompTIA's V4 objectives summary. Official numbering is in the V4 objectives PDF.",
       domains:[
         {n:"1.0",name:"Security Operations",w:34,obj:[
@@ -8183,8 +8183,8 @@ GUIDES["CySA+"]={
           ["Explain vulnerability management reporting and communication","Reports, dashboards and communication that present findings and support escalation."],
           ["Describe security operations, incident response reporting, and communication","Incident documentation, post-incident reviews, and metrics like detection time, response time and remediation effectiveness."]]}
       ]},
-    v3:{code:"CS0-003",label:"V3",status:"Available until Dec 22, 2026 (English)",
-      note:"The outgoing version. The English exam retires December 22, 2026 (Japanese, Portuguese and Spanish run until March 23, 2027). Only pick it if you can test before then. Both versions earn the same CySA+.",
+    v3:{code:"CS0-003",label:"V3",status:"Retired Dec 22, 2026 (English) · other languages until Mar 23, 2027",
+      note:"The old version. The English exam retired December 22, 2026. Japanese, Portuguese and Spanish exams run until March 23, 2027. Both versions earn the same CySA+.",
       numbered:true,
       domains:[
         {n:"1.0",name:"Security Operations",w:33,obj:[
@@ -8869,7 +8869,7 @@ GUIDES["SSCP"]={
   mock:{v25:"qbank/isc2-sscp.json"},
   mockText:"100 items in 2 hours, with 3 advanced items, flags and a review screen. The real SSCP is adaptive: 100 to 125 items, one at a time, and you can't go back. Practice the same way: answer each one and keep moving.",
   lead:"ISC2's hands-on security practitioner cert, Systems Security Certified Practitioner. It proves you can run security day to day: access control, monitoring, incident response, crypto and network defense. Built for people already doing security work, and it counts toward the WGU cyber degree.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:75,
   planSub:"Set how many hours a week you can give it. The plan splits about 75 hours across the seven domains by exam weight, then saves the last stretch for practice tests and PBQs.",
   laneOnly:["20 year career","Cyber"],
@@ -9077,7 +9077,7 @@ GUIDES["CCSP"]={
   mock:{v26:"qbank/isc2-ccsp.json"},
   mockText:"125 items in 3 hours, with 4 advanced items, flags and a review screen. The real CCSP is adaptive: 100 to 150 items, one at a time, and you can't go back. Practice the same way: answer each one and keep moving.",
   lead:"ISC2's senior cloud security cert, Certified Cloud Security Professional. It proves you can design, run and govern security for data, apps and infrastructure in the cloud, on any provider. It's the last step on the Cloud path and built for experienced people, not beginners.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:140,
   planSub:"Set how many hours a week you can give it. The plan splits about 140 hours across the six domains by exam weight, then saves the last stretch for practice tests and PBQs.",
   laneOnly:["Cloud"],
@@ -9527,7 +9527,7 @@ GUIDES["CISSP"]={
     ["ISC2: CISSP exam outline, effective Apr 15, 2027 (domains and weights)","https://edge.sitecorecloud.io/internationf173-xmc4e73-prodbc0f-9660/media/Project/ISC2/Main/Media/documents/exam-outlines/2027/EXAMS-CISSP-Exam-Outline-English-RB-Revised-0926-ENU.pdf"],
     ["ISC2: 2027 CISSP exam outline updates explained (Nov 24, 2026)","https://www.isc2.org/insights/2026/11/cissp-exam-outline-update"],
     ["ISC2: Exam guidance, AI topics (Sep 2026)","https://edge.sitecorecloud.io/internationf173-xmc4e73-prodbc0f-9660/media/Project/ISC2/Main/Media/exam-guidance/ISC2-Exam-Guidance.pdf"],
-    ["ISC2: CISSP experience waiver updates (Apr 2026)","https://www.isc2.org/insights/2026/05/cissp-experiene-waiver-updates"],
+    ["ISC2: CISSP experience waiver updates (May 2026; effective Apr 1, 2026)","https://www.isc2.org/insights/2026/05/cissp-experiene-waiver-updates"],
     ["Destination Certification: waiver list after Apr 2026 (verify)","https://destcert.com/resources/cissp-experience-waiver/"],
     ["ISC2: Member policies (CPEs and AMF)","https://www.isc2.org/policies-procedures/member-policies"],
     ["ISC2: All certifications approved under DoD 8140","https://www.isc2.org/insights/2024/11/all-isc2-certifications-and-trainings-approved-under-dod-8140"]]
@@ -9564,7 +9564,7 @@ GUIDES["SAL1 · Security Analyst L1"]={
   id:"sal1",
   title:"SAL1",
   lead:"TryHackMe's Security Analyst Level 1 cert. Most of the score comes from working real alerts in a simulated SOC: you triage them, decide true or false positive, escalate the right ones and write case reports. It proves you can do the Tier 1 analyst job, not just describe it.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:80,
   laneOnly:["Cyber"],
   mock:{cur:"qbank/sal1.json"},
@@ -9965,7 +9965,7 @@ GUIDES["CCST Networking"]={
   mock:{cur:"qbank/100-150.json"},
   mockText:"45 items in 50 minutes, with 4 hands-on items (logs, terminal, ordering, diagram), flags and a review screen. Cisco doesn't publish the real item count or the topic weights, so this is a stand-in that fits the real 50 minutes, with an even mix across the six domains.",
   lead:"Cisco's entry-level networking cert. It proves you know how a network fits together and can troubleshoot the basics: addressing, cabling, Wi-Fi, switches and routers, and the commands a help desk tech runs every day. Cisco calls it the first step toward CCNA.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:40,
   objSub:"Six topic areas from Cisco's 100-150 exam topics. Tick objectives as you study them; progress saves on this device.",
   versions:{
@@ -10142,7 +10142,7 @@ GUIDES["CCST Cybersecurity"]={
   mock:{cur:"qbank/100-160.json"},
   mockText:"45 items in 50 minutes, with 4 hands-on items (logs, terminal, ordering, diagram), flags and a review screen. Cisco doesn't publish the real item count or the topic weights, so this is a stand-in that fits the real 50 minutes, with an even mix across the five domains.",
   lead:"Cisco's entry-level security cert. It proves you know what a junior analyst or help desk tech needs: core security ideas, how networks and endpoints get attacked and protected, vulnerability and risk basics, and how incidents are handled. Cisco calls it a first step toward CCNA Cybersecurity.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:40,
   objSub:"Five topic areas from Cisco's 100-160 exam topics. Tick objectives as you study them; progress saves on this device.",
   versions:{
@@ -10488,7 +10488,7 @@ GUIDES["CCNA Cybersecurity"]={
   hereNote:"Cisco's SOC analyst step on the Cyber path",
   mapSub:"CCNA Cybersecurity proves SOC analyst skills and sits beside SAL1 and CySA+ on the Cyber path. Tap any cert to jump to it.",
   keep:[
-    {lab:"Renewal",big:"3 years",text:"Renew with 30 Cisco continuing education (CE) credits, or by passing any current associate exam, a professional concentration exam or a core exam.",after:"Cisco's official CCNACBR course alone is worth 28 CE credits, almost the 30 you need."},
+    {lab:"Renewal",big:"3 years",text:"Renew within 3 years by earning 30 Cisco continuing education (CE) credits, or by passing the current CCNA Cybersecurity exam (200-201 CCNACBR) or any higher-level Cisco certification exam (for example, a CCNP core or concentration exam).",after:"Cisco's official CCNACBR course alone is worth 28 CE credits, almost the 30 you need."},
     {lab:"DoD 8140",big:"",text:""}],
   sources:[
     ["Cisco: 200-201 CCNACBR v1.2 exam topics","https://learningcontent.cisco.com/documents/marketing/exam-topics/200-201-CCNACBR-v1.2_02July2025.pdf"],
@@ -10740,7 +10740,7 @@ GUIDES["CCNA"]={
   hereNote:"The core step on the Network path",
   mapSub:"CCNA is the core of the Network path and the base for CCNP Security. Tap any cert to jump to it.",
   keep:[
-    {lab:"Renewal",big:"3 years",text:"Renew with 30 Cisco continuing education (CE) credits, or by passing any current associate exam, a professional concentration exam or a core exam. You can mix exams and credits.",after:"Passing CCNA also renews any CCST you hold."},
+    {lab:"Renewal",big:"3 years",text:"Renew within 3 years by earning 30 Cisco continuing education (CE) credits, or by passing the current CCNA exam or any higher-level Cisco certification exam (for example, a CCNP core or concentration exam).",after:"Passing CCNA also renews any CCST you hold."},
     {lab:"DoD 8140",big:"",text:""}],
   sources:[
     ["Cisco: 200-301 CCNA v2.0 exam topics","https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf"],
@@ -11168,7 +11168,7 @@ GUIDES["LPIC-1"]={
   mock:{e101:"qbank/101-500.json",e102:"qbank/102-500.json"},
   mockText:"60 questions in 90 minutes, like the real exam, plus hands-on terminal tasks, flags and a review screen. The real exam has no hands-on tasks, so treat those as extra practice. Use your own lab machine or VM.",
   lead:"LPI's first professional Linux cert, earned over two exams. It proves you can run a Linux system from the command line: install software, manage disks, users and services, read logs, set up networking and lock the box down. It's vendor-neutral, so it works on Ubuntu, Red Hat and the Linux servers behind most clouds.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   verLabel:"Exam (take both)",
   objSub:"LPIC-1 is two exams. Switch between 101 and 102 above; each has its own topics and its own progress. Tick objectives as you study; your progress stays on this device.",
   planHours:140, planAll:true,
@@ -11583,7 +11583,7 @@ GUIDES["Project+"]={
   hereNote:"Project management skills for leading IT work",
   mapSub:"Project+ adds PM skills to any path. Tap any cert to jump to it.",
   keep:[
-    {lab:"Renewal",big:"3 years",text:"Earned on or after Oct 1, 2025: renew every 3 years with 30 continuing education units (CEUs) and the CE fee, or by passing the current Project+ exam again.",after:"Earned by Sep 30, 2025: it's good for life. CompTIA also gave those holders a Project+ ce version they can keep active (first deadline reported as Oct 1, 2028; check your CompTIA account). Renewing Project+ doesn't renew any other CompTIA cert."},
+    {lab:"Renewal",big:"3 years",text:"Earned on or after Oct 1, 2025: renew every 3 years with 30 continuing education units (CEUs) and the CE fee, or by passing the current Project+ exam again.",after:"Earned by Sep 30, 2025: it's good for life. CompTIA also gave those holders a Project+ ce version they can keep active (first deadline Oct 1, 2028; check your CompTIA account). Renewing Project+ doesn't renew any other CompTIA cert."},
     {lab:"DoD 8140",big:"Not listed",text:"Project+ isn't on the DoD 8140 matrix. For the IT Project Manager (802) and Program Manager (801) work roles, CompTIA lists Security+ and SecurityX as the approved certs.",after:"If you're filling a coded project billet, get Security+ first. Project+ adds the project skills on top."},
     {lab:"Use it",big:"PM basics",text:"Good for anyone who leads cutovers, refreshes or installs. Use CG COOL for the voucher.",after:"If you go civilian, it's a first step toward PMI's CAPM and PMP."}],
   sources:[
@@ -11657,7 +11657,7 @@ GUIDES["Cloud Practitioner"]={
       ["Business+","Paid","24/7 cases; AWS aims to answer critical issues within 30 minutes"],
       ["Enterprise","Paid","Adds a technical account manager; 15 minutes for critical issues"],
       ["Unified Ops","Top tier","A designated AWS team; 5 minutes for critical issues"],
-      ["Old plans","End Jan 1, 2027","Developer, Business (classic) and Enterprise On-Ramp. No longer in the CLF-C02 guide; they stay only in AWS GovCloud (US)"]]}
+      ["Old plans","Ended Jan 1, 2027","Developer, Business (classic) and Enterprise On-Ramp. No longer in the CLF-C02 guide; they stay only in AWS GovCloud (US)"]]}
   ],
   facts:[["Questions","65","50 scored + 15 unscored"],["Time","90","minutes"],["Passing","700","on a 100–1,000 scale"],["Format","MCQ","+ multiple response"],["Study","15–30","hours"],["Voucher","$100","US price"],["Valid","3","years"],["DoD 8140","Not listed","Security+ is"]],
   method:[
@@ -12325,7 +12325,7 @@ GUIDES["Azure Administrator"]={
   mock:{cur:"qbank/az-104.json"},
   mockText:"50 items in 100 minutes, with 4 hands-on items (terminal, logs, ordering, diagram), flags and a review screen. Microsoft says 40 to 60 questions in 100 minutes, and some exams add case studies or labs, so this is a stand-in in the middle of that range.",
   lead:"Microsoft's hands-on Azure cert. It proves you can run an Azure environment day to day: users and access, governance, storage, virtual machines and apps, networking, monitoring and backup. It's a common requirement in Azure job posts, and the base for Microsoft's security and architect certs.",
-  checked:"2026-11-11",
+  checked:"2027-01-01",
   planHours:90,
   objSub:"Five skill areas and 15 objectives from Microsoft's AZ-104 study guide (skills measured as of April 17, 2026). Tick them off as you study; progress saves on this device.",
   versions:{
@@ -12513,7 +12513,7 @@ GUIDES["Cloud and AI Security Engineer"]={
   objSub:"Four skill areas and 12 objectives from Microsoft's SC-500 study guide. Tick them off as you study; progress saves on this device.",
   versions:{
     cur:{code:"SC-500",label:"2026",status:"New in 2026 · passing 700",
-      note:"Replaced AZ-500, which retired Aug 31, 2026; AZ-500 can't be taken or renewed anymore, and it wasn't converted. Microsoft's pages disagree on beta: the cert page still says beta (beta results aren't scored right away), but the study guide doesn't. The cert page gives 120 minutes and says the exam may include interactive parts (labs).",
+      note:"Replaced AZ-500, which retired Aug 31, 2026; AZ-500 can't be taken or renewed anymore, and it wasn't converted. SC-500 has been available since Jul 21, 2026, and Microsoft's pages no longer label it beta. The cert page gives 120 minutes and says the exam may include interactive parts (labs).",
       numbered:true,onote:"Official Microsoft skill areas and objectives, in plain words. Microsoft gives weight ranges (20–25%, 25–30%, 20–25%, 20–25%); the bars use the middle of each range.",
       domains:[
         {n:"1.0",name:"Manage identity, access, and governance",w:24,obj:[
@@ -12679,7 +12679,7 @@ GUIDES["Cloud and AI Security Engineer"]={
     {lab:"Pay for it",big:"$165",text:"Check that CG COOL lists the new credential before you request funding. New certs can take time to appear.",after:"Renewals are free, so the exam fee is the only cost."}],
   sources:[
     ["Microsoft Learn: SC-500 study guide (skills, weights, passing 700, practice assessment link)","https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-500"],
-    ["Microsoft Learn: Cloud and AI Security Engineer Associate (120 minutes; still labeled beta, Dec 3, 2026)","https://learn.microsoft.com/credentials/certifications/cloud-and-ai-security-engineer-associate/"],
+    ["Microsoft Learn: Cloud and AI Security Engineer Associate (120 minutes; no beta label, checked Jan 1, 2027)","https://learn.microsoft.com/credentials/certifications/cloud-and-ai-security-engineer-associate/"],
     ["Microsoft Learn: AZ-500 study guide (retired Aug 31, 2026)","https://learn.microsoft.com/certifications/resources/study-guides/az-500"],
     ["Microsoft Learn: Exam duration and exam experience","https://learn.microsoft.com/credentials/support/exam-duration-exam-experience"],
     ["Microsoft Learn: Certification renewal","https://learn.microsoft.com/credentials/renew-your-microsoft-certification"],
@@ -13134,7 +13134,7 @@ GUIDES["Server+"]={
   hereNote:"The hands-on server admin cert",
   mapSub:"Server+ backs the 20 year career path and the Systems admin job. Tap any cert to jump to it.",
   keep:[
-    {lab:"Renewal",big:"3 years",text:"Since Oct 1, 2025, Server+ is part of CompTIA's continuing education program. Renew every 3 years with 30 continuing education units (CEUs) and the CE fee ($150 for the 3 years), or by passing the latest Server+ exam.",after:"Earned it before then? It's good for life. CompTIA also gave existing holders a Server+ ce version they can keep active (first deadline reported as Oct 1, 2027; check your CompTIA account)."},
+    {lab:"Renewal",big:"3 years",text:"Since Oct 1, 2025, Server+ is part of CompTIA's continuing education program. Renew every 3 years with 30 continuing education units (CEUs) and the CE fee ($150 for the 3 years), or by passing the latest Server+ exam.",after:"Earned it before then? It's good for life. CompTIA also gave existing holders a Server+ ce version they can keep active (first deadline Oct 1, 2027; check your CompTIA account)."},
     {lab:"DoD 8140",big:"Not listed",text:"Server+ isn't on the DoD 8140 matrix. For the System Administrator (451) work role, A+, Network+ and Linux+ are Basic options and Security+ is Intermediate.",after:"Filling a coded billet? Get a matrix cert first. Server+ adds the hands-on skills."},
     {lab:"Use it",big:"Server room",text:"Good for anyone who owns a unit's servers, backups or data closet. Use CG COOL for the voucher.",after:"If you go civilian, it fits systems administrator and data center technician jobs."}],
   sources:[
@@ -13143,7 +13143,7 @@ GUIDES["Server+"]={
     ["CompTIA: Help shape the next Server+ (beta dates and Summer 2027 launch)","https://www.comptia.org/en/blog/help-shape-the-next-comptia-server-certification/"],
     ["CompTIA: Server+ SK0-006 V6 draft objectives (document version 1.1)","https://lecbyo.files.cmp.optimizely.com/download/2e207850427211f1abc19eb7e6cccd2a"],
     ["CompTIA: Continuing education overview (Server+ ce, 3 years)","https://www.comptia.org/en-us/resources/ce/learn/overview/"],
-    ["Training Camp: What is Server+ (30 CEUs, $150 CE fee, existing holders' Oct 1, 2027 deadline)","https://trainingcamp.com/what-is-server-plus/"],
+    ["CompTIA Help Center: Server+ and Project+ move to CE (existing Server+ holders renew by Oct 1, 2027)","https://help.comptia.org/hc/en-us/articles/40383243876500-Server-and-Project-Transition-to-CE-Certifications"],
     ["CompTIA: CEUs required by cert (Server+ 30)","https://comptia.org/en-us/resources/ce/learn/earn-continuing-education-units-ceus"],
     ["Crucial Exams: CompTIA voucher prices, late May 2026 (Server+ $390 to $399)","https://crucialexams.com/posts/blog/comptia-voucher-price-increase-2026"]]
 };
@@ -13338,7 +13338,7 @@ GUIDES["CGRC"]={
   mock:{cur:"qbank/isc2-cgrc.json"},
   mockText:"125 items in 3 hours, with 4 advanced items, flags and a review screen. The real CGRC is a fixed 125-item exam: multiple choice plus advanced item types.",
   lead:"ISC2's governance, risk and compliance cert, called CAP until 2023. It proves you can take a system through authorization: scope it, pick and put in its controls, get them assessed, win the ATO and keep it compliant. It maps almost step for step to the NIST Risk Management Framework (RMF) that DoD and the Coast Guard use.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:80,
   planSub:"Set how many hours a week you can give it. The plan splits about 80 hours across the seven domains by exam weight, then saves the last stretch for practice tests and PBQs.",
   laneOnly:["Cyber","20 year career"],
@@ -13531,7 +13531,7 @@ GUIDES["CCST IT Support"]={
   mock:{cur:"qbank/100-140.json"},
   mockText:"45 items in 50 minutes, with 4 drag-and-drop style items, flags and a review screen. Cisco doesn't publish the real item count or the topic weights, so this is a stand-in that fits the real 50 minutes, with an even mix across the six domains.",
   lead:"Cisco's entry-level help desk cert. It proves you can work a ticket queue, fix common PC, Mac, phone and printer problems, get users back on the network, spot phishing and social engineering, and document what you did. A low-cost first step for anyone new to IT, and a good warm-up for A+.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:35,
   laneOnly:["20 year career"],
   versions:{
@@ -14106,7 +14106,7 @@ GUIDES["CCNP Cybersecurity"]={
     ["Cisco: 350-201 CBRCOR v1.2 exam topics (120 minutes, domain weights)","https://learningcontent.cisco.com/documents/marketing/exam-topics/350-201-CBRCOR-v1.2_02July2025.pdf"],
     ["Cisco: CCNP Cybersecurity exams and training","https://www.cisco.com/site/us/en/learn/training-certifications/certifications/cybersecurity/ccnp-cybersecurity/exams-and-training.html"],
     ["Cisco Live: Cybersecurity Professional renamed CCNP Cybersecurity (Feb 3, 2026)","https://www.ciscolive.com/c/dam/r/ciscolive/global-event/docs/2025/pdf/CISCOU-1048.pdf"],
-    ["A Guide to Cloud: CBRFIR 300-215 (90 minutes, $300)","https://www.aguidetocloud.com/cert-tracker/cisco-cbrfir/"],
+    ["Cisco: CCNP Cybersecurity exams and training (300-215 CBRFIR, 300-220 CBRTHD: 90 minutes, US$300)","https://www.cisco.com/site/us/en/learn/training-certifications/certifications/cybersecurity/ccnp-cybersecurity/exams-and-training.html"],
     ["Cisco: recertification policy","https://www.cisco.com/site/us/en/learn/training-certifications/certifications/recertification/index.html"]]
 };
 GUIDES["SEC1 · Cyber Security 101"]={
@@ -14282,7 +14282,7 @@ GUIDES["SAL2 · Security Analyst L2"]={
   id:"sal2",
   title:"SAL2",
   lead:"TryHackMe's advanced SOC cert, built with NCC Group. Over 72 hours you work 12 multi-stage incidents across three simulated SOC shifts, then make the calls and write the reports a Tier 2 analyst would. It proves you can run an investigation end to end, not just triage alerts.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:120,
   laneOnly:["Cyber"],
   mock:{cur:"qbank/sal2.json"},
@@ -14454,7 +14454,7 @@ GUIDES["Security Essentials"]={
   id:"secess",
   mock:{v10:"qbank/020-100.json"},
   lead:"LPI's entry-level security certificate. It covers the security basics every computer user and new IT member should know: risk and ethics, encryption, device and data protection, network safety, and identity and privacy. One short exam, no prerequisites, and it never expires.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   planHours:25,
   laneOnly:["Cyber"],
   objSub:"Five topics and 16 objectives from LPI's Security Essentials (020-100) objectives. Tick objectives as you study; your progress stays on this device.",
@@ -14618,7 +14618,7 @@ GUIDES["LPIC-2"]={
   mockText:"60 questions in 90 minutes, like the real exam, plus hands-on terminal tasks, flags and a review screen. The real exam has no hands-on tasks, so treat those as extra practice. Use your own lab machine or VM.",
   verLabel:"Exam (take both)",
   lead:"LPI's advanced Linux engineer cert. It goes past LPIC-1 into kernels, boot recovery, RAID and LVM, advanced networking, and running the services a network depends on: DNS, web, file sharing, LDAP, mail, VPN and firewalls. Two exams, and you need an active LPIC-1 to be awarded it.",
-  checked:"2026-12-01",
+  checked:"2027-01-01",
   objSub:"LPIC-2 is two exams. Switch between 201 and 202 above; each has its own topics and its own progress. Tick objectives as you study; your progress stays on this device.",
   planHours:200, planAll:true,
   planSub:"Set how many hours a week you can give it. The plan covers both exams, about 100 hours each: topics split by exam weight, then a practice stretch before each test.",
@@ -14844,7 +14844,7 @@ GUIDES["LPIC-2"]={
   keep:[
     {lab:"Renewal",big:"5 years",text:"LPIC-2 stays active for 5 years. Renew by passing both exams again, by earning LPIC-3, or with an LPI membership plus professional development units (PDUs).",after:"Earning LPIC-2 also renews your LPIC-1 to the same date."},
     {lab:"DoD 8140",big:"Not listed",text:"LPIC-2 isn't on the DoD 8140 qualification matrix.",after:"For the System Administrator (451) role, Linux+, A+ and Network+ are Basic options and Security+ is Intermediate."},
-    {lab:"Version",big:"4.5",text:"Version 4.5 is the one you can take now. LPI's 2025 annual review planned an LPIC-2 update for 2026, but as of December 2026 LPI hasn't announced a release date. A version 5.0 draft is on the LPI wiki.",after:"Before you book, check LPI's site for the current version and any switchover dates."}],
+    {lab:"Version",big:"4.5",text:"Version 4.5 is the one you can take now. LPI's 2025 annual review planned an LPIC-2 update for 2026, but as of January 2027 LPI hasn't released it or announced a date. A version 5.0 draft is on the LPI wiki.",after:"Before you book, check LPI's site for the current version and any switchover dates."}],
   sources:[
     ["LPI: LPIC-2 exam 201 and 202 objectives (version 4.5, weights)","https://www.lpi.org/our-certifications/exam-201-objectives"],
     ["LPI: LPIC-2 certification (requires active LPIC-1)","https://www.lpi.org/?p=356"],
